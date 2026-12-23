@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = ["crates/bruno-lang", "crates/bruno-engine", "crates/bruno-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.87"
+license = "MIT"
+repository = "https://github.com/daoducminh/bruno-rs"
+
+[workspace.dependencies]
+bruno-lang = { path = "crates/bruno-lang" }
+bruno-engine = { path = "crates/bruno-engine" }
+serde_json = { version = "1", features = ["preserve_order"] }
+regex = "1"
+fancy-regex = "0.14"
+
+[profile.release]
+lto = "thin"
+strip = true

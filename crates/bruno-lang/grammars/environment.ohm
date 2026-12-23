@@ -1,0 +1,71 @@
+Bru {
+  BruEnvFile = (vars | secretvars | externalsecrets | extends | color)*
+
+  nl = "\r"? "\n"
+  st = " " | "\t"
+  stnl = st | nl
+  tagend = nl "}"
+  optionalnl = ~tagend nl
+  keychar = ~(tagend | st | nl | ":") any
+  valuechar = ~(nl | tagend | multilinetextblockstart) any
+  singlelinechar = ~nl any
+
+  multilinetextblockdelimiter = "'''"
+  multilinetextblockstart = "'''" nl
+  multilinetextblockend = nl st* "'''"
+  multilinetextblock = multilinetextblockstart multilinetextblockcontent multilinetextblockend
+  multilinetextblockcontent = (~multilinetextblockend any)*
+
+  // Annotation support (decorators on pairs)
+  annotationname = annotationchar+
+  annotationchar = ~("(" | ")" | " " | "\t" | "\r" | "\n" | ":") any
+  annotationsinglequotedargchar = ~"'" any
+  annotationsinglequotedarg = "'" annotationsinglequotedargchar* "'"
+  annotationdoublequotedargchar = annotationdoublequotedargesc | annotationdoublequotedargnorm
+  annotationdoublequotedargesc = "\\" any
+  annotationdoublequotedargnorm = ~"\"" any
+  annotationdoublequotedarg = "\"" annotationdoublequotedargchar* "\""
+  annotationunquotedargchar = ~")" any
+  annotationunquotedarg = annotationunquotedargchar*
+  annotationargvalue = annotationsinglequotedarg | annotationdoublequotedarg | annotationunquotedarg
+  annotationmultilinetextblock = multilinetextblockdelimiter (~multilinetextblockdelimiter any)* multilinetextblockdelimiter
+  annotationargscontents = annotationmultilinetextblock | annotationargvalue
+  annotationargs = "(" annotationargscontents ")"
+  annotation = "@" annotationname annotationargs?
+  annotationentry = st* annotation ~":" st* nl
+  pairannotations = annotationentry*
+
+  // Dictionary Blocks
+  dictionary = st* "{" pairlist? tagend
+  pairlist = optionalnl* pair (~tagend stnl* pair)* (~tagend space)*
+  pair = st* pairannotations st* key st* ":" st* value st*
+  key = keychar*
+  value = multilinetextblock | singlelinevalue
+  singlelinevalue = valuechar*
+
+  // Array Blocks
+  array = st* "[" stnl* valuelist stnl* "]"
+  valuelist = stnl* arrayvalue stnl* ("," stnl* arrayvalue)*
+  arrayvalue = pairannotations st* arrayvaluechar*
+  arrayvaluechar = ~(nl | st | "[" | "]" | ",") any
+
+  secretvars = "vars:secret" array
+  externalsecrets = "vars:externalsecrets:" externalsecretsname dictionary
+  externalsecretsname = externalsecretsnamechar+
+  externalsecretsnamechar = ~(st | nl | "{") any
+  vars = "vars" dictionary
+  extends = "extends" (extendslist | extendsname)
+  extendslist = st* "[" stnl* extendsvaluelist stnl* "]"
+  extendsvaluelist = stnl* extendsvalue stnl* ("," stnl* extendsvalue)*
+  // A name containing a list delimiter or a quote is written quoted; every other name stays bare.
+  extendsvalue = quotedextendsvalue | unquotedextendsvalue
+  quotedextendsvalue = "\"" quotedextendsvaluechar* "\""
+  quotedextendsvaluechar = quotedextendsvalueesc | quotedextendsvaluenorm
+  quotedextendsvalueesc = "\\" any
+  quotedextendsvaluenorm = ~("\"" | nl) any
+  // Environment names may contain spaces, so unlike arrayvaluechar this stops only at a delimiter.
+  unquotedextendsvalue = unquotedextendsvaluechar*
+  unquotedextendsvaluechar = ~(nl | "[" | "]" | ",") any
+  extendsname = ":" singlelinechar*
+  color = "color:" singlelinechar*
+}
