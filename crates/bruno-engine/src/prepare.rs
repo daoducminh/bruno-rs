@@ -166,6 +166,8 @@ fn add_auth(request: &Value, out: &mut Value, headers: &mut Map<String, Value>, 
             // Grants that need a browser are left alone.
             if let Some("client_credentials" | "password") = js::get_str(auth, "oauth2.grantType") {
                 out["oauth2"] = auth["oauth2"].clone();
+                // The original's CLI forgets this setting, so the token is always the access token.
+                out["oauth2"].as_object_mut().and_then(|o| o.shift_remove("tokenSource"));
             }
         }
         "apikey" => {
@@ -183,7 +185,10 @@ fn add_auth(request: &Value, out: &mut Value, headers: &mut Map<String, Value>, 
                             set_query(&mut u, &js::to_string(&key), &js::to_string(&value));
                             out["url"] = u.to_string().into();
                         }
-                        Err(_) => warn(format!("Invalid URL: {url} TypeError: Invalid URL")),
+                        Err(_) => {
+                            let input = crate::inspect::inspect(&url.as_str().into());
+                            warn(format!("Invalid URL: {url} TypeError: Invalid URL {{\n  code: 'ERR_INVALID_URL',\n  input: {input}\n}}"));
+                        }
                     }
                 }
                 _ => {}
@@ -255,7 +260,6 @@ fn add_body(
         "graphql" => {
             let variables = js::get_str(&body, "graphql.variables").filter(|v| !v.is_empty()).unwrap_or("{}");
             default("application/json".into());
-            out["data"] = json!({"variables": decomment(variables)});
             let mut data = Map::new();
             if let Some(q) = js::get(&body, "graphql.query") {
                 data.insert("query".into(), q.clone());

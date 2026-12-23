@@ -151,7 +151,8 @@ pub fn send(config: &Value, transport: &Transport, bru: bool) -> Result<Value, V
     let config = &shown(config, &request);
     let (method, host) = (request.method.clone(), crate::address::host_with_port(&request.url));
     let start = Instant::now();
-    let reply = request.send(transport).map_err(|e| fail(e.message, e.code.unwrap_or("ERR_NETWORK"), config))?;
+    let transport = transport.starting_at(request.url.as_str()).map_err(|e| json!({"name": "Error", "message": e.to_string()}))?;
+    let reply = request.send(&transport).map_err(|e| fail(e.message, e.code.unwrap_or("ERR_NETWORK"), config))?;
     let millis = start.elapsed().as_millis() as u64;
     let response = json!({
         "status": reply.status, "statusText": reply.reason, "headers": reply.headers, "config": config,

@@ -80,6 +80,19 @@ add('cli-verbose', { 'ping.bru': ping }, ['run', '--verbose']);
 add('cli-insecure', { 'ping.bru': ping }, ['run', '--insecure']);
 add('cli-equals-and-camel-case', { 'ping.bru': ping, 'environments/e.bru': env('a: 1') }, ['run', '--envFile=environments/e.bru', '--reporterSkipAllHeaders', '--no-verbose']);
 add('cli-delay', { 'a.bru': bru('a'), 'b.bru': bru('b') }, ['run', '--delay', '5']);
+add('cli-short-options', { 'ping.bru': ping }, ['run', 'ping.bru', '-o', 'r.xml', '-f', 'junit'], { plain: true });
+add('cli-old-cache-option', { 'ping.bru': ping }, ['run', '--experimental-cache-modules']);
+add('cli-sandbox-safe', { 'ping.bru': ping }, ['run', '--sandbox', 'safe']);
+add('cli-insecure-and-cacert', { 'ping.bru': ping }, ['run', '--insecure', '--cacert', 'ca.pem']);
+add('cli-cacert-folder', { 'ping.bru': ping, 'certs/readme.txt': 'not a certificate' }, ['run', '--cacert', 'certs']);
+add('cli-delay-text', { 'a.bru': bru('a'), 'b.bru': bru('b') }, ['run', '--delay', 'soon']);
+add('cli-delay-negative', { 'a.bru': bru('a'), 'b.bru': bru('b') }, ['run', '--delay=-5']);
+const certificates = (certs) => ({ 'c.json': JSON.stringify({ enabled: true, certs }), 'nothing.bru': bru('nothing', { url: 'https://localhost:1/' }), 'ping.bru': ping });
+add('cli-client-cert-unread', certificates([{ domain: 'localhost', type: 'cert', certFilePath: 'none.pem', keyFilePath: 'none.key', passphrase: '' }]), ['run', '--client-cert-config', 'c.json']);
+add('cli-client-cert-pfx-unread', certificates([{ domain: 'local*', type: 'pfx', pfxFilePath: '{{folder}}/none.pfx', passphrase: 'x' }]), ['run', '--client-cert-config', 'c.json', '--env-var', 'folder=here']);
+add('cli-client-cert-other-domain', certificates([{ domain: 'example.com', type: 'cert', certFilePath: 'none.pem', keyFilePath: 'none.key' }, { domain: '', type: 'cert' }, { disabled: true, domain: 'localhost' }]), ['run', '--client-cert-config', 'c.json']);
+add('cli-client-cert-incomplete', certificates([{ domain: 'localhost' }]), ['run', '--client-cert-config', 'c.json']);
+add('cli-client-cert-in-collection', { ...certificates([{ domain: 'localhost', certFilePath: 'second.pem', keyFilePath: 'second.key' }]), 'bruno.json': config({ clientCertificates: { enabled: true, certs: [{ domain: 'localhost', type: 'cert', certFilePath: 'first.pem', keyFilePath: 'first.key' }] } }) }, ['run', '--client-cert-config', 'c.json']);
 add('cli-gen-flags', { 'ping.bru': ping }, ['run', '--disable-cookies', '--cache-ssl-session', '--cache-modules', '--ignore-truststore', '--noproxy', '--http-version', '1.1']);
 
 const chain = (name, code) => bru(name, { blocks: [after(code)] });
@@ -276,7 +289,10 @@ requests('auth-digest', {
   bare: { auth: 'digest', url: `${HOST}/digest?challenge=${encodeURIComponent('Digest realm="r", nonce="n"')}`, blocks: [['auth:digest', 'username: user\npassword: pass']] },
   refused: { auth: 'digest', url: reply({ status: 401, headers: { 'WWW-Authenticate': 'Digest realm="r", nonce="n", qop="auth"' } }), blocks: [['auth:digest', 'username: user\npassword: pass']] },
   open: { auth: 'digest', blocks: [['auth:digest', 'username: user\npassword: pass']] },
-  basic: { auth: 'digest', url: `${HOST}/digest?challenge=${encodeURIComponent('Basic realm="r"')}`, blocks: [['auth:digest', 'username: user\npassword: pass']] }
+  basic: { auth: 'digest', url: `${HOST}/digest?challenge=${encodeURIComponent('Basic realm="r"')}`, blocks: [['auth:digest', 'username: user\npassword: pass']] },
+  'no-user': { auth: 'digest', url: `${HOST}/digest`, blocks: [['auth:digest', 'username: \npassword: pass']] },
+  'no-nonce': { auth: 'digest', url: `${HOST}/digest?challenge=${encodeURIComponent('Digest realm="r"')}`, blocks: [['auth:digest', 'username: user\npassword: pass']] },
+  unknown: { auth: 'digest', url: `${HOST}/digest?challenge=${encodeURIComponent('Digest realm="r", nonce="n", algorithm=WHAT')}`, blocks: [['auth:digest', 'username: user\npassword: pass']] }
 });
 requests('auth-ntlm', {
   ok: { auth: 'ntlm', url: `${HOST}/ntlm`, blocks: [['auth:ntlm', 'username: user\npassword: pass\ndomain: PARITY']] },
@@ -288,13 +304,25 @@ requests('auth-aws', {
   get: { auth: 'awsv4', url: `${HOST}/echo/a b?z=1&a=2&a=1`, blocks: [['auth:awsv4', aws], ['vars:pre-request', 'session: SESSION']] },
   post: { auth: 'awsv4', method: 'post', body: 'json', blocks: [['auth:awsv4', aws.replace('{{session}}', '')], ['body:json', '{"a":"é"}']] },
   s3: { auth: 'awsv4', method: 'put', body: 'text', url: `${HOST}/echo/a//b/%2F`, blocks: [['auth:awsv4', aws.replace('{{session}}', '').replace('execute-api', 's3')], ['body:text', 'x']] },
-  incomplete: { auth: 'awsv4', blocks: [['auth:awsv4', 'accessKeyId: \nsecretAccessKey: \nsessionToken: \nservice: \nregion: \nprofileName: ']] }
+  incomplete: { auth: 'awsv4', blocks: [['auth:awsv4', 'accessKeyId: \nsecretAccessKey: \nsessionToken: \nservice: \nregion: \nprofileName: ']] },
+  profile: { auth: 'awsv4', blocks: [['auth:awsv4', 'accessKeyId: \nsecretAccessKey: \nsessionToken: \nservice: execute-api\nregion: eu-west-1\nprofileName: parity']] },
+  'profile-session': { auth: 'awsv4', blocks: [['auth:awsv4', `${aws}session`]] },
+  'profile-missing': { auth: 'awsv4', blocks: [['auth:awsv4', `${aws}nope`]] },
+  'profile-incomplete': { auth: 'awsv4', blocks: [['auth:awsv4', 'accessKeyId: \nsecretAccessKey: \nsessionToken: \nservice: \nregion: \nprofileName: half']] }
+}, {
+  files: { credentials: '[parity]\naws_access_key_id = AKIDPROFILE\naws_secret_access_key = MADEUP\n\n# with a session\n[session]\naws_access_key_id=AKIDSESSION\naws_secret_access_key=MADEUP2\naws_session_token=TOKEN\n[half]\naws_access_key_id = AKIDHALF\n', config: '[profile other]\nregion = eu-west-1\n' },
+  env: { AWS_SHARED_CREDENTIALS_FILE: 'credentials', AWS_CONFIG_FILE: 'config' }
 });
 const edge = (nonce) => `access_token: akab-a\nclient_token: akab-c\nclient_secret: c2VjcmV0\n${nonce}base_url: ${HOST}\nheaders_to_sign: x-one,x-two\nmax_body_size: 131072`;
 requests('auth-edgegrid', {
   get: { auth: 'akamaiEdgegrid', blocks: [['auth:akamai-edgegrid', edge('nonce: n1\ntimestamp: 20240101T00:00:00+0000\n')], ['headers', 'X-One: 1']] },
   post: { auth: 'akamaiEdgegrid', method: 'post', body: 'json', blocks: [['auth:akamai-edgegrid', edge('nonce: n1\ntimestamp: 20240101T00:00:00+0000\n')], ['body:json', '{"a":1}']] },
-  generated: { auth: 'akamaiEdgegrid', blocks: [['auth:akamai-edgegrid', edge('')]] }
+  generated: { auth: 'akamaiEdgegrid', blocks: [['auth:akamai-edgegrid', edge('')]] },
+  'no-token': { auth: 'akamaiEdgegrid', blocks: [['auth:akamai-edgegrid', edge('').replace('akab-a', '')]] },
+  'no-client': { auth: 'akamaiEdgegrid', blocks: [['auth:akamai-edgegrid', edge('').replace('akab-c', '')]] },
+  'no-secret': { auth: 'akamaiEdgegrid', blocks: [['auth:akamai-edgegrid', edge('').replace('c2VjcmV0', '')]] },
+  empty: { auth: 'akamaiEdgegrid', blocks: [['auth:akamai-edgegrid', 'access_token: \nclient_token: \nclient_secret: \nnonce: \ntimestamp: \nbase_url: \nheaders_to_sign: \nmax_body_size: ']] },
+  'odd-size': { auth: 'akamaiEdgegrid', method: 'post', body: 'text', blocks: [['auth:akamai-edgegrid', edge('nonce: n1\ntimestamp: 20240101T00:00:00+0000\n').replace('131072', '3')], ['body:text', 'longer than three']] }
 });
 const oauth1 = (o = {}) => ['auth:oauth1', Object.entries({ consumer_key: 'ck', consumer_secret: 'cs', access_token: 'at', token_secret: 'ts', callback_url: '', verifier: '', signature_method: 'HMAC-SHA1', private_key: '', timestamp: '1700000000', nonce: 'fixed', version: '1.0', realm: '', placement: 'header', include_body_hash: 'false', ...o }).map(([k, v]) => `${k}: ${v}`).join('\n')];
 requests('auth-oauth1', {
@@ -308,7 +336,11 @@ requests('auth-oauth1', {
   hash: { auth: 'oauth1', method: 'post', body: 'json', blocks: [oauth1({ include_body_hash: 'true' }), ['body:json', '{"a":1}']] },
   generated: { auth: 'oauth1', blocks: [oauth1({ timestamp: '', nonce: '', signature_method: 'PLAINTEXT' })] },
   rsa: { auth: 'oauth1', blocks: [oauth1({ signature_method: 'RSA-SHA1', private_key: 'not a key' })] },
-  minimal: { auth: 'oauth1', blocks: [oauth1({ access_token: '', token_secret: '' })] }
+  minimal: { auth: 'oauth1', blocks: [oauth1({ access_token: '', token_secret: '' })] },
+  'rsa-no-key': { auth: 'oauth1', blocks: [oauth1({ signature_method: 'RSA-SHA256' })] },
+  'rsa-file': { auth: 'oauth1', blocks: [oauth1({ signature_method: 'RSA-SHA512', private_key: '@file(none.pem)' })] },
+  unknown: { auth: 'oauth1', blocks: [oauth1({ signature_method: 'HMAC-MD5' })] },
+  'no-consumer': { auth: 'oauth1', blocks: [oauth1({ consumer_key: '', consumer_secret: '' })] }
 });
 const oauth2 = (o = {}) => ['auth:oauth2', Object.entries({ grant_type: 'client_credentials', access_token_url: `${HOST}/token`, refresh_token_url: '', client_id: 'id{{x}}', client_secret: 's&cret', scope: 'a b', credentials_placement: 'body', credentials_id: 'credentials', token_placement: 'header', token_header_prefix: 'Bearer', auto_fetch_token: 'true', auto_refresh_token: 'false', ...o }).map(([k, v]) => `${k}: ${v}`).join('\n')];
 const password = { grant_type: 'password', username: 'user', password: 'p ä' };
@@ -328,6 +360,12 @@ requests('auth-oauth2', {
   'no-url': { auth: 'oauth2', blocks: [oauth2({ access_token_url: '' })] },
   'no-client': { auth: 'oauth2', blocks: [oauth2({ client_id: '' })] },
   'no-user': { auth: 'oauth2', blocks: [oauth2({ ...password, username: '' })] },
+  'no-password': { auth: 'oauth2', blocks: [oauth2({ ...password, password: '' })] }, 'no-password-client': { auth: 'oauth2', blocks: [oauth2({ ...password, client_id: '' })] },
+  'bad-url': { auth: 'oauth2', blocks: [oauth2({ access_token_url: 'not a url' }), ['auth:oauth2:additional_params:access_token_req:queryparams', 'q: 1']] },
+  'bad-target': { auth: 'oauth2', url: '{{nowhere}}/x', blocks: [oauth2({ token_placement: 'url', token_query_key: 'tok' })] },
+  'no-token': { auth: 'oauth2', blocks: [oauth2({ access_token_url: `${HOST}/token?reply=${encodeURIComponent('{"token":"x"}')}` })] },
+  'text-token': { auth: 'oauth2', blocks: [oauth2({ access_token_url: reply({ body: 'hello' }) })] },
+  'id-token': { auth: 'oauth2', blocks: [oauth2({ token_source: 'id_token', access_token_url: `${HOST}/token?reply=${encodeURIComponent('{"access_token":"a","id_token":"ID"}')}` })] },
   form: { auth: 'oauth2', blocks: [oauth2({ access_token_url: reply({ headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'access_token=abc&token_type=bearer' }) })] },
   manual: { auth: 'oauth2', blocks: [oauth2({ auto_fetch_token: 'false' })] }
 });
@@ -345,6 +383,9 @@ add('auth-inherit', {
   'k/folder.bru': `${block('meta', 'name: k')}\n${block('auth', 'mode: apikey')}\n${block('auth:apikey', 'key: K\nvalue: v\nplacement: queryparams')}`, 'k/a.bru': bru('ka', { auth: 'inherit' }),
   'o/folder.bru': `${block('meta', 'name: o')}\n${block('auth', 'mode: oauth2')}\n${block(...oauth2())}`, 'o/a.bru': bru('oa', { auth: 'inherit' })
 });
+
+const keyed = { 'collection.bru': `${block('auth', 'mode: apikey')}\n${block('auth:apikey', 'key: key\nvalue: v w\nplacement: queryparams')}` };
+requests('auth-inherit-key', { plain: { auth: 'inherit', url: `${HOST}/echo?a=1` }, variable: { auth: 'inherit', url: '{{host}}/echo?a=1' }, relative: { auth: 'inherit', url: 'echo' }, own: { auth: 'none' } }, { files: keyed, args: ['run', '--env-var', `host=${HOST}`] });
 
 // ------------------------------------------------------------------ variables
 const show = (names) => `${HOST}/echo?${names.map((n) => `${n}={{${n}}}`).join('&')}`;
@@ -376,6 +417,32 @@ add('env-and-env-file', { 'environments/e.bru': env('a: file'), 'environments/Te
 add('env-color', { 'environments/Test.bru': `${env('a: 1\n~b: 2')}color: #ff0000\n`, 'a.bru': bru('a', { url: show(['a', 'b']) }) }, ['run', '--env', 'Test']);
 
 // ------------------------------------------------------------------ saved variables
+const settled = (name) => bru(name, { url: show(['a', 'b', 'token']), blocks: [script('console.log(bru.getEnvName(), bru.getAllEnvVars())')] });
+const preset = (defaultEnvironment) => ({ 'bruno.json': config({ presets: { defaultEnvironment } }), 'a.bru': settled('a') });
+add('env-default', { ...preset('Test'), 'environments/Test.bru': env('a: 1') });
+add('env-default-unused', { ...preset('Test'), 'environments/Test.bru': env('a: 1'), 'environments/Other.bru': env('b: 2') }, ['run', '--env', 'Other']);
+add('env-default-unused-file', { ...preset('Test'), 'environments/Test.bru': env('a: 1'), 'other.bru': env('b: 2') }, ['run', 'a.bru', '--env-file', 'other.bru']);
+add('env-default-missing', preset('Nope'));
+add('env-default-unsafe', { ...preset('../Test'), 'Test.bru': env('a: 1') }, ['run', 'a.bru']);
+add('env-default-broken', { ...preset('Test'), 'environments/Test.bru': 'vars {' });
+add('env-default-extends', { ...preset('Test'), 'environments/Test.bru': `${env('b: 2')}extends: Base\n`, 'environments/Base.bru': env('a: 1\nb: 1') });
+add('env-broken', { 'environments/Test.bru': 'vars {', 'a.bru': bru('a') }, ['run', '--env', 'Test']);
+const family = {
+  'environments/Root.bru': `${env('a: root\nb: root\nc: root\n~off: root', 'vars:secret [\n  token\n]\n')}`,
+  'environments/Base.bru': `${env('b: base\n~c: base\nd: {{a}}')}extends: Root\n`,
+  'environments/Test.bru': `${env('c: own\n~d: own\ne: own')}extends: Base\n`,
+  'a.bru': bru('a', { url: show(['a', 'b', 'c', 'd', 'e', 'off', 'token']), blocks: [script('console.log(bru.getEnvName(), bru.getAllEnvVars())'), after('bru.setEnvVar("a", "changed"); bru.setEnvVar("e", "changed"); bru.setEnvVar("new", "added"); bru.deleteEnvVar("b"); bru.deleteEnvVar("c")')] })
+};
+add('env-extends', family, ['run', '--env', 'Test']);
+add('env-extends-override', family, ['run', '--env', 'Test', '--env-var', 'a=given', '--env-var', 'c=given']);
+add('env-extends-same', { ...family, 'a.bru': bru('a', { blocks: [after('bru.setEnvVar("a", "root"); bru.setEnvVar("c", "own")')] }) }, ['run', '--env', 'Test']);
+add('env-extends-by-file', family, ['run', '--env-file', 'environments/Test.bru']);
+add('env-extends-with-file', { ...family, 'other.bru': env('a: file\nz: file') }, ['run', 'a.bru', '--env', 'Test', '--env-file', 'other.bru']);
+add('env-extends-missing', { ...family, 'environments/Root.bru': undefined }, ['run', '--env', 'Test']);
+add('env-extends-loop', { ...family, 'environments/Root.bru': `${env('a: root')}extends: Test\n` }, ['run', '--env', 'Test']);
+add('env-extends-itself', { ...family, 'environments/Test.bru': `${env('c: own')}extends: Test\n` }, ['run', '--env', 'Test']);
+add('env-extends-list', { ...family, 'environments/Test.bru': `${env('c: own')}extends [\n  Base,\n  Root\n]\n` }, ['run', '--env', 'Test']);
+add('env-extends-broken', { ...family, 'environments/Base.bru': 'vars {' }, ['run', '--env', 'Test']);
 const saving = (code) => ({ 'environments/Test.bru': env('a: 1\n~off: 2\nkeep: {{x}}', 'vars:secret [\n  token\n]\n'), 'a.bru': bru('a', { blocks: [after(code)] }) });
 add('persist-env', saving('bru.setEnvVar("a", "changed"); bru.setEnvVar("new", 5); bru.setEnvVar("o", { k: 1 }); bru.deleteEnvVar("keep")'), ['run', '--env', 'Test']);
 add('persist-env-secret', saving('bru.setEnvVar("token", "do not save"); bru.setEnvVar("a", "x")'), ['run', '--env', 'Test']);

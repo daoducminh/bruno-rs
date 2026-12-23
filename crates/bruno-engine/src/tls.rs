@@ -44,9 +44,9 @@ fn config(t: &Transport) -> Result<ClientConfig, Error> {
         if t.ca_file.is_none() || !t.ignore_truststore {
             roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
             roots.add_parsable_certificates(rustls_native_certs::load_native_certs().certs);
-            if let Some(extra) = std::env::var_os("NODE_EXTRA_CA_CERTS") {
-                roots.add_parsable_certificates(read_certs(Path::new(&extra)).unwrap_or_default());
-            }
+        }
+        if let Some(extra) = std::env::var_os("NODE_EXTRA_CA_CERTS") {
+            roots.add_parsable_certificates(read_certs(Path::new(&extra)).unwrap_or_default());
         }
         if let Some(file) = &t.ca_file {
             let certs = read_certs(file).map_err(|e| Error::new(format!("Invalid CA certificate file {}: {e}", file.display())))?;
@@ -55,11 +55,11 @@ fn config(t: &Transport) -> Result<ClientConfig, Error> {
         builder.with_root_certificates(roots)
     };
     let mut config = match &t.identity {
-        Some(id) => {
+        Some(id) if id.cert.is_some() || id.pfx.is_some() => {
             let (certs, key) = identity(id)?;
             builder.with_client_auth_cert(certs, key).map_err(|e| describe(&e))?
         }
-        None => builder.with_no_client_auth(),
+        _ => builder.with_no_client_auth(),
     };
     config.alpn_protocols = vec![b"http/1.1".to_vec()];
     Ok(config)

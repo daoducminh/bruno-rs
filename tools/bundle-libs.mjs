@@ -1,11 +1,12 @@
-// Builds crates/bruno-engine/js/libs.js: the JavaScript libraries scripts can use.
-// Usage: node tools/bundle-libs.mjs <bruno checkout with node_modules installed>
+// Builds crates/bruno-engine/js/libs.js, the JavaScript libraries scripts can use, and collects
+// their licences in libs.licenses.txt beside it.
+// Usage: node tools/bundle-libs.mjs [Bruno checkout with node_modules installed]
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
-const root = resolve(process.argv[2] ?? 'reference');
+const root = resolve(process.argv[2] ?? 'reference/bruno');
 const at = join(root, 'packages/bruno-js/package.json');
 const load = createRequire(at);
 const { rollup } = load('rollup');
@@ -40,6 +41,17 @@ const bundle = await rollup({
   ]
 });
 const { output } = await bundle.generate({ format: 'iife', name: '__libs' });
-const notice = '/* Third-party libraries under their own MIT-style licences; see THIRD_PARTY.md. */\n';
-const file = join(dirname(fileURLToPath(import.meta.url)), '../crates/bruno-engine/js/libs.js');
-writeFileSync(file, notice + output[0].code);
+const folder = join(dirname(fileURLToPath(import.meta.url)), '../crates/bruno-engine/js');
+const notice = '/* Third-party libraries; their licences are in libs.licenses.txt. */\n';
+writeFileSync(join(folder, 'libs.js'), notice + output[0].code);
+
+const packages = new Set(Object.keys(output[0].modules).map((id) => id.match(/^.*node_modules\/(?:@[^/]+\/)?[^/]+(?=\/)/)?.[0]));
+const licences = [...packages].filter((dir) => dir && existsSync(join(dir, 'package.json'))).sort().map((dir) => {
+  const { name, version } = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
+  const files = readdirSync(dir).filter((f) => /^licen[cs]e/i.test(f) && !/docs/i.test(f));
+  const text = files.map((f) => readFileSync(join(dir, f), 'utf8').trim()).join('\n\n')
+    || readFileSync(join(dir, 'README.md'), 'utf8').split(/^#+ License\s*$/im)[1]?.trim();
+  if (!text) throw new Error(`no licence found for ${name}`);
+  return `${name} ${version}\n${'='.repeat(`${name} ${version}`.length)}\n\n${text}\n`;
+});
+writeFileSync(join(folder, 'libs.licenses.txt'), licences.join('\n\n').replace(/\r/g, ''));

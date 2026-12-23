@@ -32,7 +32,10 @@ pub fn text(output: &str) -> String {
             // The error again, with a message that can have several lines, before the frames of the sandbox.
             rest.by_ref().find(|l| l.trim_start().starts_with("at "));
         } else if regex!(r"^\s+at .*(/reference/bruno/|node:|\(<anonymous>\)$|\(eval\.js:|<input>)").is_match(line) {
-            continue;
+            // The properties of an error begin on the line of its last frame.
+            if let (Some(last), true) = (lines.last_mut(), line.ends_with(" {")) {
+                last.push_str(" {");
+            }
         } else if regex!(r"^\s+at ").is_match(line) {
             lines.push(regex!(r"(:\d+):\d+(\)?)$").replace(line, "$1$2").into());
         } else {
@@ -51,11 +54,16 @@ pub fn report(content: &str) -> String {
     let indent = |l: &str| l.len() - l.trim_start().len();
     let mut lines: Vec<String> = Vec::new();
     let mut rest = content.split('\n');
+    // Whether the request that is being read has a multipart body.
+    let mut multipart = false;
     while let Some(line) = rest.next() {
-        let mut next = rest.clone().map(str::trim_start);
-        let original = line.ends_with("\"data\": {") && next.next().is_some_and(|l| l.starts_with("\"_overheadLength\""));
-        let port = line.ends_with("\"data\": [") && next.nth(1).is_some_and(|l| l.starts_with("\"name\"") || l.starts_with("\"type\""));
-        if original || port {
+        match line.trim_start() {
+            start if start.starts_with("\"method\": ") => multipart = false,
+            start if regex!(r#"(?i)^"content-type": "multipart/"#).is_match(start) => multipart = true,
+            _ => {}
+        }
+        if multipart && regex!(r#"^\s*"data": [\[{]$"#).is_match(line) {
+            multipart = false;
             let end = rest.by_ref().find(|l| indent(l) == indent(line)).unwrap_or_default();
             lines.push(format!("{}\"multipart form\"{}", &line[..line.len() - 1], if end.ends_with(',') { "," } else { "" }));
         } else {

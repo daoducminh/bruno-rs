@@ -12,7 +12,7 @@ use crate::address::{boundary, encode_component, encode_url, form_encode, has_sc
 use crate::collection::{Collection, Item};
 use crate::cookies::Jar;
 use crate::error_format::{self, Kind};
-use crate::http::{Identity, Proxy, Transport};
+use crate::http::{Identity, Proxy, Transport, Unreadable};
 use crate::interpolate::{interpolate, interpolate_value, prompt_variables, Vars};
 use crate::persist::{self, EnvFile};
 use crate::prepare::{as_binary, content_type, fill_variables, header_name, prepare, resolve, Scopes};
@@ -239,11 +239,14 @@ impl Runner {
             let domain = Some(fill(c.get("domain"))).filter(|d| !d.is_empty())?;
             let file = |k: &str| Some(resolve(&self.collection.path, &fill(c.get(k))));
             let passphrase = fill(c.get("passphrase"));
-            let identity = match js::get_str(c, "type").filter(|t| !t.is_empty()).unwrap_or("cert") {
-                "pfx" => Identity { pfx: file("pfxFilePath"), passphrase, ..Default::default() },
-                _ => Identity { cert: file("certFilePath"), key: file("keyFilePath"), passphrase, ..Default::default() },
+            let (files, identity) = match js::get_str(c, "type").filter(|t| !t.is_empty()).unwrap_or("cert") {
+                "cert" => (&["certFilePath", "keyFilePath"][..], Identity { cert: file("certFilePath"), key: file("keyFilePath"), ..Default::default() }),
+                "pfx" => (&["pfxFilePath"][..], Identity { pfx: file("pfxFilePath"), ..Default::default() }),
+                _ => (&[][..], Identity::default()),
             };
-            Some((domain, identity))
+            let no_path = files.iter().map(|k| c.get(*k)).find(|v| !v.is_some_and(Value::is_string));
+            let no_path = no_path.map(|v| format!("The \"path\" argument must be of type string. Received {}", js::received(v)));
+            Some((domain, Identity { passphrase, no_path, ..identity }))
         });
         let (proxy, system) = self.proxy(vars);
         Transport {
@@ -495,16 +498,18 @@ impl Runner {
     /// Turns the prepared request into bytes and sends it. The inner error is a failed exchange.
     fn exchange(&mut self, request: &mut Value) -> Result<Result<(Value, usize), String>, String> {
         let url = js::get_str(request, "url").unwrap_or_default().to_string();
-        let mut transport = self.transport(&self.scopes.combined(&Value::Null));
-        if let Some(identity) = transport.identity_for(&url).cloned() {
-            for (label, files) in [("cert/key", [&identity.cert, &identity.key]), ("pfx", [&identity.pfx, &None])] {
-                let problem = files.into_iter().flatten().find_map(|f| Some(script::node_io_error(&std::fs::read(f).err()?, "open", f)));
-                if let Some(problem) = problem {
-                    println!("{} {}", style::red(format!("Error reading {label} file")), style::red(problem));
-                    transport.identities.clear();
-                }
-            }
+        let transport = self.transport(&self.scopes.combined(&Value::Null));
+        if let Some((file, Err(e))) = transport.ca_file.as_ref().map(|f| (f, std::fs::read(f))) {
+            let why = script::node_io_error(&e, "open", file);
+            let message = format!("Unable to load custom CA certificate: {why}");
+            eprintln!("Failed to read custom CA certificate from {}: {why}", file.display());
+            eprintln!("Error configuring CA certificates: {message}");
+            return Err(message);
         }
+        let transport = transport.starting_at(&url).unwrap_or_else(|Unreadable(files, why)| {
+            println!("{} {}", style::red(format!("Error reading {files} file")), style::red(why));
+            transport
+        });
         Url::parse(&url).map_err(|_| "Invalid URL")?;
         if !request["headers"].is_object() {
             request["headers"] = json!({});
@@ -754,7 +759,8 @@ fn post_form(transport: &Transport, url: &str, headers: Map<String, Value>, body
         timeout: None,
         redirects: axios::REDIRECTS,
     };
-    let reply = request.send(transport).map_err(|e| e.message)?;
+    let transport = transport.starting_at(url).map_err(|e| e.to_string())?;
+    let reply = request.send(&transport).map_err(|e| e.message)?;
     match reply.status {
         200..=299 => Ok(reply.body),
         status => Err(format!("Request failed with status code {status}")),

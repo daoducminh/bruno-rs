@@ -115,13 +115,14 @@ fn environments(args: &Args, collection: &Collection) -> Result<Environments, St
         if !path.exists() {
             return stop(6, "Environment file not found: ", format!("environments/{name}.{ext}"));
         }
-        let loaded = environment::load(&path, Some(name), true, &mut on_warning).map_err(|e| unloadable(e, &path, label))?;
+        let loaded = environment::load(&path, Some(name), true, &mut on_warning);
+        if default.is_some() && (loaded.is_ok() || collection.format == Format::Bru) {
+            println!("{}", style::dim(format!("Using default environment: {name}")));
+        }
+        let loaded = loaded.map_err(|e| unloadable(e, &path, label))?;
         out.env.extend(loaded.variables);
         from_file.extend(loaded.inherited);
         out.env_file = file(path, EnvFormat::Store(collection.format), from_file);
-        if default.is_some() {
-            println!("{}", style::dim(format!("Using default environment: {name}")));
-        }
     }
     if let Some(name) = args.get("global-env") {
         let found = collection.path.ancestors().find(|p| p.join("workspace.yml").exists()).map(Path::to_path_buf);

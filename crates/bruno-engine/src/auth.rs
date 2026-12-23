@@ -111,7 +111,7 @@ pub fn oauth1(request: &mut Value, collection: &Path) -> Result<(), String> {
             }
             if get("privateKeyType") == "file" {
                 let path = resolve(collection, &pem);
-                pem = std::fs::read_to_string(&path).map_err(|e| crate::script::node_io_error(&e, "open", &path))?;
+                pem = std::fs::read_to_string(&path).map_err(|e| crate::script::node_io_error(&e, "stat", &path))?;
             }
             B64.encode(rsa_sign(&pem.replace("\\n", "\n"), &signature_method[4..], base.as_bytes())?)
         }

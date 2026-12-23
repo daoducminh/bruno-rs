@@ -64,14 +64,28 @@ pub fn load(path: &Path, name: Option<&str>, inherit: bool, warn: &mut dyn FnMut
         let folder = path.parent().unwrap_or(Path::new("."));
         let mut files: Vec<_> = std::fs::read_dir(folder).map_err(|e| e.to_string())?.flatten().map(|e| e.path()).collect();
         files.sort();
-        let siblings: Vec<_> =
-            files.iter().filter(|f| extension(f) == extension(path)).filter_map(|f| Some((stem(f), parse(f).ok()?))).collect();
+        let mut broken = None;
+        let siblings: Vec<_> = files
+            .iter()
+            .filter(|f| extension(f) == extension(path))
+            .filter_map(|f| match parse(f) {
+                Err(e) if matches!(format_of(f), EnvFormat::Store(Format::Bru)) => {
+                    broken.get_or_insert(e);
+                    Some((stem(f), Value::Null))
+                }
+                parsed => Some((stem(f), parsed.ok()?)),
+            })
+            .collect();
         let found = inherit_environment(&environment, &stem(path), &siblings);
         if let Some(missing) = found.missing {
             warn(format!("Referenced parent environment not found: {missing}"));
         }
         if let Some(cycle) = found.cycle {
             warn(format!("Circular environment inheritance: {}", cycle.join(" → ")));
+        }
+        if let Some(e) = broken {
+            // Even a file that is not in the chain ends the original's run.
+            return Err(e);
         }
         inherited = found.variables;
     }

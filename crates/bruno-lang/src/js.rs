@@ -128,6 +128,19 @@ pub fn to_string(v: &Value) -> String {
     }
 }
 
+/// How Node.js names a value it did not expect, after "Received ".
+pub fn received(v: Option<&Value>) -> String {
+    match v {
+        None => "undefined".into(),
+        Some(Value::Null) => "null".into(),
+        Some(Value::Array(_)) => "an instance of Array".into(),
+        Some(Value::Object(_)) => "an instance of Object".into(),
+        Some(v @ Value::Bool(_)) => format!("type boolean ({v})"),
+        Some(v @ Value::Number(_)) => format!("type number ({})", to_string(v)),
+        Some(Value::String(s)) => format!("type string ('{s}')"),
+    }
+}
+
 /// Truthiness of a JSON value.
 pub fn truthy(v: &Value) -> bool {
     match v {

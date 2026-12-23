@@ -45,12 +45,24 @@ pub struct Proxy {
     pub bypass: String,
 }
 
+/// A client certificate, as PEM files or as one pfx file.
 #[derive(Clone, Default, Debug)]
 pub struct Identity {
     pub cert: Option<PathBuf>,
     pub key: Option<PathBuf>,
     pub pfx: Option<PathBuf>,
     pub passphrase: String,
+    /// What Node.js says about a path that is not a text.
+    pub no_path: Option<String>,
+}
+
+/// Which files of a client certificate cannot be used, and why.
+pub struct Unreadable(pub &'static str, pub String);
+
+impl std::fmt::Display for Unreadable {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "Error reading {} file: {}", self.0, self.1)
+    }
 }
 
 /// How connections are made: trust, client certificates and proxies.
@@ -59,6 +71,7 @@ pub struct Transport {
     pub insecure: bool,
     pub ca_file: Option<PathBuf>,
     pub ignore_truststore: bool,
+    /// The client certificate of this request, see `starting_at`.
     pub identity: Option<Identity>,
     /// Client certificates by domain; `*` in a domain matches anything.
     pub identities: Vec<(String, Identity)>,
@@ -171,6 +184,19 @@ impl Transport {
         self.identities.iter().find(|(domain, _)| matches(domain)).map(|(_, i)| i)
     }
 
+    /// The transport for a request that begins at `url`. Redirects keep its client certificate.
+    pub fn starting_at(&self, url: &str) -> Result<Transport, Unreadable> {
+        let identity = self.identity_for(url).cloned();
+        if let Some(Identity { cert, key, pfx, no_path, .. }) = &identity {
+            let files = if pfx.is_some() { "pfx" } else { "cert/key" };
+            let unread = |f: &PathBuf| Some(crate::script::node_io_error(&std::fs::read(f).err()?, "open", f));
+            if let Some(why) = no_path.clone().or_else(|| [cert, key, pfx].into_iter().flatten().find_map(unread)) {
+                return Err(Unreadable(files, why));
+            }
+        }
+        Ok(Transport { identity, ..self.clone() })
+    }
+
     fn proxy_for(&self, url: &Url) -> Option<String> {
         if let Some(p) = &self.proxy {
             return should_use_proxy(url, &p.bypass).then(|| p.uri.clone());
@@ -181,10 +207,6 @@ impl Transport {
     }
 
     pub fn connect(&self, url: &Url, timeout: Option<Duration>) -> Result<Connection, Error> {
-        if !self.identities.is_empty() {
-            let identity = self.identity_for(url.as_str()).cloned();
-            return Transport { identity, identities: Vec::new(), ..self.clone() }.connect(url, timeout);
-        }
         let deadline = timeout.map(|t| (Instant::now() + t, t));
         let secure = url.scheme() == "https";
         let host = url.host_str().unwrap_or_default().to_string();

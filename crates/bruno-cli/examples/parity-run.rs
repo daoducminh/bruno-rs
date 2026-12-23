@@ -22,7 +22,7 @@ fn main() -> ExitCode {
     print!("{}", filter(&output.stdout));
     eprint!("{}", filter(&output.stderr));
     let _ = std::io::stdout().flush();
-    let written = args.windows(2).filter(|w| w[0].starts_with("--reporter-j") || w[0] == "--output").map(|w| &w[1]);
+    let written = args.windows(2).filter(|w| w[0].starts_with("--reporter-j") || w[0] == "--output" || w[0] == "-o").map(|w| &w[1]);
     for path in written {
         if let Ok(content) = std::fs::read_to_string(path) {
             let _ = std::fs::write(path, steady::report(&content));
