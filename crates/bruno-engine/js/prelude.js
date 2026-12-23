@@ -105,6 +105,11 @@
     if (message !== undefined) e.message = message;
     return Object.defineProperty(e, 'stack', { value: stack, writable: true, configurable: true });
   };
+  // `v[k]` where Bruno reads it outside the engine.
+  const read = (v, k) => {
+    if (v === null || v === undefined) throw outside(`Cannot read properties of ${v} (reading '${k}')`, 'TypeError');
+    return v[k];
+  };
   // Bruno reads each argument that such a call declares and trips over one that is missing.
   const strict = (count, fn) => {
     const call = (...args) => {
@@ -381,7 +386,7 @@
         rows = Array.isArray(rows) ? rows : [];
         rows.forEach((r) => add(r));
         if (!prune || !rows.length) return;
-        const keep = new Set(rows.map((r) => (r.key || '').toLowerCase()));
+        const keep = new Set(rows.map((r) => (read(r, 'key') || '').toLowerCase()));
         const all = live();
         Object.keys(source().headers).filter((k) => !keep.has(k.toLowerCase())).forEach(markRemoved);
         for (let i = all.length - 1; i >= 0; i--) if (!keep.has(all[i].key.toLowerCase())) all.splice(i, 1);
@@ -425,7 +430,24 @@
     const url = () => interpolate(S.requestUrl);
     const items = () => {
       const u = url();
-      return u ? host('cookies', u).map(({ key, value, domain, path, secure = false, httpOnly = false, expires = 'Infinity' }) => ({ key, value, domain, path, secure, httpOnly, expires })) : [];
+      return u ? host('cookies', u).map(({ key, value, domain, path, secure = false, httpOnly = false, expires }) => {
+        // A cookie that a script made without a date has the number Infinity there.
+        expires = expires === undefined ? 'Infinity' : expires === 'Infinity' ? null : expires;
+        return { key, value, domain, path, secure, httpOnly, expires };
+      }) : [];
+    };
+    // The date of a cookie from a script counts when moment can read it.
+    const dated = (cookie) => {
+      if (!cookie || typeof cookie !== 'object') return cookie;
+      let { expires } = cookie;
+      if (expires) {
+        const { moment } = library();
+        const quiet = moment.suppressDeprecationWarnings;
+        moment.suppressDeprecationWarnings = true;
+        expires = moment(expires).isValid() && new Date(expires).getTime();
+        moment.suppressDeprecationWarnings = quiet;
+      }
+      return { ...cookie, expires: expires || null };
     };
     const list = readable(items, (a, b) => typeof b === 'string' && a === b);
     // Errors that come with a promise are plain objects.
@@ -446,7 +468,7 @@
     };
     const set = writer(async (cookie) => {
       if (!cookie || typeof cookie !== 'object') throw refused('cookieObj must be a non-null object');
-      if (url()) await run('setCookie', url(), cookie);
+      if (url()) await run('setCookie', url(), dated(cookie));
     });
     const remove = writer(async (name) => {
       if (url() && name) await run('deleteCookie', url(), name);
@@ -467,13 +489,16 @@
           getCookies: (u, cb) => withCallback(() => run('getCookies', at(u)), cb),
           setCookie: (u, name, value, cb) => {
             if (typeof name === 'object' && name !== null) {
-              return withCallback(() => run('setCookie', at(u), copy(name)), typeof value === 'function' ? value : undefined);
+              return withCallback(() => run('setCookie', at(u), dated(copy(name))), typeof value === 'function' ? value : undefined);
             }
             const callback = typeof cb === 'function' ? cb : typeof value === 'function' ? value : undefined;
             const pair = [copy(name), typeof value === 'string' ? value : ''];
             return withCallback(() => run('setCookiePair', at(u), pair), callback);
           },
-          setCookies: (u, cookies, cb) => withCallback(() => run('setCookies', at(u), copy(cookies)), cb),
+          setCookies: (u, cookies, cb) => {
+            cookies = copy(cookies);
+            return withCallback(() => run('setCookies', at(u), Array.isArray(cookies) ? cookies.map(dated) : cookies), cb);
+          },
           clear: (cb) => withCallback(() => run('clear'), cb),
           deleteCookies: (u, cb) => withCallback(() => run('deleteCookies', at(u)), cb),
           deleteCookie: (u, name, cb) => withCallback(() => run('deleteCookie', at(u), copy(name)), cb),
@@ -679,7 +704,7 @@
       deleteHeader: (name) => removeHeader(copy(name)),
       getBody: (options = {}) => copy(!options.raw && isJson(r.headers) ? tryParse(r.data) : r.data),
       setBody: (data, options = {}) => {
-        if (data instanceof Uint8Array) {
+        if (data instanceof Uint8Array && data._isBuffer) {
           r.data = host('hexToBinary', hex(data));
           return;
         }

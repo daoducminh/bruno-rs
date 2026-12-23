@@ -8,6 +8,12 @@ use url::Url;
 
 use crate::interpolate::regex;
 
+/// How Node.js prints the error of `new URL(address)`.
+pub fn invalid_url(address: &str) -> String {
+    let input = crate::inspect::inspect(&address.into());
+    format!("TypeError: Invalid URL {{\n  code: 'ERR_INVALID_URL',\n  input: {input}\n}}")
+}
+
 /// What `encodeURIComponent` leaves alone.
 const COMPONENT: &AsciiSet = &NON_ALPHANUMERIC
     .remove(b'-').remove(b'_').remove(b'.').remove(b'!').remove(b'~')
@@ -18,6 +24,11 @@ pub fn encode_component(s: &str) -> String {
 }
 
 /// `decodeURIComponent`, falling back to single escapes when the whole is malformed.
+/// Like `encodeURIComponent`, but only letters, digits and `-._~` stay.
+pub fn rfc3986(s: &str) -> String {
+    encode_component(s).replace('!', "%21").replace('*', "%2A").replace('\'', "%27").replace('(', "%28").replace(')', "%29")
+}
+
 pub fn decode_component(s: &str) -> String {
     let decode = |s: &str| percent_decode_str(s).decode_utf8().ok().map(|v| v.into_owned());
     let escapes = regex!(r"%[0-9A-Fa-f]{2}");
@@ -94,6 +105,23 @@ pub fn form_encode<'a>(pairs: impl IntoIterator<Item = (&'a str, String)>) -> St
         out.append_pair(k, &v);
     }
     out.finish()
+}
+
+/// Nested data as a query string in the way of `qs`, with `a=1&a=2` for lists.
+pub fn qs(data: &Value) -> String {
+    fn visit(name: &str, value: &Value, out: &mut Vec<String>) {
+        match value {
+            Value::Array(all) => all.iter().for_each(|v| visit(name, v, out)),
+            Value::Object(fields) => fields.iter().for_each(|(k, v)| visit(&format!("{name}[{k}]"), v, out)),
+            Value::Null => out.push(format!("{}=", rfc3986(name))),
+            v => out.push(format!("{}={}", rfc3986(name), rfc3986(&js::to_string(v)))),
+        }
+    }
+    let mut out = Vec::new();
+    if let Value::Object(fields) = data {
+        fields.iter().for_each(|(k, v)| visit(k, v, &mut out));
+    }
+    out.join("&")
 }
 
 /// Nested data as pairs, with axios' bracketed names.

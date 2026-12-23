@@ -38,7 +38,7 @@ impl Key {
             _ => (js::get_str(v, "key")?, js::get_str(v, "passphrase")),
         };
         let pem = unlock(text, passphrase).or_else(|| certificate_key(text));
-        let pem = pem.as_deref().unwrap_or(text).trim();
+        let pem = pem.as_deref().unwrap_or(text).trim_end();
         // Any text can come first, such as a block with the parameters of an elliptic curve.
         let block = |label: &str| pem.match_indices(label).map(|(i, _)| i).find(|&i| i == 0 || pem.as_bytes()[i - 1] == b'\n');
         let pem = block("-----BEGIN EC PRIVATE KEY").or_else(|| block("-----BEGIN ")).map_or("", |i| &pem[i..]);
@@ -260,6 +260,34 @@ fn lenient(text: &str) -> Vec<u8> {
     GeneralPurpose::new(&URL_SAFE, config).decode(whole).unwrap_or_default()
 }
 
+/// `Buffer.from(text, encoding)`.
+fn encoded(text: &str, encoding: &str) -> Result<Vec<u8>, String> {
+    let units = text.encode_utf16();
+    Ok(match encoding.to_ascii_lowercase().as_str() {
+        "" | "utf8" | "utf-8" => text.as_bytes().to_vec(),
+        "latin1" | "binary" | "ascii" => units.map(|unit| unit as u8).collect(),
+        "ucs2" | "ucs-2" | "utf16le" | "utf-16le" => units.flat_map(u16::to_le_bytes).collect(),
+        "hex" => {
+            let digits: Vec<u8> = text.chars().map_while(|c| c.to_digit(16)).map(|d| d as u8).collect();
+            digits.chunks_exact(2).map(|pair| pair[0] << 4 | pair[1]).collect()
+        }
+        "base64" | "base64url" => {
+            let digits = text.chars().take_while(|c| *c != '=').filter(|c| c.is_ascii_alphanumeric() || "+/-_".contains(*c));
+            lenient(&digits.collect::<String>().replace('+', "-").replace('/', "_"))
+        }
+        _ => return Err(format!("Unknown encoding: {encoding}")),
+    })
+}
+
+/// `n + slack` in JavaScript, where a text is appended to the digits.
+fn plus(n: f64, slack: Option<&Value>) -> f64 {
+    match slack {
+        None => n,
+        Some(Value::Bool(on)) => n + f64::from(*on),
+        Some(v) => v.as_f64().map_or_else(|| js::to_number(&format!("{}{}", js::number_to_string(n), js::to_string(v))), |s| n + s),
+    }
+}
+
 /// `now + time`, where text such as `2 days` counts in seconds.
 fn timespan(time: &Value, from: f64) -> Option<f64> {
     let Value::String(text) = time else { return time.as_f64().map(|t| from + t) };
@@ -407,6 +435,7 @@ pub fn sign(payload: Option<&Value>, secret: Option<&Value>, options: &Value, no
     // The header is written with one byte a character.
     let head: Vec<u8> = js::json_stringify(&header.into(), 0).encode_utf16().map(|unit| unit as u8).collect();
     let body = if let Value::String(s) = &payload { s.clone() } else { js::json_stringify(&payload, 0) };
+    let body = encoded(&body, option("encoding").and_then(Value::as_str).unwrap_or_default())?;
     let input = format!("{}.{}", B64URL.encode(head), B64URL.encode(body));
     let signature = match &key {
         Some(key) if algorithm != "none" => B64URL.encode(signature(&algorithm, key, input.as_bytes())?),
@@ -531,14 +560,14 @@ pub fn verify(token: Option<&Value>, secret: Option<&Value>, options: &Value, no
         return refuse("Cannot read properties of null (reading 'nbf')");
     }
     let claim = |k: &str| decoded.payload.get(k);
-    let slack = option("clockTolerance").and_then(Value::as_f64).unwrap_or(0.0);
+    let slack = option("clockTolerance");
     if let Some(from) = claim("nbf").filter(|_| option("ignoreNotBefore").is_none()) {
-        if from.as_f64().ok_or("invalid nbf value")? > now + slack {
+        if from.as_f64().ok_or("invalid nbf value")? > plus(now, slack) {
             return refuse("jwt not active");
         }
     }
     if let Some(end) = claim("exp").filter(|_| option("ignoreExpiration").is_none()) {
-        if now >= end.as_f64().ok_or("invalid exp value")? + slack {
+        if now >= plus(end.as_f64().ok_or("invalid exp value")?, slack) {
             return refuse("jwt expired");
         }
     }
@@ -568,7 +597,7 @@ pub fn verify(token: Option<&Value>, secret: Option<&Value>, options: &Value, no
         let issued = claim("iat").and_then(Value::as_f64).ok_or("iat required when maxAge is specified")?;
         // A token issued at 0 counts from now.
         let end = timespan(age, if issued == 0.0 { now } else { issued }).ok_or_else(|| timespan_error("maxAge"))?;
-        if now >= end + slack {
+        if now >= plus(end, slack) {
             return refuse("maxAge exceeded");
         }
     }

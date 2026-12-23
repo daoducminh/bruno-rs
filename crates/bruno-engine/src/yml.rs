@@ -7,9 +7,14 @@ use crate::filestore::normalize_tags;
 use crate::mock::nanoid;
 use crate::yaml::{self, parse};
 
+type Read<T = Value> = Result<T, String>;
+
 /// The original prints every failure before it deals with it.
-fn told<T>(what: &str, result: Result<T, String>) -> Result<T, String> {
-    result.inspect_err(|e| eprintln!("Error parsing {what}: Error: {e}"))
+fn told<T>(what: &str, result: Read<T>) -> Read<T> {
+    result.inspect_err(|e| {
+        let kind = if e.starts_with("Cannot ") || e.ends_with(" is not a function") { "TypeError" } else { "Error" };
+        eprintln!("Error parsing {what}: {kind}: {e}");
+    })
 }
 
 fn uid() -> Value {
@@ -41,16 +46,47 @@ fn enabled(v: &Value) -> bool {
     v.get("disabled") != Some(&Value::Bool(true))
 }
 
-/// Descriptions are plain text or `{content}`. Blank ones are dropped unless `keep_blank`.
-fn describe(from: &Value, to: &mut Value, keep_blank: bool) {
-    let Some(d) = from.get("description").filter(|d| js::truthy(d)) else { return };
-    let words = match d {
-        Value::String(s) => s.as_str(),
-        d => d.get("content").and_then(Value::as_str).unwrap_or_default(),
-    };
-    if keep_blank || !js::trim(words).is_empty() {
-        to["description"] = words.into();
+/// `v.name`, which fails for null.
+fn field<'a>(v: &'a Value, name: &str) -> Read<Option<&'a Value>> {
+    if v.is_null() { Err(format!("Cannot read properties of null (reading '{name}')")) } else { Ok(v.get(name)) }
+}
+
+/// `name in v`, which fails for everything but maps and lists.
+fn has(v: &Value, name: &str) -> Read<bool> {
+    match v {
+        Value::Object(o) => Ok(o.contains_key(name)),
+        Value::Array(_) => Ok(false),
+        v => Err(format!("Cannot use 'in' operator to search for '{name}' in {}", js::to_string(v))),
     }
+}
+
+/// Converts the rows of a list. A text has a length too, but not the method `call` of a list.
+fn each(rows: Option<&Value>, call: &str, row: impl FnMut(&Value) -> Read) -> Read {
+    match rows {
+        Some(Value::Array(rows)) => rows.iter().map(row).collect(),
+        Some(Value::String(s)) if !s.is_empty() => Err(format!("{call} is not a function")),
+        _ => Ok(json!([])),
+    }
+}
+
+/// Descriptions are plain text or `{content}`.
+fn describe(from: &Value, to: &mut Value) {
+    if let Some(d) = from.get("description").filter(|d| js::truthy(d)) {
+        to["description"] = if d.is_string() { d.clone() } else { either(d.get("content"), "".into()) };
+    }
+}
+
+/// Leaves blank descriptions out. `call` is what fails when `content` is not a text, named as in the
+/// original's bundle; with `?.` it is made for every value but null.
+fn describe_unless_blank(from: &Value, to: &mut Value, call: &str) -> Read<()> {
+    let Some(d) = from.get("description").filter(|d| js::truthy(d)) else { return Ok(()) };
+    match if d.is_string() { Some(d) } else { d.get("content") } {
+        Some(Value::String(s)) if js::trim(s).is_empty() => {}
+        Some(Value::String(s)) => to["description"] = s.clone().into(),
+        Some(v) if !v.is_null() && (js::truthy(v) || call.contains("?.")) => return Err(format!("{call} is not a function")),
+        _ => {}
+    }
+    Ok(())
 }
 
 fn typed_value(value: Option<&Value>, into: &mut Value) {
@@ -65,78 +101,86 @@ fn typed_value(value: Option<&Value>, into: &mut Value) {
     }
 }
 
-fn variables(v: &Value, path: &str) -> Value {
-    list(v, path)
-        .map(|v| {
-            let mut out = json!({"uid": uid(), "name": text(v.get("name"), ""), "value": "", "enabled": enabled(v), "local": false});
-            typed_value(v.get("value"), &mut out);
-            describe(v, &mut out, true);
-            out
-        })
-        .collect()
+fn variables(rows: Option<&Value>) -> Read {
+    each(rows, "e.forEach", |v| {
+        let mut out = json!({"uid": uid(), "name": text(field(v, "name")?, ""), "value": "", "enabled": enabled(v), "local": false});
+        typed_value(v.get("value"), &mut out);
+        describe(v, &mut out);
+        Ok(out)
+    })
 }
 
 /// `set-variable` actions of the after-response phase are post-response variables.
-fn response_variables(v: &Value, path: &str) -> Value {
-    list(v, path)
-        .filter(|a| js::get_str(a, "type") == Some("set-variable") && js::get_str(a, "phase") == Some("after-response"))
-        .map(|a| {
-            let mut out = json!({
-                "uid": uid(),
-                "name": text(at(a, "variable.name"), ""),
-                "value": text(at(a, "selector.expression"), ""),
-                "enabled": enabled(a),
-                "local": false,
-            });
-            describe(a, &mut out, true);
-            out
-        })
-        .collect()
+fn response_variables(rows: Option<&Value>) -> Read {
+    let mut all = each(rows, "e.forEach", |a| {
+        field(a, "type")?;
+        if js::get_str(a, "type") != Some("set-variable") || js::get_str(a, "phase") != Some("after-response") {
+            return Ok(Value::Null);
+        }
+        let mut out = json!({
+            "uid": uid(),
+            "name": text(at(a, "variable.name"), ""),
+            "value": text(at(a, "selector.expression"), ""),
+            "enabled": enabled(a),
+            "local": false,
+        });
+        describe(a, &mut out);
+        Ok(out)
+    })?;
+    if let Some(all) = all.as_array_mut() {
+        all.retain(|v| !v.is_null());
+    }
+    Ok(all)
 }
 
-fn headers(v: &Value, path: &str) -> Value {
-    list(v, path)
-        .map(|h| {
-            let mut out = json!({"uid": uid(), "name": text(h.get("name"), ""), "value": text(h.get("value"), ""), "enabled": enabled(h)});
-            describe(h, &mut out, true);
-            out
-        })
-        .collect()
+fn headers(rows: Option<&Value>) -> Read {
+    each(rows, "e.map", |h| {
+        let (name, value) = (text(field(h, "name")?, ""), text(h.get("value"), ""));
+        has(h, "disabled")?;
+        let mut out = json!({"uid": uid(), "name": name, "value": value, "enabled": enabled(h)});
+        describe(h, &mut out);
+        Ok(out)
+    })
 }
 
-fn params(v: &Value, path: &str) -> Value {
-    list(v, path)
-        .map(|p| {
-            let mut out = json!({"uid": uid(), "name": text(p.get("name"), ""), "value": text(p.get("value"), "")});
-            if let Some(kind) = p.get("type") {
-                out["type"] = kind.clone();
-            }
-            out["enabled"] = enabled(p).into();
-            describe(p, &mut out, false);
-            out
-        })
-        .collect()
+/// The headers of a gRPC request.
+fn metadata(rows: Option<&Value>) -> Read {
+    each(rows, "e.map", |m| {
+        let mut out = json!({"uid": uid(), "name": text(field(m, "name")?, ""), "value": text(m.get("value"), ""), "enabled": enabled(m)});
+        describe_unless_blank(m, &mut out, "r.trim")?;
+        Ok(out)
+    })
 }
 
-fn assertions(v: &Value, path: &str) -> Value {
-    list(v, path)
-        .map(|a| {
-            let operator = a.get("operator");
-            let value = match a.get("value").filter(|v| !v.is_null()) {
-                Some(v) => format!("{} {}", operator.map_or("undefined".into(), js::to_string), js::to_string(v)).into(),
-                None => text(operator, ""),
-            };
-            let mut out = json!({"uid": uid(), "name": text(a.get("expression"), ""), "value": value, "enabled": enabled(a)});
-            describe(a, &mut out, false);
-            out
-        })
-        .collect()
+fn params(rows: Option<&Value>) -> Read {
+    each(rows, "e.map", |p| {
+        let mut out = json!({"uid": uid(), "name": text(field(p, "name")?, ""), "value": text(p.get("value"), "")});
+        if let Some(kind) = p.get("type") {
+            out["type"] = kind.clone();
+        }
+        out["enabled"] = enabled(p).into();
+        describe_unless_blank(p, &mut out, "e.description.content?.trim")?;
+        Ok(out)
+    })
+}
+
+fn assertions(rows: Option<&Value>) -> Read {
+    each(rows, "e.map", |a| {
+        let operator = field(a, "operator")?;
+        let value = match a.get("value").filter(|v| !v.is_null()) {
+            Some(v) => format!("{} {}", operator.map_or("undefined".into(), js::to_string), js::to_string(v)).into(),
+            None => text(operator, ""),
+        };
+        let mut out = json!({"uid": uid(), "name": text(a.get("expression"), ""), "value": value, "enabled": enabled(a)});
+        describe_unless_blank(a, &mut out, "e.description.content?.trim")?;
+        Ok(out)
+    })
 }
 
 /// Copies scripts into `request.script` and `request.tests`.
-fn scripts(v: &Value, path: &str, request: &mut Value) {
+fn scripts(v: &Value, path: &str, request: &mut Value) -> Read<()> {
     for s in list(v, path) {
-        let Some(code) = s.get("code").filter(|c| js::truthy(c)) else { continue };
+        let Some(code) = field(s, "code")?.filter(|c| js::truthy(c)) else { continue };
         let key = match js::get_str(s, "type") {
             Some("before-request") => "req",
             Some("after-response") => "res",
@@ -154,32 +198,36 @@ fn scripts(v: &Value, path: &str, request: &mut Value) {
             request["script"][key] = code.clone();
         }
     }
+    Ok(())
 }
 
-fn body(v: Option<&Value>) -> Value {
+fn body(v: Option<&Value>) -> Read {
     let mut out = json!({
         "mode": "none", "json": null, "text": null, "xml": null, "sparql": null,
         "formUrlEncoded": [], "multipartForm": [], "graphql": null, "file": [],
     });
-    let Some(v) = v.filter(|v| js::truthy(v)) else { return out };
+    let Some(v) = v.filter(|v| js::truthy(v)) else { return Ok(out) };
+    let rows = |row: fn(&Value) -> Read| match v.get("data").filter(|d| !d.is_null()) {
+        Some(d) if !d.is_array() => Err("e.data?.map is not a function".into()),
+        rows => each(rows, "", row),
+    };
     let mode = match js::get_str(v, "type") {
         Some(raw @ ("json" | "text" | "xml" | "sparql")) => {
             out[raw] = either(v.get("data"), "".into());
             raw
         }
         Some("form-urlencoded") => {
-            let rows = list(v, "data").map(|e| {
-                let mut row = json!({"uid": uid(), "name": text(e.get("name"), ""), "value": text(e.get("value"), ""), "enabled": enabled(e)});
-                describe(e, &mut row, false);
-                row
-            });
-            out["formUrlEncoded"] = rows.collect();
+            out["formUrlEncoded"] = rows(|e| {
+                let mut row = json!({"uid": uid(), "name": text(field(e, "name")?, ""), "value": text(e.get("value"), ""), "enabled": enabled(e)});
+                describe_unless_blank(e, &mut row, "e.description.content?.trim")?;
+                Ok(row)
+            })?;
             "formUrlEncoded"
         }
         Some("multipart-form") => {
-            let rows = list(v, "data").map(|e| {
+            out["multipartForm"] = rows(|e| {
                 let mut row = json!({"uid": uid()});
-                if let Some(kind) = e.get("type") {
+                if let Some(kind) = field(e, "type")? {
                     row["type"] = kind.clone();
                 }
                 row["name"] = text(e.get("name"), "");
@@ -189,49 +237,44 @@ fn body(v: Option<&Value>) -> Value {
                 };
                 row["contentType"] = either(e.get("contentType"), Value::Null);
                 row["enabled"] = enabled(e).into();
-                describe(e, &mut row, false);
-                row
-            });
-            out["multipartForm"] = rows.collect();
+                describe_unless_blank(e, &mut row, "e.description.content?.trim")?;
+                Ok(row)
+            })?;
             "multipartForm"
         }
         Some("file") => {
-            let rows = list(v, "data").map(|f| {
+            out["file"] = rows(|f| {
                 let mut row = json!({
                     "uid": uid(),
-                    "filePath": either(f.get("filePath"), "".into()),
+                    "filePath": either(field(f, "filePath")?, "".into()),
                     "contentType": either(f.get("contentType"), "".into()),
                     "selected": f.get("selected").filter(|s| !s.is_null()).cloned().unwrap_or(false.into()),
                 });
-                describe(f, &mut row, false);
-                row
-            });
-            out["file"] = rows.collect();
+                describe_unless_blank(f, &mut row, "r.trim")?;
+                Ok(row)
+            })?;
             "file"
         }
         _ => "none",
     };
     out["mode"] = mode.into();
-    out
+    Ok(out)
 }
 
-fn auth(v: Option<&Value>) -> Value {
+fn auth(v: Option<&Value>) -> Read {
     let mut out = json!({
         "mode": "none", "awsv4": null, "basic": null, "bearer": null, "digest": null, "ntlm": null,
         "oauth2": null, "wsse": null, "apikey": null, "akamaiEdgegrid": null,
     });
-    let Some(v) = v.filter(|v| js::truthy(v)) else { return out };
+    let Some(v) = v.filter(|v| js::truthy(v)) else { return Ok(out) };
     if v == "inherit" {
         out["mode"] = "inherit".into();
-        return out;
+        return Ok(out);
     }
     let pick = |fields: &[&str], empty: Value| -> Value {
         Value::Object(fields.iter().map(|f| (f.to_string(), either(v.get(f), empty.clone()))).collect())
     };
-    let Some(kind) = js::get_str(v, "type") else {
-        eprintln!("toBrunoAuth failed: Unsupported auth type");
-        return out;
-    };
+    let kind = js::get_str(v, "type").unwrap_or_default();
     let (key, value) = match kind {
         "akamai-edgegrid" => {
             let mut a = pick(&["accessToken", "clientToken", "clientSecret", "nonce", "timestamp", "baseURL", "headersToSign"], "".into());
@@ -261,29 +304,29 @@ fn auth(v: Option<&Value>) -> Value {
                 a[f] = either(v.get(f), d);
             }
             let key = v.get("privateKey").filter(|k| js::truthy(k));
-            let file = key.filter(|k| k.is_object());
+            let file = key.filter(|k| k.is_object() || k.is_array());
             a["privateKey"] = either(file.map_or(key, |f| f.get("value")), Value::Null);
             a["privateKeyType"] = file.map_or(json!("text"), |f| f.get("type").cloned().unwrap_or_default());
             (kind, a)
         }
-        "oauth2" => (kind, oauth2(v)),
+        "oauth2" => (kind, oauth2(v)?),
         _ => {
             eprintln!("toBrunoAuth failed: Unsupported auth type");
-            return out;
+            return Ok(out);
         }
     };
     out["mode"] = kind.into();
     out[key] = value;
-    out
+    Ok(out)
 }
 
-fn oauth2(v: &Value) -> Value {
+fn oauth2(v: &Value) -> Read {
     let grant = match js::get_str(v, "flow") {
         Some("client_credentials") => "client_credentials",
         Some("resource_owner_password_credentials") => "password",
         Some("authorization_code") => "authorization_code",
         Some("implicit") => "implicit",
-        _ => return Value::Null,
+        _ => return Ok(Value::Null),
     };
     let (code, implicit) = (grant == "authorization_code", grant == "implicit");
     let get = |allowed: bool, path: &str| either(at(v, path).filter(|_| allowed), Value::Null);
@@ -309,15 +352,14 @@ fn oauth2(v: &Value) -> Value {
         "autoRefreshToken": at(v, "settings.autoRefreshToken").cloned().unwrap_or(false.into()),
         "autoFetchToken": at(v, "settings.autoFetchToken").cloned().unwrap_or(true.into()),
     });
-    if let Some(prefix) = at(v, "tokenConfig.placement.header") {
-        out["tokenPlacement"] = "header".into();
-        out["tokenHeaderPrefix"] = either(Some(prefix), "".into());
-    } else if let Some(key) = at(v, "tokenConfig.placement.query") {
-        out["tokenPlacement"] = "url".into();
-        out["tokenQueryKey"] = either(Some(key), "".into());
-    }
-    if let Some(pkce) = v.get("pkce").filter(|_| code) {
-        out["pkce"] = (!pkce.get("disabled").is_some_and(js::truthy)).into();
+    if let Some(placement) = at(v, "tokenConfig.placement").filter(|p| js::truthy(p)) {
+        if has(placement, "header")? {
+            out["tokenPlacement"] = "header".into();
+            out["tokenHeaderPrefix"] = either(placement.get("header"), "".into());
+        } else if has(placement, "query")? {
+            out["tokenPlacement"] = "url".into();
+            out["tokenQueryKey"] = either(placement.get("query"), "".into());
+        }
     }
     let mut extra = Map::new();
     for (from, to, allowed) in [
@@ -325,24 +367,27 @@ fn oauth2(v: &Value) -> Value {
         ("accessTokenRequest", "token", !implicit),
         ("refreshTokenRequest", "refresh", !implicit),
     ] {
-        let rows: Vec<Value> = list(v, &format!("additionalParameters.{from}"))
-            .map(|p| {
-                let send_in = match js::get_str(p, "placement") {
-                    Some("query") => "queryparams",
-                    Some("body") => "body",
-                    _ => "headers",
-                };
-                json!({"name": text(p.get("name"), ""), "value": text(p.get("value"), ""), "sendIn": send_in, "enabled": true})
-            })
-            .collect();
-        if allowed && !rows.is_empty() {
-            extra.insert(to.into(), rows.into());
+        let rows = at(v, &format!("additionalParameters.{from}")).filter(|rows| allowed && rows.is_array());
+        let rows = each(rows, "", |p| {
+            field(p, "placement")?;
+            let send_in = match js::get_str(p, "placement") {
+                Some("query") => "queryparams",
+                Some("body") => "body",
+                _ => "headers",
+            };
+            Ok(json!({"name": text(p.get("name"), ""), "value": text(p.get("value"), ""), "sendIn": send_in, "enabled": true}))
+        })?;
+        if rows != json!([]) {
+            extra.insert(to.into(), rows);
         }
+    }
+    if let Some(pkce) = v.get("pkce").filter(|_| code) {
+        out["pkce"] = (!field(pkce, "disabled")?.is_some_and(js::truthy)).into();
     }
     if !extra.is_empty() {
         out["additionalParameters"] = extra.into();
     }
-    out
+    Ok(out)
 }
 
 fn to_bool(v: Option<&Value>) -> bool {
@@ -370,19 +415,60 @@ fn settings(v: &Value, omit: bool) -> Value {
     out
 }
 
-pub fn parse_item(source: &str) -> Result<Value, String> {
+pub fn parse_item(source: &str) -> Read {
     told("item", read_item(source))
 }
 
-fn read_item(source: &str) -> Result<Value, String> {
+/// Early previews kept the authentication under `runtime`.
+fn move_auth(v: &mut Value) -> Read<()> {
+    let kind = at(v, "info.type").and_then(Value::as_str).unwrap_or_default().to_string();
+    let old = at(v, "runtime.auth").filter(|a| js::truthy(a)).cloned();
+    let (Some(old), "http" | "graphql" | "grpc" | "websocket") = (old, kind.as_str()) else { return Ok(()) };
+    match v.get_mut(&kind) {
+        Some(Value::Object(part)) => {
+            if !part.get("auth").is_some_and(js::truthy) {
+                part.insert("auth".into(), old);
+            }
+            Ok(())
+        }
+        // A list takes the field too, and has none of the others.
+        Some(rows @ Value::Array(_)) => {
+            *rows = json!({"auth": old});
+            Ok(())
+        }
+        None => Err("Cannot set properties of undefined (setting 'auth')".into()),
+        Some(Value::Null) => Err("Cannot set properties of null (setting 'auth')".into()),
+        Some(v) => {
+            let kind = if v.is_string() { "string" } else if v.is_number() { "number" } else { "boolean" };
+            Err(format!("Cannot create property 'auth' on {kind} '{}'", js::to_string(v)))
+        }
+    }
+}
+
+fn item_type(v: &Value) -> Read<Option<&Value>> {
+    if has(v, "info")? {
+        if let Some(info) = v.get("info").filter(|i| js::truthy(i)) {
+            if has(info, "type")? {
+                return Ok(info.get("type"));
+            }
+        }
+    }
+    Ok(v.get("type"))
+}
+
+fn read_item(source: &str) -> Read {
     let mut v = parse(source)?;
-    let kind = at(&v, "info.type").or_else(|| v.get("type")).and_then(Value::as_str).unwrap_or_default().to_string();
+    move_auth(&mut v)?;
+    let kind = item_type(&v)?.filter(|k| js::truthy(k)).ok_or("Invalid item: missing type")?;
     let section = match kind.as_str() {
-        "http" | "graphql" | "grpc" | "websocket" => kind.as_str(),
-        "script" => {
+        Some("http") => "http",
+        Some("graphql") => "graphql",
+        Some("grpc") => "grpc",
+        Some("websocket") => "websocket",
+        Some("script") => {
             return Ok(item("js", json!({"name": "Script", "seq": 1}), Value::Null, Value::Null, json!({"fileContent": either(v.get("script"), "".into())})));
         }
-        "app" => {
+        Some("app") => {
             let info = json!({
                 "name": either(at(&v, "info.name"), "App".into()),
                 "seq": at(&v, "info.seq").filter(|s| s.is_number()).cloned().unwrap_or(1.into()),
@@ -390,20 +476,10 @@ fn read_item(source: &str) -> Result<Value, String> {
             });
             return Ok(item("app", info, Value::Null, Value::Null, json!({"app": {"code": either(v.get("code"), "".into())}})));
         }
-        "" => return Err("Invalid item: missing type".into()),
-        "folder" => return Err("Folder items should be handled separately using parseFolder".into()),
-        other => return Err(format!("Unsupported item type: {other}")),
+        Some("folder") => return Err("Folder items should be handled separately using parseFolder".into()),
+        _ => return Err(format!("Unsupported item type: {}", js::to_string(kind))),
     };
-    // Early previews kept auth under `runtime`.
-    if let Some(old) = at(&v, "runtime.auth").filter(|a| js::truthy(a)).cloned() {
-        if let Some(target) = v.get_mut(section).and_then(Value::as_object_mut) {
-            if !target.get("auth").is_some_and(js::truthy) {
-                target.insert("auth".into(), old);
-            }
-        }
-    }
     let part = v.get(section).cloned().unwrap_or(Value::Null);
-    let grpc = section == "grpc";
     let mut request = json!({"url": text(part.get("url"), "")});
     match section {
         "http" => request["method"] = text(part.get("method"), "GET"),
@@ -415,15 +491,16 @@ fn read_item(source: &str) -> Result<Value, String> {
         }
         _ => {}
     }
-    request["headers"] = headers(&part, if grpc { "metadata" } else { "headers" });
-    if matches!(section, "http" | "graphql") {
-        request["params"] = params(&part, "params");
+    let web = matches!(section, "http" | "graphql");
+    request["headers"] = if section == "grpc" { metadata(part.get("metadata"))? } else { headers(part.get("headers"))? };
+    if web {
+        request["params"] = params(part.get("params"))?;
     }
-    request["auth"] = auth(part.get("auth"));
+    request["auth"] = auth(part.get("auth"))?;
     request["body"] = match section {
-        "http" => body(part.get("body")),
+        "http" => body(part.get("body"))?,
         "graphql" => {
-            let mut b = body(None);
+            let mut b = body(None)?;
             b["mode"] = "graphql".into();
             b["graphql"] = json!({
                 "query": either(at(&part, "body.query"), "".into()),
@@ -431,36 +508,38 @@ fn read_item(source: &str) -> Result<Value, String> {
             });
             b
         }
-        _ => json!({"mode": if grpc { "grpc" } else { "ws" }, "unsupported": true}),
+        "grpc" => json!({"mode": "grpc"}),
+        _ => json!({"mode": "ws"}),
     };
-    request["script"] = if grpc {
+    request["script"] = if section == "grpc" {
         json!({"beforeCallStart": null, "beforeMessageSend": null, "afterMessageReceive": null, "afterCallEnd": null})
     } else {
         json!({"req": null, "res": null})
     };
-    request["vars"] = json!({
-        "req": variables(&v, "runtime.variables"),
-        "res": if matches!(section, "http" | "graphql") { response_variables(&v, "runtime.actions") } else { json!([]) },
-    });
-    request["assertions"] = if section == "websocket" { json!([]) } else { assertions(&v, "runtime.assertions") };
     request["tests"] = Value::Null;
+    scripts(&v, "runtime.scripts", &mut request)?;
+    request["vars"] = json!({"req": variables(at(&v, "runtime.variables"))?, "res": []});
+    if web {
+        request["vars"]["res"] = response_variables(at(&v, "runtime.actions"))?;
+    }
+    request["assertions"] = if section == "websocket" { json!([]) } else { assertions(at(&v, "runtime.assertions"))? };
     request["docs"] = either(v.get("docs"), Value::Null);
-    scripts(&v, "runtime.scripts", &mut request);
 
     let info = json!({
         "name": text(at(&v, "info.name"), "Untitled Request"),
         "seq": either(at(&v, "info.seq"), 1.into()),
         "tags": either(at(&v, "info.tags"), json!([])),
     });
+    let number = |path: &str| at(&v, path).filter(|n| n.is_number()).cloned().unwrap_or(0.into());
     let (kind, item_settings) = match section {
         "http" => ("http-request", settings(&v, true)),
         "graphql" => ("graphql-request", settings(&v, false)),
         "grpc" => ("grpc-request", json!({})),
-        _ => ("ws-request", json!({"timeout": 0, "keepAliveInterval": 0})),
+        _ => ("ws-request", json!({"timeout": number("settings.timeout"), "keepAliveInterval": number("settings.keepAliveInterval")})),
     };
     let mut out = item(kind, info, request, item_settings, json!({}));
     if let Some(info) = v.get("info") {
-        describe(info, &mut out, false);
+        describe_unless_blank(info, &mut out, "e.trim")?;
     }
     Ok(out)
 }
@@ -477,52 +556,51 @@ fn item(kind: &str, info: Value, request: Value, settings: Value, extra: Value) 
     out
 }
 
-fn root_request(v: &Value) -> Value {
+fn root_request(v: &Value, auth: Value) -> Read {
     let mut request = json!({
-        "headers": headers(v, "request.headers"),
-        "auth": auth(at(v, "request.auth")),
+        "headers": headers(at(v, "request.headers"))?,
+        "auth": auth,
         "script": {"req": null, "res": null},
-        "vars": {"req": variables(v, "request.variables"), "res": response_variables(v, "request.actions")},
+        "vars": {"req": variables(at(v, "request.variables"))?, "res": response_variables(at(v, "request.actions"))?},
         "tests": null,
     });
-    scripts(v, "request.scripts", &mut request);
-    request
+    scripts(v, "request.scripts", &mut request)?;
+    Ok(request)
 }
 
-fn docs(v: &Value) -> Value {
-    match v.get("docs") {
-        Some(Value::String(s)) if !js::trim(s).is_empty() => s.clone().into(),
-        Some(d) => either(d.get("content"), Value::Null),
-        None => Value::Null,
-    }
-}
-
-pub fn parse_folder(source: &str) -> Result<Value, String> {
+pub fn parse_folder(source: &str) -> Read {
     told("folder", read_folder(source))
 }
 
-fn read_folder(source: &str) -> Result<Value, String> {
+fn read_folder(source: &str) -> Read {
     let v = parse(source)?;
-    let mut meta = json!({"name": text(at(&v, "info.name"), "Untitled Folder")});
-    if let Some(seq) = at(&v, "info.seq").filter(|s| s.is_number()) {
+    let info = field(&v, "info")?.unwrap_or(&Value::Null);
+    let mut meta = json!({"name": text(info.get("name"), "Untitled Folder")});
+    if let Some(seq) = info.get("seq").filter(|s| s.is_number()) {
         meta["seq"] = seq.clone();
     }
-    let tags = normalize_tags(at(&v, "info.tags"));
+    let tags = normalize_tags(info.get("tags"));
     if !tags.is_empty() {
         meta["tags"] = tags.into();
     }
-    Ok(json!({"meta": meta, "request": root_request(&v), "docs": docs(&v)}))
+    let request = root_request(&v, auth(at(&v, "request.auth"))?)?;
+    let docs = match v.get("docs").map(|d| if d.is_string() { d } else { d.get("content").unwrap_or(&Value::Null) }) {
+        None | Some(Value::Null) => Value::Null,
+        Some(Value::String(s)) => Some(s.as_str()).filter(|s| !js::trim(s).is_empty()).into(),
+        Some(_) => return Err("t.docs.content?.trim is not a function".into()),
+    };
+    Ok(json!({"meta": meta, "request": request, "docs": docs}))
 }
 
 /// Returns the collection's configuration and its root.
-pub fn parse_collection(source: &str) -> Result<(Value, Value), String> {
+pub fn parse_collection(source: &str) -> Read<(Value, Value)> {
     told("collection", read_collection(source))
 }
 
-fn read_collection(source: &str) -> Result<(Value, Value), String> {
+fn read_collection(source: &str) -> Read<(Value, Value)> {
     let v = parse(source)?;
     let mut config = json!({
-        "opencollection": either(v.get("opencollection"), "1.0.0".into()),
+        "opencollection": either(field(&v, "opencollection")?, "1.0.0".into()),
         "name": text(at(&v, "info.name"), "Untitled Collection"),
         "type": "collection",
         "ignore": [],
@@ -552,16 +630,24 @@ fn read_collection(source: &str) -> Result<(Value, Value), String> {
             config["scripts"]["flow"] = flow.into();
         }
     }
-    let proxy = at(&v, "config.proxy").filter(|p| p.get("inherit").is_some_and(Value::is_boolean) && p.get("config").is_some_and(Value::is_object));
-    let field = |path: &str, fallback: &str| either(proxy.and_then(|p| at(p, path)), fallback.into());
+    for (files, first) in [("protoFiles", "path"), ("importPaths", "path")] {
+        match at(&v, &format!("config.protobuf.{files}")) {
+            Some(Value::Array(rows)) => rows.iter().try_for_each(|row| field(row, first).map(drop))?,
+            None | Some(Value::Null) => {}
+            Some(_) => return Err(format!("t.config.protobuf.{files}?.map is not a function")),
+        }
+    }
+    let nested = |v: &Value| v.is_object() || v.is_array();
+    let proxy = at(&v, "config.proxy").filter(|p| p.get("inherit").is_some_and(Value::is_boolean) && p.get("config").is_some_and(nested));
+    let field_or = |path: &str, fallback: &str| either(proxy.and_then(|p| at(p, path)), fallback.into());
     config["proxy"] = json!({
         "inherit": proxy.map_or(json!(true), |p| p["inherit"].clone()),
         "config": {
-            "protocol": field("config.protocol", "http"),
-            "hostname": field("config.hostname", ""),
-            "port": field("config.port", ""),
-            "auth": {"username": field("config.auth.username", ""), "password": field("config.auth.password", "")},
-            "bypassProxy": field("config.bypassProxy", ""),
+            "protocol": field_or("config.protocol", "http"),
+            "hostname": field_or("config.hostname", ""),
+            "port": field_or("config.port", ""),
+            "auth": {"username": field_or("config.auth.username", ""), "password": field_or("config.auth.password", "")},
+            "bypassProxy": field_or("config.bypassProxy", ""),
         },
     });
     let on = Some(&Value::Bool(true));
@@ -572,66 +658,76 @@ fn read_collection(source: &str) -> Result<(Value, Value), String> {
         config["proxy"]["config"]["auth"]["disabled"] = true.into();
     }
     for kind in ["http", "graphql"] {
-        let version = at(&v, &format!("request.settings.{kind}.httpVersion")).map(js::to_string);
-        if let Some(version) = version.filter(|x| !x.is_empty() && x != "inherit" && x != "null") {
-            config["requestSettings"][kind] = json!({"httpVersion": version});
-        }
+        let version = match at(&v, &format!("request.settings.{kind}.httpVersion")) {
+            Some(Value::String(s)) if !s.is_empty() && s != "inherit" => s.clone(),
+            Some(n @ Value::Number(_)) if matches!(js::to_string(n).as_str(), "1.1" | "2") => js::to_string(n),
+            _ => continue,
+        };
+        config["requestSettings"][kind] = json!({"httpVersion": version});
     }
-    let certs: Vec<Value> = list(&v, "config.clientCertificates")
-        .filter_map(|c| {
-            let get = |k: &str| c.get(k).cloned().unwrap_or(Value::Null);
-            let mut out = match js::get_str(c, "type")? {
-                "pem" => json!({"domain": get("domain"), "type": "cert", "certFilePath": get("certificateFilePath"), "keyFilePath": get("privateKeyFilePath")}),
-                "pkcs12" => json!({"domain": get("domain"), "type": "pfx", "pfxFilePath": get("pkcs12FilePath")}),
-                _ => return None,
-            };
-            out["passphrase"] = either(c.get("passphrase"), "".into());
-            if c.get("disabled") == on {
-                out["disabled"] = true.into();
-            }
-            Some(out)
-        })
-        .collect();
-    if !certs.is_empty() {
+    let certs = at(&v, "config.clientCertificates");
+    let mut certs = each(certs, "t.config.clientCertificates.map", |c| {
+        field(c, "type")?;
+        let get = |k: &str| c.get(k).cloned().unwrap_or(Value::Null);
+        let mut out = match js::get_str(c, "type") {
+            Some("pem") => json!({"domain": get("domain"), "type": "cert", "certFilePath": get("certificateFilePath"), "keyFilePath": get("privateKeyFilePath")}),
+            Some("pkcs12") => json!({"domain": get("domain"), "type": "pfx", "pfxFilePath": get("pkcs12FilePath")}),
+            _ => return Ok(Value::Null),
+        };
+        out["passphrase"] = either(c.get("passphrase"), "".into());
+        if c.get("disabled") == on {
+            out["disabled"] = true.into();
+        }
+        Ok(out)
+    })?;
+    if let Some(certs) = certs.as_array_mut().filter(|c| !c.is_empty()) {
+        certs.retain(|c| !c.is_null());
         config["clientCertificates"] = json!({"certs": certs});
     }
-    let request = v.get("request").filter(|r| js::truthy(r)).map_or(Value::Null, |_| root_request(&v));
-    Ok((config, json!({"meta": null, "request": request, "docs": docs(&v)})))
+    let request = match v.get("request").filter(|r| js::truthy(r)) {
+        Some(_) => {
+            headers(at(&v, "request.headers"))?;
+            root_request(&v, auth(at(&v, "request.auth"))?)?
+        }
+        None => Value::Null,
+    };
+    let docs = v.get("docs").map(|d| if d.is_string() { Some(d) } else { d.get("content") });
+    Ok((config, json!({"meta": null, "request": request, "docs": either(docs.flatten(), Value::Null)})))
 }
 
-pub fn parse_environment(source: &str) -> Result<Value, String> {
+pub fn parse_environment(source: &str) -> Read {
     told("environment", read_environment(source))
 }
 
-fn read_environment(source: &str) -> Result<Value, String> {
+fn read_environment(source: &str) -> Read {
     let v = parse(source)?;
-    let variables: Value = list(&v, "variables")
-        .map(|x| {
-            let secret = x.get("secret") == Some(&Value::Bool(true));
-            let mut out = json!({"uid": uid(), "name": text(x.get("name"), ""), "value": "", "type": "text", "enabled": enabled(x), "secret": secret});
-            if !secret {
-                typed_value(x.get("value"), &mut out);
-            } else if let Some(kind) = x.get("type").filter(|k| js::truthy(k) && *k != "string" && *k != "null") {
-                out["dataType"] = kind.clone();
-            }
-            describe(x, &mut out, true);
-            out
-        })
-        .collect();
-    let mut out = json!({
-        "uid": uid(),
-        "name": text(v.get("name"), "Untitled Environment"),
-        "variables": variables,
-        "color": either(v.get("color"), Value::Null),
-    });
+    let name = text(field(&v, "name")?, "Untitled Environment");
+    let variables = each(v.get("variables"), "t.map", |x| {
+        let secret = has(x, "secret")? && x.get("secret") == Some(&Value::Bool(true));
+        let mut out = json!({"uid": uid(), "name": text(x.get("name"), ""), "value": "", "type": "text", "enabled": enabled(x), "secret": secret});
+        if !secret {
+            typed_value(x.get("value"), &mut out);
+        } else if let Some(kind) = x.get("type").filter(|k| js::truthy(k) && *k != "string" && *k != "null") {
+            out["dataType"] = kind.clone();
+        }
+        describe(x, &mut out);
+        Ok(out)
+    })?;
+    let mut out = json!({"uid": uid(), "name": name, "variables": variables, "color": either(v.get("color"), Value::Null)});
     if let Some(parent) = v.get("extends").and_then(bruno_lang::environment_extends) {
         out["extends"] = parent;
     }
     if let Some(secrets) = v.get("externalSecrets").filter(|s| s.is_object() || s.is_array()) {
         let variables = list(secrets, "variables").map(|x| {
-            let rest = x.as_object().into_iter().flatten().filter(|(k, _)| *k != "name");
-            let all = std::iter::once(("name".to_string(), text(x.get("name"), ""))).chain(rest.map(|(k, v)| (k.clone(), text(Some(v), ""))));
-            all.collect::<Map<_, _>>().into()
+            // Lists and texts have their positions as keys.
+            let own: Vec<(String, Value)> = match x {
+                Value::Object(o) => o.clone().into_iter().collect(),
+                Value::Array(rows) => rows.iter().cloned().enumerate().map(|(i, v)| (i.to_string(), v)).collect(),
+                Value::String(s) => s.chars().enumerate().map(|(i, c)| (i.to_string(), c.to_string().into())).collect(),
+                _ => Vec::new(),
+            };
+            let rest = own.into_iter().filter(|(k, _)| k != "name").map(|(k, v)| (k, text(Some(&v), "")));
+            js::order_keys(std::iter::once(("name".to_string(), text(x.get("name"), ""))).chain(rest).collect()).into()
         });
         out["externalSecrets"] = json!({"type": text(secrets.get("type"), ""), "variables": variables.collect::<Vec<Value>>()});
     }

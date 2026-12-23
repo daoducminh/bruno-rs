@@ -13,9 +13,9 @@ use sha1::Sha1;
 use sha2::{Digest, Sha256, Sha512};
 use url::Url;
 
-use crate::address::{encode_component, form_encode, media_type, set_query};
+use crate::address::{form_encode, invalid_url, media_type, rfc3986, set_query};
 use crate::interpolate::regex;
-use crate::prepare::{content_type, header, header_name, resolve};
+use crate::prepare::{as_binary, content_type, header, header_name, resolve};
 use crate::{mock, time};
 
 fn mac<M: Mac + hmac::digest::KeyInit>(key: &[u8], data: &[u8]) -> Vec<u8> {
@@ -33,16 +33,15 @@ fn present(s: &str) -> bool {
     !matches!(js::trim(s), "" | "undefined")
 }
 
-fn rfc3986(s: &str) -> String {
-    encode_component(s).replace('!', "%21").replace('*', "%2A").replace('\'', "%27").replace('(', "%28").replace(')', "%29")
-}
-
 /// The request body as text, for signatures over it.
 fn body_text(request: &Value) -> String {
     match request.get("data") {
         None | Some(Value::Null) => String::new(),
         Some(Value::String(s)) => s.clone(),
-        Some(v) => js::json_stringify(v, 0),
+        Some(v) => match as_binary(v) {
+            Some(bytes) => js::json_stringify(&json!({"type": "Buffer", "data": bytes}), 0),
+            None => js::json_stringify(v, 0),
+        },
     }
 }
 
@@ -332,11 +331,20 @@ pub fn digest(config: &Value, method: &str, url: &Url, challenge: &str, cnonce: 
     Some(out)
 }
 
-pub fn edgegrid(config: &Value, request: &Value) -> Result<String, String> {
+/// Why a request cannot be signed: the message, and the error as Node.js prints it.
+pub struct Unsigned {
+    pub message: String,
+    pub printed: String,
+}
+
+/// The `Authorization` header of Akamai EdgeGrid.
+pub fn edgegrid(config: &Value, request: &Value) -> Result<String, Unsigned> {
     let get = |k: &str| text(config, k);
+    let parse = |address: &str| Url::parse(address).map_err(|_| Unsigned { message: "Invalid URL".into(), printed: invalid_url(address) });
     for field in ["accessToken", "clientToken", "clientSecret"] {
         if !present(&get(field)) {
-            return Err(format!("EdgeGrid: {field} is required"));
+            let message = format!("EdgeGrid: {field} is required");
+            return Err(Unsigned { printed: format!("Error: {message}"), message });
         }
     }
     let nonce = Some(get("nonce")).filter(|n| present(n)).unwrap_or_else(mock::uuid);
@@ -344,21 +352,25 @@ pub fn edgegrid(config: &Value, request: &Value) -> Result<String, String> {
         let now = time::iso(time::now_ms());
         format!("{}+0000", &now[..19]).replace('-', "")
     });
-    let url = Url::parse(js::get_str(request, "url").unwrap_or_default()).map_err(|_| "Invalid URL")?;
+    let url = parse(js::get_str(request, "url").unwrap_or_default())?;
     let base = get("baseURL");
     let base = js::trim(&base);
     let (scheme, host) = if present(base) {
         let full = if crate::address::has_scheme(base) { base.to_string() } else { format!("{}://{base}", url.scheme()) };
-        let b = Url::parse(&full).map_err(|_| "Invalid URL")?;
+        let b = parse(&full)?;
         (b.scheme().to_string(), crate::address::host_with_port(&b))
     } else {
         (url.scheme().to_string(), crate::address::host_with_port(&url))
     };
     let method = js::get_str(request, "method").unwrap_or("GET").to_uppercase();
-    let limit = js::parse_int(&get("maxBodySize")).unwrap_or(131_072.0) as usize;
+    // A size that is not a number sets no limit.
+    let limit = match config.get("maxBodySize").filter(|size| js::truthy(size)) {
+        Some(size) => js::parse_int(&js::to_string(size)).unwrap_or(f64::INFINITY),
+        None => 131_072.0,
+    };
     let body: String = body_text(request);
     let hash = if method == "POST" && !body.is_empty() {
-        let units: Vec<u16> = body.encode_utf16().take(limit).collect();
+        let units: Vec<u16> = body.encode_utf16().take(limit as usize).collect();
         B64.encode(Sha256::digest(String::from_utf16_lossy(&units)))
     } else {
         String::new()

@@ -216,7 +216,10 @@ fn answer(request: &Request, tokens: &Tokens) -> Option<Reply> {
             Some(a) if a.starts_with("NTLM TlRMTVNTUAAB") => unauthorized(
                 "NTLM TlRMTVNTUAACAAAADAAMADgAAAAFgokAASNFZ4mrze8AAAAAAAAAAHIAcgBEAAAABgGxHQAAAA9QAEEAUgBJAFQAWQACAAwAUABBAFIASQBUAFkAAQAMAFMARQBSAFYARQBSAAQAHABwAGEAcgBpAHQAeQAuAGUAeABhAG0AcABsAGUAAwAqAHMAZQByAHYAZQByAC4AcABhAHIAaQB0AHkALgBlAHgAYQBtAHAAbABlAAAAAAA=",
             ),
-            Some(_) => json_reply(&json!({"method": request.method, "url": request.target, "signed": true})),
+            Some(_) => match first("to") {
+                Some(to) => Reply { status: "307 Temporary Redirect".into(), headers: vec![("Location".into(), to)], body: Vec::new(), chunked: false },
+                None => json_reply(&json!({"method": request.method, "url": request.target, "signed": true})),
+            },
         },
         _ => {
             if path == "/wait" {

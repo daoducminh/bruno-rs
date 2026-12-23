@@ -56,12 +56,20 @@ pub struct Identity {
     pub no_path: Option<String>,
 }
 
-/// Which files of a client certificate cannot be used, and why.
-pub struct Unreadable(pub &'static str, pub String);
+/// Why a request cannot begin.
+pub enum Unusable {
+    /// Which files of its client certificate cannot be read, and why.
+    Certificate(&'static str, String),
+    /// The environment variable whose proxy address is not a URL.
+    Proxy(&'static str),
+}
 
-impl std::fmt::Display for Unreadable {
+impl std::fmt::Display for Unusable {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        write!(f, "Error reading {} file: {}", self.0, self.1)
+        match self {
+            Unusable::Certificate(files, why) => write!(f, "Error reading {files} file: {why}"),
+            Unusable::Proxy(name) => write!(f, "Invalid system {name}"),
+        }
     }
 }
 
@@ -185,13 +193,19 @@ impl Transport {
     }
 
     /// The transport for a request that begins at `url`. Redirects keep its client certificate.
-    pub fn starting_at(&self, url: &str) -> Result<Transport, Unreadable> {
+    pub fn starting_at(&self, url: &str) -> Result<Transport, Unusable> {
+        if let (None, Some((http, https, _)), Ok(target)) = (&self.proxy, &self.system, Url::parse(url)) {
+            let (name, uri) = if target.scheme() == "https" { ("https_proxy", https) } else { ("http_proxy", http) };
+            if uri.as_ref().is_some_and(|u| Url::parse(u).is_err()) && self.proxy_for(&target).is_some() {
+                return Err(Unusable::Proxy(name));
+            }
+        }
         let identity = self.identity_for(url).cloned();
         if let Some(Identity { cert, key, pfx, no_path, .. }) = &identity {
             let files = if pfx.is_some() { "pfx" } else { "cert/key" };
             let unread = |f: &PathBuf| Some(crate::script::node_io_error(&std::fs::read(f).err()?, "open", f));
             if let Some(why) = no_path.clone().or_else(|| [cert, key, pfx].into_iter().flatten().find_map(unread)) {
-                return Err(Unreadable(files, why));
+                return Err(Unusable::Certificate(files, why));
             }
         }
         Ok(Transport { identity, ..self.clone() })
@@ -675,10 +689,13 @@ pub fn basic_login(headers: &mut Headers, url: &Url, login: &str) {
     headers.push(("Authorization".into(), format!("Basic {}", B64.encode(login))));
 }
 
+/// What axios accepts unless it is told otherwise.
+pub const ACCEPT: &str = "application/json, text/plain, */*";
+
 /// Adds the headers axios adds, in the order it sends them.
 pub fn outgoing_headers(method: &str, given: &Map<String, Value>, body: Option<&[u8]>, omit: &[String], user_agent: Option<&str>) -> Headers {
     let mut slots: Vec<(String, Option<String>)> = vec![
-        ("Accept".into(), Some("application/json, text/plain, */*".into())),
+        ("Accept".into(), Some(ACCEPT.into())),
         ("Content-Type".into(), None),
     ];
     slots.extend(user_agent.filter(|ua| *ua != AXIOS).map(|ua| ("User-Agent".to_string(), Some(ua.to_string()))));

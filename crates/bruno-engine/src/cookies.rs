@@ -142,11 +142,7 @@ impl Cookie {
         c.http_only = v.get("httpOnly").is_some_and(js::truthy);
         c.same_site = get("sameSite").map(|s| s.to_lowercase());
         c.max_age = v.get("maxAge").and_then(Value::as_f64).map(|n| n as i64);
-        c.expires = match v.get("expires") {
-            Some(Value::Number(n)) => n.as_f64().map(|n| n as i64),
-            Some(Value::String(s)) => parse_date(s),
-            _ => None,
-        };
+        c.expires = v.get("expires").and_then(Value::as_f64).map(|n| n as i64);
         c.endless = c.expires.is_none();
         c
     }
@@ -277,8 +273,8 @@ impl Jar {
     /// Runs one operation of the script-facing jar.
     pub fn call(&mut self, op: &str, url: &str, arg: &Value) -> Result<Value, String> {
         let need_url = if url.is_empty() { Err("URL is required".to_string()) } else { Ok(()) };
-        let name = arg.as_str().unwrap_or_default();
-        if matches!(op, "getCookie" | "hasCookie" | "deleteCookie") && (url.is_empty() || name.is_empty()) {
+        let is_named = |c: &Cookie| arg.as_str() == Some(&c.key);
+        if matches!(op, "getCookie" | "hasCookie" | "deleteCookie") && (url.is_empty() || !js::truthy(arg)) {
             return Err("URL and cookie name are required".into());
         }
         match op {
@@ -287,8 +283,8 @@ impl Jar {
                 Url::parse(url).map_err(|_| "Invalid URL")?;
                 Ok(self.sorted(url).iter().map(Cookie::to_json).collect())
             }
-            "getCookie" => Ok(self.sorted(url).iter().find(|c| c.key == name).map_or(Value::Null, Cookie::to_json)),
-            "hasCookie" => Ok(self.sorted(url).iter().any(|c| c.key == name).into()),
+            "getCookie" => Ok(self.sorted(url).iter().find(|c| is_named(c)).map_or(Value::Null, Cookie::to_json)),
+            "hasCookie" => Ok(self.sorted(url).iter().any(is_named).into()),
             "setCookies" => {
                 need_url?;
                 let list = arg.as_array().ok_or("setCookies expects an array of cookie objects")?;
@@ -321,7 +317,7 @@ impl Jar {
                 Ok(Value::Null)
             }
             "deleteCookie" => {
-                let found: Vec<_> = self.sorted(url).into_iter().filter(|c| c.key == name).collect();
+                let found: Vec<_> = self.sorted(url).into_iter().filter(is_named).collect();
                 let path = Url::parse(url).map_or(String::new(), |u| u.path().to_string());
                 if let Some(c) = found.iter().find(|c| c.path == path).or(found.first()) {
                     self.cookies.retain(|o| o.order != c.order);

@@ -204,7 +204,6 @@ impl Parser<'_> {
     fn escape(&mut self, out: &mut String) -> Result<(), String> {
         self.at += 1;
         let c = match self.peek() {
-            None => return Err(self.located("Unterminated string in JSON")),
             Some(b'u') => return self.unicode(out),
             Some(b'n') => '\n',
             Some(b't') => '\t',
@@ -212,7 +211,9 @@ impl Parser<'_> {
             Some(b'b') => '\u{8}',
             Some(b'f') => '\u{c}',
             Some(c @ (b'"' | b'\\' | b'/')) => c.into(),
-            Some(_) => return Err(self.located("Bad escaped character in JSON")),
+            // V8 only looks for escapes among the first 256 characters.
+            _ if self.text[self.at..].chars().next().is_none_or(|c| c > 'ÿ') => return Err(self.unexpected()),
+            _ => return Err(self.located("Bad escaped character in JSON")),
         };
         out.push(c);
         self.at += 1;

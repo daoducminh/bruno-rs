@@ -8,7 +8,7 @@ use serde_json::{json, Map, Value};
 use sha1::{Digest, Sha1};
 use url::Url;
 
-use crate::address::{media_type, set_query};
+use crate::address::{invalid_url, media_type, set_query};
 use crate::filestore::or;
 use crate::interpolate::{interpolate, regex, Vars};
 use crate::{decomment::decomment, time};
@@ -185,10 +185,7 @@ fn add_auth(request: &Value, out: &mut Value, headers: &mut Map<String, Value>, 
                             set_query(&mut u, &js::to_string(&key), &js::to_string(&value));
                             out["url"] = u.to_string().into();
                         }
-                        Err(_) => {
-                            let input = crate::inspect::inspect(&url.as_str().into());
-                            warn(format!("Invalid URL: {url} TypeError: Invalid URL {{\n  code: 'ERR_INVALID_URL',\n  input: {input}\n}}"));
-                        }
+                        Err(_) => warn(format!("Invalid URL: {url} {}", invalid_url(&url))),
                     }
                 }
                 _ => {}

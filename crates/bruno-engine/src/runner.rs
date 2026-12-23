@@ -8,11 +8,11 @@ use bruno_lang::js;
 use serde_json::{json, Map, Value};
 use url::Url;
 
-use crate::address::{boundary, encode_component, encode_url, form_encode, has_scheme, media_type};
+use crate::address::{boundary, encode_component, encode_url, form_encode, has_scheme, media_type, qs};
 use crate::collection::{Collection, Item};
 use crate::cookies::Jar;
 use crate::error_format::{self, Kind};
-use crate::http::{Identity, Proxy, Transport, Unreadable};
+use crate::http::{Identity, Proxy, Transport, Unusable};
 use crate::interpolate::{interpolate, interpolate_value, prompt_variables, Vars};
 use crate::persist::{self, EnvFile};
 use crate::prepare::{as_binary, content_type, fill_variables, header_name, prepare, resolve, Scopes};
@@ -498,7 +498,11 @@ impl Runner {
     /// Turns the prepared request into bytes and sends it. The inner error is a failed exchange.
     fn exchange(&mut self, request: &mut Value) -> Result<Result<(Value, usize), String>, String> {
         let url = js::get_str(request, "url").unwrap_or_default().to_string();
-        let transport = self.transport(&self.scopes.combined(&Value::Null));
+        let mut transport = self.transport(&self.scopes.combined(&Value::Null));
+        // Only here does the original go on without a proxy whose address it cannot read.
+        if let Some((http, https, _)) = &mut transport.system {
+            [http, https].into_iter().for_each(|uri| *uri = uri.take().filter(|u| Url::parse(u).is_ok()));
+        }
         if let Some((file, Err(e))) = transport.ca_file.as_ref().map(|f| (f, std::fs::read(f))) {
             let why = script::node_io_error(&e, "open", file);
             let message = format!("Unable to load custom CA certificate: {why}");
@@ -506,8 +510,10 @@ impl Runner {
             eprintln!("Error configuring CA certificates: {message}");
             return Err(message);
         }
-        let transport = transport.starting_at(&url).unwrap_or_else(|Unreadable(files, why)| {
-            println!("{} {}", style::red(format!("Error reading {files} file")), style::red(why));
+        let transport = transport.starting_at(&url).unwrap_or_else(|problem| {
+            if let Unusable::Certificate(files, why) = problem {
+                println!("{} {}", style::red(format!("Error reading {files} file")), style::red(why));
+            }
             transport
         });
         Url::parse(&url).map_err(|_| "Invalid URL")?;
@@ -562,17 +568,20 @@ impl Runner {
         let outcome = match &rows {
             // The report keeps the rows of the form; the wire gets the encoded body.
             Some(boundary) => {
-                let rows = request["data"].as_array_mut().map(std::mem::take).unwrap_or_default();
+                let form = request["data"].take();
                 let mut wire = request.clone();
-                match multipart(&rows, &self.collection.path, boundary) {
-                    Ok(bytes) => wire["data"] = crate::prepare::binary(&bytes),
-                    Err(message) => sender.broken = Some(message),
-                }
+                let (bytes, broken) = multipart(&form, &self.collection.path, boundary)?;
+                wire["data"] = crate::prepare::binary(&bytes);
+                sender.broken = broken;
                 let without_id = |mut row: Value| {
                     row.as_object_mut().and_then(|r| r.shift_remove("uid"));
                     row
                 };
-                request["data"] = rows.into_iter().map(without_id).collect();
+                request["data"] = match form {
+                    Value::Array(rows) => rows.into_iter().map(without_id).collect(),
+                    Value::Object(rows) => rows.into(),
+                    _ => json!([]),
+                };
                 sender.send(&wire)
             }
             None => sender.send(request),
@@ -682,25 +691,14 @@ fn encode_body(request: &mut Value) -> Result<Option<String>, String> {
         return Ok(None);
     }
     if media == "application/x-www-form-urlencoded" {
-        let text = |v: &Value| if v.is_null() { String::new() } else { js::to_string(v) };
-        let mut pairs: Vec<(&str, String)> = Vec::new();
-        match &data {
+        let value = |row: &Value| row.get("value").filter(|v| !v.is_null()).map_or(String::new(), js::to_string);
+        request["data"] = match &data {
             Value::Array(rows) => {
-                pairs.extend(rows.iter().map(|r| (js::get_str(r, "name").unwrap_or_default(), r.get("value").map(text).unwrap_or_default())));
-                request["data"] = form_encode(pairs).into();
+                let named: Vec<_> = rows.iter().filter_map(|row| Some((js::to_string(row.get("name")?), value(row)))).collect();
+                form_encode(named.iter().map(|(name, value)| (name.as_str(), value.clone()))).into()
             }
-            Value::Object(fields) => {
-                for (k, v) in fields {
-                    match v {
-                        Value::Array(all) => pairs.extend(all.iter().map(|v| (k.as_str(), text(v)))),
-                        v => pairs.push((k, text(v))),
-                    }
-                }
-                let join = |(k, v): (&str, String)| format!("{}={}", encode_component(k), encode_component(&v));
-                request["data"] = pairs.into_iter().map(join).collect::<Vec<_>>().join("&").into();
-            }
-            _ => request["data"] = "".into(),
-        }
+            other => qs(other).into(),
+        };
     } else if media.starts_with("multipart/") {
         let own = boundary(&kind);
         let mark = own.clone().unwrap_or_else(|| format!("{}{}", "-".repeat(26), hex::encode(rand::random::<[u8; 12]>())));

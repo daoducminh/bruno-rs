@@ -1,5 +1,5 @@
-// Builds crates/bruno-engine/js/libs.js, the JavaScript libraries scripts can use, and collects
-// their licences in libs.licenses.txt beside it.
+// Builds crates/bruno-engine/js/libs.js, the JavaScript libraries scripts can use, and mime.types,
+// the content types of uploaded files by extension. Collects the licences in libs.licenses.txt.
 // Usage: node tools/bundle-libs.mjs [Bruno checkout with node_modules installed]
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -45,7 +45,14 @@ const folder = join(dirname(fileURLToPath(import.meta.url)), '../crates/bruno-en
 const notice = '/* Third-party libraries; their licences are in libs.licenses.txt. */\n';
 writeFileSync(join(folder, 'libs.js'), notice + output[0].code);
 
-const packages = new Set(Object.keys(output[0].modules).map((id) => id.match(/^.*node_modules\/(?:@[^/]+\/)?[^/]+(?=\/)/)?.[0]));
+// Multipart uploads take their types from the copy of mime-types that form-data uses.
+const uploads = createRequire(createRequire(load.resolve('form-data', { paths: [join(root, 'packages/bruno-cli')] })).resolve('mime-types'));
+const { types } = uploads('./index.js');
+const byType = Object.entries(types).reduce((all, [extension, type]) => all.set(type, [...(all.get(type) ?? []), extension]), new Map());
+writeFileSync(join(folder, 'mime.types'), [...byType].map(([type, extensions]) => [type, ...extensions].join(' ')).sort().join('\n') + '\n');
+
+const files = [...Object.keys(output[0].modules), uploads.resolve('mime-db')];
+const packages = new Set(files.map((id) => id.match(/^.*node_modules\/(?:@[^/]+\/)?[^/]+(?=\/)/)?.[0]));
 const licences = [...packages].filter((dir) => dir && existsSync(join(dir, 'package.json'))).sort().map((dir) => {
   const { name, version } = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
   const files = readdirSync(dir).filter((f) => /^licen[cs]e/i.test(f) && !/docs/i.test(f));

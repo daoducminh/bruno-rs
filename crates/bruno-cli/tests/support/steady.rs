@@ -2,7 +2,7 @@
 //! original and this program go through the same filter, when cases are recorded and when they
 //! are replayed.
 //!
-//! - times and durations
+//! - times and durations, and the day in the scope of an AWS signature
 //! - stack frames inside Node.js, Bruno's own source and its sandbox, and the column of the others
 //! - what Node.js prints around an uncaught error
 //! - multipart request data in reports, where the original writes the state of a JavaScript object
@@ -51,6 +51,7 @@ pub fn text(output: &str) -> String {
 pub fn report(content: &str) -> String {
     let content = regex!(r#""(responseTime|runDuration|duration)": \d+(\.\d+)?"#).replace_all(content, "\"$1\": 0");
     let content = regex!(r#" (time|timestamp|hostname)="[^"]*""#).replace_all(&content, " $1=\"\"");
+    let content = regex!(r"(Credential=[^/]*)/\d{8}/").replace_all(&content, "$1/19700101/");
     let indent = |l: &str| l.len() - l.trim_start().len();
     let mut lines: Vec<String> = Vec::new();
     let mut rest = content.split('\n');
@@ -62,7 +63,10 @@ pub fn report(content: &str) -> String {
             start if regex!(r#"(?i)^"content-type": "multipart/"#).is_match(start) => multipart = true,
             _ => {}
         }
-        if multipart && regex!(r#"^\s*"data": [\[{]$"#).is_match(line) {
+        if multipart && regex!(r#"^\s*"data": (\[\]|\{\}),?$"#).is_match(line) {
+            multipart = false;
+            lines.push(regex!(r"(\[\]|\{\})").replace(line, "\"multipart form\"").into());
+        } else if multipart && regex!(r#"^\s*"data": [\[{]$"#).is_match(line) {
             multipart = false;
             let end = rest.by_ref().find(|l| indent(l) == indent(line)).unwrap_or_default();
             lines.push(format!("{}\"multipart form\"{}", &line[..line.len() - 1], if end.ends_with(',') { "," } else { "" }));
