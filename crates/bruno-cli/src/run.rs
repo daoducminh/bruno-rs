@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use bruno_engine::collection::{detect, tags_included, Collection, Item};
+use bruno_engine::collection::{detect, tags_included, Collection, Item, Unreadable};
 use bruno_engine::environment;
 use bruno_engine::filestore::Format;
 use bruno_engine::interpolate::Vars;
@@ -40,6 +40,18 @@ fn stop<T>(code: i32, message: impl Into<String>, detail: impl Into<String>) -> 
     Err(Stop { code, message: message.into(), detail: detail.into() })
 }
 
+/// The original crashes on settings and environments in the `.bru` format that do not parse.
+fn crash(message: String) -> Stop {
+    Stop { code: 1, message: format!("Error: {message}"), detail: String::new() }
+}
+
+fn unloadable(e: String, path: &Path, what: &str) -> Stop {
+    match environment::format_of(path) {
+        EnvFormat::Store(Format::Bru) => crash(e),
+        _ => Stop { code: 10, message: format!("Failed to parse {what}: {e}"), detail: String::new() },
+    }
+}
+
 fn general(message: String) -> Stop {
     Stop { code: 255, message, detail: String::new() }
 }
@@ -55,7 +67,7 @@ fn safe_name(name: &str) -> bool {
 /// `name=value` pairs from the command line.
 fn overrides(rows: &[String], kind: &str) -> Result<Vec<(String, String)>, Stop> {
     rows.iter()
-        .map(|row| match row.split_once('=').filter(|(k, _)| !k.is_empty()) {
+        .map(|row| match row.split_once('=').filter(|(k, v)| !k.is_empty() && !v.contains(['\n', '\r', '\u{2028}', '\u{2029}'])) {
             Some((k, v)) => Ok((k.into(), v.into())),
             None => stop(8, format!("Overridable {kind}environment variable not correct: use name=value - presented: "), row),
         })
@@ -80,17 +92,14 @@ fn environments(args: &Args, collection: &Collection) -> Result<Environments, St
         if !path.exists() {
             return stop(6, "Environment file not found: ", given);
         }
-        let loaded = match environment::load(&path, None, false, &mut on_warning) {
-            Ok(l) => l,
-            Err(e) => return stop(10, format!("Failed to parse environment file: {e}"), ""),
-        };
+        let loaded = environment::load(&path, None, false, &mut on_warning).map_err(|e| unloadable(e, &path, "environment file"))?;
         out.env = loaded.variables;
         from_file = loaded.own;
         out.env_file = file(path.clone(), environment::format_of(&path), Vec::new());
     }
     let default = js::get_str(&collection.config, "presets.defaultEnvironment").filter(|d| !d.is_empty());
     let default = default.filter(|_| args.get("env").is_none() && args.get("env-file").is_none());
-    let mut chosen = args.get("env").map(|e| (e, "Environment"));
+    let mut chosen = args.get("env").map(|e| (e, "Environment file"));
     if let Some(name) = default {
         if !safe_name(name) {
             eprintln!("{}{}", style::yellow("Ignoring invalid default environment name: "), style::dim(name));
@@ -98,7 +107,7 @@ fn environments(args: &Args, collection: &Collection) -> Result<Environments, St
             let shown = format!("environments/{name}.{ext}");
             eprintln!("{}{}", style::yellow("Configured default environment not found: "), style::dim(shown));
         } else {
-            chosen = Some((name, "default environment"));
+            chosen = Some((name, "default environment file"));
         }
     }
     if let Some((name, label)) = chosen {
@@ -106,14 +115,10 @@ fn environments(args: &Args, collection: &Collection) -> Result<Environments, St
         if !path.exists() {
             return stop(6, "Environment file not found: ", format!("environments/{name}.{ext}"));
         }
-        match environment::load(&path, Some(name), true, &mut on_warning) {
-            Ok(loaded) => {
-                out.env.extend(loaded.variables);
-                from_file.extend(loaded.inherited);
-                out.env_file = file(path, EnvFormat::Store(collection.format), from_file);
-            }
-            Err(e) => return stop(10, format!("Failed to parse {label} file: {e}"), ""),
-        }
+        let loaded = environment::load(&path, Some(name), true, &mut on_warning).map_err(|e| unloadable(e, &path, label))?;
+        out.env.extend(loaded.variables);
+        from_file.extend(loaded.inherited);
+        out.env_file = file(path, EnvFormat::Store(collection.format), from_file);
         if default.is_some() {
             println!("{}", style::dim(format!("Using default environment: {name}")));
         }
@@ -135,13 +140,9 @@ fn environments(args: &Args, collection: &Collection) -> Result<Environments, St
         if !path.exists() {
             return stop(13, "Global environment not found: ", format!("environments/{name}.yml\nWorkspace: {shown}"));
         }
-        match environment::load(&path, Some(name), true, &mut on_warning) {
-            Ok(loaded) => {
-                out.global = loaded.variables;
-                out.global_file = file(path, EnvFormat::Store(Format::Yml), loaded.inherited);
-            }
-            Err(e) => return stop(10, format!("Failed to parse global environment: {e}"), ""),
-        }
+        let loaded = environment::load(&path, Some(name), true, &mut on_warning).map_err(|e| unloadable(e, &path, "global environment"))?;
+        out.global = loaded.variables;
+        out.global_file = file(path, EnvFormat::Store(Format::Yml), loaded.inherited);
     }
     for (option, kind, vars, file) in [
         ("env-var", "", &mut out.env, &mut out.env_file),
@@ -161,7 +162,7 @@ fn client_certificates(path: &str, config: &mut Value) -> Result<(), Stop> {
     let Ok(text) = std::fs::read_to_string(path) else {
         return stop(5, format!("Client Certificate Config file \"{path}\" does not exist."), "");
     };
-    let given: Value = match serde_json::from_str(&text) {
+    let given = match bruno_lang::json::parse(&text) {
         Ok(v) => v,
         Err(e) => return stop(10, format!("Failed to parse Client Certificate Config JSON: {e}"), ""),
     };
@@ -323,9 +324,15 @@ pub fn run(args: &Args) -> Result<i32, Stop> {
         return stop(4, "You can run only at the root of a collection", "");
     };
     let mut skip = |path: &Path, error: &str| {
+        if format == Format::Bru {
+            println!("parseBruRequest error Error: {error}");
+        }
         warn(format!("Warning: Skipping invalid file {}\nError: {error}", path.display()));
     };
-    let mut collection = Collection::load(&cwd, format, &mut skip).map_err(general)?;
+    let mut collection = Collection::load(&cwd, format, &mut skip).map_err(|e| match e {
+        Unreadable::Config(message) => general(message),
+        Unreadable::Settings(message) => crash(message),
+    })?;
     if let Some(path) = args.get("client-cert-config") {
         client_certificates(path, &mut collection.config)?;
     }

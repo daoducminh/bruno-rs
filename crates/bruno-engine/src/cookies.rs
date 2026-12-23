@@ -1,10 +1,10 @@
 //! The cookie jar shared by requests and scripts.
 
 use bruno_lang::js;
-use chrono::DateTime;
 use serde_json::{json, Map, Value};
 use url::{Host, Url};
 
+use crate::interpolate::regex;
 use crate::{address::is_trustworthy, time};
 
 #[derive(Clone, Debug)]
@@ -31,18 +31,36 @@ struct Cookie {
 #[derive(Default)]
 pub struct Jar {
     cookies: Vec<Cookie>,
+    /// The domains and paths that ever had a cookie, oldest first.
+    places: Vec<(String, String)>,
     counter: u64,
 }
 
+/// Reads a cookie date by RFC 6265's lenient token rules.
 fn parse_date(s: &str) -> Option<i64> {
-    let iso = DateTime::parse_from_rfc3339(s).ok().map(|d| d.timestamp_millis());
-    let s = s.replace('-', " ");
-    httpdate::parse_http_date(&s)
-        .ok()
-        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-        .map(|d| d.as_millis() as i64)
-        .or_else(|| DateTime::parse_from_rfc2822(&s).ok().map(|d| d.timestamp_millis()))
-        .or(iso)
+    let delimiter = |c: char| matches!(c, '\t' | ' '..='/' | ';'..='@' | '['..='`' | '{'..='~');
+    let (mut clock, mut day, mut month, mut year) = (None, None, None, None);
+    let months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+    for token in s.split(delimiter).filter(|t| !t.is_empty()) {
+        if let (None, Some(t)) = (clock, regex!(r"^(\d{1,2}):(\d{1,2}):(\d{1,2})(?:\D|$)").captures(token)) {
+            let part = |i: usize| t[i].parse::<u32>().unwrap_or(0);
+            clock = Some((part(1), part(2), part(3)));
+        } else if let (None, Some(d)) = (day, regex!(r"^(\d{1,2})(?:\D|$)").captures(token)) {
+            day = d[1].parse::<u32>().ok();
+        } else if let (None, Some(m)) = (month, months.iter().position(|m| token.to_lowercase().starts_with(m))) {
+            month = Some(m as u32 + 1);
+        } else if let (None, Some(y)) = (year, regex!(r"^(\d{2,4})(?:\D|$)").captures(token)) {
+            year = y[1].parse::<i32>().ok();
+        }
+    }
+    let year = match year? {
+        y @ 70..=99 => y + 1900,
+        y @ 0..=69 => y + 2000,
+        y => y,
+    };
+    let (hours, minutes, seconds) = clock?;
+    let at = chrono::NaiveDate::from_ymd_opt(year, month?, day?)?.and_hms_opt(hours, minutes, seconds)?;
+    (year >= 1601).then(|| at.and_utc().timestamp_millis())
 }
 
 fn default_path(url: &Url) -> String {
@@ -60,30 +78,37 @@ fn path_matches(path: &str, prefix: &str) -> bool {
     path == prefix || path.strip_prefix(prefix).is_some_and(|rest| prefix.ends_with('/') || rest.starts_with('/'))
 }
 
-/// Suffixes under which anyone can register, where cookies must not be shared.
-fn is_public_suffix(domain: &str) -> bool {
-    !domain.contains('.') && domain != "localhost"
-        || matches!(
-            domain,
-            "co.uk" | "org.uk" | "ac.uk" | "gov.uk" | "com.au" | "net.au" | "org.au" | "co.jp" | "co.nz" | "co.in" | "com.br"
-                | "com.cn" | "com.mx" | "com.tr" | "com.vn" | "co.za" | "co.kr" | "com.sg" | "com.hk" | "github.io" | "herokuapp.com"
-        )
+/// The part of a host name that one owner can register, below which cookies may be shared.
+fn registrable(host: &str) -> Option<String> {
+    let labels: Vec<&str> = host.split('.').collect();
+    let top = *labels.last()?;
+    if matches!(top, "local" | "example" | "invalid" | "localhost" | "test") {
+        if labels.len() > 1 {
+            return Some(labels[labels.len() - 2..].join("."));
+        }
+        if matches!(top, "localhost" | "invalid") {
+            return Some(top.into());
+        }
+    }
+    let is_address = host.contains(':') || host.parse::<std::net::Ipv4Addr>().is_ok();
+    if is_address { None } else { psl::domain_str(host).map(String::from) }
 }
 
 impl Cookie {
     fn new(key: &str, value: &str) -> Self {
         Cookie {
-            key: key.into(), value: value.into(), domain: String::new(), path: "/".into(), host_only: false, secure: false,
+            key: key.into(), value: value.into(), domain: String::new(), path: String::new(), host_only: false, secure: false,
             http_only: false, same_site: None, expires: None, max_age: None, created: time::now_ms(), order: 0, extensions: Vec::new(),
-            path_is_default: true, accessed: time::now_ms(), endless: false,
+            path_is_default: false, accessed: time::now_ms(), endless: false,
         }
     }
 
     fn parse(header: &str) -> Option<Self> {
         let mut parts = header.split(';');
-        let pair = parts.next()?.trim();
-        let (key, value) = pair.split_once('=').unwrap_or(("", pair));
-        if key.trim().is_empty() && value.trim().is_empty() {
+        let pair = parts.next()?.trim().split(['\n', '\r', '\0']).next()?;
+        let pair = pair.strip_prefix('=').unwrap_or(pair);
+        let (key, value) = pair.split_once('=').filter(|(key, _)| !key.is_empty()).unwrap_or(("", pair));
+        if header.trim().is_empty() || pair.trim().contains(char::is_control) {
             return None;
         }
         let mut c = Cookie::new(key.trim(), value.trim());
@@ -91,10 +116,9 @@ impl Cookie {
             let (name, value) = part.split_once('=').map_or((part, ""), |(n, v)| (n.trim(), v.trim()));
             match name.to_lowercase().as_str() {
                 "expires" => c.expires = parse_date(value).or(c.expires),
-                "max-age" => c.max_age = value.parse().ok().or(c.max_age),
-                "domain" => c.domain = value.trim_start_matches('.').to_lowercase(),
-                "path" if value.starts_with('/') => (c.path, c.path_is_default) = (value.into(), false),
-                "path" => {}
+                "max-age" if !value.starts_with('+') => c.max_age = value.parse().ok().or(c.max_age),
+                "domain" if !value.is_empty() => c.domain = value.strip_prefix('.').unwrap_or(value).to_lowercase(),
+                "path" => c.path = if value.starts_with('/') { value.into() } else { String::new() },
                 "secure" => c.secure = true,
                 "httponly" => c.http_only = true,
                 "samesite" => {
@@ -111,9 +135,7 @@ impl Cookie {
         let get = |k: &str| v.get(k).filter(|v| !v.is_null()).map(js::to_string);
         let mut c = Cookie::new(&get("key").unwrap_or_default(), &get("value").unwrap_or_default());
         c.domain = get("domain").unwrap_or_default().trim_start_matches('.').to_lowercase();
-        if let Some(p) = get("path").filter(|p| p.starts_with('/')) {
-            (c.path, c.path_is_default) = (p, false);
-        }
+        c.path = get("path").filter(|p| p.starts_with('/')).unwrap_or_default();
         c.secure = v.get("secure").is_some_and(js::truthy);
         c.http_only = v.get("httpOnly").is_some_and(js::truthy);
         c.same_site = get("sameSite").map(|s| s.to_lowercase());
@@ -130,7 +152,8 @@ impl Cookie {
     fn expiry(&self) -> Option<i64> {
         match self.max_age {
             Some(age) if age <= 0 => Some(i64::MIN),
-            Some(age) => Some(self.created + age * 1000),
+            // Every use of the cookie starts its lifetime again.
+            Some(age) => Some(self.accessed + age * 1000),
             None => self.expires,
         }
     }
@@ -176,11 +199,11 @@ impl Jar {
         let Some(host) = u.host().map(|h: Host<&str>| h.to_string()) else { return };
         if c.domain.is_empty() {
             (c.domain, c.host_only) = (host, true);
-        } else if !domain_matches(&host, &c.domain) || (c.domain != host && is_public_suffix(&c.domain)) {
+        } else if !domain_matches(&host, &c.domain) || (registrable(&c.domain).is_none() && !c.domain.contains(':')) {
             return;
         }
-        if c.path_is_default {
-            c.path = default_path(&u);
+        if c.path.is_empty() {
+            (c.path, c.path_is_default) = (default_path(&u), true);
         }
         let secure_prefix = c.key.starts_with("__Secure-") && !c.secure;
         let host_prefix = c.key.starts_with("__Host-") && !(c.secure && c.host_only && c.path == "/");
@@ -192,13 +215,15 @@ impl Jar {
         match self.cookies.iter_mut().find(|o| o.key == c.key && o.domain == c.domain && o.path == c.path) {
             Some(old) => {
                 (c.created, c.order) = (old.created, old.order);
-                // A new lifetime counts from now even for a known cookie.
-                if c.max_age.is_some() {
-                    c.created = time::now_ms();
-                }
                 *old = c;
             }
-            None => self.cookies.push(c),
+            None => {
+                let place = (c.domain.clone(), c.path.clone());
+                if !self.places.contains(&place) {
+                    self.places.push(place);
+                }
+                self.cookies.push(c);
+            }
         }
     }
 
@@ -223,7 +248,9 @@ impl Jar {
                 c.clone()
             })
             .collect();
-        found.sort_by_key(|c| (std::cmp::Reverse(c.path.len()), c.created, c.order));
+        // The way the original's store is laid out: short domains first, then paths and names as they came.
+        let place = |c: &Cookie| self.places.iter().position(|(d, p)| *d == c.domain && *p == c.path);
+        found.sort_by_key(|c| (c.domain.len(), place(c), js::array_index_key(&c.key).unwrap_or(u32::MAX), c.order));
         found
     }
 
@@ -258,16 +285,25 @@ impl Jar {
             "setCookies" => {
                 need_url?;
                 let list = arg.as_array().ok_or("setCookies expects an array of cookie objects")?;
-                list.iter().try_for_each(|c| self.set(url, c))?;
+                list.iter().try_for_each(|c| self.set(url, c, true))?;
                 Ok(Value::Null)
             }
             "setCookie" => {
                 need_url?;
-                self.set(url, arg)?;
+                self.set(url, arg, true)?;
+                Ok(Value::Null)
+            }
+            "setCookiePair" => {
+                need_url?;
+                match arg.get(0) {
+                    Some(Value::String(key)) if !key.is_empty() => self.set(url, &json!({"key": key, "value": arg.get(1)}), false)?,
+                    Some(Value::String(_)) => return Err("Cookie name is required".into()),
+                    _ => return Err("Invalid arguments passed to setCookie".into()),
+                }
                 Ok(Value::Null)
             }
             "clear" => {
-                self.cookies.clear();
+                (self.cookies, self.places) = Default::default();
                 Ok(Value::Null)
             }
             "deleteCookies" => {
@@ -289,7 +325,8 @@ impl Jar {
         }
     }
 
-    fn set(&mut self, url: &str, cookie: &Value) -> Result<(), String> {
+    /// `endless` cookies show an expiry of `Infinity` when they have none.
+    fn set(&mut self, url: &str, cookie: &Value, endless: bool) -> Result<(), String> {
         let mut fields = cookie.as_object().cloned().ok_or("Invalid arguments passed to setCookie")?;
         if !fields.get("key").is_some_and(js::truthy) {
             let name = fields.get("name").filter(|n| js::truthy(n)).cloned();
@@ -299,7 +336,9 @@ impl Jar {
         if !js::to_string(&fields["key"]).starts_with("__Host-") {
             fields.entry("domain").or_insert(json!(host));
         }
-        self.store(Cookie::from_json(&Value::Object(fields)), url);
+        let mut cookie = Cookie::from_json(&Value::Object(fields));
+        cookie.endless &= endless;
+        self.store(cookie, url);
         Ok(())
     }
 }

@@ -86,6 +86,8 @@ pub struct Reply {
     /// Lowercase names; `set-cookie` is always a list.
     pub headers: Map<String, Value>,
     pub body: Vec<u8>,
+    /// The path and query that were asked for.
+    pub target: String,
 }
 
 impl Reply {
@@ -97,6 +99,31 @@ impl Reply {
     }
 }
 
+
+/// A proxy's refusal to open a tunnel, which stands in for the server's answer.
+struct Refusal {
+    head: io::Cursor<Vec<u8>>,
+    rest: Box<dyn Stream>,
+}
+
+impl Read for Refusal {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        match self.head.read(buf)? {
+            0 => self.rest.read(buf),
+            n => Ok(n),
+        }
+    }
+}
+
+impl Write for Refusal {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        Ok(buf.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
 
 /// An open connection that can carry several exchanges.
 pub struct Connection {
@@ -172,7 +199,7 @@ impl Transport {
         let proxy_host = proxy.host_str().unwrap_or_default().to_string();
         let socks = proxy.scheme().starts_with("socks");
         let proxy_port = proxy.port().unwrap_or(if socks { 1080 } else { default_port(proxy.scheme()) });
-        let decode = |s: &str| crate::address::decode_component(s);
+        let decode = crate::address::decode_component;
         let (user, password) = (decode(proxy.username()), decode(proxy.password().unwrap_or_default()));
         let mut socket = dial(proxy.host().map(|h| h.to_owned()), &proxy_host, proxy_port, deadline)?;
         let clone = clone_socket(&socket)?;
@@ -181,8 +208,7 @@ impl Transport {
             let stream: Box<dyn Stream> = if secure { tls::wrap(self, &host, Box::new(socket))? } else { Box::new(socket) };
             return Ok(Connection { stream: BufReader::new(stream), socket: clone, deadline, absolute: false, proxy_auth: None });
         }
-        let auth = (!proxy.username().is_empty() || proxy.password().is_some())
-            .then(|| format!("Basic {}", B64.encode(format!("{user}:{password}"))));
+        let auth = credentials(&proxy);
         let mut stream: Box<dyn Stream> =
             if proxy.scheme() == "https" { tls::wrap(self, &proxy_host, Box::new(socket))? } else { Box::new(socket) };
         if secure {
@@ -198,17 +224,66 @@ impl Transport {
                     Err(e) => return Err(io_error(&e, deadline)),
                 }
             }
-            let head = String::from_utf8_lossy(&head).into_owned();
-            let status = head.split(' ').nth(1).unwrap_or_default();
-            if status != "200" {
-                let reason = head.lines().next().unwrap_or_default();
-                return Err(Error::coded("ECONNRESET", format!("Proxy refused the connection: {reason}")));
-            }
-            let stream = tls::wrap(self, &host, stream)?;
+            let opened = String::from_utf8_lossy(&head).split(' ').nth(1) == Some("200");
+            let stream: Box<dyn Stream> =
+                if opened { tls::wrap(self, &host, stream)? } else { Box::new(Refusal { head: io::Cursor::new(head), rest: stream }) };
             return Ok(Connection { stream: BufReader::new(stream), socket: clone, deadline, absolute: false, proxy_auth: None });
         }
         Ok(Connection { stream: BufReader::new(stream), socket: clone, deadline, absolute: true, proxy_auth: auth })
     }
+}
+
+impl Transport {
+    /// Opens a connection for a single exchange.
+    pub fn call(&self, call: &Call, url: &Url) -> Result<(Reply, Headers), (Error, Headers)> {
+        match self.connect(url, call.timeout) {
+            Ok(mut connection) => connection.send(call, url),
+            Err(e) => {
+                // What would have been sent is shown even when nobody answered.
+                let proxy = self.proxy_for(url).filter(|p| url.scheme() == "http" && !p.starts_with("socks"));
+                let auth = proxy.as_deref().and_then(|p| Url::parse(p).ok()).and_then(|p| credentials(&p));
+                Err((e, masked(complete(call, url, proxy.is_some(), auth.as_deref()))))
+            }
+        }
+    }
+}
+
+/// The `Proxy-Authorization` value for a proxy address with a user.
+fn credentials(proxy: &Url) -> Option<String> {
+    let decode = crate::address::decode_component;
+    let pair = format!("{}:{}", decode(proxy.username()), decode(proxy.password().unwrap_or_default()));
+    (!proxy.username().is_empty() || proxy.password().is_some()).then(|| format!("Basic {}", B64.encode(pair)))
+}
+
+/// Adds the headers that depend on the connection.
+fn complete(call: &Call, url: &Url, proxied: bool, proxy_auth: Option<&str>) -> Headers {
+    let mut headers = call.headers.clone();
+    let has = |headers: &Headers, name: &str| headers.iter().any(|(k, _)| k.eq_ignore_ascii_case(name));
+    if !has(&headers, "host") {
+        headers.push(("Host".into(), host_with_port(url)));
+    }
+    if let Some(auth) = proxy_auth {
+        headers.push(("Proxy-Authorization".into(), auth.into()));
+    }
+    if proxied && !has(&headers, "proxy-connection") {
+        headers.push(("Proxy-Connection".into(), "Keep-Alive".into()));
+    }
+    if !call.omit_connection && !has(&headers, "connection") {
+        headers.push(("Connection".into(), "keep-alive".into()));
+    }
+    let bodyless = matches!(call.method.to_uppercase().as_str(), "GET" | "HEAD" | "DELETE" | "OPTIONS" | "TRACE" | "CONNECT");
+    if call.body.is_none() && !bodyless && !has(&headers, "content-length") {
+        headers.push(("Content-Length".into(), "0".into()));
+    }
+    headers
+}
+
+/// Hides proxy credentials.
+fn masked(mut headers: Headers) -> Headers {
+    for (_, v) in headers.iter_mut().filter(|(k, _)| k.eq_ignore_ascii_case("proxy-authorization")) {
+        *v = "*".repeat(v.len());
+    }
+    headers
 }
 
 fn clone_socket(s: &TcpStream) -> Result<TcpStream, Error> {
@@ -318,48 +393,29 @@ fn socks_handshake(s: &mut TcpStream, scheme: &str, user: &str, password: &str, 
     s.read_exact(&mut vec![0; rest + 2]).map_err(fail)
 }
 
-/// The path and query as sent on the request line.
-fn target(url: &Url) -> String {
-    match url.query() {
-        Some(q) => format!("{}?{q}", url.path()),
-        None => url.path().into(),
-    }
+/// What Node.js says about a body whose compression is broken.
+pub const UNREADABLE: &str =
+    "The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined";
+
+/// The path and query as sent on the request line. A proxy gets the whole address.
+fn target(url: &Url, absolute: bool) -> String {
+    let origin = if absolute { format!("{}://{}", url.scheme(), host_with_port(url)) } else { String::new() };
+    let query = url.query().filter(|q| !q.is_empty()).map_or(String::new(), |q| format!("?{q}"));
+    format!("{origin}{}{query}", url.path())
 }
 
 impl Connection {
     /// Sends a call; returns the reply and every header that went out.
     pub fn send(&mut self, call: &Call, url: &Url) -> Result<(Reply, Headers), (Error, Headers)> {
-        let mut headers = call.headers.clone();
-        let has = |headers: &Headers, name: &str| headers.iter().any(|(k, _)| k.eq_ignore_ascii_case(name));
-        if !has(&headers, "host") {
-            headers.push(("Host".into(), host_with_port(url)));
-        }
-        if let Some(auth) = &self.proxy_auth {
-            headers.push(("Proxy-Authorization".into(), auth.clone()));
-        }
-        if !call.omit_connection && !has(&headers, "connection") {
-            headers.push(("Connection".into(), "keep-alive".into()));
-        }
-        let method = call.method.to_uppercase();
-        let bodyless = matches!(method.as_str(), "GET" | "HEAD" | "DELETE" | "OPTIONS" | "TRACE" | "CONNECT");
-        if call.body.is_none() && !bodyless && !has(&headers, "content-length") {
-            headers.push(("Content-Length".into(), "0".into()));
-        }
-        let result = self.exchange(&method, call, url, &headers);
-        // Proxy credentials are never shown.
-        for (k, v) in &mut headers {
-            if k.eq_ignore_ascii_case("proxy-authorization") {
-                *v = "*".repeat(v.len());
-            }
-        }
-        match result {
-            Ok(reply) => Ok((reply, headers)),
-            Err(e) => Err((e, headers)),
+        let headers = complete(call, url, self.absolute, self.proxy_auth.as_deref());
+        match self.exchange(&call.method.to_uppercase(), call, url, &headers) {
+            Ok(reply) => Ok((reply, masked(headers))),
+            Err(e) => Err((e, masked(headers))),
         }
     }
 
     fn exchange(&mut self, method: &str, call: &Call, url: &Url, headers: &Headers) -> Result<Reply, Error> {
-        let target = if self.absolute { format!("{}://{}{}", url.scheme(), host_with_port(url), target(url)) } else { target(url) };
+        let target = target(url, self.absolute);
         if method.is_empty() || !method.bytes().all(|b| b.is_ascii_graphic()) {
             return Err(Error::coded("ERR_INVALID_HTTP_TOKEN", format!("Method must be a valid HTTP token [\"{method}\"]")));
         }
@@ -390,7 +446,9 @@ impl Connection {
             }
         }
         let _ = stream.flush();
-        self.read_reply(method).map_err(fail)
+        let mut reply = self.read_reply(method).map_err(fail)?;
+        reply.target = target;
+        Ok(reply)
     }
 
     fn arm(&mut self) -> Result<(), Error> {
@@ -481,10 +539,10 @@ impl Connection {
         if matches!(encoding.as_str(), "gzip" | "x-gzip" | "compress" | "x-compress" | "deflate" | "br") {
             headers.shift_remove("content-encoding");
             if !body.is_empty() {
-                body = decode(&encoding, &body)?;
+                body = decode(&encoding, &body).map_err(|_| io::Error::other(UNREADABLE))?;
             }
         }
-        Ok(Reply { status, reason, version, headers, body })
+        Ok(Reply { status, reason, version, headers, body, target: String::new() })
     }
 
     fn read_headers(&mut self) -> io::Result<Map<String, Value>> {
@@ -540,13 +598,25 @@ fn decode(encoding: &str, body: &[u8]) -> io::Result<Vec<u8>> {
     Ok(out)
 }
 
+/// The name axios gives itself when nobody chose another one.
+pub const AXIOS: &str = "axios/1.21.0";
+
+/// Node.js adds the header for a login after all others.
+pub fn basic_login(headers: &mut Headers, url: &Url, login: &str) {
+    headers.retain(|(k, _)| !k.eq_ignore_ascii_case("authorization"));
+    if !headers.iter().any(|(k, _)| k.eq_ignore_ascii_case("host")) {
+        headers.push(("Host".into(), host_with_port(url)));
+    }
+    headers.push(("Authorization".into(), format!("Basic {}", B64.encode(login))));
+}
+
 /// Adds the headers axios adds, in the order it sends them.
 pub fn outgoing_headers(method: &str, given: &Map<String, Value>, body: Option<&[u8]>, omit: &[String], user_agent: Option<&str>) -> Headers {
     let mut slots: Vec<(String, Option<String>)> = vec![
         ("Accept".into(), Some("application/json, text/plain, */*".into())),
         ("Content-Type".into(), None),
     ];
-    slots.extend(user_agent.map(|ua| ("User-Agent".to_string(), Some(ua.to_string()))));
+    slots.extend(user_agent.filter(|ua| *ua != AXIOS).map(|ua| ("User-Agent".to_string(), Some(ua.to_string()))));
     let mut set = |name: &str, value: Option<String>, keep: bool| match slots.iter_mut().find(|(k, _)| k.eq_ignore_ascii_case(name)) {
         Some(slot) if keep && slot.1.is_some() => {}
         Some(slot) => slot.1 = value,
@@ -565,6 +635,9 @@ pub fn outgoing_headers(method: &str, given: &Map<String, Value>, body: Option<&
     }
     if matches!(method, "POST" | "PUT" | "PATCH") && !given.keys().any(|k| k.eq_ignore_ascii_case("content-type")) {
         set("Content-Type", Some("application/x-www-form-urlencoded".into()), false);
+    }
+    if user_agent == Some(AXIOS) {
+        set("User-Agent", Some(AXIOS.into()), true);
     }
     if let Some(body) = body {
         set("Content-Length", Some(body.len().to_string()), false);

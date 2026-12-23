@@ -116,7 +116,7 @@ pub fn merge_collection(rows: &[Value], vars: &Vars) -> Vec<Value> {
 
 /// Reads and checks a JSON environment.
 pub fn parse_json_environment(text: &str) -> Result<Value, String> {
-    let parsed: Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
+    let parsed: Value = bruno_lang::json::parse(text)?;
     if !parsed.get("variables").is_some_and(Value::is_array) {
         return Err(r#"Invalid environment JSON: expected a single environment object with a "variables" array"#.into());
     }

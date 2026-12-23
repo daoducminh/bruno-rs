@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use bruno_lang::js;
+use bruno_lang::{js, json};
 use serde_json::{json, Map, Value};
 
 use crate::filestore::{self, normalize_tags, or, Format};
@@ -48,19 +48,33 @@ pub fn detect(path: &Path) -> Option<Format> {
     }
 }
 
+/// Why a collection cannot be loaded.
+pub enum Unreadable {
+    /// The configuration is broken.
+    Config(String),
+    /// A `collection.bru` or `folder.bru` does not parse, which crashes the original.
+    Settings(String),
+}
+
+impl From<String> for Unreadable {
+    fn from(message: String) -> Self {
+        Unreadable::Config(message)
+    }
+}
+
 fn read(path: &Path) -> Result<String, String> {
-    std::fs::read(path).map(|b| String::from_utf8_lossy(&b).into_owned()).map_err(|e| format!("{}: {e}", path.display()))
+    std::fs::read(path).map(|b| String::from_utf8_lossy(&b).into_owned()).map_err(|e| crate::script::node_io_error(&e, "open", path))
 }
 
 impl Collection {
     /// `warn` is told about every file that is skipped.
-    pub fn load(path: &Path, format: Format, warn: &mut dyn FnMut(&Path, &str)) -> Result<Self, String> {
+    pub fn load(path: &Path, format: Format, warn: &mut dyn FnMut(&Path, &str)) -> Result<Self, Unreadable> {
         let (config, root) = match format {
             Format::Yml => yml::parse_collection(&read(&path.join("opencollection.yml"))?)?,
             Format::Bru => {
-                let config = js::json_parse(&read(&path.join("bruno.json"))?).ok_or("bruno.json is not valid JSON")?;
+                let config = json::parse(&read(&path.join("bruno.json"))?)?;
                 let file = path.join("collection.bru");
-                let root = if file.exists() { filestore::parse_bru_collection(&read(&file)?)? } else { json!({}) };
+                let root = if file.exists() { filestore::parse_bru_collection(&read(&file)?).map_err(Unreadable::Settings)? } else { json!({}) };
                 (config, root)
             }
         };
@@ -69,8 +83,8 @@ impl Collection {
         Ok(out)
     }
 
-    fn walk(&mut self, dir: &Path, warn: &mut dyn FnMut(&Path, &str)) -> Result<Vec<Rc<Item>>, String> {
-        let entries = std::fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    fn walk(&mut self, dir: &Path, warn: &mut dyn FnMut(&Path, &str)) -> Result<Vec<Rc<Item>>, Unreadable> {
+        let entries = std::fs::read_dir(dir).map_err(|e| crate::script::node_io_error(&e, "scandir", dir))?;
         let mut names: Vec<_> = entries.flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
         names.sort_unstable();
         let (mut folders, mut requests) = (Vec::new(), Vec::new());
@@ -89,7 +103,10 @@ impl Collection {
                 let mut data = json!({"name": name, "type": "folder"});
                 let file = path.join(self.format.folder_file());
                 if file.exists() {
-                    let root = filestore::parse_folder(&read(&file)?, self.format)?;
+                    let root = filestore::parse_folder(&read(&file)?, self.format).map_err(|e| match self.format {
+                        Format::Bru => Unreadable::Settings(e),
+                        Format::Yml => Unreadable::Config(e),
+                    })?;
                     if let Some(seq) = js::get(&root, "meta.seq") {
                         data["seq"] = seq.clone();
                     }

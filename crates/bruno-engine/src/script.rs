@@ -381,9 +381,9 @@ fn run_inner(code: &str, file: &str, state: &Value, host: Host) -> Result<Outcom
                     in_flight += 1;
                     std::thread::spawn(move || {
                         let result = if kind == "axios" {
-                            axios::trimmed(axios::send(&config, &Transport { system: transport.system, ..Default::default() }))
+                            axios::send(&config, &Transport { system: transport.system, ..Default::default() }, false)
                         } else {
-                            axios::send(&config, &transport)
+                            axios::send(&config, &transport, true)
                         };
                         let _ = send.send((id, result));
                     });
@@ -396,6 +396,7 @@ fn run_inner(code: &str, file: &str, state: &Value, host: Host) -> Result<Outcom
                     };
                     settle(id, Ok(result))?;
                 }
+                "now" => settle(id, Ok(Value::Null))?,
                 other => settle(id, Err(json!({"message": format!("Unknown operation {other}")})))?,
             }
             continue;

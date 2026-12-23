@@ -2,6 +2,7 @@
 
 use std::path::Path;
 
+use base64::engine::{DecodePaddingMode, GeneralPurpose, GeneralPurposeConfig};
 use base64::prelude::{Engine, BASE64_STANDARD as B64};
 use bruno_lang::js;
 use hmac::{Hmac, Mac};
@@ -167,7 +168,7 @@ pub fn rsa_sign(pem: &str, hash: &str, data: &[u8]) -> Result<Vec<u8>, String> {
     use rsa::pkcs8::DecodePrivateKey;
     let key = rsa::RsaPrivateKey::from_pkcs8_pem(pem.trim())
         .or_else(|_| rsa::RsaPrivateKey::from_pkcs1_pem(pem.trim()))
-        .map_err(|_| "The private key is not a readable RSA key in PEM format")?;
+        .map_err(|_| "error:1E08010C:DECODER routines::unsupported")?;
     use rsa::Pkcs1v15Sign as Sign;
     match hash {
         "SHA1" => key.sign(Sign::new::<Sha1>(), &Sha1::digest(data)),
@@ -380,33 +381,91 @@ pub fn edgegrid(config: &Value, request: &Value) -> Result<String, String> {
 
 const NTLM: &[u8] = b"NTLMSSP\0";
 
-pub fn ntlm_hello() -> String {
+const LENIENT: GeneralPurpose = GeneralPurpose::new(
+    &base64::alphabet::STANDARD,
+    GeneralPurposeConfig::new().with_decode_allow_trailing_bits(true).with_decode_padding_mode(DecodePaddingMode::RequireNone),
+);
+
+/// Appends a length and an offset, which is how NTLM points at its fields.
+fn ntlm_field(out: &mut Vec<u8>, len: usize, at: usize) {
+    out.extend((len as u16).to_le_bytes());
+    out.extend((len as u16).to_le_bytes());
+    out.extend((at as u32).to_le_bytes());
+}
+
+fn ntlm_text(s: &str, wide: bool) -> Vec<u8> {
+    s.encode_utf16().flat_map(|u| if wide { u.to_le_bytes().to_vec() } else { vec![u as u8] }).collect()
+}
+
+/// The first NTLM message, which names the domain and this machine.
+pub fn ntlm_hello(config: &Value, machine: &str) -> String {
+    let (domain, machine) = (ntlm_text(&text(config, "domain"), false), ntlm_text(machine, false));
     let mut m = NTLM.to_vec();
     m.extend(1u32.to_le_bytes());
-    m.extend(0xa208_8207u32.to_le_bytes());
-    m.extend([0; 16]);
+    m.extend(0x0008_8206u32.to_le_bytes());
+    ntlm_field(&mut m, domain.len(), if domain.is_empty() { 0 } else { 32 });
+    ntlm_field(&mut m, machine.len(), if machine.is_empty() { 0 } else { 32 + domain.len() });
+    m.extend([domain, machine].concat());
     format!("NTLM {}", B64.encode(m))
 }
 
 /// Answers the server's NTLM challenge with an NTLMv2 response.
-pub fn ntlm_answer(config: &Value, challenge: &str, client: Option<[u8; 8]>, now_ms: i64) -> Option<String> {
-    let token = challenge.split(',').find_map(|c| c.trim().strip_prefix("NTLM "))?;
-    let m = B64.decode(token.trim()).ok().filter(|m| m.starts_with(NTLM) && m.len() >= 32)?;
-    let word = |at: usize| Some(u32::from_le_bytes(m.get(at..at + 4)?.try_into().ok()?));
-    let info = match (word(40), word(44)) {
-        (Some(len), Some(at)) => m.get(at as usize..at as usize + (len & 0xffff) as usize).unwrap_or_default().to_vec(),
-        _ => Vec::new(),
+pub fn ntlm_answer(config: &Value, challenge: &str, machine: &str, client: Option<[u8; 8]>, now_ms: i64) -> Result<String, String> {
+    let token = challenge.split(',').map(str::trim).find_map(|c| c.strip_prefix("NTLM")).unwrap_or_default().trim();
+    let token = token.split_whitespace().next().unwrap_or_default();
+    // Node.js skips what is not base64 and stops at the padding.
+    let clean: String = token.split('=').next().unwrap_or_default().replace('-', "+").replace('_', "/");
+    let clean: String = clean.chars().filter(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '/')).collect();
+    let usable = clean.len() - usize::from(clean.len() % 4 == 1);
+    let m = LENIENT.decode(&clean[..usable]).unwrap_or_default();
+    if !m.starts_with(NTLM) {
+        return Err(format!("Invalid message signature: {token}"));
+    }
+    let read = |at: usize, len: usize| match m.get(at..at + len) {
+        Some(bytes) => Ok(bytes.iter().rev().fold(0, |n, b| n << 8 | usize::from(*b))),
+        None => Err(format!("The value of \"offset\" is out of range. It must be >= 0 and <= {}. Received {at}", m.len() - len)),
     };
-    let wide = |s: &str| s.encode_utf16().flat_map(u16::to_le_bytes).collect::<Vec<u8>>();
+    if read(8, 4)? != 2 {
+        return Err("Invalid message type (no type 2)".into());
+    }
+    let flags = read(20, 4)?;
+    let field = |at: usize| -> Result<std::ops::Range<usize>, String> {
+        let (len, start) = (read(at, 2)?, read(at + 4, 4)?);
+        match start + len {
+            _ if len == 0 => Ok(0..0),
+            end if end <= m.len() && start >= 32 => Ok(start..end),
+            _ => Err("Bad type 2 message".into()),
+        }
+    };
+    field(12)?;
+    let undefined = |name: &str| Err(format!("Cannot read properties of undefined (reading '{name}')"));
+    let informed = flags & (1 << 23) != 0;
+    let info = if informed { field(40)? } else { 0..0 };
+    let mut at = info.start;
+    while at < info.end {
+        let (kind, len) = (read(at, 2)?, read(at + 2, 2)?);
+        at = if kind == 0 { info.end } else { at + 4 + len };
+    }
+    // The library that Bruno uses crashes on the older protocol and on an answer without target information.
+    match (flags & (1 << 19) != 0, informed) {
+        (false, _) => return undefined("DES"),
+        (_, false) => return undefined("buffer"),
+        _ if info.is_empty() => return undefined("length"),
+        _ => {}
+    }
+    let info = &m[info];
+    let wide = flags & 2 == 0;
     let (user, domain) = (text(config, "username"), text(config, "domain"));
-    let key = mac::<Hmac<Md5>>(&md4::Md4::digest(wide(&text(config, "password"))), &wide(&format!("{}{domain}", user.to_uppercase())));
+    let key = mac::<Hmac<Md5>>(
+        &md4::Md4::digest(ntlm_text(&text(config, "password"), true)),
+        &ntlm_text(&format!("{}{domain}", user.to_uppercase()), true),
+    );
     let nonce = client.unwrap_or_else(rand::random);
-    let ticks = (now_ms + 11_644_473_600_000) as u64 * 10_000;
     let mut blob = vec![1, 1, 0, 0, 0, 0, 0, 0];
-    blob.extend(ticks.to_le_bytes());
+    blob.extend(((now_ms + 11_644_473_600_000) as u64 * 10_000).to_le_bytes());
     blob.extend(nonce);
     blob.extend([0; 4]);
-    blob.extend(&info);
+    blob.extend(info);
     blob.extend([0; 4]);
     let server = &m[24..32];
     let mut nt = mac::<Hmac<Md5>>(&key, &[server, &blob].concat());
@@ -417,16 +476,20 @@ pub fn ntlm_answer(config: &Value, challenge: &str, client: Option<[u8; 8]>, now
     let mut out = NTLM.to_vec();
     out.extend(3u32.to_le_bytes());
     let mut payload = Vec::new();
-    for part in [lm, nt, wide(&domain), wide(&user), wide(&text(config, "workstation")), Vec::new()] {
-        let len = part.len() as u16;
-        out.extend(len.to_le_bytes());
-        out.extend(len.to_le_bytes());
-        out.extend((64 + payload.len() as u32).to_le_bytes());
+    for part in [lm, nt, ntlm_text(&domain, wide), ntlm_text(&user, wide), ntlm_text(machine, wide)] {
+        ntlm_field(&mut out, part.len(), 64 + payload.len());
         payload.extend(part);
     }
-    out.extend((word(20)? & !0x4000_0000).to_le_bytes());
+    ntlm_field(&mut out, 0, 0);
+    out.extend((flags as u32).to_le_bytes());
     out.extend(payload);
-    Some(format!("NTLM {}", B64.encode(out)))
+    // The library writes into a buffer of this size and stops when a field starts beyond it.
+    let start = 64 + 24 + 48 + info.len();
+    if start > 1024 {
+        return Err(format!("The value of \"offset\" is out of range. It must be >= 0 && <= 1024. Received {start}"));
+    }
+    out.truncate(1024);
+    Ok(format!("NTLM {}", B64.encode(out)))
 }
 
 /// Tokens fetched during this run, by credentials id and token URL.
@@ -543,5 +606,33 @@ impl TokenStore {
         let result = pick(&token);
         self.0.entry(id).or_insert_with(|| json!({}))[url] = token;
         Ok(result)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Expected values come from `axios-ntlm` with a fixed clock and nonce.
+    #[test]
+    fn ntlm_messages_match_the_original() {
+        let config = serde_json::json!({"username": "User", "password": "pässword", "domain": "PARITY"});
+        assert_eq!(ntlm_hello(&config, "box"), "NTLM TlRMTVNTUAABAAAABoIIAAYABgAgAAAAAwADACYAAABQQVJJVFlib3g=");
+        assert_eq!(ntlm_hello(&serde_json::json!({}), "box"), "NTLM TlRMTVNTUAABAAAABoIIAAAAAAAAAAAAAwADACAAAABib3g=");
+        let answer = |message: &str| ntlm_answer(&config, &format!("Negotiate, NTLM {message}"), "box", Some([0x88; 8]), 1_700_000_000_000);
+        let cases = [
+            ("TlRMTVNTUAACAAAADAAMADgAAAAFgogAASNFZ4mrze8AAAAAAAAAABQAFABEAAAAAAAAAAAAAABQAEEAUgBJAFQAWQACAAwAUABBAFIASQBUAFkAAAAAAA==", "NTLM TlRMTVNTUAADAAAAGAAYAEAAAABEAEQAWAAAAAwADACcAAAACAAIAKgAAAAGAAYAsAAAAAAAAAAAAAAABYKIAE47cVeLUxnRws5VKV2Sh5+IiIiIiIiIiN/99OXgNuBrS2u4AdYyd+oBAQAAAAAAAAAAbcZHF9oBiIiIiIiIiIgAAAAAAgAMAFAAQQBSAEkAVABZAAAAAAAAAAAAUABBAFIASQBUAFkAVQBzAGUAcgBiAG8AeAA="),
+            ("TlRMTVNTUAACAAAABgAGADgAAAAGgogAASNFZ4mrze8AAAAAAAAAABQAFAA+AAAAAAAAAAAAAABQQVJJVFkCAAwAUABBAFIASQBUAFkAAAAAAA==", "NTLM TlRMTVNTUAADAAAAGAAYAEAAAABEAEQAWAAAAAYABgCcAAAABAAEAKIAAAADAAMApgAAAAAAAAAAAAAABoKIAE47cVeLUxnRws5VKV2Sh5+IiIiIiIiIiN/99OXgNuBrS2u4AdYyd+oBAQAAAAAAAAAAbcZHF9oBiIiIiIiIiIgAAAAAAgAMAFAAQQBSAEkAVABZAAAAAAAAAAAAUEFSSVRZVXNlcmJveA=="),
+            ("TlRMTVNTUAACAAAADAAMADgAAAAFgggAASNFZ4mrze8AAAAAAAAAABQAFABEAAAAAAAAAAAAAABQAEEAUgBJAFQAWQACAAwAUABBAFIASQBUAFkAAAAAAA==", "Cannot read properties of undefined (reading 'buffer')"),
+            ("TlRMTVNTUAACAAAADAAMADgAAAAFgogAASNFZ4mrze8AAAAAAAAAAAAAAABEAAAAAAAAAAAAAABQAEEAUgBJAFQAWQA=", "Cannot read properties of undefined (reading 'length')"),
+            ("TlRMTVNTUAACAAAADAAMADgAAAAFgoAAASNFZ4mrze8AAAAAAAAAABQAFABEAAAAAAAAAAAAAABQAEEAUgBJAFQAWQACAAwAUABBAFIASQBUAFkAAAAAAA==", "Cannot read properties of undefined (reading 'DES')"),
+            ("TlRMTVNTUAACAAAADAAMAKAPAAAFgogAASNFZ4mrze8AAAAAAAAAABQAFABEAAAAAAAAAAAAAABQAEEAUgBJAFQAWQACAAwAUABBAFIASQBUAFkAAAAAAA==", "Bad type 2 message"),
+            ("TlRMTVNTUAADAAAADAAMADgAAAAFgogAASNFZ4mrze8AAAAAAAAAABQAFABEAAAAAAAAAAAAAABQAEEAUgBJAFQAWQACAAwAUABBAFIASQBUAFkAAAAAAA==", "Invalid message type (no type 2)"),
+            ("TlRMTVNTUFgCAAAADAAMADgAAAAFgogAASNFZ4mrze8AAAAAAAAAABQAFABEAAAAAAAAAAAAAABQAEEAUgBJAFQAWQACAAwAUABBAFIASQBUAFkAAAAAAA==", "Invalid message signature: TlRMTVNTUFgCAAAADAAMADgAAAAFgogAASNFZ4mrze8AAAAAAAAAABQAFABEAAAAAAAAAAAAAABQAEEAUgBJAFQAWQACAAwAUABBAFIASQBUAFkAAAAAAA=="),
+            ("TlRMTVNTUAA=", "The value of \"offset\" is out of range. It must be >= 0 and <= 4. Received 8"),
+        ];
+        for (message, expected) in cases {
+            assert_eq!(answer(message).unwrap_or_else(|e| e), expected);
+        }
     }
 }

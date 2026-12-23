@@ -5,7 +5,6 @@ use std::path::Path;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use base64::prelude::{Engine, BASE64_STANDARD as B64};
 use bruno_lang::js;
 use serde_json::{Map, Value};
 use url::Url;
@@ -54,13 +53,27 @@ pub struct Sender<'a> {
 }
 
 /// The bytes of a request body.
-pub fn body_bytes(data: Option<&Value>) -> Option<Vec<u8>> {
-    match data? {
-        Value::Null | Value::Bool(false) => None,
-        Value::String(s) if s.is_empty() => None,
-        Value::String(s) => Some(s.clone().into_bytes()),
-        v => Some(as_binary(v).unwrap_or_else(|| js::json_stringify(v, 0).into_bytes())),
+/// Turns a request's data into bytes the way axios does, which can add a content type.
+pub fn body_bytes(data: Option<&Value>, headers: &mut Map<String, Value>) -> Result<Option<Vec<u8>>, String> {
+    let Some(data) = data else { return Ok(None) };
+    if let Some(bytes) = as_binary(data) {
+        return Ok(Some(bytes));
     }
+    let kind = header_name(headers, "content-type").map(|k| &headers[k]).filter(|v| js::truthy(v)).map_or(String::new(), js::to_string);
+    let text = match data {
+        Value::Object(_) | Value::Array(_) if kind.contains("application/x-www-form-urlencoded") => crate::address::nested_form(data),
+        Value::String(s) if kind.contains("application/json") && js::json_parse(s).is_some() => js::trim(s).to_string(),
+        Value::String(s) if !kind.contains("application/json") => s.clone(),
+        v if v.is_object() || v.is_array() || kind.contains("application/json") => {
+            if header_name(headers, "content-type").is_none() {
+                headers.insert("Content-Type".into(), "application/json".into());
+            }
+            js::json_stringify(v, 0)
+        }
+        v if js::truthy(v) => return Err("Data after transformation must be a string, an ArrayBuffer, a Buffer, or a Stream".into()),
+        _ => String::new(),
+    };
+    Ok(Some(text.into_bytes()).filter(|t| !t.is_empty()))
 }
 
 /// A `multipart/form-data` body from the rows of the form.
@@ -97,11 +110,11 @@ pub fn multipart(rows: &[Value], collection: &Path, boundary: &str) -> Result<Ve
 impl Sender<'_> {
     pub fn send(&self, request: &Value) -> Result<Exchange, Failure> {
         let fail = |message: String| Failure { message, sent: Vec::new() };
-        let mut method = js::get_str(request, "method").unwrap_or("GET").to_uppercase();
+        let mut method = js::get_str(request, "method").filter(|m| !m.is_empty()).unwrap_or("GET").to_uppercase();
         let mut address = js::get_str(request, "url").unwrap_or_default().to_string();
         let mut headers = request.get("headers").and_then(Value::as_object).cloned().unwrap_or_default();
-        let mut body = body_bytes(request.get("data"));
         headers.retain(|k, _| !self.deleted.iter().any(|d| d.eq_ignore_ascii_case(k)));
+        let mut body = body_bytes(request.get("data"), &mut headers).map_err(fail)?;
         let gone = |name: &str| {
             let explicit = header_name(&headers, name).is_some_and(|k| !headers[k].is_null() && headers[k] != Value::Bool(false));
             let named = |list: &[String]| list.iter().any(|n| n.trim().eq_ignore_ascii_case(name));
@@ -130,10 +143,8 @@ impl Sender<'_> {
             let mut out = outgoing_headers(&method, &now, body.as_deref(), &omit, Some(USER_AGENT));
             if !url.username().is_empty() || url.password().is_some() {
                 // A user in the URL replaces any other authentication.
-                let pair = format!("{}:{}", decode_component(url.username()), decode_component(url.password().unwrap_or_default()));
-                out.retain(|(k, _)| !k.eq_ignore_ascii_case("authorization"));
-                out.push(("Host".into(), crate::address::host_with_port(&url)));
-                out.push(("Authorization".into(), format!("Basic {}", B64.encode(pair))));
+                let login = format!("{}:{}", decode_component(url.username()), decode_component(url.password().unwrap_or_default()));
+                http::basic_login(&mut out, &url, &login);
             }
             let shown = out.clone();
             let call = Call { method: method.clone(), url: address.clone(), headers: out, body: body.clone(), timeout: self.timeout, omit_connection };
@@ -214,17 +225,18 @@ impl Sender<'_> {
 
     /// One request and its answer, plus the extra steps NTLM needs on the same connection.
     fn exchange(&self, mut call: Call, url: &Url) -> Result<(Reply, Headers), (http::Error, Headers)> {
+        let Some(config) = &self.ntlm else { return self.transport.call(&call, url) };
         let mut connection = self.transport.connect(url, self.timeout).map_err(|e| (e, Vec::new()))?;
         let mut last = connection.send(&call, url)?;
-        let Some(config) = &self.ntlm else { return Ok(last) };
         for _ in 0..2 {
             let challenge = last.0.header("www-authenticate").unwrap_or_default().to_string();
             if last.0.status != 401 || !challenge.contains("NTLM") {
                 break;
             }
             let hello = challenge.len() < 50;
-            let answer = if hello { Some(auth::ntlm_hello()) } else { auth::ntlm_answer(config, &challenge, None, time::now_ms()) };
-            let Some(answer) = answer else { break };
+            let machine = hostname::get().unwrap_or_default().to_string_lossy().into_owned();
+            let answer = if hello { Ok(auth::ntlm_hello(config, &machine)) } else { auth::ntlm_answer(config, &challenge, &machine, None, time::now_ms()) };
+            let answer = answer.map_err(|e| (http::Error::new(e), Vec::new()))?;
             call.headers.retain(|(k, _)| !k.eq_ignore_ascii_case("authorization"));
             call.headers.push(("Authorization".into(), answer));
             if !hello {

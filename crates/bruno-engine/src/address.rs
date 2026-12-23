@@ -1,7 +1,9 @@
 //! URL and form helpers.
 
+use bruno_lang::js;
 use percent_encoding::{percent_decode_str, percent_encode, AsciiSet, NON_ALPHANUMERIC};
 use regex::Captures;
+use serde_json::Value;
 use url::Url;
 
 use crate::interpolate::regex;
@@ -94,8 +96,43 @@ pub fn form_encode<'a>(pairs: impl IntoIterator<Item = (&'a str, String)>) -> St
     out.finish()
 }
 
+/// Nested data as pairs, with axios' bracketed names.
+pub fn nested_pairs(data: &Value) -> Vec<(String, String)> {
+    fn visit(value: &Value, name: &str, top: bool, out: &mut Vec<(String, String)>) {
+        let flat = |all: &[Value]| !all.iter().any(|v| v.is_object() || v.is_array());
+        match value {
+            Value::Null => {}
+            Value::Object(_) | Value::Array(_) if top && name.ends_with("{}") => out.push((name.into(), js::json_stringify(value, 0))),
+            Value::Array(all) if top && (flat(all) || name.ends_with("[]")) => {
+                let name = name.strip_suffix("[]").unwrap_or(name);
+                out.extend(all.iter().filter(|v| !v.is_null()).map(|v| (format!("{name}[]"), js::to_string(v))));
+            }
+            Value::Object(_) | Value::Array(_) => children(value, Some(name.strip_suffix("[]").unwrap_or(name)), out),
+            v => out.push((name.into(), js::to_string(v))),
+        }
+    }
+    fn children(value: &Value, parent: Option<&str>, out: &mut Vec<(String, String)>) {
+        let mut each = |key: &str, v: &Value| match parent {
+            Some(p) => visit(v, &format!("{p}[{}]", key.strip_suffix("[]").unwrap_or(key)), false, out),
+            None => visit(v, key, true, out),
+        };
+        match value {
+            Value::Object(fields) => fields.iter().for_each(|(k, v)| each(js::trim(k), v)),
+            Value::Array(all) => all.iter().enumerate().for_each(|(i, v)| each(&i.to_string(), v)),
+            _ => {}
+        }
+    }
+    let mut pairs = Vec::new();
+    children(data, None, &mut pairs);
+    pairs
+}
+
+pub fn nested_form(data: &Value) -> String {
+    form_encode(nested_pairs(data).iter().map(|(k, v)| (k.as_str(), v.clone())))
+}
+
 pub fn media_type(content_type: &str) -> String {
-    bruno_lang::js::trim(content_type.split(';').next().unwrap_or_default()).to_lowercase()
+    js::trim(content_type.split(';').next().unwrap_or_default()).to_lowercase()
 }
 
 pub fn boundary(content_type: &str) -> Option<String> {
@@ -143,5 +180,30 @@ pub fn is_trustworthy(url: &str) -> bool {
             d == "localhost" || d.ends_with(".localhost")
         }
         None => false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Expected values come from axios' `toURLEncodedForm`.
+    #[test]
+    fn nested_forms_match_axios() {
+        for (data, expected) in [
+            (r#"{"a":1,"b":"x y","c":null,"d":true}"#, "a=1&b=x+y&d=true"),
+            (
+                r#"{"a":[1,2,null,"z"],"b[]":[1,{"x":1}],"o{}":{"a":[1]},"l{}":[1,2]}"#,
+                "a%5B%5D=1&a%5B%5D=2&a%5B%5D=z&b%5B%5D=1&b%5B%5D=%5Bobject+Object%5D&o%7B%7D=%7B%22a%22%3A%5B1%5D%7D&l%7B%7D=%5B1%2C2%5D",
+            ),
+            (
+                r#"{"n":{"a":{"b":[1,{"c":2}]}," k ":[]}," t ":"v","q[]":{"x":1}}"#,
+                "n%5Ba%5D%5Bb%5D%5B0%5D=1&n%5Ba%5D%5Bb%5D%5B1%5D%5Bc%5D=2&t=v&q%5Bx%5D=1",
+            ),
+            ("[1,[2,3]]", "0=1&1%5B%5D=2&1%5B%5D=3"),
+            (r#"{"é":"ü&="}"#, "%C3%A9=%C3%BC%26%3D"),
+        ] {
+            assert_eq!(nested_form(&serde_json::from_str(data).unwrap()), expected);
+        }
     }
 }

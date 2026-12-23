@@ -3,6 +3,7 @@
 mod env;
 mod example;
 pub mod js;
+pub mod json;
 mod ohm;
 mod parse;
 mod serialize;

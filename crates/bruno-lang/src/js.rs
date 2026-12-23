@@ -57,6 +57,26 @@ pub fn parse_int(s: &str) -> Option<f64> {
     digits[..end].parse::<f64>().ok().map(|n| n * sign)
 }
 
+/// `parseFloat(string)`.
+pub fn parse_float(s: &str) -> f64 {
+    let t = trim(s);
+    let unsigned = t.strip_prefix(['+', '-']).unwrap_or(t);
+    if unsigned.starts_with("Infinity") {
+        return if t.starts_with('-') { f64::NEG_INFINITY } else { f64::INFINITY };
+    }
+    let digits = |s: &str| s.bytes().take_while(u8::is_ascii_digit).count();
+    let mut end = digits(unsigned);
+    if unsigned[end..].starts_with('.') {
+        end += 1 + digits(&unsigned[end + 1..]);
+    }
+    if let Some(power) = unsigned[end..].strip_prefix(['e', 'E']) {
+        let sign = usize::from(power.starts_with(['+', '-']));
+        let size = digits(&power[sign..]);
+        end += if size > 0 { 1 + sign + size } else { 0 };
+    }
+    t[..t.len() - unsigned.len() + end].parse().unwrap_or(f64::NAN)
+}
+
 /// `String(number)`.
 pub fn number_to_string(n: f64) -> String {
     if n.is_nan() {
@@ -119,7 +139,7 @@ pub fn truthy(v: &Value) -> bool {
     }
 }
 
-fn array_index_key(k: &str) -> Option<u32> {
+pub fn array_index_key(k: &str) -> Option<u32> {
     if k == "0" {
         return Some(0);
     }
@@ -150,9 +170,9 @@ pub fn normalize(v: Value) -> Value {
     }
 }
 
-/// `JSON.parse`.
+/// `JSON.parse` for callers that do not care why it fails.
 pub fn json_parse(s: &str) -> Option<Value> {
-    serde_json::from_str::<Value>(s).ok().map(normalize)
+    crate::json::parse(s).ok()
 }
 
 fn write_json(v: &Value, indent: usize, depth: usize, out: &mut String) {

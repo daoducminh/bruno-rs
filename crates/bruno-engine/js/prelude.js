@@ -3,6 +3,8 @@
 // begins something slow that later calls `__settle`.
 (() => {
   const G = globalThis;
+  // Newer engines have these; scripts for Bruno do not expect them.
+  for (const name of ['AsyncDisposableStack', 'Atomics', 'DisposableStack', 'DOMException', 'SuppressedError', 'performance', 'queueMicrotask']) delete G[name];
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const parse = JSON.parse;
   const text = JSON.stringify;
@@ -368,8 +370,8 @@
               return withCallback(() => run('setCookie', at(u), copy(name)), typeof value === 'function' ? value : undefined);
             }
             const callback = typeof cb === 'function' ? cb : typeof value === 'function' ? value : undefined;
-            const cookie = { key: name, value: typeof value === 'string' ? value : '' };
-            return withCallback(() => run('setCookie', at(u), cookie), callback);
+            const pair = [copy(name), typeof value === 'string' ? value : ''];
+            return withCallback(() => run('setCookiePair', at(u), pair), callback);
           },
           setCookies: (u, cookies, cb) => withCallback(() => run('setCookies', at(u), copy(cookies)), cb),
           clear: (cb) => withCallback(() => run('clear'), cb),
@@ -449,7 +451,11 @@
       deleteCollectionVar: collection.remove,
       deleteAllCollectionVars: collection.clear,
       getAllCollectionVars: collection.all,
-      getTestResults: async () => tally(S.results, ['status', 'description', 'expected', 'actual', 'error']),
+      getTestResults: async () => {
+        // Results of tests that just finished arrive a moment later.
+        await later('now');
+        return tally(S.results, ['status', 'description', 'expected', 'actual', 'error']);
+      },
       getAssertionResults: async () => {
         // Bruno only has a list here once assertions have run.
         if (!Array.isArray(S.assertionResults)) return { message: 'results.forEach is not a function' };
@@ -471,9 +477,7 @@
         try {
           response = await send();
         } catch (error) {
-          const e = parse(text(error));
-          if (e && e.response && typeof e.response.status === 'number') e.status = e.response.status;
-          await callback(e, null);
+          await callback(parse(text(error)), null);
           return;
         }
         await callback(null, response);
@@ -1066,9 +1070,9 @@
     );
   };
   G.__describe = (e) =>
-    e !== null && typeof e === 'object' && 'message' in e
-      ? { name: String(e.name ?? 'Error'), message: wording(e.message), stack: String(e.stack ?? '') }
-      : { name: 'Error', message: typeof e === 'object' ? text(e) : String(e), stack: '' };
+    e !== null && typeof e === 'object' && typeof e.message === 'string'
+      ? { name: String(e.name ?? 'QuickJSUnwrapError'), message: wording(e.message), stack: String(e.stack ?? '') }
+      : { name: 'QuickJSUnwrapError', message: String(e !== null && typeof e === 'object' ? copy(e) : e), stack: '' };
 
   // Expression results keep the values JSON cannot carry.
   G.__tag = (v) => {

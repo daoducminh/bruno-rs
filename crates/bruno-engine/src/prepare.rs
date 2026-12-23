@@ -238,6 +238,7 @@ fn add_body(
                     let path = resolve(collection, name);
                     match std::fs::read(&path) {
                         Ok(bytes) => out["data"] = binary(&bytes),
+                        Err(_) if !path.is_file() => warn(format!("Error reading file: Error: File {} is not a file", path.display())),
                         Err(e) => warn(format!("Error reading file: Error: {}", crate::script::node_io_error(&e, "open", &path))),
                     }
                 }

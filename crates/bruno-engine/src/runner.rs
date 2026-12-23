@@ -13,13 +13,13 @@ use crate::address::{boundary, encode_component, encode_url, form_encode, has_sc
 use crate::collection::{Collection, Item};
 use crate::cookies::Jar;
 use crate::error_format::{self, Kind};
-use crate::http::{outgoing_headers, Call, Identity, Proxy, Transport};
+use crate::http::{Identity, Proxy, Transport};
 use crate::interpolate::{interpolate, interpolate_value, prompt_variables, Vars};
 use crate::persist::{self, EnvFile};
 use crate::prepare::{as_binary, content_type, fill_variables, header_name, prepare, resolve, Scopes};
 use crate::script::{self, Evaluator, Host, Outcome};
-use crate::send::{multipart, save_cookies, Failure, Redirects, Sender, USER_AGENT};
-use crate::{assertions, auth, style};
+use crate::send::{multipart, save_cookies, Failure, Redirects, Sender};
+use crate::{assertions, auth, axios, style};
 
 #[derive(Default)]
 pub struct Options {
@@ -363,8 +363,8 @@ impl Runner {
         fill_variables(&mut request, &self.scopes)?;
         if js::get_str(&request, "mode") == Some("graphql") {
             if let Some(text) = js::get_str(&request, "data.variables") {
-                let parsed = serde_json::from_str::<Value>(text).map_err(|e| format!("Failed to parse GraphQL variables: {e}"))?;
-                request["data"]["variables"] = js::normalize(parsed);
+                let parsed = bruno_lang::json::parse(text).map_err(|e| format!("Failed to parse GraphQL variables: {e}"))?;
+                request["data"]["variables"] = parsed;
             }
         }
         let mut url = js::get_str(&request, "url").unwrap_or_default().to_string();
@@ -446,6 +446,10 @@ impl Runner {
             "assertionResults": tests.assertions, "testResults": tests.own,
             "preRequestTestResults": tests.before, "postResponseTestResults": tests.after,
         });
+        if response.get("data").is_none() {
+            // A script set the body to `undefined`.
+            out["response"].as_object_mut().and_then(|r| r.shift_remove("data"));
+        }
         if let Some(next) = flow.next {
             out["nextRequestName"] = next;
         }
@@ -502,6 +506,7 @@ impl Runner {
                 }
             }
         }
+        Url::parse(&url).map_err(|_| "Invalid URL")?;
         if !request["headers"].is_object() {
             request["headers"] = json!({});
         }
@@ -524,7 +529,7 @@ impl Runner {
         };
         let (omit, deleted) = (names(setting("omitHeaders")), names(request.get("__headersToDelete")));
 
-        self.fetch_token(request, &redirects);
+        self.fetch_token(request);
         let take = |request: &mut Value, k: &str| request.as_object_mut().and_then(|r| r.shift_remove(k)).filter(js::truthy);
         let ntlm = take(request, "ntlmConfig");
         if let Err(e) = auth::oauth1(request, &self.collection.path) {
@@ -563,6 +568,7 @@ impl Runner {
         };
         let done = match outcome {
             Ok(done) => done,
+            Err(failure) if failure.message == crate::http::UNREADABLE => return Err(failure.message),
             Err(failure) => {
                 add_sent_headers(request, &failure.sent);
                 return Ok(Err(failure.message));
@@ -576,23 +582,21 @@ impl Runner {
         let raw = request.get("__brunoDisableParsingResponseJson").is_some_and(js::truthy) && (200..300).contains(&reply.status);
         let reason = if reply.reason.is_empty() { crate::http::reason(reply.status) } else { &reply.reason };
         let u = &done.url;
-        let query = u.query().map_or(String::new(), |q| format!("?{q}"));
         let response = json!({
             "status": reply.status, "statusText": reason, "httpVersion": reply.version, "headers": reply.headers,
             "data": decode_body(&reply.body, reply.header("content-type").unwrap_or_default(), raw),
             "responseTime": done.millis,
-            "url": format!("{}://{}{}{query}", u.scheme(), u.host_str().unwrap_or_default(), u.path()),
+            "url": format!("{}://{}{}", u.scheme(), u.host_str().unwrap_or_default(), reply.target),
             "size": reply.body.len(),
         });
         Ok(Ok((response, reply.body.len())))
     }
 
-    fn fetch_token(&mut self, request: &mut Value, redirects: &Redirects) {
+    fn fetch_token(&mut self, request: &mut Value) {
         let Some(config) = request.get("oauth2").filter(|c| js::truthy(c)).cloned() else { return };
         let text = |k: &str| js::get_str(&config, k).unwrap_or_default().to_string();
         let transport = self.transport(&self.scopes.combined(request));
-        let limit = if redirects.follow { redirects.limit } else { 0 };
-        let mut post = |url: String, headers: Map<String, Value>, body: String| post_form(&transport, &url, headers, body, limit);
+        let mut post = |url: String, headers: Map<String, Value>, body: String| post_form(&transport, &url, headers, body);
         if !text("accessTokenUrl").is_empty() || !text("refreshTokenUrl").is_empty() {
             match self.tokens.token(&config, &mut post) {
                 Ok(Some(token)) if !token.is_empty() => {
@@ -733,36 +737,20 @@ fn decode_body(body: &[u8], content_type: &str, raw: bool) -> Value {
     if raw { None } else { js::json_parse(text) }.unwrap_or_else(|| text.into())
 }
 
-fn post_form(transport: &Transport, url: &str, headers: Map<String, Value>, body: String, limit: u64) -> Result<Vec<u8>, String> {
-    let (mut url, mut headers, mut body) = (Url::parse(url).map_err(|_| "Invalid URL")?, headers, Some(body.into_bytes()));
-    let mut hops = 0;
-    loop {
-        let method = if body.is_some() { "POST" } else { "GET" };
-        let call = Call {
-            method: method.into(),
-            url: url.to_string(),
-            headers: outgoing_headers(method, &headers, body.as_deref(), &[], Some(USER_AGENT)),
-            body: body.clone(),
-            ..Default::default()
-        };
-        let sent = transport.connect(&url, None).map_err(|e| e.message)?.send(&call, &url);
-        let (reply, _) = sent.map_err(|(e, _)| e.message)?;
-        let next = matches!(reply.status, 301..=303 | 307 | 308).then(|| reply.header("location")).flatten().and_then(|l| url.join(l).ok());
-        match next {
-            Some(next) if hops < limit => {
-                hops += 1;
-                if reply.status <= 303 {
-                    body = None;
-                    headers.retain(|k, _| !k.eq_ignore_ascii_case("content-type"));
-                }
-                if url.origin() != next.origin() {
-                    headers.retain(|k, _| !k.eq_ignore_ascii_case("authorization"));
-                }
-                url = next;
-            }
-            _ if (200..300).contains(&reply.status) => return Ok(reply.body),
-            _ => return Err(format!("Request failed with status code {}", reply.status)),
-        }
+/// Asks a token endpoint. The answer is its body.
+fn post_form(transport: &Transport, url: &str, headers: Map<String, Value>, body: String) -> Result<Vec<u8>, String> {
+    let request = axios::Request {
+        method: "POST".into(),
+        url: Url::parse(url).map_err(|_| "Invalid URL")?,
+        headers,
+        body: Some(body.into_bytes()),
+        login: None,
+        timeout: None,
+        redirects: axios::REDIRECTS,
+    };
+    let reply = request.send(transport).map_err(|e| e.message)?;
+    match reply.status {
+        200..=299 => Ok(reply.body),
+        status => Err(format!("Request failed with status code {status}")),
     }
 }
-

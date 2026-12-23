@@ -24,6 +24,7 @@ mod send;
 pub mod style;
 pub mod time;
 mod tls;
+pub mod yaml;
 pub mod yml;
 
 pub use decomment::decomment;

@@ -3,7 +3,10 @@
 use bruno_lang::js;
 use serde_json::Value;
 
-const WIDTH: usize = 72;
+/// Lines are broken beyond this many characters.
+const BREAK: usize = 80;
+const MAX_ITEMS: usize = 100;
+const MAX_STRING: usize = 10_000;
 
 fn quoted(s: &str) -> String {
     let quote = if !s.contains('\'') { '\'' } else if !s.contains('"') { '"' } else if !s.contains('`') && !s.contains("${") { '`' } else { '\'' };
@@ -15,9 +18,8 @@ fn quoted(s: &str) -> String {
             '\r' => out += "\\r",
             '\u{8}' => out += "\\b",
             '\u{c}' => out += "\\f",
-            '\u{b}' => out += "\\v",
             '\\' => out += "\\\\",
-            c if c == quote => out.extend(['\\', c]),
+            '\'' if quote == '\'' => out += "\\'",
             c if (c as u32) < 32 || (127..160).contains(&(c as u32)) => out += &format!("\\x{:02X}", c as u32),
             c => out.push(c),
         }
@@ -29,135 +31,167 @@ fn quoted(s: &str) -> String {
 fn key(k: &str) -> String {
     let mut c = k.chars();
     let plain = c.next().is_some_and(|c| c.is_ascii_alphabetic() || c == '_') && c.all(|c| c.is_ascii_alphanumeric() || c == '_');
-    if plain { k.into() } else { quoted(k) }
+    match k {
+        "__proto__" => "['__proto__']".into(),
+        _ if plain => k.into(),
+        _ => quoted(k),
+    }
 }
 
 fn length(s: &str) -> usize {
-    s.chars().count()
+    s.encode_utf16().count()
+}
+
+/// How far to look into a value.
+struct Depth {
+    limit: usize,
+    /// `%o` also shows the length of lists.
+    hidden: bool,
+    /// The level of the list or object that was shown last.
+    current: usize,
+}
+
+impl Depth {
+    fn show(&mut self, v: &Value, level: usize, indent: usize) -> String {
+        let (open, close, mut parts, list) = match v {
+            Value::String(s) => return text(s, indent),
+            Value::Array(a) if a.is_empty() && !self.hidden => return "[]".into(),
+            Value::Object(o) if o.is_empty() => return "{}".into(),
+            Value::Array(_) if level > self.limit => return "[Array]".into(),
+            Value::Object(_) if level > self.limit => return "[Object]".into(),
+            Value::Array(a) => {
+                self.current = level + 1;
+                let mut parts: Vec<String> = a.iter().take(MAX_ITEMS).map(|v| self.show(v, level + 1, indent + 2)).collect();
+                if let Some(more) = a.len().checked_sub(MAX_ITEMS).filter(|n| *n > 0) {
+                    parts.push(format!("... {more} more item{}", if more > 1 { "s" } else { "" }));
+                }
+                if self.hidden {
+                    parts.push(format!("[length]: {}", a.len()));
+                }
+                ('[', ']', parts, Some(a))
+            }
+            Value::Object(o) => {
+                self.current = level + 1;
+                ('{', '}', o.iter().map(|(k, v)| format!("{}: {}", key(k), self.show(v, level + 1, indent + 2))).collect(), None)
+            }
+            v => return js::to_string(v),
+        };
+        let count = parts.len();
+        if let Some(a) = list.filter(|_| count > 6) {
+            parts = group(parts, indent, a);
+        }
+        // At most three levels are put on one line, and only if they are short.
+        if self.current - (level + 1) < 3 && parts.len() == count {
+            let total = 2 * count + indent + 11 + parts.iter().map(|p| length(p)).sum::<usize>();
+            if total <= BREAK && !parts.iter().any(|p| p.contains('\n')) {
+                return format!("{open} {} {close}", parts.join(", "));
+            }
+        }
+        let pad = " ".repeat(indent);
+        format!("{open}\n{pad}  {}\n{pad}{close}", parts.join(&format!(",\n{pad}  ")))
+    }
+}
+
+fn text(s: &str, indent: usize) -> String {
+    let units = length(s);
+    let mut shown = s.to_string();
+    let mut more = String::new();
+    if let Some(left) = units.checked_sub(MAX_STRING).filter(|n| *n > 0) {
+        shown = String::from_utf16_lossy(&s.encode_utf16().take(MAX_STRING).collect::<Vec<_>>());
+        more = format!("... {left} more character{}", if left > 1 { "s" } else { "" });
+    }
+    let units = units.min(MAX_STRING);
+    if units > 16 && units + indent + 4 > BREAK {
+        let lines: Vec<String> = shown.split_inclusive('\n').map(quoted).collect();
+        return lines.join(&format!(" +\n{}", " ".repeat(indent + 2))) + &more;
+    }
+    quoted(&shown) + &more
 }
 
 /// Lines up long lists of short values in columns.
-fn group(parts: Vec<String>, extra: bool, numeric: bool) -> Vec<String> {
-    let count = parts.len() - usize::from(extra);
+fn group(parts: Vec<String>, indent: usize, values: &[Value]) -> Vec<String> {
+    let count = parts.len() - usize::from(parts.len() > MAX_ITEMS);
     let sizes: Vec<usize> = parts[..count].iter().map(|p| length(p) + 2).collect();
-    let (total, widest) = (sizes.iter().sum::<usize>(), sizes.iter().copied().max().unwrap_or(0));
-    if widest * 3 + 0 >= 80 || !(total as f64 / widest as f64 > 5.0 || widest <= 8) {
+    let (total, widest) = (sizes.iter().sum::<usize>() as f64, sizes.iter().copied().max().unwrap_or(2));
+    if widest * 3 + indent >= BREAK || (total / widest as f64 <= 5.0 && widest > 8) {
         return parts;
     }
-    let bias = (widest as f64 - total as f64 / parts.len() as f64).sqrt();
-    let biased = (widest as f64 - 3.0 - bias + 1.0).max(1.0);
-    let columns = ((2.5 * biased * count as f64).sqrt() / biased).round().min(((80.0) / widest as f64).floor()).min(12.0).min(15.0) as usize;
+    let bias = (widest as f64 - total / parts.len() as f64).sqrt();
+    let biased = (widest as f64 - 3.0 - bias).max(1.0);
+    let square = ((2.5 * biased * count as f64).sqrt() / biased).round() as usize;
+    let columns = square.min((BREAK - indent) / widest).min(12);
     if columns <= 1 {
         return parts;
     }
     let widths: Vec<usize> = (0..columns).map(|c| sizes.iter().skip(c).step_by(columns).copied().max().unwrap_or(0)).collect();
+    let numeric = (0..parts.len()).all(|i| values.get(i).is_some_and(Value::is_number));
     let mut out: Vec<String> = Vec::new();
-    for row in (0..count).step_by(columns) {
-        let end = (row + columns).min(count);
+    for row in parts[..count].chunks(columns) {
         let mut line = String::new();
-        for i in row..end {
-            let last = i + 1 == end;
-            let cell = if last && !numeric { parts[i].clone() } else if last { parts[i].clone() } else { format!("{}, ", parts[i]) };
-            let width = if last { widths[i - row] - 2 } else { widths[i - row] };
-            let pad = " ".repeat(width.saturating_sub(length(&cell)));
-            if numeric {
-                line += &format!("{pad}{cell}");
-            } else if last {
-                line += &cell;
-            } else {
-                line += &format!("{cell}{pad}");
-            }
+        for (i, cell) in row.iter().enumerate() {
+            let last = i + 1 == row.len();
+            let pad = " ".repeat((widths[i] - 2).saturating_sub(length(cell)));
+            line += &match (numeric, last) {
+                (true, true) => format!("{pad}{cell}"),
+                (true, false) => format!("{pad}{cell}, "),
+                (false, true) => cell.clone(),
+                (false, false) => format!("{cell}, {pad}"),
+            };
         }
         out.push(line);
     }
-    if extra {
-        out.extend(parts.last().cloned());
-    }
+    out.extend(parts.into_iter().skip(count));
     out
 }
 
-fn show(v: &Value, depth: usize, indent: usize) -> (String, usize) {
-    let (open, close, mut parts, list) = match v {
-        Value::String(s) => return (quoted(s), 0),
-        Value::Array(a) if a.is_empty() => return ("[]".into(), 0),
-        Value::Object(o) if o.is_empty() => return ("{}".into(), 0),
-        Value::Array(_) if depth > 2 => return ("[Array]".into(), 0),
-        Value::Object(_) if depth > 2 => return ("[Object]".into(), 0),
-        Value::Array(a) => {
-            let parts = a.iter().take(100).map(|v| show(v, depth + 1, indent + 2)).collect::<Vec<_>>();
-            ('[', ']', parts, Some(a))
-        }
-        Value::Object(o) => {
-            let parts = o.iter().map(|(k, v)| {
-                let (text, nesting) = show(v, depth + 1, indent + 2);
-                // Long strings do not move to their own line.
-                (format!("{}: {text}", key(k)), nesting)
-            });
-            ('{', '}', parts.collect(), None)
-        }
-        v => return (js::to_string(v), 0),
-    };
-    let nesting = parts.iter().map(|p| p.1).max().unwrap_or(0) + 1;
-    let hidden = list.map_or(0, |a| a.len().saturating_sub(100));
-    if hidden > 0 {
-        parts.push((format!("... {hidden} more item{}", if hidden > 1 { "s" } else { "" }), 0));
-    }
-    let count = parts.len();
-    let mut lines: Vec<String> = parts.into_iter().map(|p| p.0).collect();
-    if let Some(a) = list.filter(|_| count > 6) {
-        lines = group(lines, hidden > 0, a.iter().all(Value::is_number));
-    }
-    // At most three levels are put on one line, and only if they are short.
-    if nesting <= 3 && lines.len() == count {
-        let start = lines.len() + indent + 1 + 10;
-        let total = lines.iter().map(|l| length(l)).sum::<usize>() + lines.len() + start;
-        if total <= WIDTH + 8 && !lines.iter().any(|l| l.contains('\n')) {
-            return (format!("{open} {} {close}", lines.join(", ")), nesting);
-        }
-    }
-    let pad = " ".repeat(indent);
-    (format!("{open}\n{pad}  {}\n{pad}{close}", lines.join(&format!(",\n{pad}  "))), nesting)
-}
-
 pub fn inspect(v: &Value) -> String {
-    show(v, 0, 0).0
+    Depth { limit: 2, hidden: false, current: 0 }.show(v, 0, 0)
 }
 
 /// Joins console arguments, filling in `%s`-style placeholders of the first.
 pub fn format(args: &[Value]) -> String {
     let plain = |v: &Value| v.as_str().map_or_else(|| inspect(v), str::to_string);
-    let mut rest = args.iter();
+    let Some((Value::String(first), mut rest)) = args.split_first().filter(|(_, rest)| !rest.is_empty()) else {
+        return args.iter().map(plain).collect::<Vec<_>>().join(" ");
+    };
     let mut out = String::new();
-    if let (Some(Value::String(f)), true) = (args.first(), args.len() > 1) {
-        rest.next();
-        let mut chars = f.chars().peekable();
-        while let Some(c) = chars.next() {
-            let kind = if c == '%' { chars.peek().copied() } else { None };
-            match kind {
-                Some('%') => {
-                    chars.next();
-                    out.push('%');
-                }
-                Some(k @ ('s' | 'd' | 'i' | 'f' | 'j' | 'o' | 'O' | 'c')) if rest.len() > 0 => {
-                    chars.next();
-                    let v = rest.next().unwrap_or(&Value::Null);
-                    let number = js::to_number(&js::to_string(v));
-                    out += &match k {
-                        's' => plain(v),
-                        'd' | 'f' if !v.is_object() => js::number_to_string(number),
-                        'i' if !v.is_object() => js::number_to_string(number.trunc()),
-                        'd' | 'f' | 'i' => "NaN".into(),
-                        'j' => js::json_stringify(v, 0),
-                        'c' => String::new(),
-                        _ => inspect(v),
-                    };
-                }
-                _ => out.push(c),
+    let mut chars = first.chars().peekable();
+    while let Some(c) = chars.next() {
+        let kind = if c == '%' { chars.peek().copied() } else { None };
+        let (value, others) = match (kind, rest.split_first()) {
+            (Some('%'), _) => {
+                chars.next();
+                out.push('%');
+                continue;
             }
-        }
-        if rest.len() > 0 {
-            out.push(' ');
-        }
+            (Some('s' | 'd' | 'i' | 'f' | 'j' | 'o' | 'O' | 'c'), Some(found)) => found,
+            _ => {
+                out.push(c);
+                continue;
+            }
+        };
+        rest = others;
+        chars.next();
+        out += &match kind {
+            Some('s') if value.is_object() || value.is_array() => Depth { limit: 0, hidden: false, current: 0 }.show(value, 0, 0),
+            Some('s') => js::to_string(value),
+            Some('d') => js::number_to_string(number(value)),
+            Some('i') => js::number_to_string(js::parse_int(&js::to_string(value)).unwrap_or(f64::NAN)),
+            Some('f') => js::number_to_string(js::parse_float(&js::to_string(value))),
+            Some('j') => js::json_stringify(value, 0),
+            Some('o') => Depth { limit: 4, hidden: true, current: 0 }.show(value, 0, 0),
+            Some('O') => inspect(value),
+            _ => String::new(),
+        };
     }
-    out + &rest.map(plain).collect::<Vec<_>>().join(" ")
+    std::iter::once(out).chain(rest.iter().map(plain)).collect::<Vec<_>>().join(" ")
+}
+
+/// `Number(value)`.
+fn number(v: &Value) -> f64 {
+    match v {
+        Value::Null => 0.0,
+        Value::Bool(b) => f64::from(*b),
+        v => js::to_number(&js::to_string(v)),
+    }
 }

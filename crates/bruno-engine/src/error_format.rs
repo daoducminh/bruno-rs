@@ -1,5 +1,7 @@
 //! Shows script errors with the lines around them, in the user's own files.
 
+use std::sync::LazyLock;
+
 use fancy_regex::Regex;
 use serde_json::Value;
 
@@ -16,19 +18,20 @@ pub enum Kind {
 struct Frame {
     file: String,
     line: usize,
-    column: Option<String>,
+    /// What follows the line number, such as `:5)`.
+    tail: String,
 }
 
 fn frame(line: &str) -> Option<Frame> {
-    static AT: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
-    // INFALLIBLE: a constant pattern.
-    let at = AT.get_or_init(|| Regex::new(r"at (?:[^\s(]+\s*)?\(((?:[A-Za-z]:)?[^:]+):(\d+)(?::(\d+))?\)").expect("valid pattern"));
-    let c = at.captures(line).ok()??;
-    let file = c.get(1)?.as_str();
-    file.contains(['/', '\\']).then(|| Frame {
-        file: file.into(),
-        line: c.get(2).and_then(|m| m.as_str().parse().ok()).unwrap_or(0),
-        column: c.get(3).map(|m| m.as_str().to_string()),
+    // INFALLIBLE: constant patterns.
+    static AT: LazyLock<[Regex; 2]> = LazyLock::new(|| {
+        [r"at (?:[^\s(]+\s*)?\(((?:[A-Za-z]:)?[^:]+):(\d+)((?::\d+)?\))", r"at (?:.*?\()?((?:[A-Za-z]:)?[^:]+):(\d+)((?::\d+)?)"]
+            .map(|p| Regex::new(p).expect("valid pattern"))
+    });
+    AT.iter().find_map(|at| {
+        let c = at.captures(line).ok()??;
+        let part = |i| c.get(i).map_or("", |m| m.as_str());
+        part(1).contains(['/', '\\']).then(|| Frame { file: part(1).into(), line: part(2).parse().unwrap_or(0), tail: part(3).into() })
     })
 }
 
@@ -134,12 +137,16 @@ fn locate(f: &Frame, kind: Kind, meta: &Value, shown: &str) -> Option<Place> {
 fn rewrite(line: &str, kind: Kind, meta: &Value) -> String {
     let Some(f) = frame(line) else { return line.into() };
     let Some(place) = locate(&f, kind, meta, "") else { return line.into() };
-    let tail = f.column.as_ref().map_or(String::new(), |c| format!(":{c}"));
-    line.replacen(&format!("{}:{}{tail})", f.file, f.line), &format!("{}:{}{tail})", place.file, place.line), 1)
+    let tail = &f.tail;
+    line.replacen(&format!("{}:{}{tail}", f.file, f.line), &format!("{}:{}{tail}", place.file, place.line), 1)
 }
 
 pub fn format(error: &ScriptError, shown: &str, kind: Kind, meta: &Value) -> String {
-    let plain = || format!("{}\n{}\n{}", error.message, title(error), error.stack.trim_end());
+    let plain = || {
+        // Thrown values that are not errors have no stack and a name of their own.
+        let head = if error.stack.is_empty() { format!("QuickJSUnwrapError: {}", error.message) } else { title(error) };
+        format!("{}\n{head}\n{}", error.message, error.stack.trim_end())
+    };
     let Some(first) = error.stack.lines().find_map(frame) else { return plain() };
     let stack = |rewritten: bool| {
         let lines = error.stack.lines().filter(|l| !l.trim().is_empty());

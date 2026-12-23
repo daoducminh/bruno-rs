@@ -4,30 +4,12 @@ use bruno_lang::js;
 use serde_json::{json, Map, Value};
 
 use crate::filestore::normalize_tags;
-use crate::interpolate::regex;
 use crate::mock::nanoid;
+use crate::yaml::{self, parse};
 
-fn parse(text: &str) -> Result<Value, String> {
-    let doc: serde_yaml_ng::Value = serde_yaml_ng::from_str(text).map_err(|e| e.to_string())?;
-    Ok(js::normalize(convert(doc)))
-}
-
-fn convert(v: serde_yaml_ng::Value) -> Value {
-    use serde_yaml_ng::Value as Y;
-    match v {
-        Y::Null => Value::Null,
-        Y::Bool(b) => b.into(),
-        Y::Number(n) => match n.as_i64() {
-            Some(i) => i.into(),
-            None => js::num(n.as_f64().unwrap_or(f64::NAN)),
-        },
-        Y::String(s) => s.into(),
-        Y::Sequence(s) => s.into_iter().map(convert).collect(),
-        Y::Mapping(m) => Value::Object(
-            m.into_iter().map(|(k, v)| (js::to_string(&convert(k)), convert(v))).collect(),
-        ),
-        Y::Tagged(t) => convert(t.value),
-    }
+/// The original prints every failure before it deals with it.
+fn told<T>(what: &str, result: Result<T, String>) -> Result<T, String> {
+    result.inspect_err(|e| eprintln!("Error parsing {what}: Error: {e}"))
 }
 
 fn uid() -> Value {
@@ -389,6 +371,10 @@ fn settings(v: &Value, omit: bool) -> Value {
 }
 
 pub fn parse_item(source: &str) -> Result<Value, String> {
+    told("item", read_item(source))
+}
+
+fn read_item(source: &str) -> Result<Value, String> {
     let mut v = parse(source)?;
     let kind = at(&v, "info.type").or_else(|| v.get("type")).and_then(Value::as_str).unwrap_or_default().to_string();
     let section = match kind.as_str() {
@@ -512,6 +498,10 @@ fn docs(v: &Value) -> Value {
 }
 
 pub fn parse_folder(source: &str) -> Result<Value, String> {
+    told("folder", read_folder(source))
+}
+
+fn read_folder(source: &str) -> Result<Value, String> {
     let v = parse(source)?;
     let mut meta = json!({"name": text(at(&v, "info.name"), "Untitled Folder")});
     if let Some(seq) = at(&v, "info.seq").filter(|s| s.is_number()) {
@@ -526,6 +516,10 @@ pub fn parse_folder(source: &str) -> Result<Value, String> {
 
 /// Returns the collection's configuration and its root.
 pub fn parse_collection(source: &str) -> Result<(Value, Value), String> {
+    told("collection", read_collection(source))
+}
+
+fn read_collection(source: &str) -> Result<(Value, Value), String> {
     let v = parse(source)?;
     let mut config = json!({
         "opencollection": either(v.get("opencollection"), "1.0.0".into()),
@@ -606,6 +600,10 @@ pub fn parse_collection(source: &str) -> Result<(Value, Value), String> {
 }
 
 pub fn parse_environment(source: &str) -> Result<Value, String> {
+    told("environment", read_environment(source))
+}
+
+fn read_environment(source: &str) -> Result<Value, String> {
     let v = parse(source)?;
     let variables: Value = list(&v, "variables")
         .map(|x| {
@@ -629,83 +627,71 @@ pub fn parse_environment(source: &str) -> Result<Value, String> {
     if let Some(parent) = v.get("extends").and_then(bruno_lang::environment_extends) {
         out["extends"] = parent;
     }
+    if let Some(secrets) = v.get("externalSecrets").filter(|s| s.is_object() || s.is_array()) {
+        let variables = list(secrets, "variables").map(|x| {
+            let rest = x.as_object().into_iter().flatten().filter(|(k, _)| *k != "name");
+            let all = std::iter::once(("name".to_string(), text(x.get("name"), ""))).chain(rest.map(|(k, v)| (k.clone(), text(Some(v), ""))));
+            all.collect::<Map<_, _>>().into()
+        });
+        out["externalSecrets"] = json!({"type": text(secrets.get("type"), ""), "variables": variables.collect::<Vec<Value>>()});
+    }
     Ok(out)
-}
-
-/// A string as a YAML value, quoted only where it has to be.
-fn scalar(s: &str, indent: usize) -> String {
-    if s.contains('\n') && !s.chars().any(|c| c.is_control() && c != '\n') && !s.trim_start_matches('\n').starts_with(' ') && !s.trim().is_empty() {
-        let end = if !s.ends_with('\n') { "-" } else if s.ends_with("\n\n") { "+" } else { "" };
-        let pad = " ".repeat(indent);
-        let body = s.strip_suffix('\n').unwrap_or(s).split('\n');
-        let body: Vec<_> = body.map(|l| if l.is_empty() { String::new() } else { format!("{pad}{l}") }).collect();
-        return format!("|{end}\n{}", body.join("\n"));
-    }
-    let special = regex!(r"^(?i:~|null|true|false|[-+]?(?:0x[0-9a-f]+|0o[0-7]+|\d[\d_]*(?:\.\d*)?(?:e[-+]?\d+)?|\.\d+(?:e[-+]?\d+)?|\.inf)|\.nan)$");
-    let unsafe_plain = s.is_empty()
-        || s != s.trim()
-        || special.is_match(s)
-        || regex!(r"^[-?:](?:\s|$)|^[,\[\]{}#&*!|>'%@`\x22]|: |:$| #|^---|^\.\.\.|[\x00-\x1f\x7f]").is_match(s);
-    if !unsafe_plain {
-        s.into()
-    } else if s.contains('"') && !s.contains(['\'', '\\']) && !s.chars().any(char::is_control) {
-        format!("'{s}'")
-    } else {
-        js::quote(s)
-    }
 }
 
 /// Writes an environment in OpenCollection form.
 pub fn write_environment(env: &Value) -> String {
-    let get = |k: &str| js::get_str(env, k).filter(|s| !s.is_empty());
-    let mut out = format!("name: {}\n", scalar(get("name").unwrap_or("Untitled Environment"), 2));
-    match env.get("extends") {
-        Some(Value::String(s)) if !s.trim().is_empty() => out += &format!("extends: {}\n", scalar(s, 2)),
-        Some(Value::Array(a)) if !a.is_empty() => {
+    let get = |k: &str| env.get(k).filter(|v| js::truthy(v));
+    let mut out = format!("name: {}\n", yaml::value(&env["name"], 2));
+    match get("extends").and_then(bruno_lang::environment_extends) {
+        Some(Value::Array(names)) => {
             out += "extends:\n";
-            a.iter().filter_map(Value::as_str).for_each(|s| out += &format!("  - {}\n", scalar(s, 4)));
+            names.iter().for_each(|name| out += &format!("  - {}\n", yaml::value(name, 4)));
         }
-        _ => {}
+        Some(name) => out += &format!("extends: {}\n", yaml::value(&name, 2)),
+        None => {}
     }
     if let Some(color) = get("color") {
-        out += &format!("color: {}\n", scalar(color, 2));
+        out += &format!("color: {}\n", yaml::value(color, 2));
     }
     let rows: Vec<&Value> = list(env, "variables").collect();
     if !rows.is_empty() {
         out += "variables:\n";
     }
     for row in rows {
-        let secret = row.get("secret").is_some_and(js::truthy);
-        let kind = js::get_str(row, "dataType").filter(|k| *k != "string");
-        let mut fields: Vec<String> = Vec::new();
-        if secret {
-            fields.push("secret: true".into());
-        }
-        fields.push(format!("name: {}", scalar(js::get_str(row, "name").unwrap_or_default(), 6)));
-        let value = row.get("value").unwrap_or(&Value::Null);
-        match kind {
-            Some(kind) if secret => fields.push(format!("type: {kind}")),
-            Some(kind) => {
-                let data = match value {
-                    Value::String(s) => s.clone(),
-                    Value::Object(_) | Value::Array(_) => js::json_stringify(value, 2),
-                    v => js::to_string(v),
-                };
-                fields.push(format!("value:\n      type: {kind}\n      data: {}", scalar(&data, 8)));
-            }
-            None if !secret => {
-                let value = if value.is_null() { String::new() } else { js::to_string(value) };
-                fields.push(format!("value: {}", scalar(&value, 6)));
-            }
-            None => {}
+        let kind = row.get("dataType").filter(|k| js::truthy(k) && *k != "string").map(|k| yaml::value(k, 6));
+        let name = format!("name: {}", yaml::value(&text(row.get("name"), ""), 6));
+        let mut fields = Vec::new();
+        if row.get("secret") == Some(&Value::Bool(true)) {
+            fields.extend(["secret: true".into(), name]);
+            fields.extend(kind.map(|kind| format!("type: {kind}")));
+        } else {
+            let data: Value = match row.get("value") {
+                None | Some(Value::Null) => "".into(),
+                Some(v) if v.is_object() || v.is_array() => js::json_stringify(v, 2).into(),
+                Some(v) => js::to_string(v).into(),
+            };
+            fields.push(name);
+            fields.push(match kind {
+                Some(kind) => format!("value:\n      type: {kind}\n      data: {}", yaml::value(&data, 8)),
+                None => format!("value: {}", yaml::value(&data, 6)),
+            });
         }
         if row.get("enabled") == Some(&Value::Bool(false)) {
             fields.push("disabled: true".into());
         }
-        if let Some(d) = js::get_str(row, "description").filter(|d| !d.trim().is_empty()) {
-            fields.push(format!("description: {}", scalar(d, 6)));
+        if let Some(d) = row.get("description").filter(|d| d.as_str().is_some_and(|d| !js::trim(d).is_empty())) {
+            fields.push(format!("description: {}", yaml::value(d, 6)));
         }
         out += &format!("  - {}\n", fields.join("\n    "));
+    }
+    if let Some(secrets) = get("externalSecrets") {
+        out += &format!("externalSecrets:\n  type: {}\n", yaml::value(&secrets["type"], 4));
+        let rows: Vec<_> = list(secrets, "variables").filter_map(Value::as_object).collect();
+        out += if rows.is_empty() { "  variables: []\n" } else { "  variables:\n" };
+        for row in rows {
+            let fields: Vec<_> = row.iter().map(|(k, v)| format!("{}: {}", yaml::key(k, 8), yaml::value(v, 8))).collect();
+            out += &format!("    - {}\n", fields.join("\n      "));
+        }
     }
     out
 }
