@@ -1,0 +1,66 @@
+//! Makes the output of two programs comparable by removing what is not part of the port. Both the
+//! original and this program go through the same filter, when cases are recorded and when they
+//! are replayed.
+//!
+//! - times and durations
+//! - stack frames inside Node.js, Bruno's own source and its sandbox, and the column of the others
+//! - what Node.js prints around an uncaught error
+//! - multipart request data in reports, where the original writes the state of a JavaScript object
+
+use std::sync::LazyLock;
+
+use regex::{Captures, Regex};
+
+macro_rules! regex {
+    ($pattern:literal) => {{
+        static REGEX: LazyLock<Regex> = LazyLock::new(|| Regex::new($pattern).unwrap());
+        &*REGEX
+    }};
+}
+
+/// Standard output or standard error.
+pub fn text(output: &str) -> String {
+    let mut lines: Vec<String> = Vec::new();
+    let mut rest = output.split('\n');
+    while let Some(line) = rest.next() {
+        if regex!(r"^(/\S+\.js|node:internal/\S+):\d+$").is_match(line) {
+            // The place of an uncaught error: file, source line, caret and an empty line.
+            rest.by_ref().find(|l| l.is_empty());
+        } else if regex!(r"^Node\.js v\d").is_match(line) {
+            lines.pop_if(|l| l.is_empty());
+        } else if regex!(r"^\s*Host: ").is_match(line) {
+            // The error again, with a message that can have several lines, before the frames of the sandbox.
+            rest.by_ref().find(|l| l.trim_start().starts_with("at "));
+        } else if regex!(r"^\s+at .*(/reference/bruno/|node:|\(<anonymous>\)$|\(eval\.js:|<input>)").is_match(line) {
+            continue;
+        } else if regex!(r"^\s+at ").is_match(line) {
+            lines.push(regex!(r"(:\d+):\d+(\)?)$").replace(line, "$1$2").into());
+        } else {
+            let line = regex!(r" - \d+ ms").replace_all(line, " - 0 ms");
+            let blank = |c: &Captures| format!("{}{}│", &c[1], " ".repeat(c[2].chars().count()));
+            lines.push(regex!(r"^(│ Duration \(ms\) *│)([^│]*)│").replace(&line, blank).into());
+        }
+    }
+    lines.join("\n")
+}
+
+/// A JSON or JUnit report.
+pub fn report(content: &str) -> String {
+    let content = regex!(r#""(responseTime|runDuration|duration)": \d+(\.\d+)?"#).replace_all(content, "\"$1\": 0");
+    let content = regex!(r#" (time|timestamp|hostname)="[^"]*""#).replace_all(&content, " $1=\"\"");
+    let indent = |l: &str| l.len() - l.trim_start().len();
+    let mut lines: Vec<String> = Vec::new();
+    let mut rest = content.split('\n');
+    while let Some(line) = rest.next() {
+        let mut next = rest.clone().map(str::trim_start);
+        let original = line.ends_with("\"data\": {") && next.next().is_some_and(|l| l.starts_with("\"_overheadLength\""));
+        let port = line.ends_with("\"data\": [") && next.nth(1).is_some_and(|l| l.starts_with("\"name\"") || l.starts_with("\"type\""));
+        if original || port {
+            let end = rest.by_ref().find(|l| indent(l) == indent(line)).unwrap_or_default();
+            lines.push(format!("{}\"multipart form\"{}", &line[..line.len() - 1], if end.ends_with(',') { "," } else { "" }));
+        } else {
+            lines.push(line.into());
+        }
+    }
+    lines.join("\n")
+}

@@ -50,6 +50,8 @@ pub struct Sender<'a> {
     pub aws: Option<Value>,
     pub digest: Option<Value>,
     pub edgegrid: Option<Value>,
+    /// Why the body cannot be read to its end.
+    pub broken: Option<String>,
 }
 
 /// The bytes of a request body.
@@ -148,6 +150,9 @@ impl Sender<'_> {
             }
             let shown = out.clone();
             let call = Call { method: method.clone(), url: address.clone(), headers: out, body: body.clone(), timeout: self.timeout, omit_connection };
+            if let Some(message) = &self.broken {
+                return Err(Failure { message: message.clone(), sent: http::streaming(&call, &url) });
+            }
             let start = Instant::now();
             let (reply, sent) = self.exchange(call, &url).map_err(|(e, sent)| Failure { message: e.message, sent })?;
             spent += start.elapsed();

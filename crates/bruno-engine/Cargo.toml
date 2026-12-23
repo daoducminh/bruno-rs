@@ -24,6 +24,9 @@ mime_guess = "2"
 md-5 = "0.10"
 md4 = "0.10"
 p12-keystore = "0.1"
+p256 = { version = "0.13", features = ["pem"] }
+p384 = { version = "0.13", features = ["pem"] }
+p521 = { version = "0.13", features = ["pem"] }
 percent-encoding = "2"
 pkcs8 = { version = "0.10", features = ["encryption", "pem", "std"] }
 rand = "0.9"

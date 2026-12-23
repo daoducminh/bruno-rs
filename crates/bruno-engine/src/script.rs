@@ -8,18 +8,17 @@ use std::rc::Rc;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-use base64::prelude::{Engine, BASE64_STANDARD as B64, BASE64_URL_SAFE_NO_PAD as B64URL};
+use base64::prelude::{Engine, BASE64_STANDARD as B64};
 use bruno_lang::js;
-use hmac::{Hmac, Mac};
 use rquickjs::context::EvalOptions;
 use rquickjs::{CatchResultExt, Context, Ctx, Function, Runtime, Value as JsValue};
 use serde_json::{json, Map, Value};
-use sha2::{Digest, Sha256, Sha384, Sha512};
+use sha2::Digest;
 
 use crate::cookies::Jar;
 use crate::http::Transport;
 use crate::interpolate::interpolate;
-use crate::{axios, inspect, mock, query};
+use crate::{axios, inspect, jwt, mock, query};
 
 const PRELUDE: &str = include_str!("../js/prelude.js");
 const LIBS: &str = include_str!("../js/libs.js");
@@ -114,49 +113,15 @@ fn read_module(cwd: &Path, name: &str) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&bytes).into_owned())
 }
 
-fn jwt_mac<M: Mac + hmac::digest::KeyInit>(key: &str, input: &str) -> Vec<u8> {
-    // INFALLIBLE: HMAC takes keys of any length.
-    let mut m = <M as Mac>::new_from_slice(key.as_bytes()).expect("any key length");
-    m.update(input.as_bytes());
-    m.finalize().into_bytes().to_vec()
-}
-
-fn jwt_signature(algorithm: &str, key: &str, input: &str) -> Result<Vec<u8>, String> {
-    Ok(match algorithm {
-        "none" => Vec::new(),
-        "HS256" => jwt_mac::<Hmac<Sha256>>(key, input),
-        "HS384" => jwt_mac::<Hmac<Sha384>>(key, input),
-        "HS512" => jwt_mac::<Hmac<Sha512>>(key, input),
-        "RS256" | "RS384" | "RS512" => {
-            if !key.contains("PRIVATE KEY") {
-                return Err(format!("secretOrPrivateKey must be an asymmetric key when using {algorithm}"));
-            }
-            crate::auth::rsa_sign(key, &format!("SHA{}", &algorithm[2..]), input.as_bytes())?
-        }
-        "ES256" | "ES384" | "ES512" | "PS256" | "PS384" | "PS512" => {
-            return Err(format!("{algorithm} tokens are not supported by bruno-rs"));
-        }
-        _ => return Err(r#""algorithm" must be a valid string enum value"#.into()),
-    })
-}
-
-fn jwt_valid(algorithm: &str, key: &str, input: &str, signature: &str) -> Result<bool, String> {
-    if !algorithm.starts_with("RS") {
-        return Ok(B64URL.encode(jwt_signature(algorithm, key, input)?) == signature);
+/// `jwt.sign`, `jwt.verify` and `jwt.decode`; what a script left out is missing from `args`.
+fn tokens(op: &str, args: &Value) -> Result<Value, String> {
+    let now = (crate::time::now_ms() / 1000) as f64;
+    let (value, secret, options) = (args.get("value"), args.get("secret"), args.get("options").unwrap_or(&Value::Null));
+    match op {
+        "sign" => jwt::sign(value, secret, options, now).map(Value::from),
+        "verify" => jwt::verify(value, secret, options, now),
+        _ => jwt::decode(value, options),
     }
-    use rsa::pkcs1::DecodeRsaPublicKey;
-    use rsa::pkcs8::DecodePublicKey;
-    use rsa::Pkcs1v15Sign as Sign;
-    let key = rsa::RsaPublicKey::from_public_key_pem(key.trim())
-        .or_else(|_| rsa::RsaPublicKey::from_pkcs1_pem(key.trim()))
-        .map_err(|_| "secretOrPublicKey must be an asymmetric key in PEM format")?;
-    let Ok(signature) = B64URL.decode(signature) else { return Ok(false) };
-    Ok(match algorithm {
-        "RS256" => key.verify(Sign::new::<Sha256>(), &Sha256::digest(input), &signature),
-        "RS384" => key.verify(Sign::new::<Sha384>(), &Sha384::digest(input), &signature),
-        _ => key.verify(Sign::new::<Sha512>(), &Sha512::digest(input), &signature),
-    }
-    .is_ok())
 }
 
 /// Answers the prelude's immediate questions.
@@ -186,14 +151,8 @@ fn answer(op: &str, args: &[Value], cwd: &Path, cookies: &RefCell<Jar>) -> Resul
         "hash" if text(0) == "md5" => md5::Md5::digest(bytes(1)).to_vec().into(),
         "hash" => sha1::Sha1::digest(bytes(1)).to_vec().into(),
         "nanoid" => mock::nanoid(21).into(),
-        "base64url" => B64URL.encode(text(0)).into(),
-        "fromBase64url" => {
-            let raw = B64URL.decode(text(0).trim_end_matches('=')).map_err(|e| e.to_string())?;
-            String::from_utf8(raw).map_err(|e| e.to_string())?.into()
-        }
         "hexToBinary" => json!({"$binary": B64.encode(hex::decode(text(0)).unwrap_or_default())}),
-        "jwtSign" => B64URL.encode(jwt_signature(text(0), text(1), text(2))?).into(),
-        "jwtVerify" => jwt_valid(text(0), text(1), text(2), text(3))?.into(),
+        "jwt" => return tokens(text(0), args.get(1).unwrap_or(&Value::Null)),
         "byteLength" => text(0).len().into(),
         "resolvePath" => {
             let parts: Vec<&str> = match args.first() {
@@ -214,9 +173,14 @@ fn json_text(v: &Value) -> String {
     js::json_stringify(v, 0)
 }
 
+/// Reads what the engine wrote; nothing stands for `undefined`.
+fn read(json: &str) -> Option<Value> {
+    bruno_lang::json::parse(json).ok()
+}
+
 fn parse_args(json: &str) -> Vec<Value> {
-    match serde_json::from_str(json) {
-        Ok(Value::Array(a)) => a,
+    match read(json) {
+        Some(Value::Array(a)) => a,
         _ => Vec::new(),
     }
 }
@@ -238,6 +202,8 @@ fn install(ctx: &Ctx, cwd: &Path, cookies: &Rc<RefCell<Jar>>, started: &Started)
         }
         match answer(&op, &args, &dir, &jar) {
             Ok(v) => format!("={}", json_text(&v)),
+            // These errors have no name of their own.
+            Err(e) if op == "jwt" => format!("!{}", json_text(&e.into())),
             Err(e) => failure(&e),
         }
     })?;
@@ -250,24 +216,18 @@ fn install(ctx: &Ctx, cwd: &Path, cookies: &Rc<RefCell<Jar>>, started: &Started)
     let load = Function::new(ctx.clone(), load_libs)?;
     globals.set("__loadLibs", load)?;
     let find = Function::new(ctx.clone(), |data: String, path: String, args: Vec<String>, call: Function| -> String {
-        let source: Value = serde_json::from_str(&data).unwrap_or(Value::Null);
-        let mut filter = |i: usize, item: &Value| -> Result<Option<Value>, String> {
-            match args.get(i).map(String::as_str) {
-                Some("f") => {
-                    let out: String = call.call((i, json_text(item))).map_err(|e| e.to_string())?;
-                    Ok(serde_json::from_str(&out).ok())
-                }
-                Some(pattern) => {
-                    let pattern: Value = serde_json::from_str(pattern).unwrap_or(Value::Null);
-                    Ok(Some(query::matches_object(&pattern, item).into()))
-                }
-                None => Err(format!("missing predicate #{i}")),
+        let args: Vec<_> = args.iter().map(|a| if a == "function" { query::Arg::Function } else { query::Arg::Value(read(a)) }).collect();
+        let mut filter = |i: usize, item: &Value| -> Result<Option<Value>, Value> {
+            let out: String = call.call((i, json_text(item))).map_err(|e| json!(e.to_string()))?;
+            match out.strip_prefix('=') {
+                Some(value) => Ok(read(value)),
+                None => Err(read(&out[1..]).unwrap_or(Value::Null)),
             }
         };
-        match query::get(&source, &path, args.len(), &mut filter) {
+        match query::get(read(&data), read(&path).as_ref(), &args, &mut filter) {
             Ok(Some(v)) => format!("={}", json_text(&v)),
             Ok(None) => "=".into(),
-            Err(e) => failure(&e),
+            Err(e) => format!("!{}", json_text(&e)),
         }
     })?;
     globals.set("__query", find)?;
@@ -297,15 +257,12 @@ fn thrown(ctx: &Ctx) -> Value {
         ctx.globals().get::<_, Function>("__describe").and_then(|f| f.call((error,))).and_then(|v: JsValue| {
             Ok(ctx.json_stringify(v)?.map(|s| s.to_string()).transpose()?.unwrap_or_default())
         });
-    text.ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_else(|| json!({"name": "Error", "message": "Script failed", "stack": ""}))
+    text.ok().and_then(|t| read(&t)).unwrap_or_else(|| json!({"name": "Error", "message": "Script failed", "stack": ""}))
 }
 
 fn as_error(v: &Value) -> ScriptError {
     let get = |k: &str| js::get_str(v, k).unwrap_or_default().to_string();
-    // Frames inside the scripting API mean nothing to the reader.
-    let stack = get("stack");
-    let stack: Vec<_> = stack.lines().filter(|l| !l.contains("(bruno.js:") && !l.contains("(libs.js:")).collect();
-    ScriptError { name: get("name"), message: get("message"), stack: stack.join("\n") }
+    ScriptError { name: get("name"), message: get("message"), stack: get("stack").trim_end_matches('\n').into() }
 }
 
 fn new_runtime() -> Result<Runtime, String> {
@@ -426,9 +383,9 @@ fn run_inner(code: &str, file: &str, state: &Value, host: Host) -> Result<Outcom
     context.with(|ctx| {
         let state = call(&ctx, "__state", ()).catch(&ctx).map_err(|e| e.to_string())?;
         let ended: Option<String> = ctx.globals().get("__outcome").map_err(|e| e.to_string())?;
-        let ended = ended.and_then(|t| serde_json::from_str::<Value>(&t).ok());
+        let ended = ended.and_then(|t| read(&t));
         let error = early.or_else(|| ended?.get("error").cloned());
-        Ok(Outcome { state: serde_json::from_str(&state).map_err(|e| e.to_string())?, error: error.as_ref().map(as_error) })
+        Ok(Outcome { state: bruno_lang::json::parse(&state)?, error: error.as_ref().map(as_error) })
     })
 }
 
@@ -474,14 +431,15 @@ impl Evaluator {
             install(&ctx, &self.cwd, &self.cookies, &Rc::default()).catch(&ctx).map_err(|e| e.to_string())?;
             let prepare: Function = ctx.globals().get("__prepare").map_err(|e| e.to_string())?;
             prepare.call::<_, ()>((json_text(state), "expression")).catch(&ctx).map_err(|e| e.to_string())?;
-            match eval::<JsValue>(&ctx, js::trim(code), "eval.js") {
-                Ok(v) => {
-                    let tag = call(&ctx, "__tag", (v,)).catch(&ctx).map_err(|e| e.to_string())?;
-                    Ok(Tagged(serde_json::from_str(&tag).map_err(|e| e.to_string())?))
-                }
-                // A failed expression has its error as its value.
-                Err(_) => Ok(Tagged::json(thrown(&ctx))),
+            // A failed expression has its error as its value.
+            let v = eval::<JsValue>(&ctx, js::trim(code), "eval.js").unwrap_or_else(|_| ctx.catch());
+            if v.is_promise() {
+                // Bruno's own bookkeeping stumbles over these.
+                eprintln!("Error executing the script! QuickJSUseAfterFree: Lifetime not alive");
+                return Ok(Tagged::undefined());
             }
+            let tag = call(&ctx, "__tag", (v,)).catch(&ctx).map_err(|e| e.to_string())?;
+            Ok(Tagged(bruno_lang::json::parse(&tag)?))
         })
     }
 

@@ -214,7 +214,7 @@ fn answer(request: &Request, tokens: &Tokens) -> Option<Reply> {
             None => unauthorized("NTLM"),
             // A first message is answered with a challenge for the domain `PARITY`.
             Some(a) if a.starts_with("NTLM TlRMTVNTUAAB") => unauthorized(
-                "NTLM TlRMTVNTUAACAAAADAAMADgAAAAFAoECASNFZ4mrze8AAAAAAAAAABYAFgBEAAAABgGxHQAAAA9QAEEAUgBJAFQAWQACAAwAUABBAFIASQBUAFkAAAAAAA==",
+                "NTLM TlRMTVNTUAACAAAADAAMADgAAAAFgokAASNFZ4mrze8AAAAAAAAAAHIAcgBEAAAABgGxHQAAAA9QAEEAUgBJAFQAWQACAAwAUABBAFIASQBUAFkAAQAMAFMARQBSAFYARQBSAAQAHABwAGEAcgBpAHQAeQAuAGUAeABhAG0AcABsAGUAAwAqAHMAZQByAHYAZQByAC4AcABhAHIAaQB0AHkALgBlAHgAYQBtAHAAbABlAAAAAAA=",
             ),
             Some(_) => json_reply(&json!({"method": request.method, "url": request.target, "signed": true})),
         },

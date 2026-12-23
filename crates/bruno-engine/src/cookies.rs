@@ -1,5 +1,7 @@
 //! The cookie jar shared by requests and scripts.
 
+use std::cmp::Reverse;
+
 use bruno_lang::js;
 use serde_json::{json, Map, Value};
 use url::{Host, Url};
@@ -258,6 +260,13 @@ impl Jar {
         self.matching(url, is_trustworthy(url)).iter().map(Cookie::to_json).collect()
     }
 
+    /// The cookies as the script-facing jar returns them: the longest path first, then the oldest.
+    fn sorted(&mut self, url: &str) -> Vec<Cookie> {
+        let mut found = self.matching(url, is_trustworthy(url));
+        found.sort_by_key(|c| (Reverse(c.path.len()), c.created, c.order));
+        found
+    }
+
     /// The value of the `Cookie` header for a URL.
     pub fn header(&mut self, url: &str) -> String {
         let cookies = self.matching(url, is_trustworthy(url));
@@ -272,16 +281,14 @@ impl Jar {
         if matches!(op, "getCookie" | "hasCookie" | "deleteCookie") && (url.is_empty() || name.is_empty()) {
             return Err("URL and cookie name are required".into());
         }
-        // Reading through the jar goes by the URL's own scheme.
-        let secure = is_trustworthy(url);
         match op {
             "getCookies" => {
                 need_url?;
                 Url::parse(url).map_err(|_| "Invalid URL")?;
-                Ok(self.matching(url, secure).iter().map(Cookie::to_json).collect())
+                Ok(self.sorted(url).iter().map(Cookie::to_json).collect())
             }
-            "getCookie" => Ok(self.matching(url, secure).iter().find(|c| c.key == name).map_or(Value::Null, Cookie::to_json)),
-            "hasCookie" => Ok(self.matching(url, secure).iter().any(|c| c.key == name).into()),
+            "getCookie" => Ok(self.sorted(url).iter().find(|c| c.key == name).map_or(Value::Null, Cookie::to_json)),
+            "hasCookie" => Ok(self.sorted(url).iter().any(|c| c.key == name).into()),
             "setCookies" => {
                 need_url?;
                 let list = arg.as_array().ok_or("setCookies expects an array of cookie objects")?;
@@ -308,13 +315,13 @@ impl Jar {
             }
             "deleteCookies" => {
                 need_url?;
-                for c in self.matching(url, secure) {
+                for c in self.sorted(url) {
                     self.cookies.retain(|o| o.order != c.order);
                 }
                 Ok(Value::Null)
             }
             "deleteCookie" => {
-                let found: Vec<_> = self.matching(url, secure).into_iter().filter(|c| c.key == name).collect();
+                let found: Vec<_> = self.sorted(url).into_iter().filter(|c| c.key == name).collect();
                 let path = Url::parse(url).map_or(String::new(), |u| u.path().to_string());
                 if let Some(c) = found.iter().find(|c| c.path == path).or(found.first()) {
                     self.cookies.retain(|o| o.order != c.order);

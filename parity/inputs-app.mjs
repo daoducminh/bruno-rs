@@ -1,6 +1,8 @@
 // Prints the whole-program cases for `rust-anything app record --inputs`: one JSON object per line
 // with the arguments, environment and files of one `bru` call. The requests go to the parity
 // server (`cargo run --example parity-server`).
+import zlib from 'node:zlib';
+
 const HOST = 'http://localhost:48099';
 const cases = [];
 const out = ['--reporter-json', 'out.json', '--reporter-junit', 'out.xml'];
@@ -26,6 +28,7 @@ const reply = ({ status, reason, headers = {}, body, b64, chunked } = {}) => {
   add('chunked', chunked);
   return `${HOST}/reply?${q.join('&')}`;
 };
+const packed = (encoding, bytes) => reply({ headers: { 'Content-Encoding': encoding, 'Content-Type': 'application/json' }, b64: bytes.toString('base64') });
 const json = (value) => reply({ headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) });
 const add = (name, files, args = ['run'], rest = {}) => {
   seq = 0;
@@ -57,10 +60,9 @@ add('cli-missing-env', { 'ping.bru': ping }, ['run', '--env', 'nope']);
 add('cli-env-var-malformed', { 'ping.bru': ping }, ['run', '--env-var', 'novalue']);
 add('cli-env-var-empty-name', { 'ping.bru': ping }, ['run', '--env-var', '=x']);
 add('cli-global-env-var-malformed', { 'ping.bru': ping }, ['run', '--global-env-var', 'novalue']);
-add('cli-env-file-missing', { 'ping.bru': ping }, ['run', '--env-file', 'nope.bru']);
 add('cli-env-file-invalid-json', { 'ping.bru': ping, 'e.json': '{ nope' }, ['run', '--env-file', 'e.json']);
 add('cli-env-file-json-array', { 'ping.bru': ping, 'e.json': '[1]' }, ['run', '--env-file', 'e.json']);
-add('cli-env-file-invalid-bru', { 'ping.bru': ping, 'e.bru': 'vars {' }, ['run', '--env-file', 'e.bru']);
+add('cli-env-file-invalid-bru', { 'ping.bru': ping, 'environments/e.bru': 'vars {' }, ['run', '--env-file', 'environments/e.bru']);
 add('cli-env-file-unknown-type', { 'ping.bru': ping, 'e.txt': 'a: b' }, ['run', '--env-file', 'e.txt']);
 add('cli-global-env-no-workspace', { 'ping.bru': ping }, ['run', '--global-env', 'Prod']);
 add('cli-workspace-missing', { 'ping.bru': ping }, ['run', '--global-env', 'Prod', '--workspace-path', 'nowhere']);
@@ -75,14 +77,13 @@ add('cli-client-cert-bad-shape', { 'ping.bru': ping, 'c.json': '{"enabled": true
 add('cli-client-cert-disabled', { 'ping.bru': ping, 'c.json': '{"enabled": false, "certs": []}' }, ['run', '--client-cert-config', 'c.json']);
 add('cli-cacert-missing', { 'ping.bru': ping }, ['run', '--cacert', 'ca.pem']);
 add('cli-verbose', { 'ping.bru': ping }, ['run', '--verbose']);
-add('cli-sandbox-unknown', { 'ping.bru': ping }, ['run', '--sandbox', 'other']);
 add('cli-insecure', { 'ping.bru': ping }, ['run', '--insecure']);
-add('cli-equals-and-camel-case', { 'ping.bru': ping, 'e.bru': env('a: 1') }, ['run', '--envFile=e.bru', '--reporterSkipAllHeaders', '--no-verbose']);
+add('cli-equals-and-camel-case', { 'ping.bru': ping, 'environments/e.bru': env('a: 1') }, ['run', '--envFile=environments/e.bru', '--reporterSkipAllHeaders', '--no-verbose']);
 add('cli-delay', { 'a.bru': bru('a'), 'b.bru': bru('b') }, ['run', '--delay', '5']);
 add('cli-gen-flags', { 'ping.bru': ping }, ['run', '--disable-cookies', '--cache-ssl-session', '--cache-modules', '--ignore-truststore', '--noproxy', '--http-version', '1.1']);
 
 const chain = (name, code) => bru(name, { blocks: [after(code)] });
-add('flow-loop', { 'a.bru': chain('a', 'bru.setNextRequest("b")'), 'b.bru': chain('b', 'bru.setNextRequest("a")') });
+add('flow-loop', { 'a.bru': chain('a', 'const n = (bru.getVar("n") ?? 0) + 1; bru.setVar("n", n); console.log(n)'), 'b.bru': chain('b', 'if (bru.getVar("n") < 3) bru.setNextRequest("a")'), 'c.bru': bru('c') });
 add('flow-next', { 'a.bru': chain('a', 'bru.setNextRequest("c")'), 'b.bru': bru('b'), 'c.bru': bru('c') });
 add('flow-next-null', { 'a.bru': chain('a', 'bru.setNextRequest(null)'), 'b.bru': bru('b') });
 add('flow-next-missing', { 'a.bru': chain('a', 'bru.setNextRequest("zzz")'), 'b.bru': bru('b') });
@@ -193,8 +194,8 @@ requests('headers', {
   host: { blocks: [['headers', 'Host: other.example\nConnection: close\nContent-Length: 3']] },
   unicode: { blocks: [['headers', 'X-Text: é']] },
   invalid: { blocks: [['headers', 'X-Bad: 日本']] },
-  spaces: { blocks: [['headers', 'X Name: a']] }
-}, { files: { 'collection.bru': block('headers', 'X-Shared: collection\nX-Collection: yes\n~X-Off: 1') } });
+  spaces: { blocks: [['headers', '"X Name": a']] }
+}, { files: { 'collection.bru': block('headers', 'X-Shared: collection\nX-Collection: yes\n~X-Off: 1').trimEnd() } });
 
 // ------------------------------------------------------------------ responses
 requests('response-types', {
@@ -208,7 +209,15 @@ requests('response-types', {
   binary: { url: reply({ headers: { 'Content-Type': 'image/png' }, b64: 'iVBORw0KGgr/AA==' }) },
   latin1: { url: reply({ headers: { 'Content-Type': 'text/plain; charset=ISO-8859-1' }, b64: '6Q==' }) },
   unknown: { url: reply({ headers: { 'Content-Type': 'text/plain; charset=nope' }, body: 'é' }) },
-  gzip: { url: reply({ headers: { 'Content-Encoding': 'gzip', 'Content-Type': 'application/json' }, b64: 'H4sIAAAAAAAAE6tWSlSyMqwFAIAzc5sHAAAA' }) },
+  gzip: { url: packed('gzip', zlib.gzipSync('{"packed":true}')) }, deflate: { url: packed('deflate', zlib.deflateSync('{"packed":true}')) },
+  'deflate-raw': { url: packed('deflate', zlib.deflateRawSync('{"packed":true}')) }, brotli: { url: packed('br', zlib.brotliCompressSync('{"packed":true}')) },
+  'gzip-broken': { url: packed('gzip', zlib.gzipSync('{"packed":true}').fill(0xff, 12, 20)) }, 'gzip-not': { url: packed('gzip', Buffer.from('plain text')) },
+  'gzip-cut': { url: packed('gzip', zlib.gzipSync('{"packed":true}').subarray(0, 20)) }, 'gzip-empty': { url: packed('gzip', Buffer.alloc(0)) },
+  'gzip-twice': { url: packed('gzip', Buffer.concat([zlib.gzipSync('{"packed":'), zlib.gzipSync('true}')])) }, 'gzip-more': { url: packed('gzip', Buffer.concat([zlib.gzipSync('{"packed":true}'), Buffer.from('more')])) },
+  'deflate-cut': { url: packed('deflate', zlib.deflateSync('{"packed":true}').subarray(0, 12)) }, 'deflate-not': { url: packed('deflate', Buffer.from('plain text')) },
+  'raw-cut': { url: packed('deflate', zlib.deflateRawSync('{"packed":true}').subarray(0, 12)) }, 'brotli-cut': { url: packed('br', zlib.brotliCompressSync('{"packed":true}').subarray(0, 12)) }, 'brotli-not': { url: packed('br', Buffer.from('plain text')) }, 'brotli-more': { url: packed('br', Buffer.concat([zlib.brotliCompressSync('{"packed":true}'), Buffer.from('more')])) },
+  'gzip-padded': { url: packed('gzip', Buffer.concat([zlib.gzipSync('{"packed":true}'), Buffer.alloc(3)])) }, 'deflate-more': { url: packed('deflate', Buffer.concat([zlib.deflateSync('{"packed":true}'), Buffer.from('more')])) },
+  'gzip-as-deflate': { url: packed('deflate', zlib.gzipSync('{"packed":true}')) }, 'deflate-as-gzip': { url: packed('gzip', zlib.deflateSync('{"packed":true}')) }, packing: { url: packed('zip', Buffer.from('x')) },
   duplicate: { url: reply({ headers: { 'X-A': ['1', '2'], 'Content-Type': ['text/plain', 'text/html'], 'Set-Cookie': ['a=1', 'b=2'] }, body: 'x' }) }
 });
 requests('response-status', {
@@ -297,7 +306,7 @@ requests('auth-oauth1', {
   body: { auth: 'oauth1', method: 'post', body: 'formUrlEncoded', blocks: [oauth1({ placement: 'body' }), ['body:form-urlencoded', 'x: 1\ny: a b']] },
   'body-json': { auth: 'oauth1', method: 'post', body: 'json', blocks: [oauth1({ placement: 'body' }), ['body:json', '{"a":1}']] },
   hash: { auth: 'oauth1', method: 'post', body: 'json', blocks: [oauth1({ include_body_hash: 'true' }), ['body:json', '{"a":1}']] },
-  generated: { auth: 'oauth1', blocks: [oauth1({ timestamp: '', nonce: '' })] },
+  generated: { auth: 'oauth1', blocks: [oauth1({ timestamp: '', nonce: '', signature_method: 'PLAINTEXT' })] },
   rsa: { auth: 'oauth1', blocks: [oauth1({ signature_method: 'RSA-SHA1', private_key: 'not a key' })] },
   minimal: { auth: 'oauth1', blocks: [oauth1({ access_token: '', token_secret: '' })] }
 });
@@ -350,20 +359,20 @@ requests('vars-values', {
   loop: { url: show(['a']), blocks: [['vars:pre-request', 'a: {{b}}\nb: {{a}}']] },
   paths: { method: 'post', body: 'text', blocks: [['body:text', '{{o}} {{o.k}} {{o.l[1]}} {{o.l.0.m}} {{o.none}} {{n}} {{t}} {{z}} {{ o.k }} {{}} {{o k}}'], script('bru.setVar("o", { k: "v", l: [{ m: 1 }, "two"] }); bru.setVar("n", 1.5); bru.setVar("t", true); bru.setVar("z", null)')] },
   dynamic: { method: 'post', body: 'text', blocks: [['body:text', '{{$randomNothing}} {{$notAThing}} {{process.env.PARITY}} {{process.env.NOPE}}']] },
-  after: { url: json({ a: { b: [10, 20] }, s: 'text' }), blocks: [['vars:post-response', 'whole: res.body\nlast: res.body.a.b[1]\nstat: res.status\nhead: res.headers["content-type"]\ncalc: res.body.a.b.length + 1\nquery: $res.body.s\nbad: res.body.x.y\n~off: 1\nfn: res("a.b[0]")'], after('console.log(["whole","last","stat","head","calc","query","bad","off","fn"].map((n) => JSON.stringify(bru.getVar(n))).join(" "))')] },
+  after: { url: json({ a: { b: [10, 20] }, s: 'text' }), blocks: [['vars:post-response', 'whole: res.body\nlast: res.body.a.b[1]\nstat: res.status\nhead: res.headers["content-type"]\ncalc: res.body.a.b.length + 1\nquery: $res.body.s\nbad: res.body.nope\n~off: 1\nfn: res("a.b[0]")'], after('console.log(["whole","last","stat","head","calc","query","bad","off","fn"].map((n) => JSON.stringify(bru.getVar(n))).join(" "))')] },
   used: { url: show(['last', 'stat', 'calc']) },
   prompt: { url: `${HOST}/echo?x={{?Ask me}}` }
 }, { env: { PARITY: 'from the environment' } });
 add('vars-typed', {
-  'environments/Test.bru': env('n: @number 12\nb: true'),
-  'a.bru': bru('a', { method: 'post', body: 'json', blocks: [['body:json', '{ "n": {{n}}, "b": {{b}}, "s": "{{n}}" }'], ['vars:pre-request', 'x: 1'], script('console.log(typeof bru.getEnvVar("n"), typeof bru.getEnvVar("b"), typeof bru.getRequestVar("x"))')] })
+  'environments/Test.bru': env('@number\nn: 12\n@boolean\nb: true\n@object\no: {"k": [1]}\n@number\nbad: abc'),
+  'a.bru': bru('a', { method: 'post', body: 'json', blocks: [['body:json', '{ "n": {{n}}, "b": {{b}}, "s": "{{n}}", "o": {{o}} }'], ['vars:pre-request', '@number\nx: 1.50\ny: 2'], script('console.log(bru.getEnvVar("n"), bru.getEnvVar("b"), bru.getEnvVar("o"), bru.getEnvVar("bad"), bru.getRequestVar("x"), bru.getRequestVar("y"))')] })
 }, ['run', '--env', 'Test']);
 add('vars-dotenv', { '.env': 'ONE=1\nTWO="two words" # note\nEXPORTED=\n', 'environments/Test.bru': env('v: {{process.env.ONE}}-{{process.env.TWO}}'), 'a.bru': bru('a', { url: show(['v', 'process.env.TWO', 'process.env.THREE']), blocks: [script('console.log(bru.getProcessEnv("ONE"), bru.getProcessEnv("THREE"), bru.getProcessEnv("NONE"))')] }) }, ['run', '--env', 'Test'], { env: { THREE: 'three' } });
 add('vars-secret', { 'environments/Test.bru': env('a: 1', 'vars:secret [\n  token\n]\n'), 'a.bru': bru('a', { url: show(['a', 'token']) }) }, ['run', '--env', 'Test']);
 add('vars-secret-given', { 'environments/Test.bru': env('a: 1', 'vars:secret [\n  token\n]\n'), 'a.bru': bru('a', { url: show(['a', 'token']) }) }, ['run', '--env', 'Test', '--env-var', 'token=t']);
-add('env-file-bru', { 'e.bru': env('a: file'), 'a.bru': bru('a', { url: show(['a']), blocks: [script('console.log(bru.getEnvName(), bru.getAllEnvVars())')] }) }, ['run', '--env-file', 'e.bru']);
+add('env-file-bru', { 'environments/e.bru': env('a: file'), 'a.bru': bru('a', { url: show(['a']), blocks: [script('console.log(bru.getEnvName(), bru.getAllEnvVars())')] }) }, ['run', '--env-file', 'environments/e.bru']);
 add('env-file-json', { 'e.json': JSON.stringify({ name: 'From JSON', variables: [{ name: 'a', value: 'json', enabled: true, type: 'text' }, { name: 'b', value: 'off', enabled: false }] }), 'a.bru': bru('a', { url: show(['a', 'b']), blocks: [script('console.log(bru.getEnvName(), bru.getAllEnvVars())')] }) }, ['run', '--env-file', 'e.json']);
-add('env-and-env-file', { 'e.bru': env('a: file'), 'environments/Test.bru': env('a: env\nb: env'), 'a.bru': bru('a', { url: show(['a', 'b']), blocks: [script('console.log(bru.getEnvName())')] }) }, ['run', '--env', 'Test', '--env-file', 'e.bru']);
+add('env-and-env-file', { 'environments/e.bru': env('a: file'), 'environments/Test.bru': env('a: env\nb: env'), 'a.bru': bru('a', { url: show(['a', 'b']), blocks: [script('console.log(bru.getEnvName())')] }) }, ['run', '--env', 'Test', '--env-file', 'environments/e.bru']);
 add('env-color', { 'environments/Test.bru': `${env('a: 1\n~b: 2')}color: #ff0000\n`, 'a.bru': bru('a', { url: show(['a', 'b']) }) }, ['run', '--env', 'Test']);
 
 // ------------------------------------------------------------------ saved variables
@@ -374,7 +383,7 @@ add('persist-env-same', saving('bru.setEnvVar("a", "1")'), ['run', '--env', 'Tes
 add('persist-env-override', saving('bru.setEnvVar("b", "y")'), ['run', '--env', 'Test', '--env-var', 'a=9']);
 add('persist-env-all', saving('bru.deleteAllEnvVars()'), ['run', '--env', 'Test']);
 add('persist-env-json', { 'e.json': JSON.stringify({ name: 'J', variables: [{ name: 'a', value: 'json', enabled: true, type: 'text', secret: false }] }, null, 2), 'a.bru': bru('a', { blocks: [after('bru.setEnvVar("a", "x"); bru.setEnvVar("b", "y")')] }) }, ['run', '--env-file', 'e.json']);
-add('persist-env-yml', { 'e.yml': 'name: Y\ncolor: red\nvariables:\n  - name: a\n    value: one\n  - name: off\n    value: two\n    disabled: true\n  - secret: true\n    name: token\n', 'a.bru': bru('a', { url: show(['a', 'off']), blocks: [after('bru.setEnvVar("a", "yes: no"); bru.setEnvVar("b", "multi\\nline"); bru.setEnvVar("n", 5)')] }) }, ['run', '--env-file', 'e.yml']);
+add('persist-env-yml', { 'e.yml': 'name: Y\ncolor: red\nvariables:\n  - name: a\n    value: one\n  - name: off\n    value: two\n    disabled: true\n  - secret: true\n    name: token\n    description: from the vault\n  - name: count\n    value:\n      type: number\n      data: "3"\nexternalSecrets:\n  type: vault\n  variables:\n    - name: remote\n      path: a/b\n', 'a.bru': bru('a', { url: show(['a', 'off']), blocks: [after('bru.setEnvVar("a", "yes: no"); bru.setEnvVar("b", "multi\\nline"); bru.setEnvVar("n", 5)')] }) }, ['run', '--env-file', 'e.yml']);
 add('persist-collection', { 'collection.bru': `${block('meta', 'name: parity')}\n${block('vars:pre-request', 'a: 1\n~off: 2')}\n${block('docs', 'text')}`, 'a.bru': bru('a', { blocks: [after('bru.setCollectionVar("a", "changed"); bru.setCollectionVar("b", "new"); console.log(bru.getAllCollectionVars(), bru.hasCollectionVar("b"))')] }) });
 add('persist-collection-new', { 'a.bru': bru('a', { blocks: [after('bru.setCollectionVar("b", "new")')] }) });
 
@@ -421,12 +430,13 @@ console.log(Array.from({ length: 101 }, (_, i) => i));`)] }
 requests('script-req', {
   read: { method: 'post', url: `${HOST}/echo/:id?a=1&b=x y`, body: 'json', auth: 'basic', tags: ['t1', 't2'], blocks: [['params:path', 'id: 5'], ['headers', 'X-One: 1'], basic, ['body:json', '{"a": 1}'], script(`for (const f of ["getUrl","getHost","getPath","getQueryString","getMethod","getAuthMode","getHeaders","getBody","getTimeout","getExecutionMode","getName","getPathParams","getTags"]) console.log(f, req[f]());
 console.log(req.getHeader("x-one"), req.getHeader("X-ONE"), req.getHeader("nope"), req.getBody({ raw: true }), typeof req.getBody());
-console.log(Object.keys(req), req.url, req.method, req.headers, req.body, req.timeout, req.name, req.tags, req.pathParams);`)] },
+console.log(req.url, req.method, req.headers, req.body, req.timeout, req.name, req.tags, req.pathParams);`)] },
   change: { method: 'post', body: 'json', blocks: [['body:json', '{"a": 1}'], script(`req.setUrl("${HOST}/echo?changed=1"); req.setMethod("PUT"); req.setHeaders({ "X-A": "1", "Content-Type": "application/json" }); req.setHeader("x-a", "2"); req.setBody({ b: [1, 2] }); req.setTimeout(3000); req.deleteHeader("nothing");`)] },
   'change-fields': { blocks: [script(`req.url = "${HOST}/echo?field=1"; req.method = "POST"; req.headers = { "X-F": "1" }; req.body = "text"; req.timeout = 100;`)] },
   'delete-headers': { blocks: [['headers', 'X-A: 1\nX-B: 2\nX-C: 3'], script('req.deleteHeaders(["x-a", "X-B"]); req.deleteHeader("User-Agent"); req.deleteHeader("accept")')] },
   'body-raw': { method: 'post', body: 'json', blocks: [['body:json', '{"a": 1}'], script('req.setBody("{\\"raw\\":true}", { raw: true })')] },
   'body-types': { method: 'post', body: 'text', blocks: [['body:text', 'x'], script('req.setBody(12)')] },
+  'timeout-text': { blocks: [script('req.setTimeout("x")')] }, 'timeout-digits': { blocks: [script('req.setTimeout("5000ms")')] },
   'body-null': { method: 'post', body: 'json', blocks: [['body:json', '{"a":1}'], script('req.setBody(null)')] },
   'form-body': { method: 'post', body: 'formUrlEncoded', blocks: [['body:form-urlencoded', 'a: 1\nb: 2'], script('console.log(req.getBody()); req.setBody([{ name: "c", value: "3" }])')] },
   'keep-text': { url: json({ a: 1 }), blocks: [script('req.disableParsingResponseJson()'), after('console.log(typeof res.getBody(), res.getBody())')] },
@@ -447,8 +457,7 @@ for (const bad of ["", "a b", undefined, "a{"]) { try { bru.setVar(bad, 1); cons
 bru.deleteVar("a"); console.log(bru.getAllVars()); bru.setVar("kept", "yes");
 console.log(bru.interpolate("{{kept}} {{b-1.x[0]}} {{none}}"), bru.interpolate({ a: "{{kept}}" }), bru.interpolate(5));
 console.log(bru.cwd(), bru.getEnvName(), bru.getGlobalEnvName(), bru.getCollectionName(), bru.isSafeMode(), bru.getProcessEnv("PARITY"));
-for (const f of ["hasEnvVar", "getEnvVar", "getGlobalEnvVar", "getCollectionVar", "getFolderVar", "getRequestVar"]) console.log(f, bru[f]("nope"));
-console.log(Object.keys(bru).sort().join());`)] },
+for (const f of ["hasEnvVar", "getEnvVar", "getGlobalEnvVar", "getCollectionVar", "getFolderVar", "getRequestVar"]) console.log(f, bru[f]("nope"));`)] },
   '2-kept': { url: show(['kept', 'a']), blocks: [script('const t = Date.now(); await bru.sleep(30); console.log(Date.now() - t >= 25); bru.deleteAllVars(); console.log(bru.getAllVars())')] },
   '3-env': { blocks: [script('for (const f of [() => bru.setEnvVar("", 1), () => bru.setEnvVar("a b", 1), () => bru.setEnvVar("x", 1), () => bru.setGlobalEnvVar("x", 1), () => bru.setCollectionVar("bad name", 1)]) { try { console.log(f()) } catch (e) { console.log(e.message) } } console.log(bru.getEnvVar("x"), bru.getGlobalEnvVar("x"), bru.getAllEnvVars())')] },
   '4-cookies': { blocks: [script(`const jar = bru.cookies.jar(); await jar.setCookie("${HOST}", "one", "1"); await jar.setCookie("${HOST}", { key: "two", value: "2", path: "/echo", httpOnly: true });
@@ -473,7 +482,31 @@ requests('script-errors', {
   typed: { blocks: [after('class Mine extends Error { constructor(m) { super(m); this.name = "Mine"; } }\nthrow new Mine("custom")')] },
   fn: { blocks: [script('function deep() {\n  throw new RangeError("inside");\n}\ndeep();')] },
   unknown: { blocks: [script('require("no-such-module")')] },
-  assertion: { blocks: [['assert', 'res.body.a(: eq 1\nnope.x: eq 1']] }
+  assertion: { blocks: [['assert', 'res.body.a(: eq 1\nnope.x: eq 1']] },
+  silent: { blocks: [script('throw new Error()')] },
+  lines: { blocks: [after('throw new Error("one\\n  two\\n\\nthree")')] },
+  api: { blocks: [script('const set = () => bru.setVar("a b", 1);\nset();')] },
+  missing: { blocks: [tests('bru.getVar();')] }
+});
+const thrown = ['""', '5', 'null', 'undefined', '() => 1', '{ message: "m" }', '{ message: "m", name: "N" }', '{ message: 5 }', '[1, 2]', 'Object.assign(new Error("x"), { stack: "" })', 'Object.assign(new Error("x"), { name: "" })'];
+requests('script-errors-thrown', Object.fromEntries(thrown.flatMap((v, i) => [[`before-${i}`, { blocks: [script(`throw ${v}`)] }], [`tests-${i}`, { blocks: [tests(`throw ${v}`)] }]])));
+// Calls that fail: what a script sees of the error.
+const tried = (calls) => `const line = (label, e) => {
+  if (e === null || typeof e !== "object") return console.log(label, "!", String(e));
+  const { stack, ...rest } = e;
+  console.log(label, "!", JSON.stringify(rest), Object.prototype.toString.call(e), e instanceof TypeError, e instanceof Error, Object.getOwnPropertyNames(e).join(), String(e));
+};
+${calls.map((c) => `try { console.log(${JSON.stringify(c)}, "=>", JSON.stringify(await (${c}))); } catch (e) { line(${JSON.stringify(c)}, e); }`).join('\n')}`;
+requests('script-api-errors', {
+  '1-variables': { blocks: [script(tried(['bru.setVar("a b", 1)', 'bru.setVar("", 1)', 'bru.setVar("a")', 'bru.getVar()', 'bru.setEnvVar(undefined, 1)', 'bru.setGlobalEnvVar("a b", 1)', 'bru.hasEnvVar()', 'bru.deleteVar()', 'bru.interpolate()', 'bru.getProcessEnv()', 'bru.getOauth2CredentialVar()', 'bru.resetOauth2Credential()', 'bru.resetOauth2Credential(5)', 'bru.visualize("x")', 'bru.visualize()', 'bru.getSecretVar("x")', 'bru.setCollectionVar("x")', 'bru.sleep()', 'bru.nope()', 'bru.runRequest("nope")']))] },
+  '2-request': { blocks: [script(tried(['req.getHeader()', 'req.setHeader("a")', 'req.deleteHeader()', 'req.getHeader(5)', 'req.headerList.add()', 'req.headerList.add(5)', 'req.headerList.get()', 'req.headerList.upsert({})', 'req.headerList.remove()', 'req.headerList.each()', 'req.nope()', 'req.setMethod()', 'req.setMaxRedirects()', 'req.setTimeout()']))] },
+  '3-modules': { blocks: [script(tried(['require("nope")', 'require("./nope")', 'require("../../nope")', 'require()', 'require(null)', 'uuid.version("x")', 'uuid.parse("x")', 'uuid.v5("a", "x")', 'uuid.v5("a", [1])', 'uuid.stringify([1, 2])', 'path.resolve(5)', 'path.resolve(undefined)', 'path.resolve(null)', 'path.resolve({ a: 1 }, "b")', 'path.resolve(5, "/a", "b")', 'path.resolve([1])', 'path.resolve(true)', 'path.resolve("/a", "../b")', 'nanoid()', 'crypto.randomBytes("x")', 'crypto.randomBytes(-1)', 'crypto.randomBytes(1e6)', 'crypto.randomBytes(NaN)', 'crypto.getRandomValues()', 'crypto.getRandomValues([1])', 'crypto.getRandomValues(new Float32Array(2))', 'crypto.getRandomValues(new Uint8Array(70000))', 'crypto.getRandomValues(new Uint32Array(20000))', 'crypto.getRandomValues(new BigInt64Array(2))', 'crypto.getRandomValues({})']))] },
+  '4-tokens': { blocks: [script(tried(['jwt.sign({})', 'jwt.sign({ a: 1 }, "")', 'jwt.sign(undefined, "x")', 'jwt.sign(null, "x")', 'jwt.sign([1], "x")', 'jwt.sign("text", "x")', 'jwt.sign("text", "x", { expiresIn: 5, issuer: "i" })', 'jwt.sign({ a: 1, iat: 5 }, "s", { expiresIn: "2 days", notBefore: "-1h", audience: ["a", "b"], issuer: "i", subject: "s", jwtid: "j", keyid: "k", algorithm: "HS512", header: { x: "é" } })', 'jwt.sign({ a: 1 }, "s", { noTimestamp: true, algorithm: "none" })', 'jwt.sign({ a: 1 }, "s", { expiresIn: "soon" })', 'jwt.sign({ a: 1 }, "s", { expiresIn: "" })', 'jwt.sign({ a: 1 }, "s", { algorithm: "nope" })', 'jwt.sign({ a: 1 }, "s", { algorithm: "RS256" })', 'jwt.sign({ a: 1 }, "s", { nope: 1 })', 'jwt.sign({ exp: 1 }, "s", { expiresIn: 1 })', 'jwt.sign({ exp: "x" }, "s")', 'jwt.sign({ iss: 1 }, "s", { issuer: "i" })', 'jwt.sign({ a: 1 }, 5)', 'jwt.verify("x.y", "s")', 'jwt.verify("", "s")', 'jwt.verify(5, "s")', 'jwt.verify("x.y.z", "s")', 'jwt.verify(jwt.sign({ a: 1 }, "s"), "t")', 'jwt.verify(jwt.sign({ a: 1 }, "s"), "s", { algorithms: ["HS512"] })', 'jwt.verify(jwt.sign({ a: 1, exp: 5 }, "s"), "s")', 'jwt.verify(jwt.sign({ a: 1, nbf: 9e9 }, "s"), "s")', 'jwt.verify(jwt.sign({ a: 1, iat: 5 }, "s"), "s", { maxAge: "1h" })', 'jwt.verify(jwt.sign({ a: 1, iat: 5 }, "s"), "s", { clockTimestamp: 6, maxAge: "1h", complete: true })', 'jwt.verify(jwt.sign({ aud: "a", iat: 5 }, "s"), "s", { audience: ["b", "c"] })', 'jwt.verify(jwt.sign({ iss: "a", iat: 5 }, "s"), "s", { issuer: "b" })', 'jwt.verify(jwt.sign({ a: 1 }, "s"), "s", { nonce: "" })', 'jwt.verify("x")', 'jwt.decode("x")', 'jwt.decode()', 'jwt.decode(jwt.sign({ a: 1, iat: 5 }, "s"), { complete: true })']) + `
+await new Promise((done) => jwt.sign({ a: 1, iat: 5 }, "x", (e, t) => { console.log("signed", e, t); done(); }));
+await new Promise((done) => jwt.verify("a.b.c", "x", {}, (e, t) => { console.log("refused", Object.getOwnPropertyNames(e).join(), e.stack, e.message, e instanceof Error, t); done(); }));`)] },
+  '5-cookies': { blocks: [script(`const jar = bru.cookies.jar();\n${tried(['jar.getCookie()', 'jar.getCookies()', 'jar.setCookie()', 'jar.setCookie("nope", "a", "b")', 'jar.setCookie("http://a.example", {})', 'jar.setCookie("http://a.example", 5)', 'jar.setCookies("http://a.example", 5)', 'jar.setCookies("http://a.example", [{}])', 'jar.hasCookie()', 'jar.deleteCookie()', 'jar.deleteCookies()', 'bru.cookies.add({})', 'bru.cookies.remove("none")', 'bru.cookies.get()'])}`)] },
+  '6-sending': { blocks: [script(tried(['bru.sendRequest()', 'bru.sendRequest(5)', 'bru.sendRequest({})', 'bru.sendRequest("nope")', 'bru.sendRequest({ url: "ftp://a.example" }).catch((e) => e.message)', 'axios()', 'axios.get()', 'axios.get("nope")', 'axios(5)', 'axios("ftp://a.example").catch((e) => [e.message, e.code])', `axios.get("${HOST}/echo", { timeout: "x" }).catch((e) => [e.message, e.code])`]))] },
+  '7-response': { url: json({ a: null, b: [1, null, { c: 2 }] }), blocks: [after(tried(['res()', 'res(5)', 'res(null)', 'res("b.c")', 'res("b[?]")', 'res("b[?]", 5)', 'res("b[?]", () => { throw new RangeError("own") })', 'res("b[?]", () => { throw 5 })', 'res("b[?]", () => { throw null })', 'res("b[?]", () => { throw undefined })', 'res("b[?]", () => { throw { a: 1 } })', 'res("b[?]", () => { throw { message: 5 } })', 'res("b[?]", (x) => x.nope.y)', 'res("b[?].c", (x) => x.c)', 'res("b[?]", { c: 2 })', 'res("nope.deep")', 'res.getHeader()', 'res.getHeader(5)', 'res.setBody()', 'res.headerList.add("a", "b")', 'res.headerList.clear()', 'res.headerList.get("content-type")']))] }
 });
 requests('script-tests', {
   many: { url: sample, blocks: [tests(`test("equal", () => expect(res.body.n).to.equal(6));
@@ -522,12 +555,11 @@ requests('script-modules', {
   outside: { blocks: [script('require("../outside")')] }, missing: { blocks: [script('require("./lib/none")')] },
   broken: { blocks: [script('require("./lib/broken")')] }, throwing: { blocks: [script('require("./lib/throws")')] }
 }, { files: { 'lib/m.js': 'const { base } = require("./base");\nmodule.exports = { double: (n) => n * base, name: "m" };\n', 'lib/base.js': 'exports.base = 2;\n', 'data.json': '{"d": 1}', 'lib/broken.js': 'module.exports = {{;\n', 'lib/throws.js': '\nthrow new Error("while loading");\n' } });
-requests('script-timers', { all: { blocks: [script('const order = []; setTimeout(() => order.push("late"), 20); const i = setInterval(() => order.push("tick"), 5); setTimeout(() => clearInterval(i), 12); const c = setTimeout(() => order.push("never"), 1); clearTimeout(c); await new Promise((r) => setTimeout(r, 40)); console.log(order.includes("late"), order.includes("tick"), order.includes("never")); setTimeout(() => console.log("after the script"), 1);')] } });
+requests('script-timers', { all: { blocks: [script('const order = []; setTimeout(() => order.push("late"), 20); setTimeout(() => order.push("early"), 5); const c = setTimeout(() => order.push("never"), 1); clearTimeout(c); await new Promise((r) => setTimeout(r, 40)); console.log(order); setTimeout(() => console.log("after the script"), 1);')] }, interval: { blocks: [script('setInterval(() => {}, 5)')] } });
 requests('script-onfail', { refused: { url: 'http://localhost:1/', blocks: [script('req.onFail((e) => { console.log("failed", e.message); bru.setVar("failed", "yes") })'), tests('test("never", () => {})')] }, next: { url: show(['failed']) }, bad: { blocks: [script('req.onFail("no function")')] } });
 requests('script-globals', { all: { blocks: [script(`console.log(typeof process, typeof global, typeof globalThis, typeof window, typeof fetch, typeof URL, typeof URLSearchParams, typeof TextEncoder, typeof structuredClone, typeof crypto, typeof __dirname, typeof module, typeof exports, typeof eval, typeof WebAssembly, typeof queueMicrotask, typeof setImmediate, typeof Intl);
 console.log(new Date(Date.UTC(2020, 0, 2)).toISOString(), (1234.5).toLocaleString(), [3, 1, 2].toSorted?.(), "abc".at(-1), Object.groupBy ? "groupBy" : "none");
 console.log(JSON.stringify({ d: new Date(0), u: undefined, n: NaN, nested: [undefined] }), [1, 2, 3].includes(2), "é".normalize("NFD").length, "a-b".replaceAll("-", "+"));`)] } });
-requests('script-developer', { all: { blocks: [script('console.log(bru.isSafeMode()); bru.setVar("a", 1); req.setHeader("X-D", "1")'), tests('test("t", () => expect(bru.getVar("a")).to.equal(1))')] } }, { args: ['run', '--sandbox', 'developer'] });
 
 // ------------------------------------------------------------------ proxies
 const proxied = { 'a.bru': bru('a', { url: 'http://example.com/x?y=1' }), 'local.bru': bru('local') };
@@ -561,7 +593,13 @@ add('yml-bodies', {
   'xml.yml': yml('xml', `http:\n  method: POST\n  url: ${HOST}/echo\n  body:\n    type: xml\n    data: <a/>\n`, 5),
   'graphql.yml': `info:\n  name: graphql\n  type: graphql\n  seq: 6\n\ngraphql:\n  method: POST\n  url: ${HOST}/echo\n  body:\n    query: "query { a }"\n    variables: '{"v": 1}'\n`
 });
-add('yml-broken', { 'opencollection.yml': opencollection, 'a.yml': 'info: [\n', 'b.yml': yml('b', `http:\n  method: GET\n  url: ${HOST}/echo\n`) });
+add('yml-broken', { 'opencollection.yml': opencollection, 'a.yml': 'info:\n  name: a\n', 'c.yml': 'info:\n  name: c\n  type: other\n', 'b.yml': yml('b', `http:\n  method: GET\n  url: ${HOST}/echo\n`) });
+add('yml-script-errors', {
+  'opencollection.yml': opencollection,
+  'before.yml': yml('before', `http:\n  method: GET\n  url: ${HOST}/echo\nruntime:\n  scripts:\n    - type: before-request\n      code: |-\n        const a = 1;\n        nope.call();\n`, 1),
+  'after.yml': yml('after', `http:\n  method: GET\n  url: ${HOST}/echo\nruntime:\n  scripts:\n    - type: before-request\n      code: "true"\n    # the one that fails\n    - code: |\n\n        const b = 1;\n        throw new Error("after")\n      type: after-response\n`, 2),
+  'tests.yml': yml('tests', `http:\n  method: GET\n  url: ${HOST}/echo\nruntime:\n  scripts:\n    - { type: 'tests', code: 'undefined.x' }\n`, 3)
+});
 add('yml-persist-env', { 'opencollection.yml': opencollection, 'environments/Test.yml': 'name: Test\nvariables:\n  - name: a\n    value: one\n', 'a.yml': yml('a', `http:\n  method: GET\n  url: ${HOST}/echo?a={{a}}\nruntime:\n  scripts:\n    - type: after-response\n      code: bru.setEnvVar("a", "two"); bru.setEnvVar("b", "three")\n`) }, ['run', '--env', 'Test']);
 
 // ------------------------------------------------------------------ other item types

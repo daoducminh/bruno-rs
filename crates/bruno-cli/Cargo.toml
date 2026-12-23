@@ -17,3 +17,6 @@ bruno-lang = { path = "../bruno-lang" }
 hostname = "0.4"
 regex.workspace = true
 serde_json.workspace = true
+
+[dev-dependencies]
+trycmd = "1"

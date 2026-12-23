@@ -59,46 +59,11 @@ fn block_start(path: &str, kind: Kind) -> Option<usize> {
         Kind::PostResponse => "after-response",
         Kind::Test => "tests",
     };
-    // Looks for `code:` in the list item whose `type:` matches.
-    let (mut section, mut in_scripts, mut matches, mut code) = (false, None, false, None);
-    for (i, line) in lines.iter().enumerate() {
-        let trimmed = line.trim_start();
-        let indent = line.len() - trimmed.len();
-        if trimmed.is_empty() || trimmed.starts_with('#') {
-            continue;
-        }
-        if indent == 0 {
-            section = trimmed.starts_with("runtime:") || trimmed.starts_with("request:");
-            in_scripts = None;
-            continue;
-        }
-        if section && trimmed == "scripts:" {
-            in_scripts = Some(indent);
-            continue;
-        }
-        let Some(depth) = in_scripts else { continue };
-        let item = trimmed.strip_prefix("- ");
-        if indent < depth || (indent == depth && item.is_none()) {
-            in_scripts = None;
-            continue;
-        }
-        if item.is_some() && indent <= depth + 2 {
-            (matches, code) = (false, None);
-        }
-        let field = item.unwrap_or(trimmed);
-        if indent <= depth + 4 {
-            if let Some(kind) = field.strip_prefix("type:") {
-                matches = kind.trim().trim_matches(['"', '\'']) == wanted;
-            }
-            if field.starts_with("code:") {
-                code = Some(i + 2);
-            }
-        }
-        if matches && code.is_some() {
-            return code;
-        }
-    }
-    None
+    let places = crate::yaml::places(&lines.join("\n"));
+    ["runtime.scripts", "request.scripts"].iter().find_map(|list| {
+        let items = places.iter().filter(|p| p.text == wanted).filter_map(|p| p.path.strip_prefix(list)?.strip_suffix(".type"));
+        items.filter_map(|item| places.iter().find(|p| p.path == format!("{list}{item}.code"))).map(|p| p.line + 1).next()
+    })
 }
 
 struct Place {
@@ -142,14 +107,16 @@ fn rewrite(line: &str, kind: Kind, meta: &Value) -> String {
 }
 
 pub fn format(error: &ScriptError, shown: &str, kind: Kind, meta: &Value) -> String {
+    // `Error.prototype.toString`, then the trace.
     let plain = || {
-        // Thrown values that are not errors have no stack and a name of their own.
-        let head = if error.stack.is_empty() { format!("QuickJSUnwrapError: {}", error.message) } else { title(error) };
-        format!("{}\n{head}\n{}", error.message, error.stack.trim_end())
+        let named = if error.name.is_empty() || error.message.is_empty() { format!("{}{}", error.name, error.message) } else { title(error) };
+        let head = if error.stack.is_empty() { named } else { title(error) };
+        format!("{}\n{head}\n{}", error.message, error.stack.trim_end()).trim_end_matches('\n').to_string()
     };
     let Some(first) = error.stack.lines().find_map(frame) else { return plain() };
+    // All but the first line; a message can have several.
     let stack = |rewritten: bool| {
-        let lines = error.stack.lines().filter(|l| !l.trim().is_empty());
+        let lines = error.message.split('\n').skip(1).chain(error.stack.lines().filter(|l| !l.trim().is_empty()));
         lines.map(move |l| format!("    {}", if rewritten { rewrite(l, kind, meta) } else { l.into() }.trim()))
     };
     let Some(place) = locate(&first, kind, meta, shown) else {
@@ -171,6 +138,6 @@ pub fn format(error: &ScriptError, shown: &str, kind: Kind, meta: &Value) -> Str
 }
 
 fn title(e: &ScriptError) -> String {
-    format!("{}: {}", e.name, e.message)
+    format!("{}: {}", if e.name.is_empty() { "QuickJSUnwrapError" } else { &e.name }, e.message)
 }
 

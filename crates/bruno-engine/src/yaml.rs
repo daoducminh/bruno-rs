@@ -105,6 +105,59 @@ pub fn parse(text: &str) -> Result<Value, String> {
     Ok(js::normalize(document.unwrap_or_default()))
 }
 
+/// A single value inside a document.
+pub struct Placed {
+    /// Such as `runtime.scripts[0].code`.
+    pub path: String,
+    pub text: String,
+    /// Where it starts, counted from 1.
+    pub line: usize,
+}
+
+/// Finds the single values of a document, as far as it can be read.
+pub fn places(text: &str) -> Vec<Placed> {
+    enum Next {
+        Item(usize),
+        Key,
+        Value(String),
+    }
+    let mut out = Vec::new();
+    let mut open: Vec<(String, Next)> = Vec::new();
+    for (event, span) in Parser::new_from_str(text).map_while(Result::ok) {
+        let inside = match &event {
+            Event::Scalar(..) | Event::Alias(_) => None,
+            Event::SequenceStart(..) => Some(Next::Item(0)),
+            Event::MappingStart(..) => Some(Next::Key),
+            Event::SequenceEnd | Event::MappingEnd => {
+                open.pop();
+                continue;
+            }
+            _ => continue,
+        };
+        let text = if let Event::Scalar(text, ..) = &event { text.to_string() } else { String::new() };
+        let path = match open.last_mut() {
+            None => Some(String::new()),
+            Some((parent, next)) => match std::mem::replace(next, Next::Key) {
+                Next::Item(i) => {
+                    *next = Next::Item(i + 1);
+                    Some(format!("{parent}[{i}]"))
+                }
+                Next::Value(key) => Some(if parent.is_empty() { key } else { format!("{parent}.{key}") }),
+                Next::Key => {
+                    *next = Next::Value(text.clone());
+                    None
+                }
+            },
+        };
+        match (inside, path) {
+            (Some(next), path) => open.push((path.unwrap_or_default(), next)),
+            (None, Some(path)) => out.push(Placed { path, text, line: span.start.line() }),
+            _ => {}
+        }
+    }
+    out
+}
+
 /// The value of a scalar in YAML 1.2's core schema.
 fn resolve(text: &str, style: ScalarStyle, tag: Option<&Tag>) -> Value {
     let kind = tag.map(|t| if t.is_yaml_core_schema() { t.suffix.as_str() } else { "str" });

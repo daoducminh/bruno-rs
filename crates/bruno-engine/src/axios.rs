@@ -78,6 +78,13 @@ fn query_string(params: &Value) -> String {
     nested_pairs(params).iter().map(|(k, v)| format!("{}={}", encode(k), encode(v))).collect::<Vec<_>>().join("&")
 }
 
+/// How long a request may take; nothing means as long as it needs.
+pub fn timeout(v: Option<&Value>) -> Result<Option<Duration>, String> {
+    let Some(v) = v.filter(|v| js::truthy(v)) else { return Ok(None) };
+    let ms = js::parse_int(&js::to_string(v)).ok_or("error trying to parse `config.timeout` to int")?;
+    Ok((ms > 0.0).then(|| Duration::from_secs_f64(ms.min(i32::MAX as f64) / 1000.0)))
+}
+
 fn login(user: &str, password: &str) -> String {
     format!("{}:{}", decode_component(user), decode_component(password))
 }
@@ -123,7 +130,12 @@ pub fn send(config: &Value, transport: &Transport, bru: bool) -> Result<Value, V
         address += if address.contains('?') { "&" } else { "?" };
         address += &query;
     }
-    let url = Url::parse(&address).map_err(|_| fail("Invalid URL".into(), "ERR_INVALID_URL", config))?;
+    let url = Url::parse(&address).map_err(|_| {
+        // Node.js itself refuses these, so the error is not one of axios.
+        let (message, code) = ("Invalid URL", "ERR_INVALID_URL");
+        let input = if config.get("url").is_some_and(Value::is_string) { address.as_str() } else { "undefined" };
+        if bru { json!({"name": "TypeError", "message": message, "stack": format!("TypeError: {message}"), "code": code, "input": input}) } else { json!({"message": message, "code": code}) }
+    })?;
     if !matches!(url.scheme(), "http" | "https") {
         return Err(fail(format!("Unsupported protocol {}:", url.scheme()), "ERR_BAD_REQUEST", config));
     }
@@ -133,7 +145,7 @@ pub fn send(config: &Value, transport: &Transport, bru: bool) -> Result<Value, V
         headers,
         body,
         login: auth.map(|a| format!("{}:{}", js::get_str(a, "username").unwrap_or_default(), js::get_str(a, "password").unwrap_or_default())),
-        timeout: config.get("timeout").and_then(Value::as_f64).filter(|t| *t > 0.0).map(|t| Duration::from_secs_f64(t / 1000.0)),
+        timeout: timeout(config.get("timeout")).map_err(|m| fail(m, "ERR_BAD_OPTION_VALUE", config))?,
         redirects: config.get("maxRedirects").and_then(Value::as_u64).unwrap_or(REDIRECTS),
     };
     let config = &shown(config, &request);

@@ -278,6 +278,14 @@ fn complete(call: &Call, url: &Url, proxied: bool, proxy_auth: Option<&str>) -> 
     headers
 }
 
+/// The headers of a body of unknown length.
+pub fn streaming(call: &Call, url: &Url) -> Headers {
+    let mut headers = complete(call, url, false, None);
+    headers.retain(|(k, _)| !k.eq_ignore_ascii_case("content-length"));
+    headers.push(("Transfer-Encoding".into(), "chunked".into()));
+    headers
+}
+
 /// Hides proxy credentials.
 fn masked(mut headers: Headers) -> Headers {
     for (_, v) in headers.iter_mut().filter(|(k, _)| k.eq_ignore_ascii_case("proxy-authorization")) {
@@ -578,24 +586,59 @@ impl Connection {
     }
 }
 
+/// Unpacks a body.
 fn decode(encoding: &str, body: &[u8]) -> io::Result<Vec<u8>> {
-    let mut out = Vec::new();
     match encoding {
-        "br" => {
-            brotli_decompressor::Decompressor::new(body, 4096).read_to_end(&mut out)?;
-        }
-        _ if body.starts_with(&[0x1f, 0x8b]) => {
-            flate2::read::MultiGzDecoder::new(body).read_to_end(&mut out)?;
-        }
-        _ => {
-            // Some servers send raw deflate data without the zlib wrapper.
-            if flate2::read::ZlibDecoder::new(body).read_to_end(&mut out).is_err() {
-                out.clear();
-                flate2::read::DeflateDecoder::new(body).read_to_end(&mut out)?;
-            }
+        "br" => unbrotli(body),
+        // Some servers send raw deflate data without the zlib wrapper.
+        "deflate" if body.first().is_some_and(|b| *b != 0x78) => unzip(&[&[0x78, 0x9c], body].concat()),
+        _ => unzip(body),
+    }
+}
+
+fn unbrotli(body: &[u8]) -> io::Result<Vec<u8>> {
+    use brotli_decompressor::{BrotliDecompressStream, BrotliResult, BrotliState, StandardAlloc};
+    let mut state = BrotliState::new(StandardAlloc::default(), StandardAlloc::default(), StandardAlloc::default());
+    let (mut left, mut read, mut total) = (body.len(), 0, 0);
+    let (mut out, mut buffer) = (Vec::new(), vec![0; 1 << 16]);
+    loop {
+        let (mut room, mut written) = (buffer.len(), 0);
+        let result = BrotliDecompressStream(&mut left, &mut read, body, &mut room, &mut written, &mut buffer, &mut total, &mut state);
+        out.extend_from_slice(&buffer[..written]);
+        match result {
+            BrotliResult::NeedsMoreOutput => {}
+            BrotliResult::ResultFailure => return Err(io::Error::new(io::ErrorKind::InvalidData, "Decompression failed")),
+            BrotliResult::ResultSuccess | BrotliResult::NeedsMoreInput => return Ok(out),
         }
     }
+}
+
+/// Unpacks gzip members or a zlib stream, as the content says.
+fn unzip(body: &[u8]) -> io::Result<Vec<u8>> {
+    let mut out = Vec::new();
+    if !body.starts_with(&[0x1f, 0x8b]) {
+        as_far_as_possible(flate2::read::ZlibDecoder::new(body).read_to_end(&mut out))?;
+        return Ok(out);
+    }
+    let mut rest = body;
+    // Zeros after a member are padding; anything else has to be another member.
+    while rest.first().is_some_and(|b| *b != 0) {
+        if rest.iter().zip([0x1f, 0x8b]).any(|(a, b)| *a != b) {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "incorrect header check"));
+        }
+        let mut member = flate2::bufread::GzDecoder::new(rest);
+        as_far_as_possible(member.read_to_end(&mut out))?;
+        rest = member.into_inner();
+    }
     Ok(out)
+}
+
+/// Data that ends too early gives what came before.
+fn as_far_as_possible(read: io::Result<usize>) -> io::Result<()> {
+    match read {
+        Err(e) if e.kind() != io::ErrorKind::UnexpectedEof => Err(e),
+        _ => Ok(()),
+    }
 }
 
 /// The name axios gives itself when nobody chose another one.

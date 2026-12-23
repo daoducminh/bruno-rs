@@ -1,8 +1,8 @@
-// Plain-data entry points to Bruno's own language package. rust-anything
-// records these and replays the recording against the Rust port.
+// Plain-data entry points to Bruno's own language package, fetched by tools/fetch-original.sh.
+// rust-anything records them and replays the recording against the Rust port.
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const lang = require('../packages/bruno-lang/src/index.js');
+const lang = require('../../reference/bruno/packages/bruno-lang/src/index.js');
 
 const quiet = <T>(run: () => T): T => {
   const saved = [console.log, console.error];

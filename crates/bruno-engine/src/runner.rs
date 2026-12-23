@@ -3,7 +3,6 @@
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
-use std::time::Duration;
 
 use bruno_lang::js;
 use serde_json::{json, Map, Value};
@@ -18,7 +17,7 @@ use crate::interpolate::{interpolate, interpolate_value, prompt_variables, Vars}
 use crate::persist::{self, EnvFile};
 use crate::prepare::{as_binary, content_type, fill_variables, header_name, prepare, resolve, Scopes};
 use crate::script::{self, Evaluator, Host, Outcome};
-use crate::send::{multipart, save_cookies, Failure, Redirects, Sender};
+use crate::send::{multipart, save_cookies, Redirects, Sender};
 use crate::{assertions, auth, axios, style};
 
 #[derive(Default)]
@@ -522,8 +521,11 @@ impl Runner {
             limit: limit.map_or(5, |n| n.ceil() as u64),
             forward_auth: setting("forwardAuthorizationHeader").is_none_or(js::truthy),
         };
-        let timeout = setting("timeout").and_then(Value::as_f64).filter(|t| *t > 0.0).or(request.get("timeout").and_then(Value::as_f64));
-        let timeout = timeout.filter(|t| *t > 0.0).map(|t| Duration::from_secs_f64(t / 1000.0));
+        let limit = setting("timeout").filter(|t| t.as_f64().is_some_and(|t| t > 0.0)).or(request.get("timeout"));
+        let timeout = match crate::axios::timeout(limit) {
+            Ok(timeout) => timeout,
+            Err(message) => return Ok(Err(message)),
+        };
         let names = |v: Option<&Value>| -> Vec<String> {
             v.and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).map(str::to_string).collect()
         };
@@ -546,23 +548,27 @@ impl Runner {
         });
         let edgegrid = take(request, "edgeGridConfig");
 
-        let sender = Sender {
+        let mut sender = Sender {
             transport: &transport,
             cookies: (!self.options.disable_cookies).then_some(&self.cookies),
             redirects, timeout, omit, deleted, ntlm, aws, digest, edgegrid,
+            broken: None,
         };
         let outcome = match &rows {
             // The report keeps the rows of the form; the wire gets the encoded body.
             Some(boundary) => {
-                let rows = request["data"].as_array().cloned().unwrap_or_default();
+                let rows = request["data"].as_array_mut().map(std::mem::take).unwrap_or_default();
+                let mut wire = request.clone();
                 match multipart(&rows, &self.collection.path, boundary) {
-                    Ok(bytes) => {
-                        let mut wire = request.clone();
-                        wire["data"] = crate::prepare::binary(&bytes);
-                        sender.send(&wire)
-                    }
-                    Err(message) => Err(Failure { message, sent: Vec::new() }),
+                    Ok(bytes) => wire["data"] = crate::prepare::binary(&bytes),
+                    Err(message) => sender.broken = Some(message),
                 }
+                let without_id = |mut row: Value| {
+                    row.as_object_mut().and_then(|r| r.shift_remove("uid"));
+                    row
+                };
+                request["data"] = rows.into_iter().map(without_id).collect();
+                sender.send(&wire)
             }
             None => sender.send(request),
         };

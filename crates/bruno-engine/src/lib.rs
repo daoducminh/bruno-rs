@@ -13,6 +13,7 @@ pub mod filestore;
 pub mod http;
 pub mod inspect;
 pub mod interpolate;
+pub mod jwt;
 pub mod mock;
 pub mod persist;
 pub mod prepare;

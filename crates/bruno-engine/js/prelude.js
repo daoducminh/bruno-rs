@@ -3,38 +3,126 @@
 // begins something slow that later calls `__settle`.
 (() => {
   const G = globalThis;
-  // Newer engines have these; scripts for Bruno do not expect them.
-  for (const name of ['AsyncDisposableStack', 'Atomics', 'DisposableStack', 'DOMException', 'SuppressedError', 'performance', 'queueMicrotask']) delete G[name];
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const parse = JSON.parse;
   const text = JSON.stringify;
   const define = (o, k, value) => Object.defineProperty(o, k, { value, writable: true, enumerable: true, configurable: true });
 
-  const wording = (m) => String(m).replace(/^([A-Za-z_$][\w$]*) is not defined$/, "'$1' is not defined");
-  const errorInfo = (e) => {
-    const info = { name: e.name, message: wording(e.message), stack: e.stack };
-    for (const k of Object.keys(e)) if (!(k in info)) info[k] = e[k];
-    return info;
+  // ------------------------------------------------------------------- engine
+  // Bruno runs scripts in Bellard's QuickJS. This engine is a sibling of it, with
+  // other words for some errors and with features that scripts must not find.
+  const WORDS = [
+    [/^([^\s']+) is not defined$/, "'$1' is not defined"],
+    [/^Cannot convert undefined or null to object$/, 'cannot convert to object'],
+    [/^BigInt are forbidden in JSON.stringify$/, 'Do not know how to serialize a BigInt'],
+    [/^cannot convert BigInt to /, 'cannot convert bigint to '],
+    [/^invalid BigInt literal$/, 'invalid bigint literal'],
+    [/^toString\(\) radix argument/, 'radix'],
+    [/^(G|S)etter must be a function$/, (_, c) => `invalid ${c.toLowerCase()}etter`],
+    [/^missing initializer for variable$/, 'missing initializer for const variable'],
+    [/^Duplicate parameter name not/, 'duplicate argument names not'],
+    [/^Octal literals are not allowed/, 'octal literals are deprecated'],
+    [/^Invalid (hexadecimal|Unicode) escape sequence$/, 'malformed escape sequence in string literal'],
+    [/^Expected property name or '}' in JSON .*/, 'expecting property name'],
+    [/^Expected (?:',' or )?('.') after .* in JSON .*/, 'expecting $1'],
+    [/^Unexpected token '.*' in JSON$/, 'unexpected character'],
+    [/ in JSON at position .*/, '']
+  ];
+  const NATIVE = [ReferenceError, TypeError, SyntaxError, RangeError].map((K) => K.prototype);
+  Error.stackTraceLimit = 64;
+  const isError = Error.isError;
+  Error.prepareStackTrace = (e, sites) => {
+    // An error that is thrown again keeps the trace it has.
+    if (!isError(e) || own(e, 'stack')) return '';
+    const set = (k, value) => Object.defineProperty(e, k, { value, writable: true, enumerable: false, configurable: true });
+    let place;
+    if (own(e, 'message') && NATIVE.includes(Object.getPrototypeOf(e))) {
+      place = /\(line (\d+) column (\d+)\)$/.exec(e.message);
+      const words = WORDS.find(([pattern]) => pattern.test(e.message));
+      if (words) set('message', e.message.replace(...words));
+    }
+    let stack = '';
+    for (const site of sites) {
+      const file = site.getFileName();
+      if (file === 'bruno.js' || file === 'libs.js') continue;
+      const [, line, column] = place || [0, site.getLineNumber(), site.getColumnNumber()];
+      place = null;
+      if (site.getFunction()) {
+        stack += `    at ${site.getFunctionName() || '<anonymous>'} (${site.isNative() ? 'native' : `${file}:${line}:${column}`})\n`;
+      } else {
+        set('fileName', file);
+        set('lineNumber', +line);
+        set('columnNumber', +column);
+        stack += `    at ${file}:${line}:${column}\n`;
+      }
+    }
+    set('stack', stack);
+    return stack;
   };
+  const NEWER = [
+    [G, 'AsyncDisposableStack Atomics DisposableStack DOMException SuppressedError atob btoa performance queueMicrotask'],
+    [Array, 'fromAsync'],
+    [ArrayBuffer.prototype, 'immutable sliceToImmutable transferToImmutable'],
+    [Error, 'captureStackTrace prepareStackTrace stackTraceLimit'],
+    [Error.prototype, 'stack'],
+    [Iterator, 'zip zipKeyed'],
+    [Iterator.prototype, 'chunks includes join windows'],
+    [JSON, 'isRawJSON rawJSON'],
+    [Uint8Array, 'fromBase64 fromHex'],
+    [Uint8Array.prototype, 'setFromBase64 setFromHex toBase64 toHex']
+  ];
+  for (const [o, names] of NEWER) for (const name of names.split(' ')) delete o[name];
 
   // Values cross between scripts and the host as copies, never by reference.
   const copy = (v) => {
-    if (typeof v === 'function') return String(v);
-    if (v === null || typeof v !== 'object') return v;
-    if (v instanceof Error) return errorInfo(v);
+    if (v === null || (typeof v !== 'object' && typeof v !== 'function')) return v;
+    let s;
     try {
-      const s = text(v);
-      return s === undefined ? undefined : parse(s);
+      s = text(v);
+    } catch (e) {}
+    try {
+      if (s === undefined) return parse((s = String(v)));
     } catch (e) {
-      return String(v);
+      return s ?? '';
     }
+    const out = parse(s);
+    if (out !== null && typeof out === 'object') {
+      for (const k of ['name', 'message', 'stack', 'fileName', 'lineNumber']) {
+        const more = own(out, k) ? undefined : text(v[k]);
+        if (more !== undefined) out[k] = parse(more);
+      }
+    }
+    return out;
   };
 
   const unpack = (r) => (r === undefined || r === '' ? undefined : parse(r));
-  const fail = (e) => {
-    const info = parse(e);
-    const Kind = { TypeError, RangeError, SyntaxError }[info.name] || Error;
-    return Object.assign(new Kind(info.message), info.extra || {});
+  // Errors from outside the engine arrive as plain ones that list what is known of them.
+  const outside = (message, name) => {
+    const e = new Error();
+    const { stack } = e;
+    delete e.stack;
+    if (name !== undefined) e.name = name;
+    if (message !== undefined) e.message = message;
+    return Object.defineProperty(e, 'stack', { value: stack, writable: true, configurable: true });
+  };
+  // Bruno reads each argument that such a call declares and trips over one that is missing.
+  const strict = (count, fn) => {
+    const call = (...args) => {
+      if (args.length < count) throw outside("Cannot read properties of undefined (reading 'owner')", 'TypeError');
+      return fn(...args);
+    };
+    return count ? call : fn;
+  };
+  const strictly = (calls, except = []) => {
+    for (const [name, fn] of Object.entries(calls)) {
+      if (typeof fn === 'function' && !except.includes(name)) calls[name] = strict(fn.length, fn);
+    }
+    return calls;
+  };
+  const fail = (json) => {
+    const e = parse(json);
+    const words = (v) => (v === undefined || typeof v === 'string' ? v : '');
+    return e !== null && typeof e === 'object' ? outside(words(e.message), words(e.name)) : outside(String(e));
   };
   const host = (op, ...args) => {
     const r = G.__host(op, text(args));
@@ -87,8 +175,9 @@
   // ---------------------------------------------------------------- variables
   const validName = (key) => {
     if (!/^[\w-.]*$/.test(key)) {
-      throw new Error(
-        `Variable name: "${key}" contains invalid characters! Names must only contain alpha-numeric characters, "-", "_", "."`
+      throw outside(
+        `Variable name: "${key}" contains invalid characters! Names must only contain alpha-numeric characters, "-", "_", "."`,
+        'Error'
       );
     }
   };
@@ -120,7 +209,7 @@
       get: (key) => (hidden === 'fully' && key === '__name__' ? undefined : copy(interpolate(map()[key]))),
       set: (key, value) => {
         value = copy(value);
-        if (!key) throw new Error(`Creating a ${emptyName} without specifying a name is not allowed.`);
+        if (!key) throw outside(`Creating a ${emptyName} without specifying a name is not allowed.`, 'Error');
         validName(key);
         if (hidden === 'fully' && key === '__name__') return;
         if (!own(map(), key) || !same(map()[key], value)) {
@@ -301,7 +390,7 @@
     };
     for (const [name, fn] of Object.entries(writes)) {
       list[name] = (...args) => {
-        if (fixed) throw new Error('HeaderList is read-only (response headers cannot be modified)');
+        if (fixed) throw outside('HeaderList is read-only (response headers cannot be modified)', 'Error');
         fn(...args.map((a) => (typeof a === 'function' ? a : copy(a))));
       };
     }
@@ -339,13 +428,24 @@
       return u ? host('cookies', u).map(({ key, value, domain, path, secure = false, httpOnly = false, expires = 'Infinity' }) => ({ key, value, domain, path, secure, httpOnly, expires })) : [];
     };
     const list = readable(items, (a, b) => typeof b === 'string' && a === b);
-    const run = async (op, u, arg) => host('jar', op, u ?? '', arg ?? null);
+    // Errors that come with a promise are plain objects.
+    const refused = (message, more) => {
+      const name = more ? 'TypeError' : 'Error';
+      return { name, message, stack: `${name}: ${message}`, ...more };
+    };
+    const run = async (op, u, arg) => {
+      try {
+        return host('jar', op, u ?? '', arg ?? null);
+      } catch ({ message }) {
+        throw refused(message, message === 'Invalid URL' ? { code: 'ERR_INVALID_URL', input: u } : undefined);
+      }
+    };
     const writer = (fn) => (...args) => {
       const cb = typeof args.at(-1) === 'function' ? args.pop() : undefined;
       return withCallback(async () => fn(...args.map(copy)), cb);
     };
     const set = writer(async (cookie) => {
-      if (!cookie || typeof cookie !== 'object') throw new Error('cookieObj must be a non-null object');
+      if (!cookie || typeof cookie !== 'object') throw refused('cookieObj must be a non-null object');
       if (url()) await run('setCookie', url(), cookie);
     });
     const remove = writer(async (name) => {
@@ -399,8 +499,8 @@
     const collection = variables('collection', '', 'variable');
     const runtime = variables('runtime', '', 'variable');
     const read = (scope) => (key) => copy(interpolate(S[scope][key]));
-    const unsupported = (name) => () => {
-      throw new TypeError('not a function');
+    const missing = (name) => (_) => {
+      throw outside(`bru.${name} is not a function`, 'TypeError');
     };
     const setNext = (name) => {
       S.nextRequest = copy(name) === undefined ? undefined : copy(name);
@@ -422,7 +522,7 @@
       getGlobalEnvVar: global.get,
       getOauth2CredentialVar: read('oauth2'),
       resetOauth2Credential: (id) => {
-        if (!id || typeof id !== 'string') throw new Error('credentialId must be a non-empty string');
+        if (!id || typeof id !== 'string') throw outside('credentialId must be a non-empty string', 'Error');
         if (!S.resets.includes(id)) S.resets.push(id);
         for (const key of Object.keys(S.oauth2)) if (key.startsWith(`$oauth2.${id}.`)) delete S.oauth2[key];
       },
@@ -441,8 +541,8 @@
       deleteAllVars: runtime.clear,
       getAllVars: runtime.all,
       setNextRequest: setNext,
-      visualize: unsupported(),
-      getSecretVar: unsupported(),
+      visualize: missing('visualize'),
+      getSecretVar: missing('getSecretVar'),
       getRequestVar: read('request'),
       getFolderVar: read('folder'),
       getCollectionVar: collection.get,
@@ -495,7 +595,8 @@
         setNextRequest: setNext
       }
     };
-    return bru;
+    strictly(bru.runner);
+    return strictly(bru, ['sendRequest']);
   };
 
   // --------------------------------------------------------------------- req
@@ -609,7 +710,7 @@
       headers: copy(r.headers),
       headerList: list
     };
-    return Object.assign(snapshot, req);
+    return Object.assign(snapshot, strictly(req, ['setBody']));
   };
   const hex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 
@@ -617,15 +718,18 @@
   // `plain` is the smaller object that expressions in assertions get.
   const makeRes = (plain) => {
     const r = S.res;
-    const res = (path, ...args) => {
-      const filters = args.map((a) => (typeof a === 'function' ? (item) => copy(a(item)) : copy(a)));
-      const out = G.__query(text(r.data) ?? '', String(path), args.map((a) => (typeof a === 'function' ? 'f' : text(copy(a)) ?? 'null')), (i, item) => {
-        const v = filters[i](parse(item));
-        return text(v) ?? '';
+    const res = strict(1, (path, ...args) => {
+      const kinds = args.map((a) => (typeof a === 'function' ? 'function' : text(copy(a)) ?? ''));
+      const out = G.__query(text(r.data) ?? '', text(copy(path)) ?? '', kinds, (i, item) => {
+        try {
+          return `=${text(copy(args[i](parse(item)))) ?? ''}`;
+        } catch (e) {
+          return `!${text(copy(e)) ?? '{}'}`;
+        }
       });
       if (out[0] === '!') throw fail(out.slice(1));
       return unpack(out.slice(1));
-    };
+    });
     const headers = r.headers || {};
     Object.assign(res, {
       status: r.status,
@@ -661,7 +765,7 @@
         ? () => {
             throw new TypeError('not a function');
           }
-        : fn;
+        : strict(fn.length, fn);
     }
     if (!plain) res.headerList = headerList(null, Object.entries(headers).map(([key, value]) => ({ key, value })));
     return res;
@@ -669,11 +773,16 @@
 
   // ----------------------------------------------------------------- console
   const printable = (v) => {
-    if (typeof v === 'function') return `function ${v.name || 'anonymous'}() {\n    [native code]\n}`;
+    if (typeof v === 'function') return `function ${copy(v.name) || 'anonymous'}() {\n    [native code]\n}`;
     if (v === null || typeof v !== 'object') return v;
     const kind = v.constructor?.name;
-    if (kind === 'Date' || kind === 'RegExp') return v.toString();
-    if (v instanceof Error || String(kind).endsWith('Error')) return `${v.name}${v.message ? ': ' + wording(v.message) : ''}`;
+    if (kind === 'Date' || kind === 'RegExp' || (typeof kind === 'string' && kind.endsWith('Error'))) {
+      try {
+        return copy(v.toString());
+      } catch (e) {
+        return copy(v);
+      }
+    }
     if (kind === 'Set' || kind === 'Map') return { __brunoType: kind, __brunoValue: copy(Array.from(v)) };
     return copy(v);
   };
@@ -707,7 +816,7 @@
       return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-');
     };
     const read = (s) => {
-      if (!validate(s)) throw new TypeError('Invalid UUID');
+      if (!validate(s)) throw outside('Invalid UUID', 'TypeError');
       return s.replace(/-/g, '').match(/../g).map((x) => parseInt(x, 16));
     };
     const stamp = (b, version) => {
@@ -718,7 +827,7 @@
     const named = (version, hash) => (name, space) => {
       const n = typeof name === 'string' ? host('utf8', name) : name;
       const ns = typeof space === 'string' ? read(space) : space;
-      if (ns?.length !== 16) throw new TypeError('Namespace must be array-like (16 iterable integer values, 0-255)');
+      if (ns?.length !== 16) throw outside('Namespace must be array-like (16 iterable integer values, 0-255)', 'TypeError');
       return stamp(host('hash', hash, [...ns, ...n]).slice(0, 16), version);
     };
     const v1 = () => {
@@ -742,13 +851,13 @@
     };
     return {
       version: (s) => {
-        if (!validate(s)) throw new TypeError('Invalid UUID');
+        if (!validate(s)) throw outside('Invalid UUID', 'TypeError');
         return parseInt(s.slice(14, 15), 16);
       },
       parse: read,
       stringify: (b, offset = 0) => {
         const s = show(b.slice(offset));
-        if (!validate(s)) throw new TypeError('Stringified UUID is invalid');
+        if (!validate(s)) throw outside('Stringified UUID is invalid', 'TypeError');
         return s;
       },
       v1,
@@ -767,123 +876,69 @@
   };
 
   const makeJwt = () => {
-    const span = (v, name) => {
-      if (Number.isInteger(v)) return v;
-      const m = /^(-?(?:\d+)?\.?\d+) *(milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|years?|yrs?|y)?$/i.exec(v);
-      if (!m) throw new Error(`"${name}" should be a number of seconds or string representing a timespan eg: "1d", "20h", 60`);
-      const unit = (m[2] || 'ms').toLowerCase();
-      const seconds = unit.startsWith('ms') || unit.startsWith('mil') ? 0.001 : { s: 1, m: 60, h: 3600, d: 86400, w: 604800, y: 31557600 }[unit[0]];
-      return Math.floor(parseFloat(m[1]) * seconds);
-    };
-    const now = () => Math.floor(Date.now() / 1000);
-    const claims = { audience: 'aud', issuer: 'iss', subject: 'sub', jwtid: 'jti' };
-    const sign = (payload, secret, options = {}) => {
-      const isObject = typeof payload === 'object' && payload !== null;
-      const header = { alg: options.algorithm || 'HS256', typ: isObject ? 'JWT' : undefined, kid: options.keyid, ...options.header };
-      if (!secret && header.alg !== 'none') throw new Error('secretOrPrivateKey must have a value');
-      if (payload === undefined) throw new Error('payload is required');
-      let body = payload;
-      if (isObject) {
-        body = { ...payload };
-        const issued = body.iat || now();
-        if (options.noTimestamp) delete body.iat;
-        else body.iat = issued;
-        if (options.notBefore !== undefined) body.nbf = issued + span(options.notBefore, 'notBefore');
-        if (options.expiresIn !== undefined) {
-          if (body.exp !== undefined) throw new Error('Bad "options.expiresIn" option the payload already has an "exp" property.');
-          body.exp = issued + span(options.expiresIn, 'expiresIn');
-        }
-        for (const [option, claim] of Object.entries(claims)) {
-          if (options[option] === undefined) continue;
-          if (body[claim] !== undefined) throw new Error(`Bad "options.${option}" option. The payload already has an "${claim}" property.`);
-          body[claim] = options[option];
-        }
-      }
-      const part = (v) => host('base64url', typeof v === 'string' ? v : text(v));
-      const input = `${part(header)}.${part(body)}`;
-      return `${input}.${host('jwtSign', header.alg, String(secret), input)}`;
-    };
-    const decode = (token, options = {}) => {
-      const parts = String(token).split('.');
-      if (parts.length !== 3) return null;
-      let header;
-      let payload;
-      try {
-        header = parse(host('fromBase64url', parts[0]));
-        payload = host('fromBase64url', parts[1]);
-      } catch (e) {
-        return null;
-      }
-      payload = tryParse(payload);
-      return options.complete ? { header, payload, signature: parts[2] } : payload;
-    };
-    const verify = (token, secret, options = {}) => {
-      if (!token) throw new Error('jwt must be provided');
-      if (typeof token !== 'string') throw new Error('jwt must be a string');
-      if (token.split('.').length !== 3) throw new Error('jwt malformed');
-      const all = decode(token, { complete: true });
-      if (!all) throw new Error('invalid token');
-      const { header, payload, signature } = all;
-      if (!signature && secret) throw new Error('jwt signature is required');
-      if (signature && !secret) throw new Error('secret or public key must be provided');
-      const allowed = options.algorithms || (/BEGIN (PUBLIC KEY|CERTIFICATE|RSA PUBLIC KEY)/.test(secret) ? ['RS256', 'RS384', 'RS512'] : ['HS256', 'HS384', 'HS512']);
-      if (!allowed.includes(header.alg)) throw new Error('invalid algorithm');
-      const input = token.slice(0, token.lastIndexOf('.'));
-      if (!host('jwtVerify', header.alg, String(secret), input, signature)) throw new Error('invalid signature');
-      const at = options.clockTimestamp || now();
-      const slack = options.clockTolerance || 0;
-      if (payload.nbf !== undefined && !options.ignoreNotBefore) {
-        if (typeof payload.nbf !== 'number') throw new Error('invalid nbf value');
-        if (payload.nbf > at + slack) throw new Error('jwt not active');
-      }
-      if (payload.exp !== undefined && !options.ignoreExpiration) {
-        if (typeof payload.exp !== 'number') throw new Error('invalid exp value');
-        if (at >= payload.exp + slack) throw new Error('jwt expired');
-      }
-      const list = (v) => (Array.isArray(v) ? v : [v]);
-      if (options.audience && !list(options.audience).some((a) => list(payload.aud).includes(a))) {
-        throw new Error(`jwt audience invalid. expected: ${list(options.audience).join(' or ')}`);
-      }
-      if (options.issuer && !list(options.issuer).includes(payload.iss)) throw new Error(`jwt issuer invalid. expected: ${options.issuer}`);
-      if (options.subject && payload.sub !== options.subject) throw new Error(`jwt subject invalid. expected: ${options.subject}`);
-      if (options.jwtid && payload.jti !== options.jwtid) throw new Error(`jwt jwtid invalid. expected: ${options.jwtid}`);
-      if (options.maxAge !== undefined) {
-        if (typeof payload.iat !== 'number') throw new Error('iat required when maxAge is specified');
-        if (at >= payload.iat + span(options.maxAge, 'maxAge') + slack) throw new Error('maxAge exceeded');
-      }
-      return options.complete ? all : payload;
-    };
-    const either = (fn) => (a, secret, options, callback) => {
-      if (typeof options === 'function') [callback, options] = [options, undefined];
-      const run = () => copy(fn(copy(a), copy(secret), copy(options) || {}));
+    const known = (options) => (typeof options === 'object' && options !== null ? copy(options) : {});
+    const call = (op) => (value, secret, options, callback) => {
+      if (typeof options === 'function') callback = options;
+      const run = () => host('jwt', op, { value: copy(value), secret: copy(secret), options: known(options) });
       if (typeof callback !== 'function') return run();
-      let result;
+      let answer;
       try {
-        result = run();
+        answer = [null, run()];
       } catch (e) {
-        callback(e, undefined);
-        return;
+        delete e.stack;
+        answer = [e, undefined];
       }
-      callback(null, result);
+      try {
+        callback(...answer);
+      } catch (e) {
+        G.__host('console', text(['warn', [`[JWT SHIM][${op}.cb] callback invocation error:`, copy(e)]]));
+      }
     };
-    return { sign: either(sign), verify: either(verify), decode: (t, options) => copy(decode(copy(t), copy(options) || {})) };
+    return {
+      sign: strict(2, call('sign')),
+      verify: strict(2, call('verify')),
+      decode: strict(1, (token, options) => host('jwt', 'decode', { value: copy(token), options: known(options) }))
+    };
   };
 
-  const makeCrypto = () => ({
-    randomBytes: (size) => {
-      if (typeof size !== 'number') throw new TypeError('The "size" argument must be of type number');
-      size = Math.trunc(size);
-      if (size < 0) throw new RangeError('The "size" argument must be >= 0');
-      if (size > 65536) throw new RangeError('The "size" argument is too large');
-      return G.Buffer.from(host('randomBytes', size));
-    },
-    getRandomValues: (array) => {
-      if (!ArrayBuffer.isView(array)) throw new TypeError('getRandomValues: Invalid typed array object');
-      if (array.length > 65536) throw new Error('getRandomValues: ArrayBufferView byte length exceeds 65536');
-      new Uint8Array(array.buffer, array.byteOffset, array.byteLength).set(host('randomBytes', array.byteLength));
-      return array;
-    }
-  });
+  const makeCrypto = () => {
+    const refuse = (message, name = 'Error') => {
+      const e = outside(message);
+      const { stack } = e;
+      delete e.stack;
+      return Object.defineProperty(Object.assign(e, { name }), 'stack', { value: stack, writable: true, configurable: true });
+    };
+    const kinds = 'Int8 Uint8 Uint8Clamped Int16 Uint16 Int32 Uint32 Float32 Float64'.split(' ').map((k) => `${k}Array`);
+    return {
+      randomBytes: (size) => {
+        if (typeof size !== 'number') throw refuse('The "size" argument must be of type number', 'TypeError');
+        size = Math.trunc(size);
+        if (size < 0) throw refuse('The "size" argument must be >= 0', 'RangeError');
+        if (size > 65536) throw refuse('The "size" argument is too large', 'RangeError');
+        if (size !== size) {
+          throw refuse('The value of "size" is out of range. It must be >= 0 && <= 2147483647. Received NaN', 'RangeError');
+        }
+        return G.Buffer.from(host('randomBytes', size));
+      },
+      getRandomValues: (array) => {
+        const type = array.constructor.name;
+        const items = Array.from(array);
+        // Big integers do not survive the way out of the engine.
+        if (items.some((v) => typeof v === 'bigint')) throw refuse('getRandomValues: Invalid typed array object', 'TypeError');
+        if (!kinds.includes(type) && !type?.startsWith('Big')) {
+          throw refuse(`getRandomValues: Invalid or unsupported typed array type: ${type}`, 'TypeError');
+        }
+        if (items.length > 65536) throw refuse('getRandomValues: ArrayBufferView byte length exceeds 65536');
+        if (type.startsWith('Float') && items.length) {
+          throw refuse('The data argument must be an integer-type TypedArray', 'TypeMismatchError');
+        }
+        const size = items.length * array.BYTES_PER_ELEMENT;
+        if (size > 65536) throw refuse('The requested length exceeds 65,536 bytes', 'QuotaExceededError');
+        new Uint8Array(array.buffer, array.byteOffset, size).set(host('randomBytes', size));
+        return array;
+      }
+    };
+  };
 
   // Bruno's own additions to chai, as scripts see them.
   const extendExpect = (chai) => {
@@ -965,13 +1020,28 @@
       await callback();
       result = { description, status: 'pass' };
     } catch (error) {
-      result = { description, status: 'fail', error: wording(error.message || '') || 'An unexpected error occurred.' };
+      result = { description, status: 'fail', error: error.message || 'An unexpected error occurred.' };
     }
     S.results.push({ ...copy(result), uid: host('nanoid') });
   };
 
   // ------------------------------------------------------------------- setup
   const pathOf = (mod) => host('resolvePath', mod);
+  // The parts count from the last one back to one that is absolute; Node.js only looks at those.
+  const resolvePath = (...parts) => {
+    parts = parts.map(copy);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const part = parts[i];
+      if (typeof part !== 'string') {
+        const kind = part === null || part === undefined ? part
+          : typeof part === 'object' ? `an instance of ${part.constructor.name}`
+          : `type ${typeof part} (${String(part)}${typeof part === 'bigint' ? 'n' : ''})`;
+        throw outside(`The "paths[${i}]" argument must be of type string. Received ${kind}`, 'TypeError');
+      }
+      if (part.startsWith('/')) break;
+    }
+    return pathOf(parts.map((part) => (typeof part === 'string' ? part : '')));
+  };
   const makeRequire = (known) => {
     const isPath = (m) => m?.startsWith('.') || m?.startsWith(S.cwd);
     const require = (mod) => {
@@ -1049,7 +1119,7 @@
       uuid: makeUuid,
       jwt: makeJwt,
       nanoid: () => ({ nanoid: () => host('nanoid') }),
-      path: () => ({ resolve: (...parts) => pathOf(parts.map(copy)) })
+      path: () => ({ resolve: resolvePath })
     });
     G.crypto = makeCrypto();
     G.require = makeRequire(known);
@@ -1069,15 +1139,20 @@
       (e) => done(G.__describe(e))
     );
   };
-  G.__describe = (e) =>
-    e !== null && typeof e === 'object' && typeof e.message === 'string'
-      ? { name: String(e.name ?? 'QuickJSUnwrapError'), message: wording(e.message), stack: String(e.stack ?? '') }
-      : { name: 'QuickJSUnwrapError', message: String(e !== null && typeof e === 'object' ? copy(e) : e), stack: '' };
+  G.__describe = (e) => {
+    e = copy(e);
+    if (typeof e?.message !== 'string') {
+      const message = typeof e === 'object' && e !== null && 'message' in e ? String(e.message) : String(e);
+      return { name: 'QuickJSUnwrapError', message, stack: '' };
+    }
+    return { name: typeof e.name === 'string' ? e.name : 'QuickJSUnwrapError', message: e.message, stack: String(e.stack ?? '') };
+  };
 
   // Expression results keep the values JSON cannot carry.
   G.__tag = (v) => {
     v = copy(v);
     if (v === undefined) return '{"kind":"undefined"}';
+    if (typeof v === 'symbol') return '{"kind":"symbol"}';
     if (typeof v === 'number' && !Number.isFinite(v)) return text({ kind: 'number', value: String(v) });
     if (typeof v === 'bigint') return text({ kind: 'bigint', value: String(v) });
     return text({ kind: 'json', value: v });
