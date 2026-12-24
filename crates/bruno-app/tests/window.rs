@@ -408,6 +408,24 @@ fn fills_variables_from_the_chosen_environment() {
 }
 
 #[test]
+fn completes_the_names_of_variables() {
+    let mut window = Window::new();
+    window.show("Missing");
+    window.click("No environment");
+    window.click("Local");
+    window.fill("Address", "{{ho");
+    window.click("host");
+    assert_eq!(window.value("Address"), "{{host}}");
+    // The cursor stays in the field, behind what has just come.
+    window.write("/users?a={{h");
+    window.keys(Modifiers::NONE, Key::Enter);
+    assert_eq!(window.value("Address"), "{{host}}/users?a={{host}}");
+    window.click("Send");
+    window.sees("200 OK");
+    assert!(window.arrived().target.starts_with("/users?a=http"));
+}
+
+#[test]
 fn runs_a_folder() {
     let mut window = Window::new();
     window.choose(Role::TreeItem, "Users", "Run");

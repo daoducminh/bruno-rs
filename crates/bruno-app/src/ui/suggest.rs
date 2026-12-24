@@ -6,7 +6,8 @@ use eframe::egui::text::{CCursor, CCursorRange, CharIndex};
 use eframe::egui::text_edit::{TextEditOutput, TextEditState};
 use eframe::egui::text_selection::text_cursor_state::{byte_index_from_char_index, char_index_from_byte_index};
 use eframe::egui::{
-    self, vec2, Align2, Id, Key, Modifiers, Popup, PopupAnchor, PopupKind, Rect, Role, Sense, Ui, WidgetInfo,
+    self, vec2, Align2, Id, Key, Modifiers, Popup, PopupAnchor, PopupKind, Rect, Role, Sense, SurrenderFocusOn, Ui,
+    WidgetInfo,
 };
 
 use crate::model::address::placeholders;
@@ -21,6 +22,8 @@ struct Memory {
     count: usize,
     /// What was typed when somebody closed the list.
     dismissed: Option<String>,
+    /// Where the list was the last time.
+    place: Option<Rect>,
 }
 
 /// Keys that belong to the open list and not to the field.
@@ -42,6 +45,10 @@ pub fn keys(ui: &Ui, field: Id) -> Keys {
     if !memory.is_open {
         return Keys::default();
     }
+    let pointer = ui.input(|input| input.pointer.interact_pos());
+    if memory.place.zip(pointer).is_some_and(|(place, pointer)| place.contains(pointer)) {
+        keep_focus(ui, true);
+    }
     ui.input_mut(|input| {
         let mut take = |key| input.count_and_consume_key(Modifiers::NONE, key);
         Keys {
@@ -51,6 +58,12 @@ pub fn keys(ui: &Ui, field: Id) -> Keys {
             is_open: true,
         }
     })
+}
+
+/// Usually a field loses the focus when somebody presses the mouse elsewhere. Its own list is not elsewhere.
+fn keep_focus(ui: &Ui, is_kept: bool) {
+    let when = if is_kept { SurrenderFocusOn::Never } else { SurrenderFocusOn::default() };
+    ui.ctx().options_mut(|options| options.input_options.surrender_focus_on = when);
 }
 
 /// The part of a name in front of the cursor, if it stands in open braces.
@@ -112,6 +125,7 @@ pub fn show(
     names: &[&str],
     keys: Keys,
 ) -> bool {
+    keep_focus(ui, false);
     let id = memory_id(field);
     let mut memory: Memory = ui.data(|data| data.get_temp(id)).unwrap_or_default();
     let cursor = output.cursor_range.filter(|range| range.is_empty() && output.response.has_focus());
@@ -147,7 +161,7 @@ pub fn show(
     if memory.is_open {
         let at = if is_variable { cursor.primary } else { CCursor::new(0) };
         let at = output.galley.pos_from_cursor(at).translate(output.galley_pos.to_vec2());
-        accepted = list(ui, field, at, &found, &mut memory, keys.steps != 0);
+        (accepted, memory.place) = list(ui, field, at, &found, &memory, keys.steps != 0);
     }
     if let Some(choice) = accepted.and_then(|n| found.get(n)) {
         let end = if !is_variable || text[place.end..].starts_with("}}") { "" } else { "}}" };
@@ -163,7 +177,15 @@ pub fn show(
     has_changed
 }
 
-fn list(ui: &Ui, field: Id, at: Rect, found: &[Choice], memory: &mut Memory, has_moved: bool) -> Option<usize> {
+/// Draws the list. Returns what somebody has clicked on, and where the list is.
+fn list(
+    ui: &Ui,
+    field: Id,
+    at: Rect,
+    found: &[Choice],
+    memory: &Memory,
+    has_moved: bool,
+) -> (Option<usize>, Option<Rect>) {
     const ROW: f32 = 26.0;
     let theme = theme(ui);
     let popup = Popup::new(field.with("suggestion list"), ui.ctx().clone(), PopupAnchor::ParentRect(at), ui.layer_id())
@@ -200,7 +222,7 @@ fn list(ui: &Ui, field: Id, at: Rect, found: &[Choice], memory: &mut Memory, has
         });
         accepted
     });
-    shown.and_then(|shown| shown.inner)
+    shown.map_or((None, None), |shown| (shown.inner, Some(shown.response.rect)))
 }
 
 /// Puts the cursor of a field to a place in its text, in bytes.
