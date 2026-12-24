@@ -6,7 +6,7 @@ use std::rc::Rc;
 use std::time::SystemTime;
 
 use bruno_core::files::read_text;
-use bruno_core::filestore::{self, Format};
+use bruno_core::filestore::{self, normalize_tags, Format};
 use bruno_core::interpolate::Vars;
 use bruno_core::yml;
 use bruno_engine::collection::{self as engine, detect, in_order};
@@ -16,6 +16,7 @@ use serde_json::{json, Value};
 use super::environment::Environment;
 use super::json::{put, rows, text};
 use super::names::{file_name, free_path};
+use super::request::{blank, for_file};
 
 /// Tells whether a file is another one than before.
 pub type Stamp = (Option<SystemTime>, u64);
@@ -391,11 +392,22 @@ impl Collection {
         count
     }
 
+    /// The tags of an item and of the folders above it.
+    pub fn tags_of(&self, path: &Path) -> Vec<String> {
+        let mut tags: Vec<String> = Vec::new();
+        for item in self.trail(path).into_iter().rev() {
+            let own = js::get(item.now(), if item.is_folder { "root.meta.tags" } else { "tags" });
+            let new: Vec<String> = normalize_tags(own).into_iter().filter(|tag| !tags.contains(tag)).collect();
+            tags.extend(new);
+        }
+        tags
+    }
+
     pub fn is_loose(&self, path: &Path) -> bool {
         self.loose.iter().any(|item| item.path == path)
     }
 
-    /// Starts a request that has no file yet and returns its path.
+    /// Starts a request that has no file yet and returns its path. It counts as changed when it is not a blank one.
     pub fn add_loose(&mut self, mut request: Value) -> PathBuf {
         let free = |n: &usize| !self.is_loose(&self.path.join(format!("~untitled-{n}")));
         let number = (1..).find(free).unwrap_or(1);
@@ -403,7 +415,9 @@ impl Collection {
             request["name"] = format!("Untitled {number}").into();
         }
         let path = self.path.join(format!("~untitled-{number}"));
-        let (saved, draft) = (Value::Null, Some(request));
+        let mut saved = blank(text(&request, "type"));
+        saved["name"] = request["name"].clone();
+        let draft = (request != saved).then_some(request);
         let item = Item {
             path: path.clone(),
             is_folder: false,
@@ -428,7 +442,7 @@ impl Collection {
     pub fn create_request(&mut self, folder: &Path, file: &str, mut request: Value) -> Result<PathBuf, String> {
         request["seq"] = self.next_seq(folder).into();
         let path = free_path(folder, file, Some(self.format.extension()));
-        write(&path, &filestore::stringify_request(&request, self.format)?)?;
+        write(&path, &filestore::stringify_request(&for_file(&request), self.format)?)?;
         self.refresh();
         Ok(path)
     }
@@ -454,7 +468,7 @@ impl Collection {
         let (file, content) = if item.is_folder {
             (path.join(format.folder_file()), filestore::stringify_folder(&with_folder_name(&draft), format))
         } else {
-            (path.into(), filestore::stringify_request(&draft, format)?)
+            (path.into(), filestore::stringify_request(&for_file(&draft), format)?)
         };
         write(&file, &content)?;
         item.draft = None;
@@ -850,11 +864,13 @@ mod tests {
     #[test]
     fn requests_can_wait_for_a_file() {
         for_both(|mut collection, _| {
-            let path = collection.add_loose(request(""));
-            assert_eq!(collection.add_loose(request("")), collection.path.join("~untitled-2"));
+            let path = collection.add_loose(blank("http-request"));
+            let copy = collection.add_loose(request(""));
+            assert_eq!(copy, collection.path.join("~untitled-2"));
             assert_eq!(collection.find(&path).unwrap().name(), "Untitled 1");
             collection.refresh();
-            assert!(collection.is_loose(&path) && collection.find(&path).unwrap().is_changed());
+            assert!(collection.is_loose(&path) && !collection.find(&path).unwrap().is_changed());
+            assert!(collection.find(&copy).unwrap().is_changed(), "it has something to lose");
             assert_eq!(collection.snapshot().build().items.len(), 5);
             collection.delete(&path).unwrap();
             assert!(!collection.is_loose(&path));

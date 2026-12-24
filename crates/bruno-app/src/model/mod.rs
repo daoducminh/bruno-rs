@@ -6,4 +6,5 @@ pub mod environment;
 pub mod json;
 pub mod names;
 pub mod preferences;
+pub mod request;
 pub mod variables;

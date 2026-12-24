@@ -9,6 +9,7 @@ use std::task::{Context, Poll, Wake, Waker};
 use std::thread::Thread;
 use std::time::Duration;
 
+use bruno_engine::collection::detect;
 use notify::event::{AccessKind, AccessMode, EventKind};
 use notify::{RecommendedWatcher, RecursiveMode, Watcher};
 
@@ -21,6 +22,33 @@ pub fn load(messenger: &Messenger, path: PathBuf) {
         let result = Collection::load(&path).map(Box::new);
         messenger.send(Message::Loaded { path, result });
     });
+}
+
+/// The collection at a path, or above it, or those in the folders below it.
+pub fn collections_at(path: &Path) -> Vec<PathBuf> {
+    if let Some(above) = path.ancestors().find(|path| detect(path).is_some()) {
+        return vec![above.into()];
+    }
+    fn look(folder: &Path, depth: usize, found: &mut Vec<PathBuf>) {
+        let entries = std::fs::read_dir(folder).into_iter().flatten().flatten();
+        let is_dir = |entry: &std::fs::DirEntry| entry.file_type().is_ok_and(|kind| kind.is_dir());
+        for entry in entries.filter(is_dir) {
+            let name = entry.file_name();
+            let is_other = name == "node_modules" || name.to_string_lossy().starts_with('.');
+            if is_other || found.len() >= 50 {
+                continue;
+            }
+            if detect(&entry.path()).is_some() {
+                found.push(entry.path());
+            } else if depth > 0 {
+                look(&entry.path(), depth - 1, found);
+            }
+        }
+    }
+    let mut found = Vec::new();
+    look(path, 2, &mut found);
+    found.sort_unstable();
+    found
 }
 
 /// Tells about changes in a folder, as long as the result is kept.
@@ -99,6 +127,24 @@ pub fn ask(messenger: &Messenger, wish: Wish, folder: Option<&Path>, name: &str)
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn collections_are_found() {
+        let folder = tempfile::tempdir().unwrap();
+        let make = |name: &str| {
+            let path = folder.path().join(name);
+            std::fs::create_dir_all(&path).unwrap();
+            std::fs::write(path.join("bruno.json"), "{}").unwrap();
+            path
+        };
+        let (one, two) = (make("apis/one"), make("two"));
+        make("node_modules/three");
+        std::fs::create_dir(one.join("users")).unwrap();
+        assert_eq!(collections_at(folder.path()), [one.clone(), two.clone()]);
+        assert_eq!(collections_at(&one.join("users")), [one]);
+        assert_eq!(collections_at(&two.join("bruno.json")), [two]);
+        assert!(collections_at(&folder.path().join("nothing")).is_empty());
+    }
 
     #[test]
     fn changes_are_told_once() {
