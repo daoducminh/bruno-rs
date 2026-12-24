@@ -7,14 +7,14 @@ use bruno_core::interpolate::Vars;
 use eframe::egui::{self, vec2, Align, Frame, Id, Key, Layout, Modal, RichText, Ui};
 
 use super::widgets::{button, caption, choice, danger, hint, input, input_as, primary, radio, title};
-use crate::app::{Action, App, Page, Place};
+use crate::app::{Action, App, Place};
 use crate::icons;
 use crate::model::address::follow_url;
 use crate::model::collection::{suggested_file, Collection, Item};
-use crate::model::json::{put, text};
+use crate::model::json::put;
 use crate::model::names::trouble;
 use crate::model::request::{blank, METHODS};
-use crate::theme::{theme, SMALL};
+use crate::theme::theme;
 use crate::work::Wish;
 
 pub enum Dialog {
@@ -46,7 +46,6 @@ pub fn show(app: &mut App, ui: &mut Ui) {
         Dialog::Delete(_) | Dialog::Unsaved { .. } | Dialog::Leave(_) => 420.0,
         _ => 480.0,
     };
-    let theme = theme(ui);
     let frame = Frame::popup(ui.style()).inner_margin(20).corner_radius(10);
     let modal = Modal::new(Id::unique("dialog")).frame(frame).backdrop_color(egui::Color32::from_black_alpha(90));
     let shown = modal.show(ui.ctx(), |ui| {
@@ -63,7 +62,6 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             Dialog::Code(_) => Flow::Close,
         }
     });
-    let _ = theme;
     // Something in the dialog may have opened another one.
     if !shown.should_close() && shown.inner == Flow::Stay && app.dialog.is_none() {
         app.dialog = Some(dialog);
@@ -430,8 +428,6 @@ fn unsaved(app: &mut App, ui: &mut Ui, changed: &[Place], then: Option<&mut Box<
             hint(ui, &format!("and {} more", changed.len() - 6));
         }
     }
-    let loose = |place: &&Place| app.collection(&place.collection).is_some_and(|c| c.is_loose(place.path()));
-    let first_loose = changed.iter().find(loose).cloned();
     let mut then = then.map(|then| std::mem::replace(&mut **then, Action::Say(Ok(String::new()))));
     let mut flow = Flow::Stay;
     ui.add_space(8.0);
@@ -440,14 +436,8 @@ fn unsaved(app: &mut App, ui: &mut Ui, changed: &[Place], then: Option<&mut Box<
         let save = primary(ui, label);
         focus_once(ui, &save);
         if save.clicked() {
-            match first_loose {
-                // It needs a name and a folder first. The rest can be closed after that.
-                Some(place) => app.actions.push(Action::Save(place)),
-                None => {
-                    app.actions.extend(changed.iter().cloned().map(Action::Save));
-                    app.actions.push(then.take().unwrap_or(Action::Leave));
-                }
-            }
+            let then = then.take().unwrap_or(Action::Leave);
+            app.actions.push(Action::SaveThen(changed.to_vec(), Box::new(then)));
             flow = Flow::Close;
         }
         if button(ui, "Discard").clicked() {
@@ -497,9 +487,4 @@ impl Prompts {
         }
         flow
     }
-}
-
-#[allow(unused)]
-fn later(ui: &mut Ui) {
-    let _ = (SMALL, Page::Settings, text(&serde_json::Value::Null, ""));
 }

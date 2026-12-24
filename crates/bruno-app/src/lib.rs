@@ -13,7 +13,6 @@ use std::path::PathBuf;
 
 use app::App;
 use eframe::egui::ViewportBuilder;
-use model::json::text;
 use model::preferences::Store;
 
 /// Opens the window and returns when it is closed.
@@ -23,7 +22,6 @@ pub fn run(store: Option<Store>, open: Vec<PathBuf>) -> eframe::Result {
         let value = bruno_lang::js::get(&session, name).and_then(serde_json::Value::as_f64);
         value.map_or(other, |value| (value as f32).clamp(420.0, 8000.0))
     };
-    let _ = text;
     let viewport = ViewportBuilder::default()
         .with_title("bruno-rs")
         .with_app_id("bruno-rs")

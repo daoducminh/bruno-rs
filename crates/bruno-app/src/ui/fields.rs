@@ -71,12 +71,24 @@ pub struct Line<'a> {
     /// For text that is switched off.
     pub is_faint: bool,
     pub font: FontId,
+    /// Words that this field often holds.
+    pub names: &'a [&'a str],
 }
 
 impl<'a> Line<'a> {
     pub fn new(id: Id, variables: &'a Variables) -> Self {
         let font = plain(BASE);
-        Line { id, hint: "", variables, width: f32::INFINITY, is_secret: false, is_bare: false, is_faint: false, font }
+        Line {
+            id,
+            hint: "",
+            variables,
+            width: f32::INFINITY,
+            is_secret: false,
+            is_bare: false,
+            is_faint: false,
+            font,
+            names: &[],
+        }
     }
 
     pub fn hint(self, hint: &'a str) -> Self {
@@ -89,6 +101,15 @@ impl<'a> Line<'a> {
 
     pub fn secret(self, is_secret: bool) -> Self {
         Line { is_secret, ..self }
+    }
+
+    pub fn names(self, names: &'a [&'a str]) -> Self {
+        Line { names, ..self }
+    }
+
+    /// Without a border of its own.
+    pub fn bare(self) -> Self {
+        Line { is_bare: true, ..self }
     }
 
     pub fn show(self, ui: &mut Ui, text: &mut String) -> Response {
@@ -123,7 +144,7 @@ impl<'a> Line<'a> {
         let output = edit.show(ui);
         let mut response = output.response.response.clone();
         if !self.is_secret {
-            if suggest::show(ui, self.id, text, &output, self.variables, keys) {
+            if suggest::show(ui, self.id, text, &output, self.variables, self.names, keys) {
                 response.mark_changed();
             }
             suggest::hint(text, &output, self.variables);
@@ -253,7 +274,7 @@ impl Editor<'_> {
                 line_numbers(ui, &output.galley, output.galley_pos.y, left, &font, theme.faint);
                 let mut response = output.response.response.clone();
                 if let Some(variables) = self.variables {
-                    if suggest::show(ui, self.id, text, &output, variables, keys) {
+                    if suggest::show(ui, self.id, text, &output, variables, &[], keys) {
                         response.mark_changed();
                     }
                     suggest::hint(text, &output, variables);

@@ -19,12 +19,13 @@ use crate::request::{as_binary, header_name};
 use crate::watch::Watch;
 use crate::{auth, style, time};
 
+/// What the original calls itself.
 pub const USER_AGENT: &str = "bruno-runtime/1.16.0";
 
 /// The headers every request starts from.
-fn defaults() -> Slots {
+fn defaults(agent: &str) -> Slots {
     let mut slots = http::axios_defaults();
-    slots.push(("User-Agent".into(), Some(USER_AGENT.into())));
+    slots.push(("User-Agent".into(), Some(agent.into())));
     slots
 }
 
@@ -49,6 +50,8 @@ pub struct Redirects {
 
 pub struct Sender<'a> {
     pub transport: &'a Transport,
+    /// What the program calls itself.
+    pub agent: &'a str,
     /// Where the cookies come from, unless none are sent.
     pub sent_cookies: Option<&'a SharedJar>,
     /// Where the cookies of the servers go, unless none are kept.
@@ -208,7 +211,7 @@ impl Sender<'_> {
         headers.retain(|k, _| !self.deleted.iter().any(|d| d.eq_ignore_ascii_case(k)));
         // axios reads a name with a colon as a whole header, and sets it instead.
         for (name, value) in self.omit.iter().chain(&self.deleted).flat_map(|name| header_lines(&name.to_lowercase())) {
-            let is_default = defaults().iter().any(|(k, v)| v.is_some() && k.eq_ignore_ascii_case(&name));
+            let is_default = defaults(self.agent).iter().any(|(k, v)| v.is_some() && k.eq_ignore_ascii_case(&name));
             if !is_default && header_name(&headers, &name).is_none() {
                 headers.insert(name, value);
             }
@@ -239,7 +242,7 @@ impl Sender<'_> {
                 // The signature covers the headers that axios has by then. One without a value counts as the word for it.
                 let mut known = headers.clone();
                 for (name, value) in
-                    [("accept", http::ACCEPT), ("content-type", "undefined"), ("user-agent", USER_AGENT)]
+                    [("accept", http::ACCEPT), ("content-type", "undefined"), ("user-agent", self.agent)]
                 {
                     if header_name(&known, name).is_none() {
                         known.insert(name.into(), value.into());
@@ -262,7 +265,7 @@ impl Sender<'_> {
             }
             if let Some(config) = aws {
                 headers = unsigned.get_or_insert_with(|| headers.clone()).clone();
-                let mut known = outgoing_headers(&method, defaults(), &headers, None);
+                let mut known = outgoing_headers(&method, defaults(self.agent), &headers, None);
                 // This one comes later.
                 known.retain(|k, _| k != "Accept-Encoding" || headers.contains_key(k));
                 let known = lines(&known).map_err(|e| fail(e.message))?;
@@ -285,7 +288,7 @@ impl Sender<'_> {
                 }
             }
             // Another request for the same call starts from what this one sends.
-            headers = outgoing_headers(&method, defaults(), &headers, body.as_deref());
+            headers = outgoing_headers(&method, defaults(self.agent), &headers, body.as_deref());
             let mut out = lines(&headers).map_err(|e| fail(e.message))?;
             let has_user = !url.username().is_empty() || url.password().is_some();
             if has_user {

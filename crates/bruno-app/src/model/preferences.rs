@@ -138,6 +138,7 @@ impl Preferences {
             proxy: (self.proxy == ProxyMode::Own && !text(&self.own_proxy, "hostname").is_empty()).then_some(own),
             certificates: Vec::new(),
             timeout: (self.timeout > 0).then_some(self.timeout as f64),
+            agent: Some(concat!("bruno-rs/", env!("CARGO_PKG_VERSION")).into()),
             safe: true,
         }
     }

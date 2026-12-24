@@ -5,10 +5,13 @@ use std::ops::Range;
 use eframe::egui::text::{CCursor, CCursorRange, CharIndex};
 use eframe::egui::text_edit::{TextEditOutput, TextEditState};
 use eframe::egui::text_selection::text_cursor_state::{byte_index_from_char_index, char_index_from_byte_index};
-use eframe::egui::{self, vec2, Align2, Id, Key, Modifiers, Popup, PopupAnchor, PopupKind, Rect, Sense, Ui};
+use eframe::egui::{
+    self, vec2, Align2, Id, Key, Modifiers, Popup, PopupAnchor, PopupKind, Rect, Role, Sense, Ui, WidgetInfo,
+};
 
 use crate::model::address::placeholders;
-use crate::model::variables::{Scope, Variable, Variables, RANDOM};
+use crate::model::json::shown;
+use crate::model::variables::{Scope, Variables, RANDOM};
 use crate::theme::{plain, theme, BASE, SMALL};
 
 #[derive(Clone, Default)]
@@ -57,27 +60,65 @@ fn typed(text: &str, cursor: usize) -> Option<Range<usize>> {
     (!name.contains(['{', '}', '\n']) && name.len() < 100).then_some(start..cursor)
 }
 
-fn matching<'a>(variables: &'a Variables, typed: &str) -> Vec<(String, Option<&'a Variable>)> {
+/// Something that somebody can choose from the list.
+struct Choice {
+    name: String,
+    /// What stands at the end of its line.
+    note: String,
+}
+
+fn matching(variables: &Variables, typed: &str) -> Vec<Choice> {
     let wanted = typed.trim_start().to_lowercase();
-    let own = variables.all().map(|(name, variable)| (name.clone(), Some(variable)));
+    let own = variables.all().map(|(name, variable)| {
+        let value = if variable.is_secret {
+            "••••••".to_string()
+        } else {
+            shown(&variable.value).replace('\n', " ")
+        };
+        Choice { name: name.clone(), note: value.chars().take(60).collect() }
+    });
     // There are many random values, so they only come when somebody asks for them.
-    let random = RANDOM.iter().filter(|_| wanted.starts_with('$')).map(|name| (name.to_string(), None));
-    let mut found: Vec<_> = own.chain(random).filter(|(name, _)| name.to_lowercase().contains(&wanted)).collect();
-    found.sort_by_key(|(name, _)| !name.to_lowercase().starts_with(&wanted));
+    let random = RANDOM.iter().filter(|_| wanted.starts_with('$'));
+    let random = random.map(|name| Choice { name: name.to_string(), note: Scope::Random.title().into() });
+    let mut found: Vec<_> = own.chain(random).filter(|c| c.name.to_lowercase().contains(&wanted)).collect();
+    found.sort_by_key(|choice| !choice.name.to_lowercase().starts_with(&wanted));
     // Somebody who has typed the whole name needs no help.
-    if found.len() == 1 && found[0].0 == typed {
+    if found.len() == 1 && found[0].name == typed {
         found.clear();
     }
     found.truncate(60);
     found
 }
 
-/// Shows the list under the cursor. Returns whether the text has changed.
-pub fn show(ui: &Ui, field: Id, text: &mut String, output: &TextEditOutput, variables: &Variables, keys: Keys) -> bool {
+/// The usual words for a whole field, like the names of headers.
+fn usual(names: &[&str], typed: &str) -> Vec<Choice> {
+    let wanted = typed.trim().to_lowercase();
+    if wanted.is_empty() || names.iter().any(|name| name.eq_ignore_ascii_case(&wanted)) {
+        return Vec::new();
+    }
+    let mut found: Vec<&&str> = names.iter().filter(|name| name.to_lowercase().contains(&wanted)).collect();
+    found.sort_by_key(|name| !name.to_lowercase().starts_with(&wanted));
+    found.into_iter().take(12).map(|name| Choice { name: name.to_string(), note: String::new() }).collect()
+}
+
+/// Shows the list under the cursor. `names` are words that the field often holds.
+/// Returns whether the text has changed.
+pub fn show(
+    ui: &Ui,
+    field: Id,
+    text: &mut String,
+    output: &TextEditOutput,
+    variables: &Variables,
+    names: &[&str],
+    keys: Keys,
+) -> bool {
     let id = memory_id(field);
     let mut memory: Memory = ui.data(|data| data.get_temp(id)).unwrap_or_default();
     let cursor = output.cursor_range.filter(|range| range.is_empty() && output.response.has_focus());
-    let place = cursor.and_then(|range| typed(text, byte_index_from_char_index(text, range.primary.index).0));
+    let at = cursor.map(|range| byte_index_from_char_index(text, range.primary.index).0);
+    let place = at.and_then(|at| typed(text, at));
+    let is_variable = place.is_some();
+    let place = place.or_else(|| at.filter(|at| !names.is_empty() && *at == text.len()).map(|at| 0..at));
     let Some((cursor, place)) = cursor.zip(place) else {
         if memory.is_open || memory.dismissed.is_some() {
             ui.data_mut(|data| data.insert_temp(id, Memory::default()));
@@ -90,7 +131,11 @@ pub fn show(ui: &Ui, field: Id, text: &mut String, output: &TextEditOutput, vari
     } else if memory.dismissed.as_ref().is_some_and(|dismissed| *dismissed != word) {
         memory.dismissed = None;
     }
-    let found = if memory.dismissed.is_some() { Vec::new() } else { matching(variables, &word) };
+    let found = match (memory.dismissed.is_some(), is_variable) {
+        (true, _) => Vec::new(),
+        (_, true) => matching(variables, &word),
+        _ => usual(names, &word),
+    };
     if found.len() != memory.count {
         (memory.chosen, memory.count) = (0, found.len());
     }
@@ -100,14 +145,16 @@ pub fn show(ui: &Ui, field: Id, text: &mut String, output: &TextEditOutput, vari
     let mut accepted = (keys.accepts && !found.is_empty()).then_some(memory.chosen);
     memory.is_open = !found.is_empty() && accepted.is_none();
     if memory.is_open {
-        let at = output.galley.pos_from_cursor(cursor.primary).translate(output.galley_pos.to_vec2());
+        let at = if is_variable { cursor.primary } else { CCursor::new(0) };
+        let at = output.galley.pos_from_cursor(at).translate(output.galley_pos.to_vec2());
         accepted = list(ui, field, at, &found, &mut memory, keys.steps != 0);
     }
-    if let Some(name) = accepted.and_then(|n| found.get(n)).map(|(name, _)| name) {
-        let end = if text[place.end..].starts_with("}}") { "" } else { "}}" };
-        text.replace_range(place.clone(), &format!("{name}{end}"));
-        // Behind the closing braces.
-        set_cursor(ui, field, text, place.start + name.len() + 2);
+    if let Some(choice) = accepted.and_then(|n| found.get(n)) {
+        let end = if !is_variable || text[place.end..].starts_with("}}") { "" } else { "}}" };
+        text.replace_range(place.clone(), &format!("{}{end}", choice.name));
+        // Behind the closing braces, if there are any.
+        let after = place.start + choice.name.len() + if is_variable { 2 } else { 0 };
+        set_cursor(ui, field, text, after);
         memory = Memory::default();
         ui.ctx().request_repaint();
     }
@@ -116,14 +163,7 @@ pub fn show(ui: &Ui, field: Id, text: &mut String, output: &TextEditOutput, vari
     has_changed
 }
 
-fn list(
-    ui: &Ui,
-    field: Id,
-    at: Rect,
-    found: &[(String, Option<&Variable>)],
-    memory: &mut Memory,
-    has_moved: bool,
-) -> Option<usize> {
+fn list(ui: &Ui, field: Id, at: Rect, found: &[Choice], memory: &mut Memory, has_moved: bool) -> Option<usize> {
     const ROW: f32 = 26.0;
     let theme = theme(ui);
     let popup = Popup::new(field.with("suggestion list"), ui.ctx().clone(), PopupAnchor::ParentRect(at), ui.layer_id())
@@ -135,22 +175,18 @@ fn list(
         ui.spacing_mut().item_spacing.y = 0.0;
         let mut accepted = None;
         egui::ScrollArea::vertical().max_height(ROW * 8.0).show(ui, |ui| {
-            for (n, (name, variable)) in found.iter().enumerate() {
+            for (n, choice) in found.iter().enumerate() {
                 let (rect, response) = ui.allocate_exact_size(vec2(340.0, ROW), Sense::click());
+                response.widget_info(|| WidgetInfo::labeled(Role::ListBoxOption, true, &choice.name));
                 let is_chosen = n == memory.chosen;
                 if is_chosen || response.hovered() {
                     ui.painter().rect_filled(rect, 4, if is_chosen { theme.selected } else { theme.hover });
                 }
                 let left = rect.left_center() + vec2(8.0, 0.0);
                 let painter = ui.painter_at(rect);
-                let drawn = painter.text(left, Align2::LEFT_CENTER, name, plain(BASE), theme.text);
-                let value = match variable {
-                    Some(variable) if variable.is_secret => "••••••".to_string(),
-                    Some(variable) => crate::model::json::shown(&variable.value).replace('\n', " "),
-                    None => Scope::Random.title().to_string(),
-                };
+                let drawn = painter.text(left, Align2::LEFT_CENTER, &choice.name, plain(BASE), theme.text);
                 let room = Rect::from_min_max(egui::pos2(drawn.right() + 12.0, rect.top()), rect.max - vec2(8.0, 0.0));
-                let galley = painter.layout_no_wrap(value, plain(SMALL), theme.faint);
+                let galley = painter.layout_no_wrap(choice.note.clone(), plain(SMALL), theme.faint);
                 let x = (room.right() - galley.size().x).max(room.left());
                 let y = room.center().y - galley.size().y / 2.0;
                 painter.with_clip_rect(room.intersect(ui.clip_rect())).galley(egui::pos2(x, y), galley, theme.faint);
@@ -227,5 +263,13 @@ mod tests {
         for (text, cursor) in [("a{{b}}c", 7), ("a", 1), ("{{a\nb", 5), ("{{a{b", 5)] {
             assert_eq!(typed(text, cursor), None, "{text}");
         }
+    }
+
+    #[test]
+    fn usual_words_come_with_their_first_letters() {
+        let names = ["Accept", "Content-Type", "X-Accept"];
+        let of = |typed: &str| usual(&names, typed).into_iter().map(|choice| choice.name).collect::<Vec<_>>();
+        assert_eq!(of("acc"), ["Accept", "X-Accept"]);
+        assert!(of("").is_empty() && of("accept").is_empty() && of("zzz").is_empty());
     }
 }

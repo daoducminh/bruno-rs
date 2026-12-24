@@ -403,6 +403,17 @@ impl Collection {
         tags
     }
 
+    /// All tags that something in the collection has, in the order of the alphabet.
+    pub fn all_tags(&self) -> Vec<String> {
+        let mut tags = Vec::new();
+        self.walk(&mut |item| {
+            tags.extend(normalize_tags(js::get(item.now(), if item.is_folder { "root.meta.tags" } else { "tags" })));
+        });
+        tags.sort_by_key(|tag| tag.to_lowercase());
+        tags.dedup();
+        tags
+    }
+
     pub fn is_loose(&self, path: &Path) -> bool {
         self.loose.iter().any(|item| item.path == path)
     }

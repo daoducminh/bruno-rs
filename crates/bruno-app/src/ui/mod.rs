@@ -1,13 +1,21 @@
 //! Draws the window. The pages read the app and leave actions for it.
 
+pub mod auth;
+pub mod body;
+pub mod calls;
 pub mod dialogs;
 pub mod fields;
 pub mod home;
+pub mod markdown;
+pub mod parts;
 pub mod request;
+pub mod response;
 pub mod settings;
 pub mod sidebar;
 pub mod suggest;
+pub mod table;
 pub mod tabs;
+pub mod viewer;
 pub mod widgets;
 
 use eframe::egui::{
@@ -19,7 +27,7 @@ use crate::icons;
 use crate::model::preferences::Look;
 use crate::theme::{plain, theme, BASE, SMALL};
 use dialogs::Dialog;
-use widgets::{icon_button, icon_button_in, quiet};
+use widgets::{icon_button_in, quiet};
 
 /// The key that programs use for commands: Ctrl, or Command on a Mac.
 const fn command(key: Key) -> KeyboardShortcut {
@@ -271,9 +279,4 @@ fn start_buttons(app: &mut App, ui: &mut Ui) {
     if quiet(ui, icons::PLUS, "New collection").clicked() {
         app.dialog = Some(Dialog::NewCollection(dialogs::NewCollection::new(app)));
     }
-}
-
-/// A button with three dots for a menu.
-fn more(ui: &mut Ui, label: &str) -> egui::Response {
-    icon_button(ui, icons::DOTS, label)
 }

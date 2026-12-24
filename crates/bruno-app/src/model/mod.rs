@@ -2,6 +2,7 @@
 
 pub mod address;
 pub mod collection;
+pub mod curl;
 pub mod environment;
 pub mod json;
 pub mod names;

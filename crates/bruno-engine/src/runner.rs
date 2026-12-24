@@ -60,6 +60,8 @@ pub struct Options {
     pub certificates: Vec<Value>,
     /// How many milliseconds a request may take that does not say so itself.
     pub timeout: Option<f64>,
+    /// What the program calls itself to servers. Without it, it uses the name of the original.
+    pub agent: Option<String>,
     pub safe: bool,
 }
 
@@ -722,6 +724,7 @@ impl Runner {
         let edgegrid = take(request, "edgeGridConfig");
 
         let mut sender = Sender {
+            agent: self.options.agent.as_deref().unwrap_or(crate::send::USER_AGENT),
             transport: &transport,
             sent_cookies: (!self.options.send_no_cookies).then_some(&self.cookies),
             kept_cookies: (!self.options.store_no_cookies).then_some(&self.cookies),

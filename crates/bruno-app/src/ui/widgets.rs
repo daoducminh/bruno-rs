@@ -215,7 +215,8 @@ pub fn short_method(method: &str) -> &str {
 
 /// A line that divides a page.
 pub fn rule(ui: &mut Ui) {
-    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 1.0), Sense::hover());
+    let width = if ui.is_sizing_pass() { 0.0 } else { ui.available_width() };
+    let (rect, _) = ui.allocate_exact_size(vec2(width, 1.0), Sense::hover());
     ui.painter().rect_filled(rect, 0, theme(ui).line);
 }
 
@@ -397,8 +398,9 @@ pub fn menu_line(ui: &mut Ui, icon: &str, label: &str, end: &str, color: Color32
     let end = ui.painter().layout_no_wrap(end.into(), plain(SMALL), theme.faint);
     let left = if icon.is_empty() { 10.0 } else { 32.0 };
     let wanted = left + text.size().x + 14.0 + if end.size().x > 0.0 { end.size().x + 24.0 } else { 0.0 };
-    let width = ui.available_width().max(wanted).max(140.0);
-    let (rect, response) = ui.allocate_exact_size(vec2(width, 28.0), Sense::click());
+    // The first time, a menu finds out how wide it has to be.
+    let width = if ui.is_sizing_pass() { 0.0 } else { ui.available_width() };
+    let (rect, response) = ui.allocate_exact_size(vec2(width.max(wanted).max(140.0), 28.0), Sense::click());
     response.widget_info(|| WidgetInfo::selected(Role::Button, ui.is_enabled(), is_chosen, label));
     if is_chosen {
         ui.painter().rect_filled(rect, CornerRadius::same(5), theme.selected);
@@ -426,6 +428,11 @@ pub fn menu_rule(ui: &mut Ui) {
 
 /// A button that shows what is chosen and opens a menu.
 pub fn menu_button(ui: &mut Ui, text: &str, color: Color32, width: Option<f32>) -> Response {
+    let edge = theme(ui).edge;
+    menu_button_in(ui, text, color, width, edge)
+}
+
+fn menu_button_in(ui: &mut Ui, text: &str, color: Color32, width: Option<f32>, edge: Color32) -> Response {
     let theme = theme(ui);
     let room = width.map_or(f32::INFINITY, |width| width - 32.0);
     let mut job = egui::text::LayoutJob::simple_singleline(text.into(), plain(BASE), color);
@@ -435,7 +442,7 @@ pub fn menu_button(ui: &mut Ui, text: &str, color: Color32, width: Option<f32>) 
     let (rect, response) = ui.allocate_exact_size(vec2(width, HEIGHT), Sense::click());
     response.widget_info(|| WidgetInfo::labeled(Role::ComboBox, ui.is_enabled(), text));
     let fill = if response.hovered() { theme.hover } else { theme.page };
-    ui.painter().rect(rect, RADIUS, fill, Stroke::new(1.0, theme.edge), StrokeKind::Inside);
+    ui.painter().rect(rect, RADIUS, fill, Stroke::new(1.0, edge), StrokeKind::Inside);
     ui.painter().galley(rect.left_center() + vec2(10.0, -galley.size().y / 2.0), galley, color);
     icon_at(ui, rect.right_center() - vec2(13.0, 0.0), icons::CHEVRON_DOWN, theme.faint, 11.0);
     paint_focus(ui, &response, rect);
@@ -446,8 +453,20 @@ pub fn menu_button(ui: &mut Ui, text: &str, color: Color32, width: Option<f32>) 
 pub fn choice<T: Clone + PartialEq>(ui: &mut Ui, value: &mut T, all: &[(T, &str)], width: Option<f32>) -> bool {
     let label = all.iter().find(|(one, _)| one == value).map_or("", |(_, label)| label);
     let response = menu_button(ui, label, theme(ui).text, width);
+    choices(&response, value, all)
+}
+
+/// The same without a border, for a cell of a table.
+pub fn bare_choice<T: Clone + PartialEq>(ui: &mut Ui, value: &mut T, all: &[(T, &str)], color: Color32) -> bool {
+    let label = all.iter().find(|(one, _)| one == value).map_or("", |(_, label)| label);
+    let width = Some(ui.available_width());
+    let response = menu_button_in(ui, label, color, width, Color32::TRANSPARENT);
+    choices(&response, value, all)
+}
+
+fn choices<T: Clone + PartialEq>(response: &Response, value: &mut T, all: &[(T, &str)]) -> bool {
     let mut is_new = false;
-    menu(&response, |ui| {
+    menu(response, |ui| {
         for (one, label) in all {
             if menu_choice(ui, one == value, label).clicked() && one != value {
                 *value = one.clone();
@@ -461,7 +480,8 @@ pub fn choice<T: Clone + PartialEq>(ui: &mut Ui, value: &mut T, all: &[(T, &str)
 /// Opens a menu under a button.
 pub fn menu<R>(button: &Response, content: impl FnOnce(&mut Ui) -> R) -> Option<R> {
     let popup = Popup::menu(button).gap(4.0).close_behavior(PopupCloseBehavior::CloseOnClickOutside);
-    popup.show(|ui| egui::ScrollArea::vertical().max_height(420.0).show(ui, content).inner).map(|shown| shown.inner)
+    let area = egui::ScrollArea::vertical().max_height(420.0).min_scrolled_height(420.0);
+    popup.show(|ui| area.show(ui, content).inner).map(|shown| shown.inner)
 }
 
 /// The frame of fields to type in.

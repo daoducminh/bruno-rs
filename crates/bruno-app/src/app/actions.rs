@@ -33,10 +33,16 @@ pub enum Action {
     Discard(Vec<Place>),
     Save(Place),
     SaveAll,
+    /// Saves pages and goes on when nothing is left that could be lost.
+    SaveThen(Vec<Place>, Box<Action>),
     Send(Place),
     SendWith(Place, Vars),
     Stop(Place),
+    /// Takes the answer of a request away, with everything that went over the network for it.
+    Forget(Place),
     FetchToken(Place),
+    /// Forgets a token of a collection by its name.
+    ForgetToken(PathBuf, String),
     Run(Place),
     StopRun(Place),
     /// Starts a request without a file.
@@ -98,6 +104,12 @@ impl App {
                     self.save(&place);
                 }
             }
+            Action::SaveThen(places, then) => {
+                places.iter().for_each(|place| self.save(place));
+                if !places.iter().any(|place| self.is_changed(place)) {
+                    self.act(*then);
+                }
+            }
             Action::Send(place) => self.send(&place, None),
             Action::SendWith(place, prompt) => self.send(&place, Some(prompt)),
             Action::Stop(place) => {
@@ -105,7 +117,14 @@ impl App {
                     running.watch.stop();
                 }
             }
+            Action::Forget(place) => {
+                if let Some(record) = self.records.get_mut(place.path()) {
+                    (record.response, record.calls) = (None, Vec::new());
+                    record.view.answer = Default::default();
+                }
+            }
             Action::FetchToken(place) => self.fetch_token(&place),
+            Action::ForgetToken(collection, id) => self.tokens.entry(collection).or_default().remove(&id),
             Action::Run(place) => self.run(&place, None),
             Action::StopRun(place) => {
                 if let Some(tour) = self.plans.get(place.path()).and_then(|plan| plan.tour.as_ref()) {
@@ -370,11 +389,6 @@ impl App {
         self.targets.insert(run, Target::Request(place.clone()));
         let running = Running { run, watch: Default::default(), since: Instant::now(), follower: Default::default() };
         self.records.entry(path).or_default().running = Some(running);
-    }
-
-    /// Forgets a token, so that the next request gets a new one.
-    pub fn forget_token(&mut self, collection: &Path, id: &str) {
-        self.tokens.entry(collection.into()).or_default().remove(id);
     }
 
     /// Runs the requests of a folder, or only some of them.

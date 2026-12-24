@@ -151,6 +151,7 @@ impl App {
     fn take_answer(&mut self, run: u64, result: &Value, traces: Traces) {
         let Some(Target::Request(place)) = self.targets.remove(&run) else { return };
         self.keep_traces(&place.collection, &traces);
+        let ctx = self.ctx.clone();
         let name = self.title(&place);
         let Some(record) = self.records.get_mut(place.path()) else { return };
         let Some(mut running) = record.running.take() else { return };
@@ -164,7 +165,7 @@ impl App {
         record.calls.extend(calls);
         let extra = record.calls.len().saturating_sub(HISTORY);
         record.calls.drain(..extra);
-        record.view.answer.reset(&response);
+        record.view.answer.reset(&response, &ctx, run);
         record.response = Some(response);
         self.prepare(place.path());
     }

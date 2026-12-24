@@ -11,7 +11,8 @@ pub fn blank(kind: &str) -> Value {
         "type": kind,
         "name": "",
         "seq": 1,
-        "settings": {"encodeUrl": true},
+        // The sign-in does not go to servers that nobody has named.
+        "settings": {"encodeUrl": false, "timeout": "inherit", "forwardAuthorizationHeader": false},
         "tags": [],
         "request": {
             "method": if is_graph { "POST" } else { "GET" },
