@@ -29,17 +29,20 @@ pub struct Table<'a> {
     pub has_switches: bool,
 }
 
+/// Which part of a table is being drawn.
+#[derive(Clone, Copy)]
+pub struct Cell {
+    pub id: Id,
+    pub row: usize,
+    pub column: usize,
+}
+
 /// Which row somebody drags.
 struct DraggedRow(Id, usize);
 
 impl Table<'_> {
     /// `cell` draws one column of a row. Returns whether something has changed.
-    pub fn show(
-        self,
-        ui: &mut Ui,
-        rows: &mut Vec<Value>,
-        mut cell: impl FnMut(&mut Ui, Id, usize, &mut Value),
-    ) -> bool {
+    pub fn show(self, ui: &mut Ui, rows: &mut Vec<Value>, mut cell: impl FnMut(&mut Ui, Cell, &mut Value)) -> bool {
         let theme = theme(ui);
         let before = rows.clone();
         let can_change = self.blank.is_some();
@@ -100,7 +103,7 @@ impl Table<'_> {
                 let place = Rect::from_x_y_ranges(edges[column]..=edges[column + 1], rect.y_range());
                 within(ui, id.with(("cell", column)), place, |ui| {
                     ui.spacing_mut().item_spacing = vec2(4.0, 0.0);
-                    cell(ui, id.with(column), column, row);
+                    cell(ui, Cell { id: id.with(column), row: number, column }, row);
                 });
             }
             if can_change && !is_new && is_hot {
@@ -312,7 +315,7 @@ impl Pairs<'_> {
         let with_notes = [("Name", 0.3), ("Value", 0.4), ("Description", 0.3)];
         let columns = if shows_notes || has_notes { &with_notes[..] } else { &[("Name", 0.4), ("Value", 0.6)] };
         let table = Table { id: self.id, columns, blank: Some(self.blank), has_switches: true };
-        table.show(ui, rows, |ui, id, column, row| {
+        table.show(ui, rows, |ui, Cell { id, column, .. }, row| {
             let is_type = ["content-type", "accept"].contains(&text(row, "name").to_lowercase().as_str());
             let (key, names) = match column {
                 0 => ("name", self.names),
@@ -365,10 +368,10 @@ pub fn variables(ui: &mut Ui, id: Id, rows: &mut Vec<Value>, known: &Variables) 
     let blank = json!({"name": "", "value": "", "enabled": true, "local": false});
     let columns = [("Name", 0.4), ("Value", 0.6), ("Type", 92.0)];
     let table = Table { id, columns: &columns, blank: Some(blank), has_switches: true };
-    table.show(ui, rows, |ui, id, column, row| match column {
+    table.show(ui, rows, |ui, Cell { id, column, .. }, row| match column {
         0 => drop(text_cell(ui, id, row, "name", "", known, &[])),
         1 => value_cell(ui, id, row, known, false),
-        _ => type_cell(ui, row),
+        _ => variable_type(ui, row),
     })
 }
 
@@ -395,7 +398,8 @@ pub fn value_cell(ui: &mut Ui, id: Id, row: &mut Value, known: &Variables, is_se
     ring(ui, &response);
 }
 
-fn type_cell(ui: &mut Ui, row: &mut Value) {
+/// The type of a variable. Its value goes along as far as it can.
+pub fn variable_type(ui: &mut Ui, row: &mut Value) {
     let kind = text(row, "dataType");
     let mut kind = TYPES.iter().map(|(name, _)| *name).find(|name| *name == kind).unwrap_or("string");
     if !choice_cell(ui, row, &mut kind, &TYPES) {
@@ -463,7 +467,7 @@ pub fn assertions(ui: &mut Ui, id: Id, rows: &mut Vec<Value>, known: &Variables)
     let blank = json!({"name": "", "value": "eq ", "enabled": true});
     let columns = [("What", 0.45), ("Check", 142.0), ("With", 0.55)];
     let table = Table { id, columns: &columns, blank: Some(blank), has_switches: true };
-    table.show(ui, rows, |ui, id, column, row| {
+    table.show(ui, rows, |ui, Cell { id, column, .. }, row| {
         let value = text(row, "value").to_string();
         let (mut check, mut operand) = (split_check(&value).0, split_check(&value).1.to_string());
         let old = (check, operand.clone());
@@ -492,8 +496,7 @@ pub fn parts(ui: &mut Ui, id: Id, rows: &mut Vec<Value>, known: &Variables, path
     let blank = json!({"name": "", "value": "", "type": "text", "contentType": "", "enabled": true});
     let columns = [("Name", 0.3), ("", 74.0), ("Value", 0.45), ("Content type", 0.25)];
     let table = Table { id, columns: &columns, blank: Some(blank), has_switches: true };
-    let mut number = 0;
-    table.show(ui, rows, |ui, id, column, row| {
+    table.show(ui, rows, |ui, Cell { id, row: number, column }, row| {
         let is_file = text(row, "type") == "file";
         match column {
             0 => drop(text_cell(ui, id, row, "name", "", known, &[])),
@@ -506,10 +509,7 @@ pub fn parts(ui: &mut Ui, id: Id, rows: &mut Vec<Value>, known: &Variables, path
             }
             2 if is_file => files_cell(ui, row, &format!("{path}.{number}"), ask),
             2 => drop(text_cell(ui, id, row, "value", "", known, &[])),
-            _ => {
-                drop(text_cell(ui, id, row, "contentType", "Automatic", known, &CONTENT_TYPES));
-                number += 1;
-            }
+            _ => drop(text_cell(ui, id, row, "contentType", "Automatic", known, &CONTENT_TYPES)),
         }
     })
 }
@@ -566,10 +566,9 @@ pub fn bodies(ui: &mut Ui, id: Id, rows: &mut Vec<Value>, known: &Variables, ask
     let columns = [("Send", 48.0), ("File", 0.6), ("Content type", 0.4)];
     let before = rows.clone();
     let mut chosen = None;
-    let mut number = 0;
     let mut removed = None;
     let table = Table { id, columns: &columns, blank: None, has_switches: false };
-    table.show(ui, rows, |ui, id, column, row| match column {
+    table.show(ui, rows, |ui, Cell { id, row: number, column }, row| match column {
         0 => {
             ui.horizontal_centered(|ui| {
                 ui.add_space(12.0);
@@ -586,10 +585,7 @@ pub fn bodies(ui: &mut Ui, id: Id, rows: &mut Vec<Value>, known: &Variables, ask
                 }
             });
         }
-        _ => {
-            drop(text_cell(ui, id, row, "contentType", "Automatic", known, &CONTENT_TYPES));
-            number += 1;
-        }
+        _ => drop(text_cell(ui, id, row, "contentType", "Automatic", known, &CONTENT_TYPES)),
     });
     ui.add_space(8.0);
     if super::widgets::button_with(ui, icons::PLUS, "Add a file").clicked() {

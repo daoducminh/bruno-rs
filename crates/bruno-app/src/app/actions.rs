@@ -7,13 +7,13 @@ use bruno_core::filestore::Format;
 use bruno_core::interpolate::Vars;
 use bruno_engine::collection::tags_included;
 use bruno_engine::runner::Mode;
-use serde_json::{json, Value};
+use serde_json::Value;
 
-use super::{App, Page, Place, Plan, Running, Tab, Target, Tour};
+use super::{App, Owner, Page, Place, Plan, Running, Tab, Target, Tour};
 use crate::model::collection::{Collection, Item};
 use crate::model::environment::Environment;
 use crate::model::json::text;
-use crate::model::request::blank;
+use crate::model::request::blank_for;
 use crate::ui::dialogs::{Dialog, NewItem, Prompts};
 use crate::work::{files, runs, Wish};
 
@@ -38,12 +38,14 @@ pub enum Action {
     Send(Place),
     SendWith(Place, Vars),
     Stop(Place),
-    /// Takes the answer of a request away, with everything that went over the network for it.
-    Forget(Place),
+    /// Takes an answer away, with everything that went over the network for it.
+    Forget(Owner),
     FetchToken(Place),
     /// Forgets a token of a collection by its name.
     ForgetToken(PathBuf, String),
     Run(Place),
+    /// Runs only these requests of a folder.
+    RunOnly(Place, Vec<PathBuf>),
     StopRun(Place),
     /// Starts a request without a file.
     NewRequest(PathBuf, Value),
@@ -64,8 +66,8 @@ pub enum Action {
     /// Chooses the environment of a collection.
     Use(PathBuf, Option<String>),
     UseGlobal(Option<String>),
-    /// Prepares the answer of a request again, in another form.
-    Prepare(PathBuf),
+    /// Prepares an answer again, in another form.
+    Prepare(Owner),
     /// Tells what has been done, or what went wrong.
     Say(Result<String, String>),
     Leave,
@@ -117,8 +119,8 @@ impl App {
                     running.watch.stop();
                 }
             }
-            Action::Forget(place) => {
-                if let Some(record) = self.records.get_mut(place.path()) {
+            Action::Forget(owner) => {
+                if let Some(record) = self.record_mut(&owner) {
                     (record.response, record.calls) = (None, Vec::new());
                     record.view.answer = Default::default();
                 }
@@ -126,6 +128,7 @@ impl App {
             Action::FetchToken(place) => self.fetch_token(&place),
             Action::ForgetToken(collection, id) => self.tokens.entry(collection).or_default().remove(&id),
             Action::Run(place) => self.run(&place, None),
+            Action::RunOnly(place, paths) => self.run(&place, Some(paths)),
             Action::StopRun(place) => {
                 if let Some(tour) = self.plans.get(place.path()).and_then(|plan| plan.tour.as_ref()) {
                     tour.watch.stop();
@@ -177,7 +180,7 @@ impl App {
                 }
             }
             Action::UseGlobal(name) => self.global = name,
-            Action::Prepare(path) => self.prepare(&path),
+            Action::Prepare(owner) => self.prepare(&owner),
             Action::Say(Ok(text)) => self.say(text),
             Action::Say(Err(text)) => self.complain(text),
             Action::Leave => {
@@ -227,6 +230,8 @@ impl App {
         self.missing.retain(|(missing, _)| missing != path);
         self.records.retain(|file, _| !file.starts_with(path));
         self.plans.retain(|folder, _| !folder.starts_with(path));
+        self.views.retain(|folder, _| !folder.starts_with(path));
+        self.shown_environments.remove(path);
         self.tokens.remove(path);
         self.memory.collections.remove(path);
     }
@@ -409,6 +414,7 @@ impl App {
         self.targets.insert(run, Target::Tour(place.clone()));
         let tour = Tour { run, watch, paths, legs: Vec::new(), since: Instant::now(), took: None, reason: None };
         if let Some(plan) = self.plans.get_mut(&folder) {
+            plan.tour.iter_mut().for_each(|old| old.forget_pictures(&self.ctx));
             (plan.tour, plan.chosen) = (Some(tour), None);
         }
     }
@@ -427,7 +433,7 @@ impl App {
             Wish::SaveBody(_) => std::env::home_dir(),
         };
         let name = match &wish {
-            Wish::SaveBody(path) => self.records.get(path).and_then(|r| r.response.as_ref()).map(suggested_name),
+            Wish::SaveBody(owner) => self.record_mut(owner).and_then(|r| r.response.as_ref()).map(suggested_name),
             _ => None,
         };
         files::ask(&self.messenger, wish, folder.as_deref(), &name.unwrap_or_default());
@@ -585,11 +591,14 @@ impl App {
         &mut self,
         collection: Option<&Path>,
         name: &str,
-        variables: Value,
+        environment: Value,
     ) -> Result<PathBuf, String> {
         let (folder, format) = self.environment_folder(collection)?;
-        let value = json!({"name": name, "variables": variables});
-        let path = Environment::create(&folder, name, format, value, &mut self.secrets)?;
+        let (list, _) = self.environments_mut(collection)?;
+        if list.iter().any(|known| known.name.eq_ignore_ascii_case(name)) {
+            return Err(format!("There is already an environment “{name}”"));
+        }
+        let path = Environment::create(&folder, name, format, environment, &mut self.secrets)?;
         self.read_environments(collection);
         let (list, used) = self.environments_mut(collection)?;
         if list.len() == 1 {
@@ -629,8 +638,8 @@ impl App {
 
     /// Starts a request where somebody works at the moment.
     pub fn new_request(&mut self) {
-        match self.current().map(|collection| collection.path.clone()) {
-            Some(collection) => self.act(Action::NewRequest(collection, blank("http-request"))),
+        match self.current().map(|collection| (collection.path.clone(), blank_for(&collection.now().config))) {
+            Some((collection, request)) => self.act(Action::NewRequest(collection, request)),
             None => self.complain("Open or create a collection first"),
         }
     }

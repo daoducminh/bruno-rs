@@ -184,9 +184,12 @@ pub fn notice(ui: &mut Ui, icon: &str, color: Color32, text: &str) -> Response {
 pub fn empty(ui: &mut Ui, icon: &str, title: &str, text: &str) {
     let theme = theme(ui);
     ui.vertical_centered(|ui| {
-        ui.add_space((ui.available_height() * 0.3).min(140.0));
-        ui.label(RichText::new(icon).size(34.0).color(theme.edge));
-        ui.add_space(4.0);
+        let room = ui.available_height();
+        ui.add_space(((room - 90.0) * 0.36).clamp(0.0, 140.0));
+        if room > 110.0 {
+            ui.label(RichText::new(icon).size(34.0).color(theme.edge));
+            ui.add_space(4.0);
+        }
         ui.label(RichText::new(title).font(strong(BASE)).color(theme.soft));
         if !text.is_empty() {
             ui.add(egui::Label::new(RichText::new(text).size(12.0).color(theme.faint)).wrap());
@@ -251,7 +254,7 @@ pub fn checkbox(ui: &mut Ui, value: &mut bool, label: &str) -> Response {
 pub fn radio(ui: &mut Ui, is_chosen: bool, label: &str) -> Response {
     let theme = theme(ui);
     let galley = ui.painter().layout_no_wrap(label.into(), plain(BASE), theme.text);
-    let (rect, response) = ui.allocate_exact_size(vec2(24.0 + galley.size().x, 22.0), Sense::click());
+    let (rect, response) = ui.allocate_exact_size(vec2(32.0 + galley.size().x, 22.0), Sense::click());
     response.widget_info(|| WidgetInfo::selected(Role::RadioButton, ui.is_enabled(), is_chosen, label));
     let center = rect.left_center() + vec2(8.0, 0.0);
     let painter = ui.painter();
@@ -263,6 +266,22 @@ pub fn radio(ui: &mut Ui, is_chosen: bool, label: &str) -> Response {
     painter.galley(rect.left_center() + vec2(24.0, -galley.size().y / 2.0), galley, theme.text);
     paint_focus(ui, &response, Rect::from_center_size(center, Vec2::splat(16.0)));
     response
+}
+
+/// A number that goes up and down by one.
+pub fn stepper(ui: &mut Ui, value: &mut f32, range: std::ops::RangeInclusive<f32>) -> Response {
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 4.0;
+        let less = ui.add_enabled_ui(*value > *range.start(), |ui| icon_button(ui, icons::MINUS, "Smaller")).inner;
+        let (rect, _) = ui.allocate_exact_size(vec2(28.0, HEIGHT), Sense::hover());
+        let color = theme(ui).text;
+        ui.painter().text(rect.center(), Align2::CENTER_CENTER, format!("{value}"), plain(BASE), color);
+        let more = ui.add_enabled_ui(*value < *range.end(), |ui| icon_button(ui, icons::PLUS, "Larger")).inner;
+        let step = f32::from(i8::from(more.clicked()) - i8::from(less.clicked()));
+        *value = (value.round() + step).clamp(*range.start(), *range.end());
+        less.union(more)
+    })
+    .inner
 }
 
 /// What stands next to the name of a tab.

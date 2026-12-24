@@ -3,13 +3,20 @@
 pub mod auth;
 pub mod body;
 pub mod calls;
+pub mod code;
+pub mod console;
+pub mod cookies;
 pub mod dialogs;
+pub mod environments;
 pub mod fields;
 pub mod home;
 pub mod markdown;
 pub mod parts;
+pub mod preferences;
 pub mod request;
 pub mod response;
+pub mod runner;
+pub mod search;
 pub mod settings;
 pub mod sidebar;
 pub mod suggest;
@@ -85,6 +92,11 @@ pub fn show(app: &mut App, ui: &mut Ui) {
         let shown = side.frame(Frame::new().fill(theme.side)).show(ui, |ui| sidebar::show(app, ui));
         app.sizes.sidebar = shown.response.rect.width().round();
     }
+    if app.console.is_open {
+        let panel = Panel::bottom("console").resizable(true).size_range(90.0..=700.0).default_size(app.sizes.console);
+        let shown = panel.frame(Frame::new().fill(theme.page)).show(ui, |ui| console::show(app, ui));
+        app.sizes.console = shown.response.rect.height().round();
+    }
     CentralPanel::no_frame().frame(Frame::new().fill(theme.page)).show(ui, |ui| {
         ui.spacing_mut().item_spacing.y = 0.0;
         if app.tabs.is_empty() {
@@ -113,7 +125,8 @@ fn page(app: &mut App, ui: &mut Ui) {
     ui.push_id(&place, |ui| match &place.page {
         Page::Request(_) => request::show(app, ui, &place),
         Page::Folder(_) | Page::Settings => settings::show(app, ui, &place),
-        _ => widgets::empty(ui, icons::BOX, "Not there yet", ""),
+        Page::Environments => environments::show(app, ui, &place),
+        Page::Runner(_) => runner::show(app, ui, &place),
     });
 }
 
@@ -162,6 +175,12 @@ fn shortcuts(app: &mut App, ui: &Ui) {
     if pressed(&CONSOLE) {
         app.console.is_open = !app.console.is_open;
     }
+    if pressed(&SEARCH) {
+        app.dialog = Some(Dialog::Search(Default::default()));
+    }
+    if pressed(&PREFERENCES) {
+        app.dialog = Some(Dialog::Preferences(Default::default()));
+    }
 }
 
 /// Goes to a tab further on.
@@ -182,6 +201,17 @@ fn status_bar(app: &mut App, ui: &mut Ui) {
         let hint = with_keys(ui, "Show or hide the list", &SIDEBAR);
         if icon_button_in(ui, icons::LAYOUT_SIDEBAR, &hint, theme.soft, 24.0).clicked() {
             app.is_sidebar_hidden = !app.is_sidebar_hidden;
+        }
+        let hint = with_keys(ui, "Preferences", &PREFERENCES);
+        if icon_button_in(ui, icons::SETTINGS, &hint, theme.soft, 24.0).clicked() {
+            app.dialog = Some(Dialog::Preferences(Default::default()));
+        }
+        if icon_button_in(ui, icons::COOKIE, "Cookies", theme.soft, 24.0).clicked() {
+            app.dialog = Some(Dialog::Cookies(Default::default()));
+        }
+        let hint = with_keys(ui, "Go to a request or folder", &SEARCH);
+        if icon_button_in(ui, icons::SEARCH, &hint, theme.soft, 24.0).clicked() {
+            app.dialog = Some(Dialog::Search(Default::default()));
         }
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             let is_dark = ui.visuals().dark_mode;

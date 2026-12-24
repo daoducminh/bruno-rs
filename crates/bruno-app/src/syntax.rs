@@ -28,6 +28,8 @@ pub enum Language {
     GraphQl,
     Xml,
     Markdown,
+    /// A program in any language.
+    Program,
 }
 
 /// A part goes from its start to the start of the next one.
@@ -101,6 +103,14 @@ const GRAPH_WORDS: [&str; 19] = [
     "union",
 ];
 
+/// Words that mean something in many languages.
+const PROGRAM_WORDS: [&str; 44] = [
+    "None", "async", "await", "class", "const", "curl", "def", "defer", "do", "echo", "else", "end", "exit", "false",
+    "fn", "for", "func", "function", "if", "impl", "import", "int", "let", "match", "mut", "new", "nil", "null",
+    "package", "public", "raise", "require", "return", "static", "throw", "throws", "true", "try", "use", "using",
+    "var", "void", "while", "with",
+];
+
 /// Puts parts next to each other that belong together.
 #[derive(Default)]
 struct Parts(Vec<Part>);
@@ -117,7 +127,9 @@ pub fn parts(text: &str, language: Language) -> Vec<Part> {
     let mut parts = Parts::default();
     match language {
         Language::Text => parts.add(0, Kind::Plain),
-        Language::Json | Language::JavaScript | Language::GraphQl => code(text, language, &mut parts),
+        Language::Json | Language::JavaScript | Language::GraphQl | Language::Program => {
+            code(text, language, &mut parts)
+        }
         Language::Xml => markup(text, &mut parts),
         Language::Markdown => markdown(text, &mut parts),
     }
@@ -166,6 +178,7 @@ fn code(text: &str, language: Language, parts: &mut Parts) {
     let bytes = text.as_bytes();
     let is_script = language == Language::JavaScript;
     let is_graph = language == Language::GraphQl;
+    let is_program = language == Language::Program;
     // Whether a `/` starts a pattern here, and does not divide.
     let mut may_be_pattern = true;
     let mut at = 0;
@@ -189,7 +202,11 @@ fn code(text: &str, language: Language, parts: &mut Parts) {
                 at = end_of_line(bytes, at);
                 Kind::Comment
             }
-            b'"' if is_graph && bytes[at..].starts_with(b"\"\"\"") => {
+            b'#' if is_program && next == b' ' => {
+                at = end_of_line(bytes, at);
+                Kind::Comment
+            }
+            b'"' if (is_graph || is_program) && bytes[at..].starts_with(b"\"\"\"") => {
                 at = find(bytes, at + 3, b"\"\"\"");
                 Kind::Text
             }
@@ -199,7 +216,7 @@ fn code(text: &str, language: Language, parts: &mut Parts) {
                 Kind::Text
             }
             b'"' | b'\'' | b'`' => {
-                at = end_of_text(bytes, at, c == b'`');
+                at = end_of_text(bytes, at, c == b'`' || is_program);
                 let is_key = !is_graph && bytes.get(skip(bytes, at, |c| c.is_ascii_whitespace())) == Some(&b':');
                 may_be_pattern = false;
                 if is_key && c == b'"' {
@@ -224,7 +241,11 @@ fn code(text: &str, language: Language, parts: &mut Parts) {
                 let word = &text[start..at];
                 let after = bytes.get(skip(bytes, at, |c| c == b' ')).copied().unwrap_or(0);
                 let is_member = start > 0 && bytes[start - 1] == b'.';
-                let words: &[&str] = if is_graph { &GRAPH_WORDS } else { &SCRIPT_WORDS };
+                let words: &[&str] = match language {
+                    Language::GraphQl => &GRAPH_WORDS,
+                    Language::Program => &PROGRAM_WORDS,
+                    _ => &SCRIPT_WORDS,
+                };
                 may_be_pattern = false;
                 if !is_member && after != b':' && words.binary_search(&word).is_ok() {
                     may_be_pattern =

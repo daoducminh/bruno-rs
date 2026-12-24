@@ -37,6 +37,11 @@ fn split_at(text: &str, wanted: char) -> (&str, Option<&str>) {
 
 /// The names and values in an address, as they are written there.
 pub fn query_of(url: &str) -> Vec<(String, String)> {
+    pairs_of(url).into_iter().map(|(name, value)| (name.into(), value.unwrap_or_default().into())).collect()
+}
+
+/// The same, with no value for a name without a `=`.
+fn pairs_of(url: &str) -> Vec<(&str, Option<&str>)> {
     let Some(query) = split_at(url, '?').1 else { return Vec::new() };
     let mut rest = Some(split_at(query, '#').0);
     let mut pairs = Vec::new();
@@ -44,7 +49,7 @@ pub fn query_of(url: &str) -> Vec<(String, String)> {
         let (pair, more) = split_at(text, '&');
         let (name, value) = split_at(pair, '=');
         if !name.is_empty() {
-            pairs.push((name.to_string(), value.unwrap_or_default().to_string()));
+            pairs.push((name, value));
         }
         rest = more;
     }
@@ -99,8 +104,8 @@ pub fn follow_url(request: &mut Value) {
     // A row keeps its description when its name, its value or both are still there.
     let same_name = |row: &Value, pair: &(String, String)| text(row, "name") == pair.0;
     let same_value = |row: &Value, pair: &(String, String)| text(row, "value") == pair.1;
-    let rules: [&dyn Fn(&Value, &(String, String)) -> bool; 3] =
-        [&|row, pair| same_name(row, pair) && same_value(row, pair), &same_name, &same_value];
+    type Rule<'a> = &'a dyn Fn(&Value, &(String, String)) -> bool;
+    let rules: [Rule; 3] = [&|row, pair| same_name(row, pair) && same_value(row, pair), &same_name, &same_value];
     for rule in rules {
         for (slot, pair) in new.iter_mut().zip(&pairs).filter(|(slot, _)| slot.is_none()) {
             *slot = old.iter_mut().find(|row| row.as_ref().is_some_and(|row| rule(row, pair))).and_then(Option::take);
@@ -132,10 +137,15 @@ pub fn follow_table(request: &mut Value) {
     let url = text(request, "url");
     let (path, rest) = split_at(url, '?');
     let fragment = rest.and_then(|rest| split_at(rest, '#').1);
+    // Servers can tell `?name` from `?name=`, so the first stays as somebody has written it.
+    let bare: Vec<&str> =
+        pairs_of(url).into_iter().filter(|(_, value)| value.is_none()).map(|(name, _)| name).collect();
     let on = rows(request, "params").iter().filter(|row| !is_path(row) && is_on(row));
-    let pairs = on.filter(|row| !text(row, "name").trim().is_empty()).map(|row| match text(row, "value") {
-        "" => text(row, "name").to_string(),
-        value => format!("{}={value}", text(row, "name")),
+    let pairs = on.filter(|row| !text(row, "name").trim().is_empty()).map(|row| {
+        match (text(row, "name"), text(row, "value")) {
+            (name, "") if bare.contains(&name) => name.to_string(),
+            (name, value) => format!("{name}={value}"),
+        }
     });
     let query = pairs.collect::<Vec<_>>().join("&");
     let mut new = path.to_string();
@@ -178,7 +188,7 @@ mod tests {
     #[test]
     fn variables_are_found() {
         assert_eq!(placeholders("{{a}}/{{ b }}"), [0..5, 6..13]);
-        assert_eq!(placeholders("{{a {{b}}"), [4..9]);
+        assert_eq!(placeholders("{{a {{b}}"), vec![4..9]);
         assert!(placeholders("{{a\n}} {{b").is_empty());
     }
 
@@ -231,15 +241,16 @@ mod tests {
 
     #[test]
     fn the_address_follows_the_table() {
-        let mut request = json!({"url": "{{u?}}/:id?old=1#top", "params": [
+        let mut request = json!({"url": "{{u?}}/:id?old=1&flag#top", "params": [
             {"name": "a", "value": "1", "type": "query", "enabled": true},
             {"name": "off", "value": "0", "type": "query", "enabled": false},
             {"name": "flag", "value": "", "type": "query", "enabled": true},
+            {"name": "empty", "value": "", "type": "query", "enabled": true},
             {"name": " ", "value": "x", "type": "query", "enabled": true},
             {"name": "id", "value": "7", "type": "path", "enabled": true},
         ]});
         follow_table(&mut request);
-        assert_eq!(request["url"], "{{u?}}/:id?a=1&flag#top");
+        assert_eq!(request["url"], "{{u?}}/:id?a=1&flag&empty=#top");
         request["params"] = json!([]);
         follow_table(&mut request);
         assert_eq!(request["url"], "{{u?}}/:id#top");

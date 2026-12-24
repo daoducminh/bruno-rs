@@ -60,11 +60,17 @@ pub struct Variables {
 
 impl Variables {
     /// What a request sees that has these folders above it, or what settings see. Later ones win.
-    pub fn new(collection: &Collection, trail: &[&Item], global: Option<&Environment>, tokens: &TokenStore) -> Self {
+    /// `global` is the environment for all collections with the variables that it gives.
+    pub fn new(
+        collection: &Collection,
+        trail: &[&Item],
+        global: Option<(&Environment, Vars)>,
+        tokens: &TokenStore,
+    ) -> Self {
         let mut all = Variables { names: BTreeMap::new(), process: collection.dotenv.clone() };
         let environment = collection.environment();
-        if let Some(global) = global {
-            all.add_all(global.variables(&[]), Scope::Global, &secrets_of(global));
+        if let Some((global, variables)) = global {
+            all.add_all(variables, Scope::Global, &secrets_of(global));
         }
         all.add_rows(rows(&collection.now().root, "request.vars.req"), Scope::Collection);
         if let Some(environment) = environment {

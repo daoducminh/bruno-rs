@@ -141,7 +141,7 @@ fn tidy(content: &str, mode: &str) -> Option<String> {
     let mark = |n: usize| format!("\"\u{E000}{n}\u{E000}\"");
     let found: Vec<_> = crate::model::address::placeholders(content)
         .into_iter()
-        .filter(|range| content[..range.start].matches('"').count() % 2 == 0)
+        .filter(|range| content[..range.start].matches('"').count().is_multiple_of(2))
         .collect();
     let mut changed = content.to_string();
     for (n, range) in found.iter().enumerate().rev() {

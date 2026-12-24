@@ -1,7 +1,7 @@
 //! The answer to a request: its body, headers, tests and what went over the network.
 
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use eframe::egui::{self, vec2, Align, Layout, Margin, Popup, RichText, ScrollArea, Ui};
 
@@ -11,7 +11,7 @@ use super::widgets::{
     button, caption, choice, empty, hint, icon_button, icon_button_in, input, menu_item, notice, tab_bar, Badge,
 };
 use super::{keys_of, FIND, SEND};
-use crate::app::{Action, App, Place, Record};
+use crate::app::{Action, App, Owner, Place, Record};
 use crate::icons;
 use crate::theme::{strong, theme, BASE};
 use crate::work::document::{duration, size, Document, Form};
@@ -72,10 +72,7 @@ impl Answer {
     pub fn reset(&mut self, response: &Response, ctx: &egui::Context, count: u64) {
         self.hides_unknown = false;
         self.call = None;
-        if !self.picture.is_empty() {
-            ctx.forget_image(&self.picture);
-            self.picture.clear();
-        }
+        self.forget_picture(ctx);
         if self.form_of(response) != Form::Json {
             self.filter.clear();
             self.shows_filter = false;
@@ -90,6 +87,14 @@ impl Answer {
         }
     }
 
+    /// The window keeps pictures until somebody tells it that they are not needed.
+    pub fn forget_picture(&mut self, ctx: &egui::Context) {
+        if !self.picture.is_empty() {
+            ctx.forget_image(&self.picture);
+            self.picture.clear();
+        }
+    }
+
     pub fn show(&mut self, document: Arc<Document>) {
         self.sight.open(document);
     }
@@ -99,13 +104,8 @@ fn is_picture(response: &Response) -> bool {
     response.content_type().trim_start().to_ascii_lowercase().starts_with("image/")
 }
 
-pub fn show(app: &App, ui: &mut Ui, place: &Place, record: &mut Record, actions: &mut Vec<Action>) {
-    if let Some(waited) =
-        app.waited(place.path()).or(record.running.as_ref().map(|r| r.since.elapsed().as_millis() as u64))
-    {
-        waiting(ui, place, waited, actions);
-        return;
-    }
+/// Shows an answer, or that there is none yet.
+pub fn show(app: &App, ui: &mut Ui, owner: &Owner, record: &mut Record, actions: &mut Vec<Action>) {
     let Record { response, calls, view, .. } = record;
     let view = &mut view.answer;
     let Some(response) = response else {
@@ -136,7 +136,7 @@ pub fn show(app: &App, ui: &mut Ui, place: &Place, record: &mut Record, actions:
         tab_bar(ui, id, &mut view.side, &tabs, room);
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             ui.add_space(6.0);
-            more(ui, place, response, view, actions);
+            more(ui, owner, response, view, actions);
             facts(ui, response);
         });
     });
@@ -146,7 +146,7 @@ pub fn show(app: &App, ui: &mut Ui, place: &Place, record: &mut Record, actions:
         ui.spacing_mut().item_spacing.y = 6.0;
         remarks(ui, response, view);
         match view.side {
-            Side::Body => body(ui, place, response, view, actions),
+            Side::Body => body(ui, owner, response, view, actions),
             Side::Headers => {
                 scroll(ui, "headers", |ui| {
                     let id = ui.scope_id().with("headers");
@@ -192,7 +192,9 @@ fn nothing(ui: &mut Ui) {
     });
 }
 
-fn waiting(ui: &mut Ui, place: &Place, millis: u64, actions: &mut Vec<Action>) {
+/// Shows how long a request has been on its way.
+pub fn waiting(ui: &mut Ui, place: &Place, since: Instant, actions: &mut Vec<Action>) {
+    let millis = since.elapsed().as_millis() as u64;
     ui.ctx().request_repaint_after(Duration::from_millis(60));
     ui.vertical_centered(|ui| {
         ui.add_space((ui.available_height() * 0.3).min(140.0));
@@ -232,7 +234,7 @@ fn facts(ui: &mut Ui, response: &Response) {
     }
 }
 
-fn more(ui: &mut Ui, place: &Place, response: &Response, view: &mut Answer, actions: &mut Vec<Action>) {
+fn more(ui: &mut Ui, owner: &Owner, response: &Response, view: &mut Answer, actions: &mut Vec<Action>) {
     let button = icon_button(ui, icons::DOTS, "More about the answer");
     Popup::menu(&button).show(|ui| {
         let has_body = !response.body.is_empty();
@@ -241,10 +243,11 @@ fn more(ui: &mut Ui, place: &Place, response: &Response, view: &mut Answer, acti
             ui.ctx().copy_text(view.sight.document().map_or(whole, |document| document.text.clone()));
         }
         if ui.add_enabled_ui(has_body, |ui| menu_item(ui, icons::DOWNLOAD, "Save the body as…")).inner.clicked() {
-            actions.push(Action::Ask(Wish::SaveBody(place.path().into())));
+            actions.push(Action::Ask(Wish::SaveBody(owner.clone())));
         }
-        if menu_item(ui, icons::ERASER, "Clear").clicked() {
-            actions.push(Action::Forget(place.clone()));
+        // A step of a run stays, because it counts in the result.
+        if matches!(owner, Owner::Request(_)) && menu_item(ui, icons::ERASER, "Clear").clicked() {
+            actions.push(Action::Forget(owner.clone()));
         }
     });
 }
@@ -296,7 +299,7 @@ fn remarks(ui: &mut Ui, response: &Response, view: &mut Answer) {
     }
 }
 
-fn body(ui: &mut Ui, place: &Place, response: &Response, view: &mut Answer, actions: &mut Vec<Action>) {
+fn body(ui: &mut Ui, owner: &Owner, response: &Response, view: &mut Answer, actions: &mut Vec<Action>) {
     if response.body.is_empty() {
         if response.ending == Ending::Answered {
             empty(ui, icons::BOX, "The answer has no body", "");
@@ -346,7 +349,7 @@ fn body(ui: &mut Ui, place: &Place, response: &Response, view: &mut Answer, acti
         }
     });
     if is_new {
-        actions.push(Action::Prepare(place.path().into()));
+        actions.push(Action::Prepare(owner.clone()));
     }
     if is_picture && view.form.is_none() {
         picture(ui, view);

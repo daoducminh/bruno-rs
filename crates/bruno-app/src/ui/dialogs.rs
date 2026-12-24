@@ -5,13 +5,16 @@ use std::path::{Path, PathBuf};
 use bruno_core::filestore::Format;
 use bruno_core::interpolate::Vars;
 use eframe::egui::{self, vec2, Align, Frame, Id, Key, Layout, Modal, RichText, Ui};
+use serde_json::{json, Value};
 
 use super::widgets::{button, caption, choice, danger, hint, input, input_as, primary, radio, title};
+use super::{code, cookies, preferences, search};
 use crate::app::{Action, App, Place};
 use crate::icons;
 use crate::model::address::follow_url;
 use crate::model::collection::{suggested_file, Collection, Item};
-use crate::model::json::put;
+use crate::model::environment::Environment;
+use crate::model::json::{put, text};
 use crate::model::names::trouble;
 use crate::model::request::{blank, METHODS};
 use crate::theme::theme;
@@ -29,27 +32,36 @@ pub enum Dialog {
     },
     Leave(Vec<Place>),
     Prompts(Prompts),
+    NameEnvironment(NameEnvironment),
+    /// The collection of an environment, or nothing if it is for all of them, and its file.
+    DeleteEnvironment(Option<PathBuf>, PathBuf),
+    Preferences(preferences::Section),
+    Cookies(cookies::Cookies),
+    Search(search::Search),
     Code(Place),
 }
 
 /// What a dialog wants to happen after a frame.
 #[derive(PartialEq)]
-enum Flow {
+pub enum Flow {
     Stay,
     Close,
 }
 
 pub fn show(app: &mut App, ui: &mut Ui) {
     let Some(mut dialog) = app.dialog.take() else { return };
-    let width = match &dialog {
-        Dialog::Code(_) => 760.0,
-        Dialog::Delete(_) | Dialog::Unsaved { .. } | Dialog::Leave(_) => 420.0,
+    let room = ui.ctx().content_rect().width() - 60.0;
+    let width: f32 = match &dialog {
+        Dialog::Code(_) | Dialog::Cookies(_) => 780.0,
+        Dialog::Preferences(_) => 620.0,
+        Dialog::Search(_) => 560.0,
+        Dialog::Delete(_) | Dialog::Unsaved { .. } | Dialog::Leave(_) | Dialog::DeleteEnvironment(..) => 420.0,
         _ => 480.0,
     };
     let frame = Frame::popup(ui.style()).inner_margin(20).corner_radius(10);
     let modal = Modal::new(Id::unique("dialog")).frame(frame).backdrop_color(egui::Color32::from_black_alpha(90));
     let shown = modal.show(ui.ctx(), |ui| {
-        ui.set_width(width);
+        ui.set_width(width.min(room));
         ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
         match &mut dialog {
             Dialog::OpenCollection(path) => open_collection(app, ui, path),
@@ -59,7 +71,12 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             Dialog::Unsaved { changed, then } => unsaved(app, ui, changed, Some(then)),
             Dialog::Leave(changed) => unsaved(app, ui, changed, None),
             Dialog::Prompts(form) => form.show(app, ui),
-            Dialog::Code(_) => Flow::Close,
+            Dialog::NameEnvironment(form) => form.show(app, ui),
+            Dialog::DeleteEnvironment(whose, path) => delete_environment(app, ui, whose.as_deref(), path),
+            Dialog::Preferences(section) => preferences::show(app, ui, section),
+            Dialog::Cookies(form) => form.show(app, ui),
+            Dialog::Search(form) => form.show(app, ui),
+            Dialog::Code(place) => code::show(app, ui, place),
         }
     });
     // Something in the dialog may have opened another one.
@@ -69,7 +86,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
 }
 
 /// The buttons at the end of a dialog. Returns whether the main one was pressed, or Enter, and whether to close.
-fn buttons(ui: &mut Ui, label: &str, is_ready: bool) -> (bool, Flow) {
+pub fn buttons(ui: &mut Ui, label: &str, is_ready: bool) -> (bool, Flow) {
     ui.add_space(8.0);
     let mut is_done = is_ready && ui.input(|input| input.key_pressed(Key::Enter) && input.modifiers.is_none());
     let mut flow = Flow::Stay;
@@ -82,14 +99,14 @@ fn buttons(ui: &mut Ui, label: &str, is_ready: bool) -> (bool, Flow) {
     (is_done, flow)
 }
 
-fn complaint(ui: &mut Ui, text: Option<&str>) {
+pub fn complaint(ui: &mut Ui, text: Option<&str>) {
     let Some(text) = text else { return };
     let red = theme(ui).red;
     ui.add(egui::Label::new(RichText::new(text).size(12.0).color(red)).wrap().selectable(true));
 }
 
 /// Puts the cursor into a field when a dialog has just opened.
-fn focus_once(ui: &Ui, response: &egui::Response) {
+pub fn focus_once(ui: &Ui, response: &egui::Response) {
     let id = Id::unique("dialog focus");
     let is_new = ui.data(|data| data.get_temp::<Id>(id)) != Some(response.id);
     if is_new {
@@ -246,8 +263,15 @@ impl NewItem {
         }
     }
 
-    pub fn request(collection: &Path, folder: &Path) -> Self {
-        Self::new(Task::Request, collection, folder)
+    pub fn request(app: &App, collection: &Path, folder: &Path) -> Self {
+        let mut form = Self::new(Task::Request, collection, folder);
+        if let Some(config) = app.collection(collection).map(|open| &open.now().config) {
+            form.url = text(config, "presets.requestUrl").into();
+            if text(config, "presets.requestType") == "graphql" {
+                (form.from, form.method) = (From::GraphQl, "POST".into());
+            }
+        }
+        form
     }
 
     pub fn folder(collection: &Path, folder: &Path) -> Self {
@@ -380,6 +404,24 @@ impl NewItem {
     }
 }
 
+/// Asks before something is gone for good. Returns whether somebody wants that.
+fn ask_to_delete(ui: &mut Ui, text: String) -> (bool, Flow) {
+    title(ui, "Delete");
+    ui.add(egui::Label::new(text).wrap());
+    hint(ui, "This cannot be undone.");
+    let (mut is_wanted, mut flow) = (false, Flow::Stay);
+    ui.add_space(8.0);
+    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+        let button_response = danger(ui, "Delete");
+        focus_once(ui, &button_response);
+        is_wanted = button_response.clicked();
+        if is_wanted || button(ui, "Cancel").clicked() {
+            flow = Flow::Close;
+        }
+    });
+    (is_wanted, flow)
+}
+
 fn delete(app: &mut App, ui: &mut Ui, place: &Place) -> Flow {
     let Some(item) = app.item(place) else { return Flow::Close };
     let mut count = 0;
@@ -390,25 +432,91 @@ fn delete(app: &mut App, ui: &mut Ui, place: &Place) -> Flow {
         (true, 1) => format!("The folder “{}” will be deleted with the request in it.", item.name()),
         (true, count) => format!("The folder “{}” will be deleted with its {count} requests.", item.name()),
     };
-    title(ui, "Delete");
-    ui.add(egui::Label::new(text).wrap());
-    hint(ui, "This cannot be undone.");
-    let mut flow = Flow::Stay;
-    ui.add_space(8.0);
-    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-        let button_response = danger(ui, "Delete");
-        focus_once(ui, &button_response);
-        if button_response.clicked() {
-            if let Err(message) = app.delete(place) {
-                app.complain(message);
-            }
-            flow = Flow::Close;
-        }
-        if button(ui, "Cancel").clicked() {
-            flow = Flow::Close;
-        }
-    });
+    let (is_wanted, flow) = ask_to_delete(ui, text);
+    if is_wanted {
+        app.delete(place).unwrap_or_else(|message| app.complain(message));
+    }
     flow
+}
+
+fn delete_environment(app: &mut App, ui: &mut Ui, whose: Option<&Path>, path: &Path) -> Flow {
+    let name = path.file_stem().unwrap_or_default().to_string_lossy();
+    let (is_wanted, flow) = ask_to_delete(ui, format!("The environment “{name}” and its file will be deleted."));
+    if is_wanted {
+        app.delete_environment(whose, path).unwrap_or_else(|message| app.complain(message));
+    }
+    flow
+}
+
+enum Naming {
+    New,
+    /// What the new one starts with.
+    Copy(Value),
+    Rename(PathBuf),
+}
+
+/// The form for the name of an environment.
+pub struct NameEnvironment {
+    /// The collection whose page shows it afterwards.
+    shown_in: PathBuf,
+    /// The collection that it belongs to, or nothing if it is for all of them.
+    whose: Option<PathBuf>,
+    naming: Naming,
+    name: String,
+    trouble: Option<String>,
+}
+
+impl NameEnvironment {
+    pub fn new(place: &Place, whose: Option<PathBuf>) -> Self {
+        let shown_in = place.collection.clone();
+        NameEnvironment { shown_in, whose, naming: Naming::New, name: String::new(), trouble: None }
+    }
+
+    pub fn copy(place: &Place, whose: Option<PathBuf>, environment: &Environment) -> Self {
+        let name = format!("{} copy", environment.name);
+        NameEnvironment { naming: Naming::Copy(environment.now().clone()), name, ..Self::new(place, whose) }
+    }
+
+    pub fn rename(place: &Place, whose: Option<PathBuf>, environment: &Environment) -> Self {
+        let naming = Naming::Rename(environment.path.clone());
+        NameEnvironment { naming, name: environment.name.clone(), ..Self::new(place, whose) }
+    }
+
+    fn show(&mut self, app: &mut App, ui: &mut Ui) -> Flow {
+        let (heading, action) = match self.naming {
+            Naming::New => ("New environment", "Create"),
+            Naming::Copy(_) => ("Duplicate the environment", "Create"),
+            Naming::Rename(_) => ("Rename the environment", "Rename"),
+        };
+        title(ui, heading);
+        let whose = match self.whose.as_ref().and_then(|path| app.collection(path)) {
+            Some(collection) => format!("For the collection “{}”", collection.name()),
+            None => "For all collections".into(),
+        };
+        hint(ui, &whose);
+        caption(ui, "Name");
+        let field = input(ui, &mut self.name, "Local", f32::INFINITY);
+        focus_once(ui, &field);
+        let wrong = if self.name.trim().is_empty() { None } else { trouble(self.name.trim()) };
+        complaint(ui, wrong.or(self.trouble.as_deref()));
+        let (is_done, flow) = buttons(ui, action, !self.name.trim().is_empty() && wrong.is_none());
+        if is_done {
+            let (whose, name) = (self.whose.as_deref(), self.name.trim());
+            let result = match &self.naming {
+                Naming::New => app.create_environment(whose, name, json!({"variables": []})),
+                Naming::Copy(value) => app.create_environment(whose, name, value.clone()),
+                Naming::Rename(path) => app.rename_environment(whose, path, name),
+            };
+            match result {
+                Ok(path) => {
+                    app.shown_environments.insert(self.shown_in.clone(), path);
+                    return Flow::Close;
+                }
+                Err(message) => self.trouble = Some(message),
+            }
+        }
+        flow
+    }
 }
 
 /// Asks what to do with changes. Without `then`, the app is about to close.

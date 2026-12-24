@@ -17,6 +17,7 @@ use serde_json::{json, Value};
 
 use super::{Message, Messenger, Traces};
 use crate::model::collection::Snapshot;
+use crate::model::json::{shown, text};
 
 /// Everything that a run needs to know.
 pub struct Job {
@@ -49,6 +50,18 @@ impl Job {
         let (runner, _) = self.start(Watch::default());
         let item = item_at(&runner, path)?;
         runner.prompts_of(&item)
+    }
+
+    /// The request as it would be sent, with or without the values of its variables, and the token for it.
+    pub fn outline(self, path: &Path, fills: bool) -> Result<(Value, Option<String>), String> {
+        let (runner, _) = self.start(Watch::default());
+        let item = item_at(&runner, path)?;
+        let request = runner.outline_of(&item, fills)?;
+        // The token is known by the filled-in names, whether the code shows them or not.
+        let filled = if fills { request.clone() } else { runner.outline_of(&item, true)? };
+        let [id, url] = ["credentialsId", "accessTokenUrl"].map(|name| text(&filled, &format!("oauth2.{name}")));
+        let token = runner.tokens.get(id, url).map(|token| shown(&token["access_token"]));
+        Ok((request, token.filter(|token| !token.is_empty())))
     }
 }
 

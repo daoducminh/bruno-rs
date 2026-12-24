@@ -1,7 +1,6 @@
 //! Takes in what happens in other threads.
 
 use std::path::Path;
-use std::time::Instant;
 
 use bruno_core::interpolate::Vars;
 use bruno_engine::collection::compare_names;
@@ -9,10 +8,11 @@ use bruno_engine::persist;
 use bruno_lang::js;
 use serde_json::Value;
 
-use super::{Action, App, Leg, Page, Place, Target};
+use super::{Action, App, Leg, Owner, Page, Place, Target};
 use crate::model::collection::Collection;
 use crate::model::json::{is_set, rows, text};
 use crate::ui::dialogs::Dialog;
+use crate::ui::tabs::method_of;
 use crate::work::files;
 use crate::work::follow::{Ending, Line};
 use crate::work::{Message, Traces, Wish};
@@ -52,10 +52,14 @@ impl App {
             Message::Next { run, index } => self.begin_leg(run, index),
             Message::Passed { run, result, .. } => {
                 let Some(Target::Tour(place)) = self.targets.get(&run).cloned() else { return };
+                let (ctx, number) = (self.ctx.clone(), self.number());
                 let tour = self.plans.get_mut(place.path()).and_then(|plan| plan.tour.as_mut());
                 let Some(leg) = tour.and_then(|tour| tour.legs.last_mut()) else { return };
-                leg.response = Some(leg.follower.finish(&result));
-                let (name, calls) = (leg.name.clone(), leg.follower.calls.clone());
+                let response = leg.follower.finish(&result);
+                leg.record.view.answer.reset(&response, &ctx, number);
+                leg.record.response = Some(response);
+                leg.record.calls = std::mem::take(&mut leg.follower.calls);
+                let (name, calls) = (leg.name.clone(), leg.record.calls.clone());
                 self.console.add_calls(&name, &calls);
             }
             Message::Ended { run, reason, traces } => {
@@ -64,7 +68,7 @@ impl App {
                     tour.took = Some(tour.since.elapsed());
                     tour.reason = reason;
                     // The one that somebody has stopped has no answer.
-                    tour.legs.retain(|leg| leg.response.is_some());
+                    tour.legs.retain(|leg| leg.record.response.is_some());
                 }
                 self.keep_traces(&place.collection, &traces);
             }
@@ -102,6 +106,8 @@ impl App {
                 return;
             }
         };
+        let standard = text(&collection.saved.config, "presets.defaultEnvironment").to_string();
+        collection.environment = Some(standard).filter(|name| !name.is_empty());
         if let Some(session) = self.memory.collections.get(path) {
             collection.is_open = is_set(session, "open");
             collection.environment = session.get("environment").and_then(Value::as_str).map(str::to_string);
@@ -167,7 +173,7 @@ impl App {
         record.calls.drain(..extra);
         record.view.answer.reset(&response, &ctx, run);
         record.response = Some(response);
-        self.prepare(place.path());
+        self.prepare(&Owner::Request(place.path().into()));
     }
 
     fn begin_leg(&mut self, run: u64, index: usize) {
@@ -183,10 +189,10 @@ impl App {
         let leg = Leg {
             name: item.map_or_else(String::new, |item| item.name().to_string()),
             folder: folders.collect::<Vec<_>>().join(" / "),
-            method: item.map_or_else(String::new, |item| text(item.now(), "request.method").to_string()),
+            method: item.map_or_else(String::new, |item| method_of(item.now()).to_string()),
             path,
             follower: Default::default(),
-            response: None,
+            record: Default::default(),
         };
         if let Some(tour) = self.plans.get_mut(place.path()).and_then(|plan| plan.tour.as_mut()) {
             tour.legs.push(leg);
@@ -220,11 +226,13 @@ impl App {
             }
         }
         if before.global != after.global {
-            let mut variables = self.global_environment().map(|e| e.variables(&[])).unwrap_or_default();
+            let mut variables = self.global_environment().map(|e| e.variables(&self.globals)).unwrap_or_default();
             apply(&mut variables, &before.global, &after.global);
+            let siblings: Vec<(String, Value)> =
+                self.globals.iter().map(|e| (e.name.clone(), e.saved.clone())).collect();
             let name = before.global.get("__name__").map(js::to_string);
             if let Some(environment) = self.globals.iter_mut().find(|e| Some(&e.name) == name.as_ref()) {
-                troubles.extend(environment.take(&variables, &[], App::GLOBAL_FORMAT, &mut self.secrets).err());
+                troubles.extend(environment.take(&variables, &siblings, App::GLOBAL_FORMAT, &mut self.secrets).err());
             }
         }
         troubles.into_iter().for_each(|message| self.complain(message));
@@ -243,9 +251,8 @@ impl App {
                 }
             }
             Wish::Field(name) => self.fill_field(&name, path),
-            Wish::SaveBody(request) => {
-                let body =
-                    self.records.get(&request).and_then(|record| record.response.as_ref()).map(|r| r.body.clone());
+            Wish::SaveBody(owner) => {
+                let body = self.record_mut(&owner).and_then(|record| record.response.as_ref()).map(|r| r.body.clone());
                 let Some(body) = body else { return };
                 let path = path.to_path_buf();
                 self.messenger.spawn(move |messenger| {
@@ -314,12 +321,6 @@ impl App {
             }
         }
         places
-    }
-
-    /// Notes when somebody started to wait.
-    pub fn waited(&self, path: &Path) -> Option<u64> {
-        let running = self.records.get(path)?.running.as_ref()?;
-        Some(Instant::now().duration_since(running.since).as_millis() as u64)
     }
 }
 

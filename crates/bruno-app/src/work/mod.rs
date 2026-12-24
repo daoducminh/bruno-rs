@@ -16,6 +16,7 @@ use bruno_engine::watch::Event;
 use eframe::egui;
 use serde_json::Value;
 
+use crate::app::Owner;
 use crate::model::collection::Collection;
 use document::Document;
 
@@ -36,8 +37,8 @@ pub enum Wish {
     CollectionFolder,
     /// A file for a field with this name.
     Field(String),
-    /// Where to write the answer of a request.
-    SaveBody(PathBuf),
+    /// Where to write the body of an answer.
+    SaveBody(Owner),
 }
 
 pub enum Message {

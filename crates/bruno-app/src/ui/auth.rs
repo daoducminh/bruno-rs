@@ -7,7 +7,7 @@ use eframe::egui::{self, vec2, Align2, Id, Rect, Response, RichText, Role, Sense
 use serde_json::{json, Value};
 
 use super::fields::{Editor, Line};
-use super::table::{choice_cell, text_cell, Table};
+use super::table::{choice_cell, text_cell, Cell, Table};
 use super::widgets::{
     button, button_with, caption, checkbox, chip, choice, hint, icon_button, icon_button_at, notice, HEIGHT,
 };
@@ -226,7 +226,7 @@ impl Auth<'_> {
                     // The files of this format cannot say that one is off.
                     has_switches: self.format == Format::Bru,
                 };
-                let is_new = table.show(ui, &mut list, |ui, id, column, row| match column {
+                let is_new = table.show(ui, &mut list, |ui, Cell { id, column, .. }, row| match column {
                     0 => drop(text_cell(ui, id, row, "name", "", self.variables, &[])),
                     1 => drop(text_cell(ui, id, row, "value", "", self.variables, &[])),
                     _ => {

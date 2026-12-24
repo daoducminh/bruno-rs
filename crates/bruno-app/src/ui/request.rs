@@ -1,24 +1,24 @@
 //! The page of a request: what it sends on one side, what came back on the other.
 
 use bruno_core::filestore::normalize_tags;
-use eframe::egui::{self, vec2, Align, Color32, Id, Key, Layout, Margin, RichText, Stroke, Ui};
+use eframe::egui::{self, vec2, Id, Key, Layout, Margin, RichText, Stroke, Ui};
 use serde_json::{json, Value};
 
 use super::auth::{Auth, Event};
 use super::fields::Line;
 use super::parts::{self, count, has_text};
 use super::response::{self, Answer};
-use super::table::{assertions, text_cell, Pairs, Table};
+use super::table::{assertions, text_cell, Cell, Pairs, Table};
 use super::widgets::{
-    caption, checkbox, danger, empty, field_frame, hint, icon_button_in, input, labelled, menu, menu_choice, menu_rule,
-    primary, rule, splitter, tab_bar, within, Badge, HEIGHT,
+    caption, checkbox, danger, empty, field_frame, hint, icon_button_in, input, labelled, menu, menu_rule, primary,
+    rule, splitter, tab_bar, within, Badge, HEIGHT,
 };
 use super::{body, keys_of, SAVE};
-use crate::app::{Action, App, Place, Record};
+use crate::app::{Action, App, Owner, Place, Record};
 use crate::icons;
 use crate::model::address::{edit_rows, follow_table, follow_url};
 use crate::model::collection::{Collection, Item};
-use crate::model::json::{is_set, put, rows, rows_mut, shown, text};
+use crate::model::json::{put, rows, rows_mut, shown, text};
 use crate::model::request::METHODS;
 use crate::model::variables::Variables;
 use crate::theme::{plain, strong, theme, BASE};
@@ -74,7 +74,10 @@ pub fn show(app: &mut App, ui: &mut Ui, place: &Place) {
     within(ui, "request", first, |ui| {
         editor(app, ui, place, &mut value, &variables, &mut record, &mut actions);
     });
-    within(ui, "answer", second, |ui| response::show(app, ui, place, &mut record, &mut actions));
+    within(ui, "answer", second, |ui| match record.running.as_ref().map(|running| running.since) {
+        Some(since) => response::waiting(ui, place, since, &mut actions),
+        None => response::show(app, ui, &Owner::Request(place.path().into()), &mut record, &mut actions),
+    });
 
     if let Some(share) = share {
         app.sizes.request = share;
@@ -250,7 +253,6 @@ fn editor(
     let request = &value["request"];
     let auth = text(request, "auth.mode");
     let has_body = is_graph || body::mode_of(request) != "none";
-    let settings = is_set(value, "settings.encodeUrl") || !rows(value, "tags").is_empty();
     let count = |path: &str| Badge::Count(count(request, path));
     let tabs = [
         (Part::Params, "Params", count("params")),
@@ -264,7 +266,6 @@ fn editor(
         (Part::Docs, "Docs", Badge::dot(has_text(request, "docs"))),
         (Part::Settings, "Settings", Badge::None),
     ];
-    let _ = settings;
     ui.horizontal(|ui| {
         ui.set_height(34.0);
         ui.add_space(12.0);
@@ -348,7 +349,7 @@ fn params(ui: &mut Ui, id: Id, request: &mut Value, variables: &Variables) {
     caption(ui, "In the path");
     let columns = [("Name", 0.4), ("Value", 0.6)];
     let table = Table { id: id.with("path"), columns: &columns, blank: None, has_switches: false };
-    let is_new = table.show(ui, &mut path, |ui, id, column, row| {
+    let is_new = table.show(ui, &mut path, |ui, Cell { id, column, .. }, row| {
         if column == 0 {
             ui.horizontal_centered(|ui| {
                 ui.add_space(8.0);
@@ -492,7 +493,6 @@ pub fn tag_field(ui: &mut Ui, id: Id, list: &mut Vec<String>, known: &[String]) 
             }
         }
         ui.data_mut(|data| data.insert_temp(id, new));
-        let _ = (Color32::TRANSPARENT, Align::Center, menu_choice);
     });
 }
 

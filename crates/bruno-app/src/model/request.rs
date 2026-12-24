@@ -31,6 +31,14 @@ pub fn blank(kind: &str) -> Value {
     })
 }
 
+/// The same with what the settings of a collection say about new requests.
+pub fn blank_for(config: &Value) -> Value {
+    let kind = if text(config, "presets.requestType") == "graphql" { "graphql-request" } else { "http-request" };
+    let mut request = blank(kind);
+    request["request"]["url"] = text(config, "presets.requestUrl").into();
+    request
+}
+
 /// The request as it is written: without tabs in JSON, and without an app that has no code.
 pub fn for_file(item: &Value) -> Value {
     let mut item = item.clone();

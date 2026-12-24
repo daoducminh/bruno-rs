@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 use super::body::editor;
 use super::fields::Editor;
 use super::markdown;
-use super::table::{text_cell, variables as variable_table, Pairs, Table, HEADERS};
+use super::table::{text_cell, variables as variable_table, Cell, Pairs, Table, HEADERS};
 use super::widgets::{caption, hint, quiet, tab_bar, Badge};
 use crate::icons;
 use crate::model::json::{is_on, put, rows, rows_mut, text};
@@ -72,7 +72,7 @@ pub fn variables(ui: &mut Ui, id: Id, request: &mut Value, known: &Variables) {
         let columns = [("Name", 0.4), ("Expression", 0.6)];
         let table = Table { id: id.with("after"), columns: &columns, blank: Some(blank), has_switches: true };
         const PLACES: [&str; 5] = ["res.body", "res.status", "res.headers", "res.responseTime", "res.body.id"];
-        let is_new = table.show(ui, &mut list, |ui, id, column, row| {
+        let is_new = table.show(ui, &mut list, |ui, Cell { id, column, .. }, row| {
             let (key, hint, names) =
                 if column == 0 { ("name", "", &[][..]) } else { ("value", "res.body.id", &PLACES[..]) };
             text_cell(ui, id, row, key, hint, known, names);

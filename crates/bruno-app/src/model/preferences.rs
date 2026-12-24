@@ -8,6 +8,7 @@ use bruno_lang::js;
 use serde_json::{json, Value};
 
 use super::json::{is_set, text};
+use super::snippet::Target;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum Look {
@@ -45,6 +46,8 @@ pub struct Preferences {
     pub proxy: ProxyMode,
     /// The settings of the own proxy, in the form that collections use.
     pub own_proxy: Value,
+    /// The language that requests become code in.
+    pub code: Target,
 }
 
 impl Default for Preferences {
@@ -62,6 +65,7 @@ impl Default for Preferences {
             keeps_cookies: true,
             proxy: ProxyMode::System,
             own_proxy: empty_proxy(),
+            code: Target::Curl,
         }
     }
 }
@@ -100,6 +104,7 @@ impl Preferences {
                 _ => ProxyMode::System,
             },
             own_proxy: value.get("ownProxy").filter(|v| v.is_object()).cloned().unwrap_or(standard.own_proxy),
+            code: Target::named(text(value, "code")),
         }
     }
 
@@ -117,6 +122,7 @@ impl Preferences {
             "keepCookies": self.keeps_cookies,
             "proxy": match self.proxy { ProxyMode::System => "system", ProxyMode::Off => "off", ProxyMode::Own => "own" },
             "ownProxy": self.own_proxy,
+            "code": self.code.id(),
         })
     }
 

@@ -178,6 +178,10 @@ fn code_job(text: &str, language: Language, theme: &Theme, font: &FontId) -> Lay
         job.sections.push(LayoutSection::new(byte_range, format(kind)));
         start = end;
     }
+    if job.sections.is_empty() {
+        // Without a font, the first line of an empty field would have no height.
+        job.sections.push(LayoutSection::new(ByteIndex(0)..ByteIndex(0), format(Kind::Plain)));
+    }
     job
 }
 

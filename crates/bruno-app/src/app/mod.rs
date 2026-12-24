@@ -28,7 +28,7 @@ use crate::theme;
 use crate::ui::dialogs::Dialog;
 use crate::ui::request::View;
 use crate::work::document::Document;
-use crate::work::follow::{Call, Follower, Line, Response};
+use crate::work::follow::{Call, Ending, Follower, Line, Response};
 use crate::work::runs::Job;
 use crate::work::{Message, Messenger};
 pub use actions::Action;
@@ -76,6 +76,14 @@ pub struct Tab {
     pub is_preview: bool,
 }
 
+/// What an answer belongs to.
+#[derive(Clone, PartialEq, Debug)]
+pub enum Owner {
+    Request(PathBuf),
+    /// One step of a run: the folder that runs, and the number of the step.
+    Leg(PathBuf, usize),
+}
+
 /// A request on its way.
 pub struct Running {
     pub run: u64,
@@ -102,7 +110,7 @@ pub struct Leg {
     pub folder: String,
     pub method: String,
     pub follower: Follower,
-    pub response: Option<Response>,
+    pub record: Record,
 }
 
 /// A run of many requests.
@@ -116,6 +124,25 @@ pub struct Tour {
     pub took: Option<Duration>,
     /// Why it did not get to the end.
     pub reason: Option<String>,
+}
+
+impl Tour {
+    /// How many steps went well, went wrong and were left out.
+    pub fn score(&self) -> (usize, usize, usize) {
+        let mut score = (0, 0, 0);
+        for response in self.legs.iter().filter_map(|leg| leg.record.response.as_ref()) {
+            match response.ending {
+                Ending::Skipped(_) => score.2 += 1,
+                _ if response.is_good() => score.0 += 1,
+                _ => score.1 += 1,
+            }
+        }
+        score
+    }
+
+    fn forget_pictures(&mut self, ctx: &egui::Context) {
+        self.legs.iter_mut().for_each(|leg| leg.record.view.answer.forget_picture(ctx));
+    }
 }
 
 /// How somebody wants to run a folder.
@@ -215,6 +242,10 @@ pub struct App {
     pub active: Option<Place>,
     pub records: HashMap<PathBuf, Record>,
     pub plans: HashMap<PathBuf, Plan>,
+    /// What somebody looks at on the pages of folders and collections.
+    pub views: HashMap<PathBuf, crate::ui::settings::View>,
+    /// The file of the environment that the page of a collection shows.
+    pub shown_environments: HashMap<PathBuf, PathBuf>,
     pub console: Console,
     pub dialog: Option<Dialog>,
     pub toasts: Vec<Toast>,
@@ -256,6 +287,8 @@ impl App {
             active: None,
             records: HashMap::new(),
             plans: HashMap::new(),
+            views: HashMap::new(),
+            shown_environments: HashMap::new(),
             console: Console::default(),
             dialog: None,
             toasts: Vec::new(),
@@ -327,7 +360,8 @@ impl App {
             Page::Request(path) | Page::Folder(path) | Page::Runner(path) => collection.trail(path),
             Page::Settings | Page::Environments => Vec::new(),
         };
-        Variables::new(collection, &trail, self.global_environment(), tokens)
+        let global = self.global_environment().map(|e| (e, e.variables(&self.globals)));
+        Variables::new(collection, &trail, global, tokens)
     }
 
     fn scopes(&self, collection: &Collection, prompt: Vars) -> Scopes {
@@ -337,7 +371,7 @@ impl App {
         Scopes {
             env: collection.environment().map(|e| e.variables(&collection.environments)).unwrap_or_default(),
             runtime: collection.runtime.clone(),
-            global: self.global_environment().map(|e| e.variables(&[])).unwrap_or_default(),
+            global: self.global_environment().map(|e| e.variables(&self.globals)).unwrap_or_default(),
             process,
             prompt,
         }
@@ -406,11 +440,21 @@ impl App {
         }
     }
 
+    pub fn record_mut(&mut self, owner: &Owner) -> Option<&mut Record> {
+        match owner {
+            Owner::Request(path) => self.records.get_mut(path),
+            Owner::Leg(folder, number) => {
+                let tour = self.plans.get_mut(folder)?.tour.as_mut()?;
+                tour.legs.get_mut(*number).map(|leg| &mut leg.record)
+            }
+        }
+    }
+
     /// Prepares the body of an answer for the screen. A long one takes a thread of its own.
-    pub fn prepare(&mut self, path: &Path) {
+    pub fn prepare(&mut self, owner: &Owner) {
         const LONG: usize = 200_000;
         let id = self.number();
-        let Some(record) = self.records.get_mut(path) else { return };
+        let Some(record) = self.record_mut(owner) else { return };
         let Some(response) = &record.response else { return };
         let (body, content_type) = (response.body.clone(), response.content_type().to_string());
         let view = &mut record.view.answer;
@@ -428,7 +472,9 @@ impl App {
     }
 
     fn show_document(&mut self, id: u64, document: Arc<Document>) {
-        let views = self.records.values_mut().map(|record| &mut record.view.answer);
+        let tours = self.plans.values_mut().filter_map(|plan| plan.tour.as_mut());
+        let legs = tours.flat_map(|tour| &mut tour.legs).map(|leg| &mut leg.record);
+        let views = self.records.values_mut().chain(legs).map(|record| &mut record.view.answer);
         if let Some(view) = views.into_iter().find(|view| view.wanted == Some(id)) {
             view.wanted = None;
             view.show(document);

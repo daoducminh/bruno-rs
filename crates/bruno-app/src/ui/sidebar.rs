@@ -17,7 +17,7 @@ use crate::app::{Action, App, Page, Place};
 use crate::icons;
 use crate::model::collection::{Collection, Item};
 use crate::model::json::text;
-use crate::model::request::blank;
+use crate::model::request::blank_for;
 use crate::theme::{paint_mark, plain, strong, theme, BASE, SMALL};
 
 const ROW: f32 = 27.0;
@@ -362,7 +362,7 @@ fn items(app: &mut App, ui: &mut Ui, row: &Row) {
         Kind::Collection { .. } | Kind::Folder { .. } => {
             let is_collection = matches!(row.kind, Kind::Collection { .. });
             if menu_item(ui, icons::SEND, "New request").clicked() {
-                let form = NewItem::request(&row.collection, &row.path);
+                let form = NewItem::request(app, &row.collection, &row.path);
                 app.dialog = Some(Dialog::NewItem(Box::new(form)));
             }
             if menu_item(ui, icons::FOLDER_PLUS, "New folder").clicked() {
@@ -370,7 +370,8 @@ fn items(app: &mut App, ui: &mut Ui, row: &Row) {
                 app.dialog = Some(Dialog::NewItem(Box::new(form)));
             }
             if is_collection && menu_item(ui, icons::BOLT, "Try something").clicked() {
-                app.actions.push(Action::NewRequest(row.collection.clone(), blank("http-request")));
+                let request = app.collection(&row.collection).map(|open| blank_for(&open.now().config));
+                app.actions.extend(request.map(|request| Action::NewRequest(row.collection.clone(), request)));
             }
             menu_rule(ui);
             if menu_item(ui, icons::PLAYER_PLAY, "Run").clicked() {
