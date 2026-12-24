@@ -1,8 +1,8 @@
 //! Buttons, tabs, menus and other small parts that all pages share.
 
 use eframe::egui::{
-    self, vec2, Align2, Color32, CornerRadius, FontId, Id, Margin, Popup, PopupCloseBehavior, Pos2, Rect, Response,
-    RichText, Role, Sense, Stroke, StrokeKind, Ui, Vec2, WidgetInfo,
+    self, vec2, Align, Align2, Color32, CornerRadius, FontId, Id, Layout, Margin, Popup, PopupCloseBehavior, Pos2,
+    Rect, Response, RichText, Role, Sense, Stroke, StrokeKind, Ui, Vec2, WidgetInfo,
 };
 
 use crate::icons;
@@ -156,6 +156,20 @@ pub fn title(ui: &mut Ui, text: &str) -> Response {
 pub fn caption(ui: &mut Ui, text: &str) -> Response {
     let color = theme(ui).soft;
     ui.label(RichText::new(text).font(strong(SMALL)).color(color))
+}
+
+/// A caption with buttons at the other end of the line. It gives way to them where there is little room.
+pub fn caption_with(ui: &mut Ui, text: &str, buttons: impl FnOnce(&mut Ui)) {
+    ui.horizontal(|ui| {
+        ui.set_height(26.0);
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            buttons(ui);
+            ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                let text = RichText::new(text).font(strong(SMALL)).color(theme(ui).soft);
+                ui.add(egui::Label::new(text).truncate());
+            });
+        });
+    });
 }
 
 pub fn soft(ui: &mut Ui, text: impl Into<String>) -> Response {

@@ -102,7 +102,8 @@ impl Answer {
             return;
         }
         // Every frame of a picture that moves has a place of its own.
-        let frames: Option<egui::FrameDurations> = ctx.data(|data| data.get_temp(egui::Id::unique(self.picture.as_str())));
+        let frames: Option<egui::FrameDurations> =
+            ctx.data(|data| data.get_temp(egui::Id::unique(self.picture.as_str())));
         for frame in 0..frames.map_or(0, |frames| frames.all().len()) {
             ctx.forget_image(&format!("{}#{frame}", self.picture));
         }

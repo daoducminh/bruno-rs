@@ -49,11 +49,21 @@ pub enum Flow {
 }
 
 pub fn show(app: &mut App, ui: &mut Ui) {
+    let had_focus = Id::unique("focus before the dialog");
     let Some(mut dialog) = app.dialog.take() else {
         // The next one gets the cursor again, also when it is the same one.
         ui.data_mut(|data| data.remove::<Id>(focused()));
+        // The keys go back to where they went before, unless something new wants them.
+        let before = ui.data_mut(|data| data.remove_temp::<Option<Id>>(had_focus)).flatten();
+        if let Some(before) = before.filter(|_| ui.memory(|memory| memory.focused().is_none())) {
+            ui.memory_mut(|memory| memory.request_focus(before));
+        }
         return;
     };
+    if ui.data(|data| data.get_temp::<Option<Id>>(had_focus)).is_none() {
+        let now = ui.memory(|memory| memory.focused());
+        ui.data_mut(|data| data.insert_temp(had_focus, now));
+    }
     let room = ui.ctx().content_rect().width() - 60.0;
     let width: f32 = match &dialog {
         Dialog::Code(_) | Dialog::Cookies(_) => 780.0,
@@ -88,6 +98,9 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     // Something in the dialog may have opened another one.
     if !shown.should_close() && shown.inner == Flow::Stay && app.dialog.is_none() {
         app.dialog = Some(dialog);
+    }
+    if app.dialog.is_none() {
+        ui.ctx().request_repaint();
     }
 }
 

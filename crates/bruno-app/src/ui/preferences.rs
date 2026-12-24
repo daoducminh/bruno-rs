@@ -167,7 +167,7 @@ fn about(app: &mut App, ui: &mut Ui) {
     });
     ui.add_space(6.0);
     ui.add(egui::Label::new("An app for trying out APIs. It reads and writes the same files as Bruno.").wrap());
-    hint(ui, "It is not made by the people behind Bruno, and has nothing to do with them otherwise.");
+    hint(ui, "An independent project, not made or supported by the people behind Bruno.");
     if let Some(folder) = app.store.as_ref().map(|store| store.folder.clone()) {
         ui.add_space(6.0);
         caption(ui, "What the app remembers is in");

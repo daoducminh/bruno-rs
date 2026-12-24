@@ -10,8 +10,8 @@ use serde_json::{json, Value};
 use super::parts;
 use super::table::{text_cell, value_cell, variable_type, Cell, Table};
 use super::widgets::{
-    button, button_with, caption, checkbox, chip, choice, empty, hint, icon_at, icon_button, icon_button_in, notice,
-    rule, HEIGHT,
+    button, button_with, caption, caption_with, checkbox, chip, choice, empty, hint, icon_at, icon_button,
+    icon_button_in, notice, rule, HEIGHT,
 };
 use super::{keys_of, SAVE};
 use crate::app::{Action, App, Place};
@@ -24,7 +24,8 @@ use crate::ui::dialogs::{Dialog, NameEnvironment};
 
 pub fn show(app: &mut App, ui: &mut Ui, place: &Place) {
     let whole = ui.available_rect_before_wrap();
-    let (left, right) = whole.split_left_right_at_x(whole.left() + 230.0);
+    let width = (whole.width() * 0.3).clamp(120.0, 230.0);
+    let (left, right) = whole.split_left_right_at_x(whole.left() + width);
     ui.painter().vline(left.right(), whole.y_range(), egui::Stroke::new(1.0, theme(ui).line));
     let chosen = chosen(app, place);
     super::widgets::within(ui, "list", left, |ui| list(app, ui, place, chosen.as_deref()));
@@ -66,15 +67,12 @@ fn list(app: &mut App, ui: &mut Ui, place: &Place, chosen: Option<&Path>) {
             ("All collections", None, &app.globals, &global),
         ] {
             egui::Frame::new().inner_margin(Margin { left: 14, right: 8, top: 10, bottom: 2 }).show(ui, |ui| {
-                ui.horizontal(|ui| {
-                    caption(ui, title);
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        let color = theme(ui).soft;
-                        let label = format!("New environment for {}", title.to_lowercase());
-                        if icon_button_in(ui, icons::PLUS, &label, color, 22.0).clicked() {
-                            dialog = Some(NameEnvironment::new(place, whose));
-                        }
-                    });
+                caption_with(ui, title, |ui| {
+                    let color = theme(ui).soft;
+                    let label = format!("New environment for {}", title.to_lowercase());
+                    if icon_button_in(ui, icons::PLUS, &label, color, 22.0).clicked() {
+                        dialog = Some(NameEnvironment::new(place, whose));
+                    }
                 });
             });
             for environment in all {
@@ -211,7 +209,7 @@ fn top(
                 }
                 ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                     ui.add(Label::new(RichText::new(&environment.name).font(strong(15.0))).truncate());
-                    if is_used {
+                    if is_used && ui.available_width() > 60.0 {
                         chip(ui, "In use", theme.green);
                     }
                 });

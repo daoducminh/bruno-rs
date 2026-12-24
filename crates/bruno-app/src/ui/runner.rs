@@ -12,7 +12,7 @@ use super::request::tag_field;
 use super::response;
 use super::tabs::method_of;
 use super::widgets::{
-    button, caption, checkbox, danger, empty, hint, icon_at, input, labelled, link, notice, primary, rule,
+    button, caption_with, checkbox, danger, empty, hint, icon_at, input, labelled, link, notice, primary, rule,
     short_method, splitter, within, HEIGHT,
 };
 use super::{keys_of, SEND};
@@ -103,22 +103,19 @@ fn choose(ui: &mut Ui, collection: &Collection, place: &Place, plan: &mut Plan, 
             }
         }
         rule(ui);
-        ui.horizontal(|ui| {
-            caption(ui, "Requests in their order");
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if !plan.order.is_empty() && link(ui, "Usual order").clicked() {
-                    plan.order.clear();
+        caption_with(ui, "Requests in their order", |ui| {
+            if !plan.order.is_empty() && link(ui, "Usual order").clicked() {
+                plan.order.clear();
+            }
+            let all: Vec<PathBuf> =
+                plan.candidates(collection, folder).into_iter().map(|item| item.path.clone()).collect();
+            let has_all = all.iter().all(|path| !plan.left_out.contains(path));
+            if !all.is_empty() && link(ui, if has_all { "None" } else { "All" }).clicked() {
+                match has_all {
+                    true => plan.left_out.extend(all),
+                    false => plan.left_out.clear(),
                 }
-                let all: Vec<PathBuf> =
-                    plan.candidates(collection, folder).into_iter().map(|item| item.path.clone()).collect();
-                let has_all = all.iter().all(|path| !plan.left_out.contains(path));
-                if !all.is_empty() && link(ui, if has_all { "None" } else { "All" }).clicked() {
-                    match has_all {
-                        true => plan.left_out.extend(all),
-                        false => plan.left_out.clear(),
-                    }
-                }
-            });
+            }
         });
     });
     ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {

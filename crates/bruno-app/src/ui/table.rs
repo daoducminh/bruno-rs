@@ -7,7 +7,7 @@ use eframe::egui::{
 use serde_json::{json, Value};
 
 use super::fields::{Editor, Line};
-use super::widgets::{bare_choice, caption, checkbox, icon_at, icon_button_at, icon_button_in, within};
+use super::widgets::{bare_choice, caption_with, checkbox, icon_at, icon_button_at, icon_button_in, within};
 use crate::icons;
 use crate::model::json::{is_on, shown, text};
 use crate::model::variables::Variables;
@@ -41,8 +41,25 @@ pub struct Cell {
 struct DraggedRow(Id, usize);
 
 impl Table<'_> {
-    /// `cell` draws one column of a row. Returns whether something has changed.
-    pub fn show(self, ui: &mut Ui, rows: &mut Vec<Value>, mut cell: impl FnMut(&mut Ui, Cell, &mut Value)) -> bool {
+    /// `cell` draws one column of a row. Returns whether something has changed. Where there is little room, the table
+    /// keeps columns that one can read, and moves sideways.
+    pub fn show(self, ui: &mut Ui, rows: &mut Vec<Value>, cell: impl FnMut(&mut Ui, Cell, &mut Value)) -> bool {
+        const LEAST: f32 = 86.0;
+        let widths = self.columns.iter().map(|(_, share)| if *share > 1.0 { *share } else { LEAST });
+        let least = GRIP + SWITCH + END + widths.sum::<f32>();
+        if ui.available_width() >= least {
+            return self.draw(ui, rows, cell);
+        }
+        egui::ScrollArea::horizontal()
+            .id_salt(self.id.with("sideways"))
+            .show(ui, |ui| {
+                ui.set_width(least);
+                self.draw(ui, rows, cell)
+            })
+            .inner
+    }
+
+    fn draw(self, ui: &mut Ui, rows: &mut Vec<Value>, mut cell: impl FnMut(&mut Ui, Cell, &mut Value)) -> bool {
         let theme = theme(ui);
         let before = rows.clone();
         let can_change = self.blank.is_some();
@@ -288,22 +305,18 @@ impl Pairs<'_> {
         let mut as_text: Option<String> = ui.data(|data| data.get_temp(text_id));
         let has_notes = rows.iter().any(|row| !text(row, "description").is_empty());
         let mut shows_notes = ui.data(|data| data.get_temp(notes_id)).unwrap_or(false);
-        ui.horizontal(|ui| {
-            ui.set_height(26.0);
-            caption(ui, self.title);
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.spacing_mut().item_spacing.x = 2.0;
-                let theme = theme(ui);
-                let color = |is_on: bool| if is_on { theme.accent } else { theme.soft };
-                let is_text = as_text.is_some();
-                if icon_button_in(ui, icons::FORMS, "Edit as text", color(is_text), 24.0).clicked() {
-                    as_text = if is_text { None } else { Some(to_text(rows)) };
-                }
-                let is_noted = shows_notes || has_notes;
-                if !is_text && icon_button_in(ui, icons::NOTE, "Descriptions", color(is_noted), 24.0).clicked() {
-                    shows_notes = !shows_notes;
-                }
-            });
+        caption_with(ui, self.title, |ui| {
+            ui.spacing_mut().item_spacing.x = 2.0;
+            let theme = theme(ui);
+            let color = |is_on: bool| if is_on { theme.accent } else { theme.soft };
+            let is_text = as_text.is_some();
+            if icon_button_in(ui, icons::FORMS, "Edit as text", color(is_text), 24.0).clicked() {
+                as_text = if is_text { None } else { Some(to_text(rows)) };
+            }
+            let is_noted = shows_notes || has_notes;
+            if !is_text && icon_button_in(ui, icons::NOTE, "Descriptions", color(is_noted), 24.0).clicked() {
+                shows_notes = !shows_notes;
+            }
         });
         ui.data_mut(|data| {
             data.insert_temp(notes_id, shows_notes);

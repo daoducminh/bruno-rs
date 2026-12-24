@@ -142,8 +142,8 @@ impl App {
             Action::Show(dialog) => self.dialog = Some(dialog),
             Action::Ask(wish) => self.ask(wish),
             Action::Reveal(path) => {
-                if let Err(e) = reveal(&path) {
-                    self.complain(format!("Cannot show {}: {e}", path.display()));
+                if reveal(&path).is_err() {
+                    self.complain(format!("There is no file manager that shows {}", path.display()));
                 }
             }
             Action::Fold(collection, path) => {

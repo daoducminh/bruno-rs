@@ -304,6 +304,10 @@ fn line(app: &mut App, ui: &mut Ui, row: &Row) {
     }
     Popup::context_menu(&response).id(id.with("context")).show(|ui| items(app, ui, row));
 
+    if response.clicked() {
+        // From now on it gets the keys.
+        response.request_focus();
+    }
     let place = |page| Place::new(&row.collection, page);
     match &row.kind {
         Kind::Collection { .. } | Kind::Folder { .. } if response.clicked() => {

@@ -1,14 +1,14 @@
 //! Parts that requests, folders and collections have in common.
 
 use bruno_lang::js;
-use eframe::egui::{Align, Id, Layout, ScrollArea, Ui};
+use eframe::egui::{Id, ScrollArea, Ui};
 use serde_json::{json, Value};
 
 use super::body::editor;
 use super::fields::Editor;
 use super::markdown;
 use super::table::{text_cell, variables as variable_table, Cell, Pairs, Table, HEADERS};
-use super::widgets::{caption, hint, quiet, tab_bar, Badge};
+use super::widgets::{caption, caption_with, hint, quiet, tab_bar, Badge};
 use crate::icons;
 use crate::model::json::{is_on, put, rows, rows_mut, text};
 use crate::model::variables::Variables;
@@ -109,14 +109,11 @@ pub fn tests(ui: &mut Ui, id: Id, request: &mut Value, known: &Variables) {
 /// Documentation in Markdown: shown, or as a text to write.
 pub fn docs(ui: &mut Ui, id: Id, value: &mut Value, path: &str, is_writing: &mut bool) {
     let is_empty = !has_text(value, path);
-    ui.horizontal(|ui| {
-        caption(ui, "Documentation");
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            let (icon, label) = if *is_writing { (icons::EYE, "Read") } else { (icons::PENCIL, "Write") };
-            if quiet(ui, icon, label).clicked() {
-                *is_writing = !*is_writing;
-            }
-        });
+    caption_with(ui, "Documentation", |ui| {
+        let (icon, label) = if *is_writing { (icons::EYE, "Read") } else { (icons::PENCIL, "Write") };
+        if quiet(ui, icon, label).clicked() {
+            *is_writing = !*is_writing;
+        }
     });
     if *is_writing {
         let mut content = text(value, path).to_string();

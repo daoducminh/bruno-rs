@@ -328,7 +328,12 @@ fn makes_renames_copies_and_deletes_requests() {
     assert!(file.contains("url: http://localhost/users/:id") && file.contains("params:path {\n  id: \n}"), "{file}");
     assert_eq!(window.value("Address"), "http://localhost/users/:id");
 
-    window.choose(Role::TreeItem, "Get user", "Rename");
+    // The list has the keys after a click, and gets them back after a dialog.
+    window.click_a(Role::TreeItem, "Get user");
+    window.keys(Modifiers::NONE, Key::Delete);
+    window.reads("“Get user” and its file will be deleted.");
+    window.keys(Modifiers::NONE, Key::Escape);
+    window.keys(Modifiers::NONE, Key::F2);
     window.keys(CTRL, Key::A);
     window.write("One user");
     window.keys(Modifiers::NONE, Key::Enter);
@@ -635,9 +640,8 @@ fn moves_tabs_and_requests_with_the_mouse() {
         tabs.filter_map(|node| node.accesskit_node().label()).collect::<Vec<String>>()
     };
     assert_eq!(strip(&window), ["List users", "Missing", "Slow"]);
-    let place = |window: &Window, role: Role, name: &str| {
-        window.harness.get_by_role_and_label(role, name).rect().center()
-    };
+    let place =
+        |window: &Window, role: Role, name: &str| window.harness.get_by_role_and_label(role, name).rect().center();
     let (from, to) = (place(&window, Role::Tab, "List users"), place(&window, Role::Tab, "Slow"));
     window.drag(from, to + vec2(4.0, 0.0));
     assert_eq!(strip(&window), ["Missing", "Slow", "List users"]);
