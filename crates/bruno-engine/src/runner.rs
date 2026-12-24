@@ -927,7 +927,8 @@ fn aws_credentials(mut config: Value, watch: &Watch) -> Option<Value> {
 }
 
 /// The body as text, or as the value it holds when it is JSON.
-fn decode_body(body: &[u8], content_type: &str, raw: bool) -> Value {
+/// The text of a body, in the encoding that its content type names.
+pub fn body_text(body: &[u8], content_type: &str) -> String {
     let label = bruno_core::regex!(r#"(?i)charset=([^()<>@,;:"/\[\]?.=\s]*)"#).captures(content_type);
     let label = label.map_or(String::new(), |c| c[1].to_lowercase());
     let encoding = match label.replace(['-', '_'], "").as_str() {
@@ -938,8 +939,15 @@ fn decode_body(body: &[u8], content_type: &str, raw: bool) -> Value {
         _ => encoding_rs::Encoding::for_label(label.as_bytes()).unwrap_or(encoding_rs::UTF_8),
     };
     let text = encoding.decode_without_bom_handling(body).0;
-    let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
-    if raw { None } else { js::json_parse(text) }.unwrap_or_else(|| text.into())
+    match text.strip_prefix('\u{feff}') {
+        Some(text) => text.into(),
+        None => text.into_owned(),
+    }
+}
+
+fn decode_body(body: &[u8], content_type: &str, raw: bool) -> Value {
+    let text = body_text(body, content_type);
+    if raw { None } else { js::json_parse(&text) }.unwrap_or_else(|| text.into())
 }
 
 /// Asks a token endpoint. The answer is its body.
