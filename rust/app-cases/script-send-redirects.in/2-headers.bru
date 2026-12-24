@@ -1,0 +1,20 @@
+meta {
+  name: 2-headers
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const headers = { Authorization: 'Basic eDp5', Cookie: 'a=1', 'X-A': '1', 'Proxy-Authorization': 'p' };
+  const go = async (url, more) => { try { const { data } = await bru.sendRequest({ url, headers: { ...headers, ...more }, ...(more?.config) }); console.log(data.method, data.url, data.headers.join('; ')); } catch (e) { console.log(e.name, e.message, e.code); } };
+  for (const url of ["http://localhost:48099/reply?status=302&h=Location:%20%2Fecho","http://localhost:48099/reply?status=302&h=Location:%20echo%3Fx","http://localhost:48099/reply?status=302&h=Location:%20%2F%2Flocalhost%3A48099%2Fz","http://localhost:48099/reply?status=302&h=Location:%20http%3A%2F%2Flocalhost%3A48099%2Fq","http://localhost:48099/reply?status=302&h=Location:%20http%3A%2F%2F127.0.0.1%3A48099%2Fecho","http://localhost:48099/reply?status=302&h=Location:%20http%3A%2F%2FLOCALHOST%3A48099%2Fecho","http://localhost:48099/reply?status=302&h=Location:%20mailto%3Ax","http://localhost:48099/reply?status=302&h=Location:%20%3Fa%3Db","http://localhost:48099/reply?status=302&h=Location:%20http%3A%2F%2Flocalhost%3A48099"]) await go(url);
+  await go('http://localhost:48099/reply?status=302&h=Location:%20%2Fecho', { Host: '127.0.0.1:48099' });
+  await go('http://localhost:48099/reply?status=302&h=Location:%20%2Fecho', { host: 'a b' });
+  await go('http://localhost:48099/reply?status=302&h=Location:%20http%3A%2F%2Flocalhost%3A48099%2Fecho', { host: '127.0.0.1:48099' });
+}

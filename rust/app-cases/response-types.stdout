@@ -1,0 +1,52 @@
+json (200 OK) - 0 ms
+json-text (200 OK) - 0 ms
+json-broken (200 OK) - 0 ms
+json-bom (200 OK) - 0 ms
+number (200 OK) - 0 ms
+string (200 OK) - 0 ms
+empty (200 OK) - 0 ms
+html (200 OK) - 0 ms
+chunked (200 OK) - 0 ms
+binary (200 OK) - 0 ms
+latin1 (200 OK) - 0 ms
+unknown (200 OK) - 0 ms
+gzip (200 OK) - 0 ms
+deflate (200 OK) - 0 ms
+deflate-raw (200 OK) - 0 ms
+brotli (200 OK) - 0 ms
+gzip-broken (The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined)
+gzip-not (The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined)
+gzip-cut (200 OK) - 0 ms
+gzip-empty (200 OK) - 0 ms
+gzip-twice (200 OK) - 0 ms
+gzip-more (The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined)
+deflate-cut (200 OK) - 0 ms
+deflate-not (The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined)
+raw-cut (200 OK) - 0 ms
+brotli-cut (200 OK) - 0 ms
+brotli-not (200 OK) - 0 ms
+brotli-more (200 OK) - 0 ms
+gzip-padded (200 OK) - 0 ms
+deflate-more (200 OK) - 0 ms
+gzip-as-deflate (The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined)
+deflate-as-gzip (200 OK) - 0 ms
+packing (200 OK) - 0 ms
+duplicate (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────────────────┐
+│ Metric        │          Result          │
+├───────────────┼──────────────────────────┤
+│ Status        │          ✗ FAIL          │
+├───────────────┼──────────────────────────┤
+│ Requests      │ 34 (29 Passed, 5 Failed) │
+├───────────────┼──────────────────────────┤
+│ Tests         │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Assertions    │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Duration (ms) │                          │
+└───────────────┴──────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

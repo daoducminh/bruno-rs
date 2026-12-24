@@ -1,0 +1,21 @@
+meta {
+  name: variables
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: json
+  auth: none
+}
+
+body:json {
+  { "a": "{{name}}", "n": {{number}}, "o": {{object}} }
+}
+
+vars:pre-request {
+  name: x"y
+  number: 12
+  object: {"k": [1, 2]}
+}

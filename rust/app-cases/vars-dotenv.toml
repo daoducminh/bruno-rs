@@ -1,0 +1,6 @@
+bin.name = "bru"
+args = ["run", "--env", "Test", "--reporter-json", "out.json", "--reporter-junit", "out.xml"]
+env.add.THREE = "three"
+status.code = 0
+fs.sandbox = true
+fs.base = "vars-dotenv.in"

@@ -19,8 +19,7 @@ macro_rules! regex {
 }
 pub(crate) use regex;
 
-static PLACEHOLDER: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\{\{([^}]+)\}\}").expect("valid pattern"));
+static PLACEHOLDER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\{\{([^}]+)\}\}").expect("valid pattern"));
 
 pub fn interpolate(text: &str, vars: &Vars, escape_json: bool) -> String {
     if !text.contains("{{") {
@@ -37,9 +36,7 @@ pub fn interpolate_value(value: &Value, vars: &Vars) -> Value {
     match value {
         Value::String(s) => interpolate(s, vars, false).into(),
         Value::Array(a) => a.iter().map(|v| interpolate_value(v, vars)).collect(),
-        Value::Object(o) => {
-            Value::Object(o.iter().map(|(k, v)| (k.clone(), interpolate_value(v, vars))).collect())
-        }
+        Value::Object(o) => Value::Object(o.iter().map(|(k, v)| (k.clone(), interpolate_value(v, vars))).collect()),
         other => other.clone(),
     }
 }
@@ -195,12 +192,17 @@ fn path(name: &str) -> Vec<String> {
     if name.starts_with('.') {
         keys.push(String::new());
     }
-    for c in PART.captures_iter(name).flatten() {
+    // Not `captures_iter`: it leaves out an empty match right after another one, JavaScript does not.
+    let mut at = 0;
+    while let Ok(Some(c)) = PART.captures_from_pos(name, at) {
+        let Some(whole) = c.get(0) else { break };
         keys.push(match (c.get(1), c.get(2), c.get(3)) {
             (Some(n), ..) => n.as_str().to_string(),
             (_, Some(_), Some(s)) => regex!(r"\\(\\)?").replace_all(s.as_str(), "$1").into_owned(),
-            _ => c.get(0).map_or(String::new(), |m| m.as_str().to_string()),
+            _ => whole.as_str().to_string(),
         });
+        // An empty match is in front of a `.` or `[`, one byte.
+        at = if whole.as_str().is_empty() { whole.end() + 1 } else { whole.end() };
     }
     keys
 }

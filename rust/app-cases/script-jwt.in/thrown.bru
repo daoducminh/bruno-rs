@@ -1,0 +1,16 @@
+meta {
+  name: thrown
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const t = (name, f) => { try { console.log(name, f()); } catch (e) { console.log(name, e.name, e.message, e instanceof Error); } };
+  const jwt = require("jsonwebtoken"); t("exported", () => Object.keys(jwt)); t("sign", () => jwt.sign({ a: 1, iat: 1 }, "s")); t("no secret", () => jwt.sign({ a: 1 })); t("verify", () => jwt.verify(jwt.sign({ a: 1, iat: 1 }, "s"), "s")); t("wrong", () => jwt.verify(jwt.sign({ a: 1 }, "s"), "x")); t("expired", () => jwt.verify(jwt.sign({ a: 1, exp: 5 }, "s"), "s")); t("early", () => jwt.verify(jwt.sign({ a: 1, nbf: 4e9 }, "s"), "s")); t("malformed", () => jwt.verify("a.b.c", "s")); t("none", () => jwt.verify()); t("decode", () => jwt.decode(jwt.sign({ a: 1, iat: 1 }, "s"))); t("decode complete", () => jwt.decode(jwt.sign({ a: 1, iat: 1 }, "s"), { complete: true }).header); t("decode bad", () => jwt.decode("nope")); t("decode none", () => jwt.decode()); t("text", () => jwt.verify(jwt.sign("just text", "s"), "s")); t("claims", () => jwt.sign({ iat: 1 }, "s", { expiresIn: "1h", audience: "a", issuer: "i", subject: "s", jwtid: "j", keyid: "k", header: { x: 1 } }));
+}

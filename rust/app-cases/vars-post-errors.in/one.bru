@@ -1,0 +1,15 @@
+meta {
+  name: one
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:48099/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22a%22%3A1%7D
+  body: none
+  auth: none
+}
+
+vars:post-response {
+  only bad: 1
+}

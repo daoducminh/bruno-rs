@@ -1,0 +1,15 @@
+meta {
+  name: 09
+  type: http
+  seq: 15
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const tv4 = require("tv4"); console.log(tv4.validate(1, { type: "string" }), tv4.error.message);
+}

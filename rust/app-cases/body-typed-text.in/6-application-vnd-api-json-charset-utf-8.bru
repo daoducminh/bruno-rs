@@ -1,0 +1,23 @@
+meta {
+  name: 6-application-vnd-api-json-charset-utf-8
+  type: http
+  seq: 7
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: text
+  auth: none
+}
+
+headers {
+  Content-Type: application/vnd.api+json; charset=utf-8
+}
+
+body:text {
+  a={{v}}&b=x y
+}
+
+vars:pre-request {
+  v: "é"
+}

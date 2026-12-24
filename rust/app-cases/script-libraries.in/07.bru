@@ -1,0 +1,16 @@
+meta {
+  name: 07
+  type: http
+  seq: 13
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const jwt = require("jsonwebtoken"); const signed = jwt.sign({ a: 1, iat: 5 }, "secret"); console.log(signed, jwt.verify(signed, "secret"), jwt.decode(signed));
+  try { jwt.verify(signed, "wrong") } catch (e) { console.log(e.name, e.message) }
+}

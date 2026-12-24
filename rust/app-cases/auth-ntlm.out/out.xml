@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="ok" file="ok.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="post" file="post.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="open" file="open.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+</testsuites>

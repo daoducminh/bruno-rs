@@ -1,0 +1,15 @@
+meta {
+  name: mixed
+  type: http
+  seq: 19
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: json
+  auth: none
+}
+
+script:pre-request {
+  req.setBody([{ name: "a", value: { b: 1 } }, { value: 1 }, { name: null, value: "x" }, { name: "l", value: [1, 2] }]);
+}

@@ -1,0 +1,23 @@
+meta {
+  name: script-form
+  type: http
+  seq: 16
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  a: {{v}}
+  b: x y
+  a: again
+  ~off: 1
+  empty:
+}
+
+script:pre-request {
+  req.setBody({ a: 1, b: [1, "x y"], c: { d: 1 }, e: null, f: true });
+}

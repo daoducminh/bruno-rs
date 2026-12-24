@@ -1,0 +1,23 @@
+meta {
+  name: 0-application-json
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: xml
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:xml {
+  <a>{{v}}</a>
+}
+
+vars:pre-request {
+  v: "é"
+}

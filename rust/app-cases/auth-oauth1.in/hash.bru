@@ -1,0 +1,32 @@
+meta {
+  name: hash
+  type: http
+  seq: 10
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: json
+  auth: oauth1
+}
+
+auth:oauth1 {
+  consumer_key: ck
+  consumer_secret: cs
+  access_token: at
+  token_secret: ts
+  callback_url: 
+  verifier: 
+  signature_method: HMAC-SHA1
+  private_key: 
+  timestamp: 1700000000
+  nonce: fixed
+  version: 1.0
+  realm: 
+  placement: header
+  include_body_hash: true
+}
+
+body:json {
+  {"a":1}
+}

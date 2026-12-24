@@ -1,0 +1,19 @@
+meta {
+  name: broken
+  type: graphql
+  seq: 3
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: graphql
+  auth: none
+}
+
+body:graphql {
+  query { a }
+}
+
+body:graphql:vars {
+  { nope
+}

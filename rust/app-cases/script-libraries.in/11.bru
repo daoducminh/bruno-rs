@@ -1,0 +1,15 @@
+meta {
+  name: 11
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const cheerio = require("cheerio"); console.log(cheerio.load("<p class='x'>hi</p>")(".x").text());
+}

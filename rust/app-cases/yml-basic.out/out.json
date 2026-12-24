@@ -1,0 +1,161 @@
+{
+  "summary": {
+    "totalRequests": 2,
+    "passedRequests": 2,
+    "failedRequests": 0,
+    "errorRequests": 0,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 1,
+    "passedAssertions": 1,
+    "failedAssertions": 0,
+    "totalTests": 1,
+    "passedTests": 1,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "f/b.yml"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/echo?got={{got}}",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "X-Collection": "1",
+          "X-Folder": "1",
+          "Authorization": "Bearer collection",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "306"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo?got={{got}}",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "X-Collection: 1",
+            "X-Folder: 1",
+            "Authorization: Bearer collection",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo?got={{got}}",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 306
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/f/b",
+      "name": "b",
+      "path": "f/b.yml"
+    },
+    {
+      "test": {
+        "filename": "a.yml"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:48099/echo/7?q=request&e=env",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Content-Length": "16",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "X-Collection": "1",
+          "X-A": "b",
+          "content-type": "application/json",
+          "Authorization": "Basic dTpw"
+        },
+        "data": "{\"a\": \"request\"}"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "375"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo/7?q=request&e=env",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: application/json",
+            "User-Agent: bruno-runtime/1.16.0",
+            "X-Collection: 1",
+            "X-A: b",
+            "Authorization: Basic dTpw",
+            "Content-Length: 16",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": "{\"a\": \"request\"}"
+        },
+        "url": "http://localhost/echo/7?q=request&e=env",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 375
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [
+        {
+          "uid": "[..]",
+          "lhsExpr": "res.status",
+          "rhsExpr": "eq 200",
+          "rhsOperand": "200",
+          "operator": "eq",
+          "status": "pass"
+        }
+      ],
+      "testResults": [
+        {
+          "description": "ok",
+          "status": "pass",
+          "uid": "[..]
+        }
+      ],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/a",
+      "name": "a",
+      "path": "a.yml"
+    }
+  ]
+}

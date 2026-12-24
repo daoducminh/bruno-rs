@@ -1,0 +1,29 @@
+meta {
+  name: implicit
+  type: http
+  seq: 10
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: oauth2
+}
+
+auth:oauth2 {
+  grant_type: implicit
+  access_token_url: http://localhost:48099/token
+  refresh_token_url: 
+  client_id: id{{x}}
+  client_secret: s&cret
+  scope: a b
+  credentials_placement: body
+  credentials_id: credentials
+  token_placement: header
+  token_header_prefix: Bearer
+  auto_fetch_token: true
+  auto_refresh_token: false
+  callback_url: http://localhost/cb
+  authorization_url: http://localhost:48099/authorize
+  state:
+}

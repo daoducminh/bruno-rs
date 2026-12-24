@@ -1,0 +1,174 @@
+
+
+QuickJSUnwrapError
+
+tests-0 (200 OK) - 0 ms
+
+
+QuickJSUnwrapError
+
+Tests
+   ✕ Test Script Error
+      An error occurred while executing the test script.
+
+5
+QuickJSUnwrapError: 5
+
+tests-1 (200 OK) - 0 ms
+
+5
+QuickJSUnwrapError: 5
+
+Tests
+   ✕ Test Script Error
+      5
+
+null
+QuickJSUnwrapError: null
+
+tests-2 (200 OK) - 0 ms
+
+null
+QuickJSUnwrapError: null
+
+Tests
+   ✕ Test Script Error
+      null
+
+undefined
+QuickJSUnwrapError: undefined
+
+tests-3 (200 OK) - 0 ms
+
+undefined
+QuickJSUnwrapError: undefined
+
+Tests
+   ✕ Test Script Error
+      undefined
+
+() => 1
+QuickJSUnwrapError: () => 1
+
+tests-4 (200 OK) - 0 ms
+
+() => 1
+QuickJSUnwrapError: () => 1
+
+Tests
+   ✕ Test Script Error
+      () => 1
+
+m
+QuickJSUnwrapError: m
+
+tests-5 (200 OK) - 0 ms
+
+m
+QuickJSUnwrapError: m
+
+Tests
+   ✕ Test Script Error
+      m
+
+m
+N: m
+
+tests-6 (200 OK) - 0 ms
+
+m
+N: m
+
+Tests
+   ✕ Test Script Error
+      m
+
+5
+QuickJSUnwrapError: 5
+
+tests-7 (200 OK) - 0 ms
+
+5
+QuickJSUnwrapError: 5
+
+Tests
+   ✕ Test Script Error
+      5
+
+1,2
+QuickJSUnwrapError: 1,2
+
+tests-8 (200 OK) - 0 ms
+
+1,2
+QuickJSUnwrapError: 1,2
+
+Tests
+   ✕ Test Script Error
+      1,2
+
+x
+Error: x
+
+tests-9 (200 OK) - 0 ms
+
+x
+Error: x
+
+Tests
+   ✕ Test Script Error
+      x
+
+File: before-10.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:pre-request {
+> 14 |    throw Object.assign(new Error("x"), { name: "" })
+  15 |  }
+  16 |  
+
+QuickJSUnwrapError: x
+    at <anonymous> ([CWD]/before-10.bru:14)
+    at <anonymous> ([CWD]/before-10.bru:15)
+
+tests-10 (200 OK) - 0 ms
+
+File: tests-10.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  tests {
+> 14 |    throw Object.assign(new Error("x"), { name: "" })
+  15 |  }
+  16 |  
+
+QuickJSUnwrapError: x
+    at <anonymous> ([CWD]/tests-10.bru:14)
+    at <anonymous> ([CWD]/tests-10.bru:15)
+
+Tests
+   ✕ Test Script Error
+      x
+
+📊 Execution Summary
+┌───────────────┬────────────────┐
+│ Metric        │     Result     │
+├───────────────┼────────────────┤
+│ Status        │     ✗ FAIL     │
+├───────────────┼────────────────┤
+│ Requests      │ 22 (22 Failed) │
+├───────────────┼────────────────┤
+│ Tests         │      0/0       │
+├───────────────┼────────────────┤
+│ Assertions    │      0/0       │
+├───────────────┼────────────────┤
+│ Duration (ms) │                │
+└───────────────┴────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

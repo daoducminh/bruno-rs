@@ -1,0 +1,15 @@
+meta {
+  name: invalid
+  type: http
+  seq: 5
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+headers {
+  X-Bad: 日本
+}

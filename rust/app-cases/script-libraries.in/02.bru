@@ -1,0 +1,15 @@
+meta {
+  name: 02
+  type: http
+  seq: 8
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const CryptoJS = require("crypto-js"); console.log(CryptoJS.SHA256("x").toString(), CryptoJS.HmacSHA1("a", "b").toString(CryptoJS.enc.Base64));
+}

@@ -73,7 +73,8 @@ fn default_path(url: &Url) -> String {
 }
 
 fn domain_matches(host: &str, domain: &str) -> bool {
-    host == domain || (host.strip_suffix(domain).is_some_and(|h| h.ends_with('.')) && host.parse::<std::net::IpAddr>().is_err())
+    host == domain
+        || (host.strip_suffix(domain).is_some_and(|h| h.ends_with('.')) && host.parse::<std::net::IpAddr>().is_err())
 }
 
 fn path_matches(path: &str, prefix: &str) -> bool {
@@ -93,15 +94,32 @@ fn registrable(host: &str) -> Option<String> {
         }
     }
     let is_address = host.contains(':') || host.parse::<std::net::Ipv4Addr>().is_ok();
-    if is_address { None } else { psl::domain_str(host).map(String::from) }
+    if is_address {
+        None
+    } else {
+        psl::domain_str(host).map(String::from)
+    }
 }
 
 impl Cookie {
     fn new(key: &str, value: &str) -> Self {
         Cookie {
-            key: key.into(), value: value.into(), domain: String::new(), path: String::new(), host_only: false, secure: false,
-            http_only: false, same_site: None, expires: None, max_age: None, created: time::now_ms(), order: 0, extensions: Vec::new(),
-            path_is_default: false, accessed: time::now_ms(), endless: false,
+            key: key.into(),
+            value: value.into(),
+            domain: String::new(),
+            path: String::new(),
+            host_only: false,
+            secure: false,
+            http_only: false,
+            same_site: None,
+            expires: None,
+            max_age: None,
+            created: time::now_ms(),
+            order: 0,
+            extensions: Vec::new(),
+            path_is_default: false,
+            accessed: time::now_ms(),
+            endless: false,
         }
     }
 
@@ -265,7 +283,9 @@ impl Jar {
 
     /// The value of the `Cookie` header for a URL.
     pub fn header(&mut self, url: &str) -> String {
-        let cookies = self.matching(url, is_trustworthy(url));
+        let mut cookies = self.matching(url, is_trustworthy(url));
+        // Here a date in the past counts even when `Max-Age` says something else.
+        cookies.retain(|c| c.expires.is_none_or(|at| at > time::now_ms()));
         let text = |c: &Cookie| if c.key.is_empty() { c.value.clone() } else { format!("{}={}", c.key, c.value) };
         cookies.iter().map(text).collect::<Vec<_>>().join("; ")
     }
@@ -299,7 +319,9 @@ impl Jar {
             "setCookiePair" => {
                 need_url?;
                 match arg.get(0) {
-                    Some(Value::String(key)) if !key.is_empty() => self.set(url, &json!({"key": key, "value": arg.get(1)}), false)?,
+                    Some(Value::String(key)) if !key.is_empty() => {
+                        self.set(url, &json!({"key": key, "value": arg.get(1)}), false)?
+                    }
                     Some(Value::String(_)) => return Err("Cookie name is required".into()),
                     _ => return Err("Invalid arguments passed to setCookie".into()),
                 }

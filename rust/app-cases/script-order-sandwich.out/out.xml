@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="a" file="f/g/a.bru" errors="0" failures="0" skipped="0" tests="4" timestamp="" hostname="" time="">
+    <testcase name="request" status="pass" classname="f/g/a" time=""/>
+    <testcase name="inner" status="pass" classname="f/g/a" time=""/>
+    <testcase name="folder" status="pass" classname="f/g/a" time=""/>
+    <testcase name="collection" status="pass" classname="f/g/a" time=""/>
+  </testsuite>
+</testsuites>

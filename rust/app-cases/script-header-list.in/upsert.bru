@@ -1,0 +1,25 @@
+meta {
+  name: upsert
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+headers {
+  X-A: 1
+  X-B: b c
+  ~X-Off: off
+  X-A: 1b
+  x-empty:
+}
+
+script:pre-request {
+  const t = (name, f) => { try { console.log(name, f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  const l = req.headerList; const show = () => console.log(l.all(), req.getHeaders());
+  for (const v of [{ key: "x-b", value: "new" }, "X-Text: from text", "X-A: again", "no colon", undefined, null, 5, {}, { key: "X-Off", value: "on" }, { key: "X-Dis", value: "d", disabled: true }]) { t("upsert " + JSON.stringify(v), () => l.upsert(v)); } t("two", () => l.upsert("X-Two", "2")); t("two odd", () => l.upsert("X-Odd", { a: 1 })); show();
+}

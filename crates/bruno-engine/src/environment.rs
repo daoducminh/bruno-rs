@@ -62,7 +62,8 @@ pub fn load(path: &Path, name: Option<&str>, inherit: bool, warn: &mut dyn FnMut
     let mut inherited = Vec::new();
     if inherit && environment.get("extends").is_some_and(js::truthy) {
         let folder = path.parent().unwrap_or(Path::new("."));
-        let mut files: Vec<_> = std::fs::read_dir(folder).map_err(|e| e.to_string())?.flatten().map(|e| e.path()).collect();
+        let mut files: Vec<_> =
+            std::fs::read_dir(folder).map_err(|e| e.to_string())?.flatten().map(|e| e.path()).collect();
         files.sort();
         let mut broken = None;
         let siblings: Vec<_> = files

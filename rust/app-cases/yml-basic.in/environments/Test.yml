@@ -1,0 +1,7 @@
+name: Test
+variables:
+  - name: e
+    value: env
+  - name: off
+    value: no
+    disabled: true

@@ -12,7 +12,11 @@ pub fn parse_value_by_data_type(value: Value, data_type: Option<&str>) -> Value 
     match data_type {
         Some("number") if !js::trim(text).is_empty() => {
             let n = js::to_number(text);
-            if n.is_nan() { value } else { js::num(n) }
+            if n.is_nan() {
+                value
+            } else {
+                js::num(n)
+            }
         }
         Some("boolean") => match text {
             "true" => json!(true),
@@ -142,11 +146,7 @@ pub fn serialize_annotations(annotations: &[Value]) -> String {
         match a.get("value").map(js::to_string) {
             None => out += &format!("@{name}"),
             Some(v) if v.contains('\n') => {
-                let v = if name == "description" {
-                    v.replace("\\'", "\\\\'").replace("'''", "\\'\\'\\'")
-                } else {
-                    v
-                };
+                let v = if name == "description" { v.replace("\\'", "\\\\'").replace("'''", "\\'\\'\\'") } else { v };
                 out += &format!("@{name}('''\n{}\n''')", indent(&v, 1));
             }
             Some(v) if v.contains('\'') => out += &format!("@{name}(\"{}\")", escape_double_quoted(&v)),
@@ -192,11 +192,8 @@ pub fn apply_data_type(annotations: &[Value], row: &mut Map<String, Value>) {
 pub fn apply_description(annotations: &[Value], row: &mut Map<String, Value>) {
     let Some(a) = annotations.iter().find(|a| is_named(a, "description")) else { return };
     let text = a.get("value").and_then(Value::as_str).unwrap_or("");
-    let text = if text.contains('\n') {
-        text.replace("\\'\\'\\'", "'''").replace("\\\\'", "\\'")
-    } else {
-        text.to_string()
-    };
+    let text =
+        if text.contains('\n') { text.replace("\\'\\'\\'", "'''").replace("\\\\'", "\\'") } else { text.to_string() };
     row.insert("description".into(), json!(text));
 }
 

@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="10" file="10.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="10" time="">
+      <error type="error" message="Cannot find module xml2js"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="11" file="11.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="11" time="">
+      <error type="error" message="Cannot find module cheerio"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="12" file="12.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="13" file="13.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="14" file="14.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="00" file="00.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="01" file="01.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="01" time="">
+      <error type="error" message="Cannot find module lodash"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="02" file="02.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="03" file="03.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="04" file="04.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="04" time="">
+      <error type="error" message="Namespace must be array-like (16 iterable integer values, 0-255)"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="05" file="05.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="05" time="">
+      <error type="error" message="not a function"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="06" file="06.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="07" file="07.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="08" file="08.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="09" file="09.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+</testsuites>

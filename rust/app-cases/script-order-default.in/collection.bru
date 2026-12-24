@@ -1,0 +1,11 @@
+script:pre-request {
+  console.log("collection before", req.getHeader("x-by")); req.setHeader("X-By", "collection")
+}
+
+script:post-response {
+  console.log("collection after", res.getStatus())
+}
+
+tests {
+  test("collection", () => expect(res.status).to.equal(200)); console.log("collection tests")
+}

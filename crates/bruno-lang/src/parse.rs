@@ -223,7 +223,11 @@ impl Reader<'_> {
         let raw = |k: &str| self.field(&pairs, k);
         let or = |k: &str, default: &str| {
             let v = raw(k);
-            if js::truthy(&v) { v } else { json!(default) }
+            if js::truthy(&v) {
+                v
+            } else {
+                json!(default)
+            }
         };
         // JSON booleans; anything unreadable (or null) falls back.
         let flag = |k: &str, default: bool| match raw(k) {
@@ -233,12 +237,26 @@ impl Reader<'_> {
         let grant = raw("grant_type");
         let fields: &[&str] = match grant.as_str() {
             Some("password") => &[
-                "accessTokenUrl", "refreshTokenUrl", "username", "password", "clientId", "clientSecret", "scope",
+                "accessTokenUrl",
+                "refreshTokenUrl",
+                "username",
+                "password",
+                "clientId",
+                "clientSecret",
+                "scope",
                 "credentialsPlacement",
             ],
             Some("authorization_code") => &[
-                "callbackUrl", "authorizationUrl", "accessTokenUrl", "refreshTokenUrl", "clientId", "clientSecret",
-                "scope", "state", "pkce", "credentialsPlacement",
+                "callbackUrl",
+                "authorizationUrl",
+                "accessTokenUrl",
+                "refreshTokenUrl",
+                "clientId",
+                "clientSecret",
+                "scope",
+                "state",
+                "pkce",
+                "credentialsPlacement",
             ],
             Some("client_credentials") => {
                 &["accessTokenUrl", "refreshTokenUrl", "clientId", "clientSecret", "scope", "credentialsPlacement"]
@@ -276,7 +294,13 @@ impl Reader<'_> {
 
     fn edgegrid(&self, block: &Node) -> Value {
         let keys = [
-            "accessToken", "clientToken", "clientSecret", "nonce", "timestamp", "baseURL", "headersToSign",
+            "accessToken",
+            "clientToken",
+            "clientSecret",
+            "nonce",
+            "timestamp",
+            "baseURL",
+            "headersToSign",
             "maxBodySize",
         ];
         let mut o = self.fields(block, &keys.map(|k| (k, k)));

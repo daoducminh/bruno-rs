@@ -1,0 +1,55 @@
+{
+  "summary": {
+    "totalRequests": 1,
+    "passedRequests": 0,
+    "failedRequests": 0,
+    "errorRequests": 1,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "ping.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "Unable to load custom CA certificate: EISDIR: illegal operation on a directory, read",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/ping",
+      "name": "ping",
+      "path": "ping.bru"
+    }
+  ]
+}

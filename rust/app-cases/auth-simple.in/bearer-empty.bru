@@ -1,0 +1,15 @@
+meta {
+  name: bearer-empty
+  type: http
+  seq: 4
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token:
+}

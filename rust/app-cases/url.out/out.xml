@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="query" file="query.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="encoded" file="encoded.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="raw" file="raw.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="path" file="path.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="odata" file="odata.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="fragment" file="fragment.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="bare" file="bare.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="unknown" file="unknown.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="invalid" file="invalid.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="invalid" time="">
+      <error type="error" message="Invalid URL"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="scheme" file="scheme.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="scheme" time="">
+      <error type="error" message="Unsupported protocol ftp:"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="credentials" file="credentials.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="unicode" file="unicode.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+</testsuites>

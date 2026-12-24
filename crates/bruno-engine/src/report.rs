@@ -95,7 +95,9 @@ fn count(summary: &Value, name: &str) -> u64 {
 }
 
 pub fn has_failures(s: &Value) -> bool {
-    ["Requests", "Assertions", "Tests", "PreRequestTests", "PostResponseTests"].iter().any(|k| count(s, &format!("failed{k}")) > 0)
+    ["Requests", "Assertions", "Tests", "PreRequestTests", "PostResponseTests"]
+        .iter()
+        .any(|k| count(s, &format!("failed{k}")) > 0)
         || count(s, "errorRequests") > 0
 }
 
@@ -111,7 +113,12 @@ fn table(rows: &[(String, String, usize)]) {
         }
         let gap = right - width;
         let shown = if i == 0 { style::bold(name) } else { name.clone() };
-        println!("│ {shown}{} │ {}{value}{} │", " ".repeat(left - name.chars().count()), " ".repeat(gap / 2), " ".repeat(gap - gap / 2));
+        println!(
+            "│ {shown}{} │ {}{value}{} │",
+            " ".repeat(left - name.chars().count()),
+            " ".repeat(gap / 2),
+            " ".repeat(gap - gap / 2)
+        );
     }
     rule("└", "┴", "┘");
 }
@@ -124,7 +131,9 @@ pub fn print_summary(results: &[Value], unsupported: usize) -> Value {
     }
     let seconds: f64 = results.iter().filter_map(|r| r.get("runDuration")?.as_f64()).sum();
     let n = |name: &str| count(&s, name);
-    let tests = |kind: &str| ["Tests", "PreRequestTests", "PostResponseTests"].iter().map(|t| n(&format!("{kind}{t}"))).sum::<u64>();
+    let tests = |kind: &str| {
+        ["Tests", "PreRequestTests", "PostResponseTests"].iter().map(|t| n(&format!("{kind}{t}"))).sum::<u64>()
+    };
     let by_user = n("skippedRequests").saturating_sub(n("skippedByBail"));
     type Paint = fn(String) -> String;
     let parts: Vec<(String, Paint)> = [
@@ -141,7 +150,8 @@ pub fn print_summary(results: &[Value], unsupported: usize) -> Value {
     let painted = parts.into_iter().map(|(t, paint)| paint(t)).collect::<Vec<_>>().join(", ");
     let total = n("totalRequests");
     let wrap = |inner: &str| if inner.is_empty() { total.to_string() } else { format!("{total} ({inner})") };
-    let status = if has_failures(&s) { style::red(style::bold("✗ FAIL")) } else { style::green(style::bold("✓ PASS")) };
+    let status =
+        if has_failures(&s) { style::red(style::bold("✗ FAIL")) } else { style::green(style::bold("✓ PASS")) };
     let row = |name: &str, value: String| (name.to_string(), value.clone(), value.chars().count());
     println!("\n{}", style::bold("📊 Execution Summary"));
     table(&[
@@ -215,14 +225,26 @@ pub fn junit_report(results: &[Value], hostname: &str) -> String {
         let classname = strip_extension(text(result, "path"));
         let duration = result.get("runDuration").and_then(Value::as_f64).unwrap_or(0.0);
         let entries: Vec<&Value> =
-            ["assertionResults", "preRequestTestResults", "testResults", "postResponseTestResults"].iter().flat_map(|k| list(result, k)).collect();
+            ["assertionResults", "preRequestTestResults", "testResults", "postResponseTestResults"]
+                .iter()
+                .flat_map(|k| list(result, k))
+                .collect();
         let each = format!("{:.3}", duration / entries.len().max(1) as f64);
         let own = |v: &Value, k: &str| v.get(k).filter(|v| !v.is_null()).map(js::to_string);
         let mut body = String::new();
         let mut failures = 0;
         for e in &entries {
-            let name = if e.get("lhsExpr").is_some() { Some(format!("{} {}", text(e, "lhsExpr"), text(e, "rhsExpr"))) } else { own(e, "description") };
-            let head = attributes(&[("name", name), ("status", own(e, "status")), ("classname", Some(classname.clone())), ("time", Some(each.clone()))]);
+            let name = if e.get("lhsExpr").is_some() {
+                Some(format!("{} {}", text(e, "lhsExpr"), text(e, "rhsExpr")))
+            } else {
+                own(e, "description")
+            };
+            let head = attributes(&[
+                ("name", name),
+                ("status", own(e, "status")),
+                ("classname", Some(classname.clone())),
+                ("time", Some(each.clone())),
+            ]);
             if text(e, "status") == "fail" {
                 failures += 1;
                 let failure = attributes(&[("type", Some("failure".into())), ("message", own(e, "error"))]);
@@ -234,23 +256,36 @@ pub fn junit_report(results: &[Value], hostname: &str) -> String {
         let (mut errors, mut skipped, mut tests) = (0, 0, entries.len());
         if result.get("skipped").is_some_and(js::truthy) {
             skipped = 1;
-            let why = if text(result, "skipReason") == "bail" { "Request skipped due to bail" } else { "Request Skipped" };
+            let why =
+                if text(result, "skipReason") == "bail" { "Request skipped due to bail" } else { "Request Skipped" };
             body += &format!("    <skipped message=\"{why}\"/>\n");
         } else if let Some(error) = result.get("error").filter(|e| js::truthy(e)) {
             (errors, tests) = (1, 1);
             let head = attributes(&[
-                ("name", Some("Test suite has no errors".into())), ("status", Some("fail".into())),
-                ("classname", Some(classname.clone())), ("time", Some(format!("{duration:.3}"))),
+                ("name", Some("Test suite has no errors".into())),
+                ("status", Some("fail".into())),
+                ("classname", Some(classname.clone())),
+                ("time", Some(format!("{duration:.3}"))),
             ]);
             let error = attributes(&[("type", Some("error".into())), ("message", Some(js::to_string(error)))]);
             body = format!("    <testcase{head}>\n      <error{error}/>\n    </testcase>\n");
         }
         let head = attributes(&[
-            ("name", own(result, "name")), ("file", Some(text(result, "test.filename").into())), ("errors", Some(errors.to_string())),
-            ("failures", Some(failures.to_string())), ("skipped", Some(skipped.to_string())), ("tests", Some(tests.to_string())),
-            ("timestamp", Some(stamp.trim_end_matches('Z').into())), ("hostname", Some(hostname.into())), ("time", Some(format!("{duration:.3}"))),
+            ("name", own(result, "name")),
+            ("file", Some(text(result, "test.filename").into())),
+            ("errors", Some(errors.to_string())),
+            ("failures", Some(failures.to_string())),
+            ("skipped", Some(skipped.to_string())),
+            ("tests", Some(tests.to_string())),
+            ("timestamp", Some(stamp.trim_end_matches('Z').into())),
+            ("hostname", Some(hostname.into())),
+            ("time", Some(format!("{duration:.3}"))),
         ]);
-        out += &if body.is_empty() { format!("  <testsuite{head}/>\n") } else { format!("  <testsuite{head}>\n{body}  </testsuite>\n") };
+        out += &if body.is_empty() {
+            format!("  <testsuite{head}/>\n")
+        } else {
+            format!("  <testsuite{head}>\n{body}  </testsuite>\n")
+        };
     }
     out + "</testsuites>"
 }
@@ -258,9 +293,17 @@ pub fn junit_report(results: &[Value], hostname: &str) -> String {
 const PAGE_STYLE: &str = include_str!("report.css");
 
 /// One self-contained page: totals first, then every request with its details folded.
-pub fn html_report(summary: &Value, results: &[Value], started: &str, finished: &str, environment: Option<&str>) -> String {
+pub fn html_report(
+    summary: &Value,
+    results: &[Value],
+    started: &str,
+    finished: &str,
+    environment: Option<&str>,
+) -> String {
     let n = |k: &str| count(summary, k);
-    let sum = |kind: &str| ["Tests", "PreRequestTests", "PostResponseTests"].iter().map(|t| n(&format!("{kind}{t}"))).sum::<u64>();
+    let sum = |kind: &str| {
+        ["Tests", "PreRequestTests", "PostResponseTests"].iter().map(|t| n(&format!("{kind}{t}"))).sum::<u64>()
+    };
     let ok = !has_failures(summary);
     let millis: u64 = results.iter().filter_map(|r| js::get(r, "response.responseTime")?.as_u64()).sum();
     let fact = |label: &str, value: String| format!("<div><dt>{label}</dt><dd>{}</dd></div>", escape(&value));
@@ -293,15 +336,25 @@ pub fn html_report(summary: &Value, results: &[Value], started: &str, finished: 
         if let Some(error) = r.get("error").filter(|e| js::truthy(e)) {
             out += &format!("<p class=\"fail\">{}</p>\n", escape(&js::to_string(error)));
         }
-        for (key, label) in [("preRequestTestResults", "Pre-request tests"), ("postResponseTestResults", "Post-response tests"), ("testResults", "Tests"), ("assertionResults", "Assertions")] {
+        for (key, label) in [
+            ("preRequestTestResults", "Pre-request tests"),
+            ("postResponseTestResults", "Post-response tests"),
+            ("testResults", "Tests"),
+            ("assertionResults", "Assertions"),
+        ] {
             if list(r, key).is_empty() {
                 continue;
             }
             out += &format!("<h2>{label}</h2>\n<ul>\n");
             for e in list(r, key) {
-                let name = js::get_str(e, "description").map_or_else(|| format!("{}: {}", text(e, "lhsExpr"), text(e, "rhsExpr")), str::to_string);
+                let name = js::get_str(e, "description")
+                    .map_or_else(|| format!("{}: {}", text(e, "lhsExpr"), text(e, "rhsExpr")), str::to_string);
                 let state = if text(e, "status") == "pass" { "pass" } else { "fail" };
-                let error = if text(e, "error").is_empty() { String::new() } else { format!("<pre>{}</pre>", escape(text(e, "error"))) };
+                let error = if text(e, "error").is_empty() {
+                    String::new()
+                } else {
+                    format!("<pre>{}</pre>", escape(text(e, "error")))
+                };
                 out += &format!("<li><span class=\"{state}\">{state}</span> {}{error}</li>\n", escape(&name));
             }
             out += "</ul>\n";

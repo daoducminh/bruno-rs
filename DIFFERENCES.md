@@ -1,0 +1,94 @@
+# How bruno-rs differs from the original
+
+The original is Bruno's command line tool `bru` 1.16.0, at commit
+[`85b4118`](https://github.com/usebruno/bruno/tree/85b41182fa24011e9c24a6c74e7c2aafcc0b0cd3).
+These are the known differences. Any other one is a bug.
+
+## Not there
+
+| Original | bruno-rs |
+| --- | --- |
+| The desktop app | Not ported |
+| `bru import`, `bru docs generate` | Not ported: `bru` says so and exits with 1 |
+| `--sandbox developer` | Prints a warning and runs the scripts in the safe sandbox. Node.js modules and npm packages are not available |
+| `--http-version 2` | Not supported: `bru` says so and exits with 1. `auto` uses HTTP/1.1 |
+| Proxy configuration scripts (PAC) and the proxy of the operating system's settings | Not supported. The proxy settings of the collection and the variables `http_proxy`, `https_proxy`, `all_proxy` and `no_proxy` are |
+| Collection variables that scripts change in a collection with `opencollection.yml` | They apply to the run. They are not saved to the file, and a warning says so |
+| Tokens signed or checked with RSA-PSS, DSA, Ed25519, Ed448, X25519 or secp256k1 keys | An error says that this kind of key is not supported |
+
+## On purpose
+
+- The help and version texts and the HTML report are this project's own.
+- `{{$randomFirstName}}` and the like choose from shorter lists of words.
+- A new connection is made for each request.
+- `--env-file` with a missing file: Node.js takes this option for itself and exits with 9. bruno-rs
+  prints `Environment file not found` and exits with 6.
+- `bru.runRequest()` without a path ends the original without a word and with exit code 0.
+  `bru.runRequest(5)`, `bru.cookies.add()` and `bru.cookies.remove()` without arguments crash it.
+  Here the script gets an error or an empty result, and the run goes on.
+- A script that calls itself without end crashes the original's script engine. Here it gets a
+  `RangeError`.
+- When a script sets a cookie with an odd date, a library of the original prints a deprecation
+  warning once. bruno-rs does not.
+- A broken `example { … }` block makes the original print the state of its parser. bruno-rs does not.
+- `--ignore-truststore` trusts only `--cacert` and `NODE_EXTRA_CA_CERTS`, as the help of the
+  original promises. The original still trusts the authorities that come with Node.js.
+- Names that end in `.localhost` lead to this machine for `bru.sendRequest` and tokens too, not only
+  for the requests of the collection.
+
+## TLS
+
+bruno-rs uses rustls. It judges certificates like OpenSSL in the original, with these exceptions:
+
+- Servers with only old cipher suites (without ECDHE and AEAD), TLS 1.1 or older, an RSA key under
+  2048 bits or a P-521 certificate cannot be reached.
+- When several trusted certificates have the same name, OpenSSL can pick the wrong one and refuse a
+  server. bruno-rs finds the right one.
+- The certificate of a server that is an authority itself is refused when its issuer limits names.
+- The words of failed handshakes, such as `received fatal alert: CertificateRequired`.
+
+## Error texts
+
+- The column in stack traces and in the errors of scripts can be another one. Frames inside Node.js
+  and Bruno's own code are left out.
+- A few syntax errors of scripts are worded differently: `Unexpected end of input` instead of
+  `expecting ')'`, `not a constructor` instead of `Foo is not a constructor`, and a broken regular
+  expression is reported without its position.
+- `JSON.parse` in a script: the position in the error can differ when the text has several lines,
+  and a minus sign without a digit is `No number after minus sign`.
+- The wording of YAML syntax errors.
+- When an object that is not an error is thrown, its `stack` has only the first line. The same goes
+  for the errors of `bru.sendRequest`, whose `config` holds the request but not the settings that
+  axios adds to it.
+
+## Rare input
+
+- YAML: maps and lists as keys, carriage returns as line breaks, and a file that is one block of
+  text beginning with a tab are read differently. Some broken files are accepted by only one of the
+  two programs, and a few are read differently.
+- Numbers in JSON that are too large for a double become `null`, not `Infinity`.
+- JSON and YAML nested deeper than 1000 levels are refused.
+- Half of a surrogate pair becomes `U+FFFD`.
+- Addresses: a `^` in the path is sent as `%5E`, as the current standard asks. `.` and `..` after an
+  odd step such as `C:` can lead elsewhere.
+- The OAuth 1 signature of a form body that is written by hand and has both a broken `%` escape and
+  letters outside of ASCII.
+- `import` and `export` inside an expression give another error.
+- An empty entry in the `message` list of a gRPC or WebSocket request in a `.yml` file is accepted.
+- Request files over 10 MB are sent with `Content-Length`, not in chunks.
+- The EdgeGrid signature of a multipart body: the original signs the internal state of a JavaScript
+  object, which no server can check.
+- Dates that moment reads and `Date` does not, such as `2031-W01-1`: `jar.getCookie` shows
+  `Infinity` for `expires` where the original shows `{}`.
+- `console.log` of a list with wide characters can align its columns differently.
+- Multipart request data in the JSON report is the rows of the form. The original writes the
+  internal state of a JavaScript object there.
+
+## Kept, although it looks wrong
+
+The port keeps the original's behaviour, bugs included. Some that may surprise you:
+
+- `response.url` contains the address twice when a proxy handles a plain HTTP request.
+- `req.onFail` does not exist in the safe sandbox.
+- The `token_source` setting of OAuth 2 is ignored.
+- Repeated query parameters, header names and cookies follow axios, down to the order on the wire.

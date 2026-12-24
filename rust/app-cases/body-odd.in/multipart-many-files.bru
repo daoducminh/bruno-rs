@@ -1,0 +1,16 @@
+meta {
+  name: multipart-many-files
+  type: http
+  seq: 13
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  f: @file(up.bin|b.txt)
+  e: @file()
+}

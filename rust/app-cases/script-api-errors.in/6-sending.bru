@@ -1,0 +1,30 @@
+meta {
+  name: 6-sending
+  type: http
+  seq: 6
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const line = (label, e) => {
+    if (e === null || typeof e !== "object") return console.log(label, "!", String(e));
+    const { stack, ...rest } = e;
+    console.log(label, "!", JSON.stringify(rest), Object.prototype.toString.call(e), e instanceof TypeError, e instanceof Error, Object.getOwnPropertyNames(e).join(), String(e));
+  };
+  try { console.log("bru.sendRequest()", "=>", JSON.stringify(await (bru.sendRequest()))); } catch (e) { line("bru.sendRequest()", e); }
+  try { console.log("bru.sendRequest(5)", "=>", JSON.stringify(await (bru.sendRequest(5)))); } catch (e) { line("bru.sendRequest(5)", e); }
+  try { console.log("bru.sendRequest({})", "=>", JSON.stringify(await (bru.sendRequest({})))); } catch (e) { line("bru.sendRequest({})", e); }
+  try { console.log("bru.sendRequest(\"nope\")", "=>", JSON.stringify(await (bru.sendRequest("nope")))); } catch (e) { line("bru.sendRequest(\"nope\")", e); }
+  try { console.log("bru.sendRequest({ url: \"ftp://a.example\" }).catch((e) => e.message)", "=>", JSON.stringify(await (bru.sendRequest({ url: "ftp://a.example" }).catch((e) => e.message)))); } catch (e) { line("bru.sendRequest({ url: \"ftp://a.example\" }).catch((e) => e.message)", e); }
+  try { console.log("axios()", "=>", JSON.stringify(await (axios()))); } catch (e) { line("axios()", e); }
+  try { console.log("axios.get()", "=>", JSON.stringify(await (axios.get()))); } catch (e) { line("axios.get()", e); }
+  try { console.log("axios.get(\"nope\")", "=>", JSON.stringify(await (axios.get("nope")))); } catch (e) { line("axios.get(\"nope\")", e); }
+  try { console.log("axios(5)", "=>", JSON.stringify(await (axios(5)))); } catch (e) { line("axios(5)", e); }
+  try { console.log("axios(\"ftp://a.example\").catch((e) => [e.message, e.code])", "=>", JSON.stringify(await (axios("ftp://a.example").catch((e) => [e.message, e.code])))); } catch (e) { line("axios(\"ftp://a.example\").catch((e) => [e.message, e.code])", e); }
+  try { console.log("axios.get(\"http://localhost:48099/echo\", { timeout: \"x\" }).catch((e) => [e.message, e.code])", "=>", JSON.stringify(await (axios.get("http://localhost:48099/echo", { timeout: "x" }).catch((e) => [e.message, e.code])))); } catch (e) { line("axios.get(\"http://localhost:48099/echo\", { timeout: \"x\" }).catch((e) => [e.message, e.code])", e); }
+}

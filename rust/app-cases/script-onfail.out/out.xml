@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="refused" file="refused.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="refused" time="">
+      <error type="error" message="not a function"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="next" file="next.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="bad" file="bad.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="bad" time="">
+      <error type="error" message="not a function"/>
+    </testcase>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,23 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  console.log("request before", req.getHeader("x-by")); req.setHeader("X-By", "request")
+}
+
+script:post-response {
+  console.log("request after", res.getStatus())
+}
+
+tests {
+  test("request", () => expect(res.status).to.equal(200)); console.log("request tests")
+}

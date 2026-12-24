@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="before" file="before.yml" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="before" time="">
+      <error type="error" message="'nope' is not defined"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="after" file="after.yml" errors="0" failures="1" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Post-Response Script Error" status="fail" classname="after" time="">
+      <failure type="failure" message="after"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="tests" file="tests.yml" errors="0" failures="1" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test Script Error" status="fail" classname="tests" time="">
+      <failure type="failure" message="cannot read property 'x' of undefined"/>
+    </testcase>
+  </testsuite>
+</testsuites>

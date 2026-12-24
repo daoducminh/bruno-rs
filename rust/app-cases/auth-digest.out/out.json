@@ -1,0 +1,499 @@
+{
+  "summary": {
+    "totalRequests": 10,
+    "passedRequests": 10,
+    "failedRequests": 0,
+    "errorRequests": 0,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "auth.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/digest?q=1",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Authorization": "Digest username=\"user\", realm=\"parity\", nonce=\"dcd98b7102dd2f0e8b11d0f600bfb0c0\", uri=\"/digest?q=1\", response=\"[..]\", qop=auth, algorithm=MD5, nc=00000001, cnonce=\"[..]\", opaque=\"5ccc069c403ebaf9f0171e9517f40e41\"",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "549"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/digest?q=1",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Authorization: Digest username=\"user\", realm=\"parity\", nonce=\"dcd98b7102dd2f0e8b11d0f600bfb0c0\", uri=\"/digest?q=1\", response=\"[..]\", qop=auth, algorithm=MD5, nc=00000001, cnonce=\"[..]\", opaque=\"5ccc069c403ebaf9f0171e9517f40e41\"",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/digest?q=1",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 549
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/auth",
+      "name": "auth",
+      "path": "auth.bru"
+    },
+    {
+      "test": {
+        "filename": "post.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:48099/digest",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Content-Length": "7",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Authorization": "Digest username=\"user\", realm=\"parity\", nonce=\"dcd98b7102dd2f0e8b11d0f600bfb0c0\", uri=\"/digest\", response=\"[..]\", qop=auth, algorithm=MD5, nc=00000001, cnonce=\"[..]\", opaque=\"5ccc069c403ebaf9f0171e9517f40e41\"",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": "application/json"
+        },
+        "data": "{\"a\":1}"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "604"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/digest",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: application/json",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Content-Length: 7",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Authorization: Digest username=\"user\", realm=\"parity\", nonce=\"dcd98b7102dd2f0e8b11d0f600bfb0c0\", uri=\"/digest\", response=\"[..]\", qop=auth, algorithm=MD5, nc=00000001, cnonce=\"[..]\", opaque=\"5ccc069c403ebaf9f0171e9517f40e41\"",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": "{\"a\":1}"
+        },
+        "url": "http://localhost/digest",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 604
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/post",
+      "name": "post",
+      "path": "post.bru"
+    },
+    {
+      "test": {
+        "filename": "sha.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/digest?challenge=Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22%2C%20algorithm%3DSHA-256%2C%20qop%3D%22auth%22",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 401,
+        "statusText": "Unauthorized",
+        "httpVersion": "1.1",
+        "headers": {
+          "www-authenticate": "Digest realm=\"r\", nonce=\"n\", algorithm=SHA-256, qop=\"auth\"",
+          "content-length": "12"
+        },
+        "data": "who are you?",
+        "url": "http://localhost/digest?challenge=Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22%2C%20algorithm%3DSHA-256%2C%20qop%3D%22auth%22",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 12
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/sha",
+      "name": "sha",
+      "path": "sha.bru"
+    },
+    {
+      "test": {
+        "filename": "bare.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/digest?challenge=Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Authorization": "Digest username=\"user\", realm=\"r\", nonce=\"n\", uri=\"/digest?challenge=Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22\", response=\"be63742d54074303e3d1403762e6d516\"",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "473"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/digest?challenge=Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Authorization: Digest username=\"user\", realm=\"r\", nonce=\"n\", uri=\"/digest?challenge=Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22\", response=\"be63742d54074303e3d1403762e6d516\"",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/digest?challenge=Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 473
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/bare",
+      "name": "bare",
+      "path": "bare.bru"
+    },
+    {
+      "test": {
+        "filename": "refused.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/reply?status=401&h=WWW-Authenticate%3A%20Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22%2C%20qop%3D%22auth%22",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Authorization": "Digest username=\"user\", realm=\"r\", nonce=\"n\", uri=\"/reply?status=401&h=WWW-Authenticate%3A%20Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22%2C%20qop%3D%22auth%22\", response=\"[..]\", qop=auth, algorithm=MD5, nc=00000001, cnonce=\"[..]\"",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 401,
+        "statusText": "Whatever",
+        "httpVersion": "1.1",
+        "headers": {
+          "www-authenticate": "Digest realm=\"r\", nonce=\"n\", qop=\"auth\"",
+          "content-length": "0"
+        },
+        "data": "",
+        "url": "http://localhost/reply?status=401&h=WWW-Authenticate%3A%20Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22%2C%20qop%3D%22auth%22",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/refused",
+      "name": "refused",
+      "path": "refused.bru"
+    },
+    {
+      "test": {
+        "filename": "open.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/open",
+      "name": "open",
+      "path": "open.bru"
+    },
+    {
+      "test": {
+        "filename": "basic.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/digest?challenge=Basic%20realm%3D%22r%22",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 401,
+        "statusText": "Unauthorized",
+        "httpVersion": "1.1",
+        "headers": {
+          "www-authenticate": "Basic realm=\"r\"",
+          "content-length": "12"
+        },
+        "data": "who are you?",
+        "url": "http://localhost/digest?challenge=Basic%20realm%3D%22r%22",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 12
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/basic",
+      "name": "basic",
+      "path": "basic.bru"
+    },
+    {
+      "test": {
+        "filename": "no-user.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/digest",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 401,
+        "statusText": "Unauthorized",
+        "httpVersion": "1.1",
+        "headers": {
+          "www-authenticate": "Digest realm=\"parity\", nonce=\"dcd98b7102dd2f0e8b11d0f600bfb0c0\", qop=\"auth\", opaque=\"5ccc069c403ebaf9f0171e9517f40e41\"",
+          "content-length": "12"
+        },
+        "data": "who are you?",
+        "url": "http://localhost/digest",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 12
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/no-user",
+      "name": "no-user",
+      "path": "no-user.bru"
+    },
+    {
+      "test": {
+        "filename": "no-nonce.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/digest?challenge=Digest%20realm%3D%22r%22",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 401,
+        "statusText": "Unauthorized",
+        "httpVersion": "1.1",
+        "headers": {
+          "www-authenticate": "Digest realm=\"r\"",
+          "content-length": "12"
+        },
+        "data": "who are you?",
+        "url": "http://localhost/digest?challenge=Digest%20realm%3D%22r%22",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 12
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/no-nonce",
+      "name": "no-nonce",
+      "path": "no-nonce.bru"
+    },
+    {
+      "test": {
+        "filename": "unknown.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/digest?challenge=Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22%2C%20algorithm%3DWHAT",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 401,
+        "statusText": "Unauthorized",
+        "httpVersion": "1.1",
+        "headers": {
+          "www-authenticate": "Digest realm=\"r\", nonce=\"n\", algorithm=WHAT",
+          "content-length": "12"
+        },
+        "data": "who are you?",
+        "url": "http://localhost/digest?challenge=Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22%2C%20algorithm%3DWHAT",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 12
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/unknown",
+      "name": "unknown",
+      "path": "unknown.bru"
+    }
+  ]
+}

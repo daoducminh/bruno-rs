@@ -1,0 +1,31 @@
+meta {
+  name: oauth2
+  type: http
+  seq: 7
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: oauth2
+}
+
+auth:oauth2 {
+  grant_type: client_credentials
+  access_token_url: http://localhost:48099/token
+  refresh_token_url: 
+  client_id: id{{x}}
+  client_secret: s&cret
+  scope: a b
+  credentials_placement: body
+  credentials_id: credentials
+  token_placement: header
+  token_header_prefix: Bearer
+  auto_fetch_token: true
+  auto_refresh_token: false
+}
+
+script:post-response {
+  const t = (name, f) => { try { console.log(name, f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  t("token", () => bru.getOauth2CredentialVar("$oauth2.credentials.access_token")); t("in text", () => bru.interpolate("{{$oauth2.credentials.access_token}}")); t("none", () => bru.getOauth2CredentialVar("none")); for (const v of ["credentials", "none", "", undefined, null, 5]) t("reset " + JSON.stringify(v), () => bru.resetOauth2Credential(v)); t("gone", () => bru.getOauth2CredentialVar("$oauth2.credentials.access_token")); t("all", () => bru.getAllOauth2CredentialVars?.());
+}

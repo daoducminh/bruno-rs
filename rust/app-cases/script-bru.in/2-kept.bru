@@ -1,0 +1,15 @@
+meta {
+  name: 2-kept
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:48099/echo?kept={{kept}}&a={{a}}
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const t = Date.now(); await bru.sleep(30); console.log(Date.now() - t >= 25); bru.deleteAllVars(); console.log(bru.getAllVars())
+}

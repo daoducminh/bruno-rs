@@ -1,0 +1,8 @@
+EdgeGrid signing error: Error: EdgeGrid: accessToken is required
+EdgeGrid signing error: Error: EdgeGrid: clientToken is required
+EdgeGrid signing error: Error: EdgeGrid: clientSecret is required
+EdgeGrid signing error: Error: EdgeGrid: accessToken is required
+EdgeGrid signing error: TypeError: Invalid URL {
+  code: 'ERR_INVALID_URL',
+  input: "http://it's bad"
+}

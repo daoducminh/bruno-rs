@@ -73,11 +73,21 @@ pub fn content_type(request: &Value) -> String {
 
 pub fn resolve(base: &Path, path: &str) -> PathBuf {
     let path = Path::new(path);
-    if path.is_absolute() { path.into() } else { base.join(path) }
+    if path.is_absolute() {
+        path.into()
+    } else {
+        base.join(path)
+    }
 }
 
 /// `item` must already hold what it inherits. `warn` receives stderr lines.
-pub fn prepare(item: &Value, path: &Path, collection: &Path, tags: Vec<String>, warn: &mut dyn FnMut(String)) -> Result<Value, String> {
+pub fn prepare(
+    item: &Value,
+    path: &Path,
+    collection: &Path,
+    tags: Vec<String>,
+    warn: &mut dyn FnMut(String),
+) -> Result<Value, String> {
     let request = &item["request"];
     let (mut headers, mut entries) = (Map::new(), Vec::<Value>::new());
     for row in request.get("headers").and_then(Value::as_array).into_iter().flatten() {
@@ -107,8 +117,12 @@ pub fn prepare(item: &Value, path: &Path, collection: &Path, tags: Vec<String>, 
     add_body(request, collection, has_type, &mut out, &mut headers, warn)?;
 
     for (from, to) in [
-        ("script", "script"), ("tests", "tests"), ("testsMetadata", "testsMetadata"), ("vars", "vars"),
-        ("collectionVariables", "collectionVariables"), ("folderVariables", "folderVariables"),
+        ("script", "script"),
+        ("tests", "tests"),
+        ("testsMetadata", "testsMetadata"),
+        ("vars", "vars"),
+        ("collectionVariables", "collectionVariables"),
+        ("folderVariables", "folderVariables"),
         ("requestVariables", "requestVariables"),
     ] {
         if let Some(v) = request.get(from) {
@@ -132,7 +146,10 @@ fn add_auth(request: &Value, out: &mut Value, headers: &mut Map<String, Value>, 
     let mode = js::get_str(auth, "mode").unwrap_or_default();
     let of = |section: &str, fields: &[&str]| -> Value {
         Value::Object(
-            fields.iter().filter_map(|f| Some((f.to_string(), js::get(auth, &format!("{section}.{f}"))?.clone()))).collect(),
+            fields
+                .iter()
+                .filter_map(|f| Some((f.to_string(), js::get(auth, &format!("{section}.{f}"))?.clone())))
+                .collect(),
         )
     };
     let text = |path: &str| js::get(auth, path).map_or(String::new(), js::to_string);
@@ -147,19 +164,44 @@ fn add_auth(request: &Value, out: &mut Value, headers: &mut Map<String, Value>, 
             headers.insert("X-WSSE".into(), wsse(&text("wsse.username"), &text("wsse.password")).into());
         }
         "awsv4" => {
-            out["awsv4config"] = of("awsv4", &["accessKeyId", "secretAccessKey", "sessionToken", "service", "region", "profileName"]);
+            out["awsv4config"] =
+                of("awsv4", &["accessKeyId", "secretAccessKey", "sessionToken", "service", "region", "profileName"]);
         }
         "akamai-edgegrid" => {
             out["edgeGridConfig"] = of(
                 "akamaiEdgegrid",
-                &["accessToken", "clientToken", "clientSecret", "nonce", "timestamp", "baseURL", "headersToSign", "maxBodySize"],
+                &[
+                    "accessToken",
+                    "clientToken",
+                    "clientSecret",
+                    "nonce",
+                    "timestamp",
+                    "baseURL",
+                    "headersToSign",
+                    "maxBodySize",
+                ],
             );
         }
         "oauth1" => {
             out["oauth1config"] = of(
                 "oauth1",
-                &["consumerKey", "consumerSecret", "accessToken", "accessTokenSecret", "callbackUrl", "verifier", "signatureMethod",
-                  "privateKey", "privateKeyType", "timestamp", "nonce", "version", "realm", "placement", "includeBodyHash"],
+                &[
+                    "consumerKey",
+                    "consumerSecret",
+                    "accessToken",
+                    "accessTokenSecret",
+                    "callbackUrl",
+                    "verifier",
+                    "signatureMethod",
+                    "privateKey",
+                    "privateKeyType",
+                    "timestamp",
+                    "nonce",
+                    "version",
+                    "realm",
+                    "placement",
+                    "includeBodyHash",
+                ],
             );
         }
         "oauth2" => {
@@ -240,8 +282,13 @@ fn add_body(
                     let path = resolve(collection, name);
                     match std::fs::read(&path) {
                         Ok(bytes) => out["data"] = binary(&bytes),
-                        Err(_) if !path.is_file() => warn(format!("Error reading file: Error: File {} is not a file", path.display())),
-                        Err(e) => warn(format!("Error reading file: Error: {}", crate::script::node_io_error(&e, "open", &path))),
+                        Err(_) if !path.is_file() => {
+                            warn(format!("Error reading file: Error: File {} is not a file", path.display()))
+                        }
+                        Err(e) => warn(format!(
+                            "Error reading file: Error: {}",
+                            crate::script::node_io_error(&e, "open", &path)
+                        )),
                     }
                 }
             }
@@ -323,7 +370,9 @@ pub fn fill_variables(request: &mut Value, scopes: &Scopes) -> Result<(), String
             text_in(data, &fill);
             for row in data.as_array_mut().into_iter().flatten() {
                 match row.get_mut("value") {
-                    Some(Value::Array(values)) if media.starts_with("multipart/") => values.iter_mut().for_each(|v| text_in(v, &fill)),
+                    Some(Value::Array(values)) if media.starts_with("multipart/") => {
+                        values.iter_mut().for_each(|v| text_in(v, &fill))
+                    }
                     Some(v) => text_in(v, &fill),
                     None => {}
                 }
@@ -348,22 +397,57 @@ pub fn fill_variables(request: &mut Value, scopes: &Scopes) -> Result<(), String
         request["headers"]["Authorization"] = format!("Basic {}", B64.encode(pair)).into();
     }
     for (section, fields) in [
-        ("oauth2", &["accessTokenUrl", "refreshTokenUrl", "username", "password", "clientId", "clientSecret", "scope",
-                     "credentialsPlacement", "credentialsId", "tokenPlacement", "tokenHeaderPrefix", "tokenQueryKey"][..]),
+        (
+            "oauth2",
+            &[
+                "accessTokenUrl",
+                "refreshTokenUrl",
+                "username",
+                "password",
+                "clientId",
+                "clientSecret",
+                "scope",
+                "credentialsPlacement",
+                "credentialsId",
+                "tokenPlacement",
+                "tokenHeaderPrefix",
+                "tokenQueryKey",
+            ][..],
+        ),
         ("awsv4config", &["accessKeyId", "secretAccessKey", "sessionToken", "service", "region", "profileName"]),
         ("digestConfig", &["username", "password"]),
         ("ntlmConfig", &["username", "password", "domain"]),
-        ("edgeGridConfig", &["accessToken", "clientToken", "clientSecret", "nonce", "timestamp", "baseURL", "headersToSign"]),
-        ("oauth1config", &["consumerKey", "consumerSecret", "accessToken", "accessTokenSecret", "callbackUrl", "verifier",
-                           "signatureMethod", "privateKey", "timestamp", "nonce", "version", "realm"]),
+        (
+            "edgeGridConfig",
+            &["accessToken", "clientToken", "clientSecret", "nonce", "timestamp", "baseURL", "headersToSign"],
+        ),
+        (
+            "oauth1config",
+            &[
+                "consumerKey",
+                "consumerSecret",
+                "accessToken",
+                "accessTokenSecret",
+                "callbackUrl",
+                "verifier",
+                "signatureMethod",
+                "privateKey",
+                "timestamp",
+                "nonce",
+                "version",
+                "realm",
+            ],
+        ),
     ] {
         let Some(config) = request.get_mut(section).filter(|c| c.is_object()) else { continue };
         for field in fields {
             let value = js::get_str(config, field).map(&fill).unwrap_or_default();
-            config[*field] = if value.is_empty() && *field == "signatureMethod" { "HMAC-SHA1".into() } else { value.into() };
+            config[*field] =
+                if value.is_empty() && *field == "signatureMethod" { "HMAC-SHA1".into() } else { value.into() };
         }
         for list in ["authorization", "token", "refresh"] {
-            let rows = config.get_mut("additionalParameters").and_then(|a| a.get_mut(list)).and_then(Value::as_array_mut);
+            let rows =
+                config.get_mut("additionalParameters").and_then(|a| a.get_mut(list)).and_then(Value::as_array_mut);
             for row in rows.into_iter().flatten().filter(|r| r.get("enabled") != Some(&Value::Bool(false))) {
                 for key in ["name", "value"] {
                     row[key] = js::get_str(row, key).map(&fill).unwrap_or_default().into();
@@ -376,7 +460,11 @@ pub fn fill_variables(request: &mut Value, scopes: &Scopes) -> Result<(), String
 
 /// Puts path parameters into `/:name` and OData-style `/Items(:id)` segments.
 fn fill_path(url: &str, params: &[Value]) -> Result<String, String> {
-    let url = if url.starts_with("http://") || url.starts_with("https://") { url.to_string() } else { format!("http://{url}") };
+    let url = if url.starts_with("http://") || url.starts_with("https://") {
+        url.to_string()
+    } else {
+        format!("http://{url}")
+    };
     let u = Url::parse(&url).map_err(|_| "Invalid URL format")?;
     let find = |name: &str| usable(params.iter().find(|p| js::get_str(p, "name") == Some(name)));
     let mut path = String::new();

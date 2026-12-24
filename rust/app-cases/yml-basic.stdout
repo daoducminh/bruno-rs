@@ -1,0 +1,28 @@
+collection
+f/b (200 OK) - 0 ms
+collection
+before
+a (200 OK) - 0 ms
+after
+Tests
+   ✓ ok
+Assertions
+   ✓ res.status: eq 200
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 2 (2 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     1/1      │
+├───────────────┼──────────────┤
+│ Assertions    │     1/1      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

@@ -1,0 +1,19 @@
+meta {
+  name: change
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: json
+  auth: none
+}
+
+body:json {
+  {"a": 1}
+}
+
+script:pre-request {
+  req.setUrl("http://localhost:48099/echo?changed=1"); req.setMethod("PUT"); req.setHeaders({ "X-A": "1", "Content-Type": "application/json" }); req.setHeader("x-a", "2"); req.setBody({ b: [1, 2] }); req.setTimeout(3000); req.deleteHeader("nothing");
+}

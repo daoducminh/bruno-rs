@@ -1,0 +1,21 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:48099/echo?a={{a}}&b={{b}}&c={{c}}&d={{d}}&e={{e}}&f={{f}}&g={{g}}
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  c: request
+  d: request
+  @local: x
+}
+
+script:pre-request {
+  bru.setVar("d", "runtime"); console.log(["a","b","c","d","e","f","g"].map((n) => [bru.getVar(n), bru.getEnvVar(n), bru.getCollectionVar(n), bru.getFolderVar(n), bru.getRequestVar(n)].join()).join("|"))
+}

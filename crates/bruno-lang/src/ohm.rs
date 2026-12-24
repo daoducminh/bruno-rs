@@ -19,7 +19,13 @@ enum Expr {
     Apply(usize),
     Alt(Vec<Expr>),
     Seq(Vec<Expr>),
-    Iter { expr: Box<Expr>, min: usize, max: usize, op: char, arity: usize },
+    Iter {
+        expr: Box<Expr>,
+        min: usize,
+        max: usize,
+        op: char,
+        arity: usize,
+    },
     Not(Box<Expr>),
 }
 
@@ -325,8 +331,7 @@ impl Grammar {
         let pos = s.rightmost.unwrap_or(0);
         let mut s = State::new(self, &input, Some(pos));
         s.run();
-        let expected: Vec<String> =
-            s.recorded.iter().filter(|f| !f.fluffy).map(|f| f.failure.display()).collect();
+        let expected: Vec<String> = s.recorded.iter().filter(|f| !f.fluffy).map(|f| f.failure.display()).collect();
         Err(line_and_column_message(&input, pos) + "Expected " + &join_expected(&expected))
     }
 }

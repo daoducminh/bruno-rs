@@ -1,0 +1,19 @@
+meta {
+  name: phases
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  test("pre", () => expect(req.getMethod()).to.equal("GET")); test("pre bad", () => expect(1).to.equal(2))
+}
+
+script:post-response {
+  test("post", () => {}); test("post bad", () => expect("x").to.equal("y"))
+}

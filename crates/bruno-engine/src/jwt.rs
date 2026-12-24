@@ -12,8 +12,10 @@ use rsa::traits::PublicKeyParts;
 use rsa::{Pkcs1v15Sign, Pss, RsaPrivateKey, RsaPublicKey};
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256, Sha384, Sha512};
+use x509_parser::prelude::{FromDer, X509Certificate};
 
 use crate::interpolate::regex;
+use crate::pem::unlock;
 
 const ALGORITHMS: [&str; 13] = [
     "HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512", "none",
@@ -23,11 +25,21 @@ const UNSUPPORTED: &str = "bruno-rs cannot use this kind of key for tokens";
 
 enum Key {
     Secret(Vec<u8>),
-    Rsa { public: RsaPublicKey, private: Option<RsaPrivateKey> },
+    Rsa {
+        public: Box<RsaPublicKey>,
+        private: Option<Box<RsaPrivateKey>>,
+    },
     /// The size of the curve, the public point and the private number. Curves without an algorithm have size 0.
-    Ec { bits: usize, public: Vec<u8>, private: Option<Vec<u8>> },
+    Ec {
+        bits: usize,
+        public: Vec<u8>,
+        private: Option<Vec<u8>>,
+    },
     /// A key that no algorithm here goes with.
-    Other { kind: &'static str, private: bool },
+    Other {
+        kind: &'static str,
+        private: bool,
+    },
 }
 
 impl Key {
@@ -37,19 +49,25 @@ impl Key {
             Value::String(s) => (s.as_str(), None),
             _ => (js::get_str(v, "key")?, js::get_str(v, "passphrase")),
         };
-        let pem = unlock(text, passphrase).or_else(|| certificate_key(text));
+        let pem = passphrase.and_then(|p| unlock(text, p)).or_else(|| certificate_key(text));
         let pem = pem.as_deref().unwrap_or(text).trim_end();
         // Any text can come first, such as a block with the parameters of an elliptic curve.
-        let block = |label: &str| pem.match_indices(label).map(|(i, _)| i).find(|&i| i == 0 || pem.as_bytes()[i - 1] == b'\n');
+        let block =
+            |label: &str| pem.match_indices(label).map(|(i, _)| i).find(|&i| i == 0 || pem.as_bytes()[i - 1] == b'\n');
         let pem = block("-----BEGIN EC PRIVATE KEY").or_else(|| block("-----BEGIN ")).map_or("", |i| &pem[i..]);
-        if let Some(key) = (!pem.is_empty()).then(|| rsa_key(pem).or_else(|| elliptic_key(pem)).or_else(|| other_key(pem))).flatten() {
+        if let Some(key) =
+            (!pem.is_empty()).then(|| rsa_key(pem).or_else(|| elliptic_key(pem)).or_else(|| other_key(pem))).flatten()
+        {
             return Some(key);
         }
         v.is_string().then(|| Key::Secret(text.as_bytes().to_vec()))
     }
 
     fn is_private(&self) -> bool {
-        matches!(self, Key::Rsa { private: Some(_), .. } | Key::Ec { private: Some(_), .. } | Key::Other { private: true, .. })
+        matches!(
+            self,
+            Key::Rsa { private: Some(_), .. } | Key::Ec { private: Some(_), .. } | Key::Other { private: true, .. }
+        )
     }
 
     /// Whether this kind of key goes with an algorithm.
@@ -70,7 +88,9 @@ impl Key {
             _ => (521, "secp521r1"),
         };
         match self {
-            Key::Ec { bits, .. } if *bits != size => Err(format!(r#""alg" parameter "{algorithm}" requires curve "{curve}"."#)),
+            Key::Ec { bits, .. } if *bits != size => {
+                Err(format!(r#""alg" parameter "{algorithm}" requires curve "{curve}"."#))
+            }
             _ => Ok(()),
         }
     }
@@ -79,8 +99,10 @@ impl Key {
 fn rsa_key(pem: &str) -> Option<Key> {
     let private = RsaPrivateKey::from_pkcs8_pem(pem).ok().or_else(|| RsaPrivateKey::from_pkcs1_pem(pem).ok());
     let public = private.as_ref().map(RsaPublicKey::from);
-    let public = public.or_else(|| RsaPublicKey::from_public_key_pem(pem).ok()).or_else(|| RsaPublicKey::from_pkcs1_pem(pem).ok())?;
-    Some(Key::Rsa { public, private })
+    let public = public
+        .or_else(|| RsaPublicKey::from_public_key_pem(pem).ok())
+        .or_else(|| RsaPublicKey::from_pkcs1_pem(pem).ok())?;
+    Some(Key::Rsa { public: Box::new(public), private: private.map(Box::new) })
 }
 
 fn elliptic_key(pem: &str) -> Option<Key> {
@@ -121,32 +143,11 @@ fn other_key(pem: &str) -> Option<Key> {
     Some(Key::Other { kind, private })
 }
 
-/// Opens a private key that is locked with a passphrase.
-fn unlock(pem: &str, passphrase: Option<&str>) -> Option<String> {
-    let (_, document) = pkcs8::Document::from_pem(pem.trim()).ok()?;
-    let locked = pkcs8::EncryptedPrivateKeyInfo::try_from(document.as_bytes()).ok()?;
-    let open = locked.decrypt(passphrase?).ok()?;
-    Some(open.to_pem("PRIVATE KEY", pkcs8::LineEnding::LF).ok()?.to_string())
-}
-
 /// The public key inside a certificate.
 fn certificate_key(pem: &str) -> Option<String> {
-    // One DER element: its content and what follows it.
-    fn split(der: &[u8]) -> Option<(&[u8], &[u8])> {
-        let first = *der.get(1)? as usize;
-        let extra = if first < 0x80 { 0 } else { first & 0x7f };
-        let size = if extra == 0 { first } else { der.get(2..2 + extra)?.iter().fold(0usize, |n, b| n << 8 | *b as usize) };
-        let start = 2 + extra;
-        Some((der.get(start..start.checked_add(size)?)?, &der[start + size..]))
-    }
     let certificate = rustls_pemfile::certs(&mut pem.as_bytes()).next()?.ok()?;
-    let mut rest = split(split(&certificate)?.0)?.0;
-    // Version, serial number, algorithm, issuer, validity and subject come first; the version may be missing.
-    for _ in 0..if rest.first() == Some(&0xa0) { 6 } else { 5 } {
-        rest = split(rest)?.1;
-    }
-    let key = &rest[..rest.len() - split(rest)?.1.len()];
-    Some(pkcs8::Document::try_from(key).ok()?.to_pem("PUBLIC KEY", pkcs8::LineEnding::LF).ok()?.to_string())
+    let (_, certificate) = X509Certificate::from_der(&certificate).ok()?;
+    pkcs8::Document::try_from(certificate.public_key().raw).ok()?.to_pem("PUBLIC KEY", pkcs8::LineEnding::LF).ok()
 }
 
 fn digest(algorithm: &str, data: &[u8]) -> Vec<u8> {
@@ -175,9 +176,9 @@ fn hmac_of(algorithm: &str, key: &[u8], data: &[u8]) -> Vec<u8> {
 /// Runs the same code with the types of the digest an algorithm uses.
 macro_rules! with_digest {
     ($algorithm:expr, $kind:ident) => {
-        match &$algorithm[2..] {
-            "256" => $kind::new::<Sha256>(),
-            "384" => $kind::new::<Sha384>(),
+        match $algorithm.get(2..) {
+            Some("256") => $kind::new::<Sha256>(),
+            Some("384") => $kind::new::<Sha384>(),
             _ => $kind::new::<Sha512>(),
         }
     };
@@ -255,7 +256,9 @@ fn is_valid(algorithm: &str, key: &Key, data: &[u8], signature: &str) -> Result<
 
 /// Reads base64 the way Node.js does, which makes the best of what it gets.
 fn lenient(text: &str) -> Vec<u8> {
-    let config = GeneralPurposeConfig::new().with_decode_allow_trailing_bits(true).with_decode_padding_mode(DecodePaddingMode::Indifferent);
+    let config = GeneralPurposeConfig::new()
+        .with_decode_allow_trailing_bits(true)
+        .with_decode_padding_mode(DecodePaddingMode::Indifferent);
     let whole = if text.len() % 4 == 1 { &text[..text.len() - 1] } else { text };
     GeneralPurpose::new(&URL_SAFE, config).decode(whole).unwrap_or_default()
 }
@@ -272,7 +275,8 @@ fn encoded(text: &str, encoding: &str) -> Result<Vec<u8>, String> {
             digits.chunks_exact(2).map(|pair| pair[0] << 4 | pair[1]).collect()
         }
         "base64" | "base64url" => {
-            let digits = text.chars().take_while(|c| *c != '=').filter(|c| c.is_ascii_alphanumeric() || "+/-_".contains(*c));
+            let digits =
+                text.chars().take_while(|c| *c != '=').filter(|c| c.is_ascii_alphanumeric() || "+/-_".contains(*c));
             lenient(&digits.collect::<String>().replace('+', "-").replace('/', "_"))
         }
         _ => return Err(format!("Unknown encoding: {encoding}")),
@@ -284,7 +288,9 @@ fn plus(n: f64, slack: Option<&Value>) -> f64 {
     match slack {
         None => n,
         Some(Value::Bool(on)) => n + f64::from(*on),
-        Some(v) => v.as_f64().map_or_else(|| js::to_number(&format!("{}{}", js::number_to_string(n), js::to_string(v))), |s| n + s),
+        Some(v) => v
+            .as_f64()
+            .map_or_else(|| js::to_number(&format!("{}{}", js::number_to_string(n), js::to_string(v))), |s| n + s),
     }
 }
 
@@ -326,14 +332,17 @@ fn check_options(options: &Value) -> Result<(), String> {
     for (name, v) in options {
         let whole = |v: &Value| v.as_f64().is_some_and(|n| n.fract() == 0.0);
         let (fits, wanted) = match name.as_str() {
-            "expiresIn" | "notBefore" => {
-                (whole(v) || v.as_str().is_some_and(|s| !s.is_empty()), "should be a number of seconds or string representing a timespan")
-            }
+            "expiresIn" | "notBefore" => (
+                whole(v) || v.as_str().is_some_and(|s| !s.is_empty()),
+                "should be a number of seconds or string representing a timespan",
+            ),
             "audience" => (v.is_string() || v.is_array(), "must be a string or array"),
             "algorithm" => (v.as_str().is_some_and(|a| ALGORITHMS.contains(&a)), "must be a valid string enum value"),
             "header" => (v.is_object(), "must be an object"),
             "encoding" | "issuer" | "subject" | "jwtid" | "keyid" => (v.is_string(), "must be a string"),
-            "noTimestamp" | "mutatePayload" | "allowInsecureKeySizes" | "allowInvalidAsymmetricKeyTypes" => (v.is_boolean(), "must be a boolean"),
+            "noTimestamp" | "mutatePayload" | "allowInsecureKeySizes" | "allowInvalidAsymmetricKeyTypes" => {
+                (v.is_boolean(), "must be a boolean")
+            }
             _ => return Err(format!(r#""{name}" is not allowed in "options""#)),
         };
         if !fits {
@@ -348,22 +357,23 @@ pub fn sign(payload: Option<&Value>, secret: Option<&Value>, options: &Value, no
     let option = |k: &str| options.get(k);
     let given = option("algorithm").filter(|v| js::truthy(v));
     let is_object = payload.is_some_and(|p| type_of(p) == "object");
-    let mut header = Map::from_iter([("alg".to_string(), given.cloned().unwrap_or("HS256".into()))]);
-    if is_object {
-        header.insert("typ".into(), "JWT".into());
-    }
-    if let Some(id) = option("keyid") {
-        header.insert("kid".into(), id.clone());
-    }
-    if let Some(Value::Object(more)) = option("header") {
-        header.extend(more.clone());
-    }
+    let more = option("header").and_then(Value::as_object).cloned().unwrap_or_default();
+    let algorithm = given.cloned().unwrap_or("HS256".into());
+    let own = [("alg", Some(algorithm)), ("typ", is_object.then(|| "JWT".into())), ("kid", option("keyid").cloned())];
+    // These three come first, even when `header` sets them.
+    let mut header: Map<_, _> =
+        own.into_iter().filter_map(|(k, v)| Some((k.to_string(), more.get(k).cloned().or(v)?))).collect();
+    header.extend(more);
     let secret = secret.filter(|s| !s.is_null());
     if !secret.is_some_and(js::truthy) && given.is_none_or(|a| a != "none") {
         return Err("secretOrPrivateKey must have a value".into());
     }
     let key = match secret {
-        Some(secret) => Some(Key::read(secret).filter(|k| k.is_private() || secret.is_string()).ok_or("secretOrPrivateKey is not valid key material")?),
+        Some(secret) => Some(
+            Key::read(secret)
+                .filter(|k| k.is_private() || secret.is_string())
+                .ok_or("secretOrPrivateKey is not valid key material")?,
+        ),
         None => None,
     };
     // Only a private key counts as one here; other documents are secrets like any text.
@@ -380,7 +390,11 @@ pub fn sign(payload: Option<&Value>, secret: Option<&Value>, options: &Value, no
         Some(Key::Rsa { .. } | Key::Ec { .. } | Key::Other { .. }) if family == "HS" => {
             return Err(format!("secretOrPrivateKey must be a symmetric key when using {algorithm}"));
         }
-        Some(Key::Rsa { public, .. }) if matches!(family, "RS" | "PS") && public.n().bits() < 2048 && !option("allowInsecureKeySizes").is_some_and(js::truthy) => {
+        Some(Key::Rsa { public, .. })
+            if matches!(family, "RS" | "PS")
+                && public.n().bits() < 2048
+                && !option("allowInsecureKeySizes").is_some_and(js::truthy) =>
+        {
             return Err(format!("secretOrPrivateKey has a minimum key size of 2048 bits for {algorithm}"));
         }
         _ => {}
@@ -388,7 +402,9 @@ pub fn sign(payload: Option<&Value>, secret: Option<&Value>, options: &Value, no
     let mut payload = payload.ok_or("payload is required")?.clone();
     if is_object {
         let Value::Object(claims) = &payload else { return Err(r#"Expected "payload" to be a plain object."#.into()) };
-        if let Some((name, _)) = claims.iter().find(|(k, v)| matches!(k.as_str(), "iat" | "exp" | "nbf") && !v.is_number()) {
+        if let Some((name, _)) =
+            claims.iter().find(|(k, v)| matches!(k.as_str(), "iat" | "exp" | "nbf") && !v.is_number())
+        {
             return Err(format!(r#""{name}" should be a number of seconds"#));
         }
     } else {
@@ -430,7 +446,10 @@ pub fn sign(payload: Option<&Value>, secret: Option<&Value>, options: &Value, no
     if !ALGORITHMS.contains(&algorithm.as_str()) {
         let (last, others) = ALGORITHMS.split_last().unwrap_or((&"", &[]));
         let others: Vec<_> = others.iter().map(|a| format!("\"{a}\"")).collect();
-        return Err(format!("\"{algorithm}\" is not a valid algorithm.\n  Supported algorithms are:\n  {} and \"{last}\".", others.join(", ")));
+        return Err(format!(
+            "\"{algorithm}\" is not a valid algorithm.\n  Supported algorithms are:\n  {} and \"{last}\".",
+            others.join(", ")
+        ));
     }
     // The header is written with one byte a character.
     let head: Vec<u8> = js::json_stringify(&header.into(), 0).encode_utf16().map(|unit| unit as u8).collect();
@@ -460,7 +479,11 @@ fn read(token: &str, as_json: bool) -> Result<Option<Decoded>, String> {
     let head: String = lenient(&head).into_iter().map(char::from).collect();
     let Some(header) = js::json_parse(&head).filter(js::truthy) else { return Ok(None) };
     let body = String::from_utf8_lossy(&lenient(&body)).into_owned();
-    let mut payload = if as_json || js::get_str(&header, "typ") == Some("JWT") { bruno_lang::json::parse(&body)? } else { body.into() };
+    let mut payload = if as_json || js::get_str(&header, "typ") == Some("JWT") {
+        bruno_lang::json::parse(&body)?
+    } else {
+        body.into()
+    };
     if let Some(inner) = payload.as_str().and_then(js::json_parse).filter(|v| v.is_object() || v.is_array()) {
         payload = inner;
     }
@@ -516,7 +539,9 @@ pub fn verify(token: Option<&Value>, secret: Option<&Value>, options: &Value, no
     match (decoded.signature.is_empty(), secret) {
         (true, Some(_)) => return refuse("jwt signature is required"),
         (false, None) => return refuse("secret or public key must be provided"),
-        (true, None) if algorithms.is_none() => return refuse(r#"please specify "none" in "algorithms" to verify unsigned tokens"#),
+        (true, None) if algorithms.is_none() => {
+            return refuse(r#"please specify "none" in "algorithms" to verify unsigned tokens"#)
+        }
         _ => {}
     }
     let key = match secret {
@@ -575,7 +600,10 @@ pub fn verify(token: Option<&Value>, secret: Option<&Value>, options: &Value, no
         let list = |v: &Value| v.as_array().cloned().unwrap_or_else(|| vec![v.clone()]);
         let (wanted, target) = (list(wanted), claim("aud").map(list).unwrap_or_default());
         if !target.iter().any(|t| !t.is_object() && !t.is_array() && wanted.contains(t)) {
-            return Err(format!("jwt audience invalid. expected: {}", wanted.iter().map(js::to_string).collect::<Vec<_>>().join(" or ")));
+            return Err(format!(
+                "jwt audience invalid. expected: {}",
+                wanted.iter().map(js::to_string).collect::<Vec<_>>().join(" or ")
+            ));
         }
     }
     if let Some(wanted) = option("issuer") {

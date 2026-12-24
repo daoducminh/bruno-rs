@@ -1,0 +1,21 @@
+meta {
+  name: 1-variables
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  bru.setVar("a", 1); bru.setVar("b-1", { x: [1] }); bru.setVar("c.d", "dot");
+  console.log(bru.hasVar("a"), bru.hasVar("z"), bru.getVar("a"), bru.getVar("z"), bru.getVar("b-1"), bru.getAllVars());
+  for (const bad of ["", "a b", undefined, "a{"]) { try { bru.setVar(bad, 1); console.log("ok", bad) } catch (e) { console.log(e.message) } }
+  bru.deleteVar("a"); console.log(bru.getAllVars()); bru.setVar("kept", "yes");
+  console.log(bru.interpolate("{{kept}} {{b-1.x[0]}} {{none}}"), bru.interpolate({ a: "{{kept}}" }), bru.interpolate(5));
+  console.log(bru.cwd(), bru.getEnvName(), bru.getGlobalEnvName(), bru.getCollectionName(), bru.isSafeMode(), bru.getProcessEnv("PARITY"));
+  for (const f of ["hasEnvVar", "getEnvVar", "getGlobalEnvVar", "getCollectionVar", "getFolderVar", "getRequestVar"]) console.log(f, bru[f]("nope"));
+}

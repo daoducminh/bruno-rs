@@ -1,0 +1,25 @@
+meta {
+  name: response
+  type: http
+  seq: 10
+}
+
+get {
+  url: http://localhost:48099/reply?h=X-A%3A%201&h=X-B%3A%20b%20c&h=Set-Cookie%3A%20one%3D1%3B%20Path%3D%2F&h=Set-Cookie%3A%20two%3D2%3B%20Path%3D%2F
+  body: none
+  auth: none
+}
+
+script:post-response {
+  const t = (name, f) => { try { console.log(name, f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  const l = res.headerList;
+  t("count", () => l.count()); t("names", () => l.all().map((h) => h.key).sort());   
+  for (const k of ["x-a", "X-A", "x-off", "none", "", undefined, null, 5, {}, { key: "X-A" }, { key: "x-a", value: "1" }, { key: "X-A", value: "2" }]) for (const f of ["get", "has", "one", "indexOf"]) t(f + " " + JSON.stringify(k), () => l[f](k));
+  t("has value", () => [l.has("X-A", "1"), l.has("x-a", "2"), l.has("X-A", undefined), l.has("X-A", null)]);
+  for (const i of [0, 1, -1, 99, "0", "x", undefined, null, 0.5]) t("idx " + i, () => l.idx(i));
+  t("each", () => l.each((h, i) => console.log(i, h.key))); t("each this", () => l.each(function (h) { console.log(this.n, h.key); }, { n: 1 }));
+  t("filter", () => l.filter((h) => h.value === "1")); t("find", () => l.find((h) => h.value === "1")); t("find none", () => l.find(() => false)); t("map", () => l.map((h) => h.key)); 
+  t("reduce bare", () => l.reduce((n, h) => typeof n)); t("each nothing", () => l.each()); t("map text", () => l.map("x"));
+  
+  for (const f of ["add", "upsert", "remove", "clear", "populate", "repopulate", "assimilate"]) t(f, () => l[f]({ key: "X-N", value: "1" }));
+}

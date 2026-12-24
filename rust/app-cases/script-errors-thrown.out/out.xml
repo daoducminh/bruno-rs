@@ -1,0 +1,113 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="before-0" file="before-0.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="before-0" time="">
+      <error type="error" message="An error occurred while executing the pre-request script."/>
+    </testcase>
+  </testsuite>
+  <testsuite name="tests-0" file="tests-0.bru" errors="0" failures="1" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test Script Error" status="fail" classname="tests-0" time="">
+      <failure type="failure" message="An error occurred while executing the test script."/>
+    </testcase>
+  </testsuite>
+  <testsuite name="before-1" file="before-1.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="before-1" time="">
+      <error type="error" message="5"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="tests-1" file="tests-1.bru" errors="0" failures="1" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test Script Error" status="fail" classname="tests-1" time="">
+      <failure type="failure" message="5"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="before-2" file="before-2.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="before-2" time="">
+      <error type="error" message="null"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="tests-2" file="tests-2.bru" errors="0" failures="1" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test Script Error" status="fail" classname="tests-2" time="">
+      <failure type="failure" message="null"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="before-3" file="before-3.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="before-3" time="">
+      <error type="error" message="undefined"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="tests-3" file="tests-3.bru" errors="0" failures="1" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test Script Error" status="fail" classname="tests-3" time="">
+      <failure type="failure" message="undefined"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="before-4" file="before-4.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="before-4" time="">
+      <error type="error" message="() => 1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="tests-4" file="tests-4.bru" errors="0" failures="1" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test Script Error" status="fail" classname="tests-4" time="">
+      <failure type="failure" message="() => 1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="before-5" file="before-5.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="before-5" time="">
+      <error type="error" message="m"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="tests-5" file="tests-5.bru" errors="0" failures="1" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test Script Error" status="fail" classname="tests-5" time="">
+      <failure type="failure" message="m"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="before-6" file="before-6.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="before-6" time="">
+      <error type="error" message="m"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="tests-6" file="tests-6.bru" errors="0" failures="1" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test Script Error" status="fail" classname="tests-6" time="">
+      <failure type="failure" message="m"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="before-7" file="before-7.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="before-7" time="">
+      <error type="error" message="5"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="tests-7" file="tests-7.bru" errors="0" failures="1" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test Script Error" status="fail" classname="tests-7" time="">
+      <failure type="failure" message="5"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="before-8" file="before-8.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="before-8" time="">
+      <error type="error" message="1,2"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="tests-8" file="tests-8.bru" errors="0" failures="1" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test Script Error" status="fail" classname="tests-8" time="">
+      <failure type="failure" message="1,2"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="before-9" file="before-9.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="before-9" time="">
+      <error type="error" message="x"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="tests-9" file="tests-9.bru" errors="0" failures="1" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test Script Error" status="fail" classname="tests-9" time="">
+      <failure type="failure" message="x"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="before-10" file="before-10.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="before-10" time="">
+      <error type="error" message="x"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="tests-10" file="tests-10.bru" errors="0" failures="1" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test Script Error" status="fail" classname="tests-10" time="">
+      <failure type="failure" message="x"/>
+    </testcase>
+  </testsuite>
+</testsuites>

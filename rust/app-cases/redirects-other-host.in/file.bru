@@ -1,0 +1,15 @@
+meta {
+  name: file
+  type: http
+  seq: 11
+}
+
+put {
+  url: http://localhost:48099/reply?status=307&h=Location%3A%20http%3A%2F%2F127.0.0.1%3A48099%2Fecho
+  body: file
+  auth: none
+}
+
+body:file {
+  file: @file(up.bin) @contentType(text/x-up)
+}

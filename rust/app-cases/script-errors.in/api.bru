@@ -1,0 +1,16 @@
+meta {
+  name: api
+  type: http
+  seq: 14
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const set = () => bru.setVar("a b", 1);
+  set();
+}

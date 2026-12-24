@@ -1,0 +1,19 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:48099/echo?a={{a}}&b={{b}}&c={{c}}&d={{d}}&e={{e}}&off={{off}}&token={{token}}
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  console.log(bru.getEnvName(), bru.getAllEnvVars())
+}
+
+script:post-response {
+  bru.setEnvVar("a", "changed"); bru.setEnvVar("e", "changed"); bru.setEnvVar("new", "added"); bru.deleteEnvVar("b"); bru.deleteEnvVar("c")
+}

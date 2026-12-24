@@ -1,0 +1,138 @@
+{
+  "summary": {
+    "totalRequests": 2,
+    "passedRequests": 2,
+    "failedRequests": 0,
+    "errorRequests": 0,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "a.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://example.com/x?y=1",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "example.com",
+          "Proxy-Authorization": "**********",
+          "Proxy-Connection": "Keep-Alive",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "307"
+        },
+        "data": {
+          "method": "GET",
+          "url": "http://example.com/x?y=1",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: example.com",
+            "Proxy-Authorization: Basic dTpw",
+            "Proxy-Connection: Keep-Alive",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://example.comhttp://example.com/x?y=1",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 307
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/a",
+      "name": "a",
+      "path": "a.bru"
+    },
+    {
+      "test": {
+        "filename": "local.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Proxy-Authorization": "**********",
+          "Proxy-Connection": "Keep-Alive",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "314"
+        },
+        "data": {
+          "method": "GET",
+          "url": "http://localhost:48099/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Proxy-Authorization: Basic dTpw",
+            "Proxy-Connection: Keep-Alive",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhosthttp://localhost:48099/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 314
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/local",
+      "name": "local",
+      "path": "local.bru"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="all" file="all.bru" errors="0" failures="19" skipped="0" tests="57" timestamp="" hostname="" time="">
+    <testcase name="res.body.n eq 5" status="pass" classname="all" time=""/>
+    <testcase name="res.body.n neq 5" status="fail" classname="all" time="">
+      <failure type="failure" message="expected 5 to not equal 5"/>
+    </testcase>
+    <testcase name="res.body.n gt 4" status="pass" classname="all" time=""/>
+    <testcase name="res.body.n gte 5" status="pass" classname="all" time=""/>
+    <testcase name="res.body.n lt 4" status="fail" classname="all" time="">
+      <failure type="failure" message="expected 5 to be below 4"/>
+    </testcase>
+    <testcase name="res.body.n lte 5" status="pass" classname="all" time=""/>
+    <testcase name="res.body.n in 1,5" status="pass" classname="all" time=""/>
+    <testcase name="res.body.n in [1, 5]" status="pass" classname="all" time=""/>
+    <testcase name="res.body.s notIn a,b" status="pass" classname="all" time=""/>
+    <testcase name="res.body.s contains ex" status="pass" classname="all" time=""/>
+    <testcase name="res.body.s notContains ex" status="fail" classname="all" time="">
+      <failure type="failure" message="expected 'text' to not include 'ex'"/>
+    </testcase>
+    <testcase name="res.body.l length 3" status="pass" classname="all" time=""/>
+    <testcase name="res.body.s length 3" status="fail" classname="all" time="">
+      <failure type="failure" message="expected 'text' to have a length of 3 but got 4"/>
+    </testcase>
+    <testcase name="res.body.s matches ^t.*t$" status="pass" classname="all" time=""/>
+    <testcase name="res.body.s matches /TEXT/i" status="fail" classname="all" time="">
+      <failure type="failure" message="expected 'text' to match /\/TEXT\/i/"/>
+    </testcase>
+    <testcase name="res.body.s notMatches x" status="fail" classname="all" time="">
+      <failure type="failure" message="expected 'text' not to match /x/"/>
+    </testcase>
+    <testcase name="res.body.s startsWith te" status="pass" classname="all" time=""/>
+    <testcase name="res.body.s endsWith te" status="fail" classname="all" time="">
+      <failure type="failure" message="expected text to end with te"/>
+    </testcase>
+    <testcase name="res.body.n between 1,6" status="pass" classname="all" time=""/>
+    <testcase name="res.body.n between 6,9" status="fail" classname="all" time="">
+      <failure type="failure" message="expected 5 to be within 6..9"/>
+    </testcase>
+    <testcase name="res.body.e isEmpty" status="pass" classname="all" time=""/>
+    <testcase name="res.body.s isEmpty" status="fail" classname="all" time="">
+      <failure type="failure" message="expected 'text' to be empty"/>
+    </testcase>
+    <testcase name="res.body.el isEmpty" status="pass" classname="all" time=""/>
+    <testcase name="res.body.eo isNotEmpty" status="fail" classname="all" time="">
+      <failure type="failure" message="expected {} not to be empty"/>
+    </testcase>
+    <testcase name="res.body.z isNull" status="pass" classname="all" time=""/>
+    <testcase name="res.body.s isNull" status="fail" classname="all" time="">
+      <failure type="failure" message="expected 'text' to be null"/>
+    </testcase>
+    <testcase name="res.body.none isUndefined" status="pass" classname="all" time=""/>
+    <testcase name="res.body.n isUndefined" status="fail" classname="all" time="">
+      <failure type="failure" message="expected 5 to be undefined"/>
+    </testcase>
+    <testcase name="res.body.n isDefined" status="pass" classname="all" time=""/>
+    <testcase name="res.body.t isTruthy" status="pass" classname="all" time=""/>
+    <testcase name="res.body.f isTruthy" status="fail" classname="all" time="">
+      <failure type="failure" message="expected false to be true"/>
+    </testcase>
+    <testcase name="res.body.f isFalsy" status="pass" classname="all" time=""/>
+    <testcase name="res.body.o isJson" status="pass" classname="all" time=""/>
+    <testcase name="res.body.j isJson" status="fail" classname="all" time="">
+      <failure type="failure" message="expected '{&quot;a&quot;:1}' to be JSON"/>
+    </testcase>
+    <testcase name="res.body.n isNumber" status="pass" classname="all" time=""/>
+    <testcase name="res.body.d isNumber" status="fail" classname="all" time="">
+      <failure type="failure" message="expected '12' to be a number"/>
+    </testcase>
+    <testcase name="res.body.s isString" status="pass" classname="all" time=""/>
+    <testcase name="res.body.t isBoolean" status="pass" classname="all" time=""/>
+    <testcase name="res.body.l isArray" status="pass" classname="all" time=""/>
+    <testcase name="res.body.o isArray" status="fail" classname="all" time="">
+      <failure type="failure" message="expected { k: 'v' } to be an array"/>
+    </testcase>
+    <testcase name="res.status 200" status="pass" classname="all" time=""/>
+    <testcase name="res.status nonsense 200" status="fail" classname="all" time="">
+      <failure type="failure" message="expected 200 to equal 'nonsense 200'"/>
+    </testcase>
+    <testcase name="res.body.s eq &quot;text&quot;" status="pass" classname="all" time=""/>
+    <testcase name="res.body.s eq 'text'" status="pass" classname="all" time=""/>
+    <testcase name="res.body.t eq true" status="pass" classname="all" time=""/>
+    <testcase name="res.body.z eq null" status="pass" classname="all" time=""/>
+    <testcase name="res.body.none eq undefined" status="pass" classname="all" time=""/>
+    <testcase name="res.body.n eq {{five}}" status="pass" classname="all" time=""/>
+    <testcase name="res.body.x.y eq 1" status="fail" classname="all" time="">
+      <failure type="failure" message="expected { name: 'TypeError', …(2) } to equal 1"/>
+    </testcase>
+    <testcase name="res.body.o eq v" status="fail" classname="all" time="">
+      <failure type="failure" message="expected { k: 'v' } to equal 'v'"/>
+    </testcase>
+    <testcase name="res(&quot;l[1]&quot;) eq 2" status="pass" classname="all" time=""/>
+    <testcase name="res.headers[&quot;content-type&quot;] eq application/json" status="pass" classname="all" time=""/>
+    <testcase name="req.method eq GET" status="pass" classname="all" time=""/>
+    <testcase name="bru.getVar(&quot;five&quot;) eq 5" status="pass" classname="all" time=""/>
+    <testcase name="res.responseTime lt 5000" status="pass" classname="all" time=""/>
+    <testcase name="res.body.l[0] + 1 eq 2" status="pass" classname="all" time=""/>
+    <testcase name="res.body.l.map(x => x * 2) contains 4" status="pass" classname="all" time=""/>
+  </testsuite>
+</testsuites>

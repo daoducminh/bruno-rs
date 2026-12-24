@@ -1,0 +1,54 @@
+
+File: refused.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:pre-request {
+> 14 |    req.onFail((e) => { console.log("failed", e.message); bru.setVar("failed", "yes") })
+  15 |  }
+  16 |  
+  17 |  tests {
+  18 |    test("never", () => {})
+  19 |  }
+
+TypeError: not a function
+    at <anonymous> ([CWD]/refused.bru:14)
+    at <anonymous> ([CWD]/refused.bru:15)
+
+next (200 OK) - 0 ms
+
+File: bad.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:pre-request {
+> 14 |    req.onFail("no function")
+  15 |  }
+  16 |  
+
+TypeError: not a function
+    at <anonymous> ([CWD]/bad.bru:14)
+    at <anonymous> ([CWD]/bad.bru:15)
+
+
+📊 Execution Summary
+┌───────────────┬────────────────────────┐
+│ Metric        │         Result         │
+├───────────────┼────────────────────────┤
+│ Status        │         ✗ FAIL         │
+├───────────────┼────────────────────────┤
+│ Requests      │ 3 (1 Passed, 2 Failed) │
+├───────────────┼────────────────────────┤
+│ Tests         │          0/0           │
+├───────────────┼────────────────────────┤
+│ Assertions    │          0/0           │
+├───────────────┼────────────────────────┤
+│ Duration (ms) │                        │
+└───────────────┴────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

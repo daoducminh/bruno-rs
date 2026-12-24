@@ -1,0 +1,40 @@
+get (200 OK) - 0 ms
+post (200 OK) - 0 ms
+generated (200 OK) - 0 ms
+no-token (EdgeGrid: accessToken is required)
+no-client (EdgeGrid: clientToken is required)
+no-secret (EdgeGrid: clientSecret is required)
+empty (EdgeGrid: accessToken is required)
+odd-size (200 OK) - 0 ms
+text-size (200 OK) - 0 ms
+signed (200 OK) - 0 ms
+elsewhere (200 OK) - 0 ms
+odd-base (200 OK) - 0 ms
+variables (200 OK) - 0 ms
+form (200 OK) - 0 ms
+zero-size (200 OK) - 0 ms
+negative-size (200 OK) - 0 ms
+bad-base (Invalid URL)
+bad-url (Invalid URL)
+redirect (200 OK) - 0 ms
+file (200 OK) - 0 ms
+known (200 OK) - 0 ms
+put (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────────────────┐
+│ Metric        │          Result          │
+├───────────────┼──────────────────────────┤
+│ Status        │          ✗ FAIL          │
+├───────────────┼──────────────────────────┤
+│ Requests      │ 22 (16 Passed, 6 Failed) │
+├───────────────┼──────────────────────────┤
+│ Tests         │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Assertions    │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Duration (ms) │                          │
+└───────────────┴──────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

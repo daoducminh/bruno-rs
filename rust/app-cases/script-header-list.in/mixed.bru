@@ -1,0 +1,23 @@
+meta {
+  name: mixed
+  type: http
+  seq: 9
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+headers {
+  X-A: 1
+  X-B: b c
+  ~X-Off: off
+  X-A: 1b
+  x-empty:
+}
+
+script:pre-request {
+  req.setHeader("X-Set", "1"); req.deleteHeader("X-B"); req.headerList.add("x-late: 2"); console.log(req.headerList.all()); req.setHeaders({ "X-Whole": "w" }); console.log(req.headerList.all(), req.getHeaders()); req.deleteHeaders(["x-whole"]); console.log(req.headerList.count(), req.headers);
+}

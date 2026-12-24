@@ -1,0 +1,15 @@
+meta {
+  name: 3-body
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  for (const method of ['POST', 'PUT', 'DELETE']) for (const status of [301, 303, 307]) { const { data } = await bru.sendRequest({ url: 'http://localhost:48099/reply?h=Location:%20/echo&status=' + status, method, data: { a: 1 }, auth: { username: 'u', password: 'p' } }); console.log(status, data.method, data.headers.join('; '), data.body); }
+}

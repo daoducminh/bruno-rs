@@ -1,0 +1,138 @@
+{
+  "summary": {
+    "totalRequests": 2,
+    "passedRequests": 2,
+    "failedRequests": 0,
+    "errorRequests": 0,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "far.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://parity.invalid/x?y=1",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "parity.invalid",
+          "Proxy-Authorization": "**************************",
+          "Proxy-Connection": "Keep-Alive",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "329"
+        },
+        "data": {
+          "method": "GET",
+          "url": "http://parity.invalid/x?y=1",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: parity.invalid",
+            "Proxy-Authorization: Basic b25seTp1bmRlZmluZWQ=",
+            "Proxy-Connection: Keep-Alive",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://parity.invalidhttp://parity.invalid/x?y=1",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 329
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/far",
+      "name": "far",
+      "path": "far.bru"
+    },
+    {
+      "test": {
+        "filename": "sent.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Proxy-Authorization": "**************************",
+          "Proxy-Connection": "Keep-Alive",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "330"
+        },
+        "data": {
+          "method": "GET",
+          "url": "http://localhost:48099/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Proxy-Authorization: Basic b25seTp1bmRlZmluZWQ=",
+            "Proxy-Connection: Keep-Alive",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhosthttp://localhost:48099/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 330
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/sent",
+      "name": "sent",
+      "path": "sent.bru"
+    }
+  ]
+}

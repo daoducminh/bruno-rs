@@ -63,7 +63,9 @@ impl From<String> for Unreadable {
 }
 
 fn read(path: &Path) -> Result<String, String> {
-    std::fs::read(path).map(|b| String::from_utf8_lossy(&b).into_owned()).map_err(|e| crate::script::node_io_error(&e, "open", path))
+    std::fs::read(path)
+        .map(|b| String::from_utf8_lossy(&b).into_owned())
+        .map_err(|e| crate::script::node_io_error(&e, "open", path))
 }
 
 impl Collection {
@@ -74,7 +76,11 @@ impl Collection {
             Format::Bru => {
                 let config = json::parse(&read(&path.join("bruno.json"))?)?;
                 let file = path.join("collection.bru");
-                let root = if file.exists() { filestore::parse_bru_collection(&read(&file)?).map_err(Unreadable::Settings)? } else { json!({}) };
+                let root = if file.exists() {
+                    filestore::parse_bru_collection(&read(&file)?).map_err(Unreadable::Settings)?
+                } else {
+                    json!({})
+                };
                 (config, root)
             }
         };
@@ -144,9 +150,12 @@ impl Collection {
     fn ignores(&self, path: &Path) -> bool {
         let rel = self.relative(path);
         let entries = self.config.get("ignore").and_then(Value::as_array);
-        entries.into_iter().flatten().filter_map(Value::as_str).map(|e| e.replace('\\', "/")).any(|e| {
-            !e.is_empty() && (rel == e || rel.strip_prefix(&e).is_some_and(|r| r.starts_with('/')))
-        })
+        entries
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .map(|e| e.replace('\\', "/"))
+            .any(|e| !e.is_empty() && (rel == e || rel.strip_prefix(&e).is_some_and(|r| r.starts_with('/'))))
     }
 
     pub fn relative(&self, path: &Path) -> String {
@@ -215,7 +224,9 @@ impl Collection {
         let path = self.tree_path(&item.path);
         let mut request = data["request"].take();
         if !path.is_empty() && request.is_object() {
-            let levels: Vec<&Value> = std::iter::once(&self.root).chain(path.iter().map(|i| if i.folder { i.root() } else { &i.data })).collect();
+            let levels: Vec<&Value> = std::iter::once(&self.root)
+                .chain(path.iter().map(|i| if i.folder { i.root() } else { &i.data }))
+                .collect();
             merge_headers(&levels, &mut request);
             self.merge_scripts(&path, item, &mut request);
             merge_vars(&levels, &mut request);
@@ -229,9 +240,10 @@ impl Collection {
         if js::get_str(request, "auth.mode") != Some("inherit") {
             return;
         }
-        let folder = path.iter().filter_map(|i| js::get(i.root(), "request.auth")).rfind(|a| {
-            !matches!(js::get_str(a, "mode"), None | Some("" | "none" | "inherit"))
-        });
+        let folder = path
+            .iter()
+            .filter_map(|i| js::get(i.root(), "request.auth"))
+            .rfind(|a| !matches!(js::get_str(a, "mode"), None | Some("" | "none" | "inherit")));
         let own = js::get(&self.root, "request.auth").filter(|a| js::truthy(a));
         request["auth"] = folder.or(own).cloned().unwrap_or(json!({"mode": "none"}));
     }
@@ -243,7 +255,8 @@ impl Collection {
             ("script.res", ["script", "res"], ["script", "resMetadata"]),
             ("tests", ["", "tests"], ["", "testsMetadata"]),
         ] {
-            let of = |v: &Value, prefix: &str| js::get_str(v, &format!("{prefix}{field}")).unwrap_or_default().to_string();
+            let of =
+                |v: &Value, prefix: &str| js::get_str(v, &format!("{prefix}{field}")).unwrap_or_default().to_string();
             let mut parts = vec![Part {
                 code: of(&self.root, "request."),
                 file: self.path.join(self.format.collection_file()),
@@ -354,13 +367,20 @@ fn merge_vars(levels: &[&Value], request: &mut Value) {
         for (i, level) in levels.iter().enumerate() {
             for row in rows(level, &format!("request.vars.{field}")).filter(|r| on(r)) {
                 let value = row.get("value").cloned().unwrap_or(Value::Null);
-                let scope = if i == 0 { 0 } else if i == last { 2 } else { 1 };
+                let scope = if i == 0 {
+                    0
+                } else if i == last {
+                    2
+                } else {
+                    1
+                };
                 scopes[scope].insert(name_of(row), value.clone());
                 all.insert(name_of(row), value);
             }
         }
         if field == "req" {
-            for (name, scope) in ["collectionVariables", "folderVariables", "requestVariables"].into_iter().zip(scopes) {
+            for (name, scope) in ["collectionVariables", "folderVariables", "requestVariables"].into_iter().zip(scopes)
+            {
                 request[name] = js::order_keys(scope).into();
             }
         }
@@ -401,11 +421,23 @@ pub fn compare_names(a: &str, b: &str) -> std::cmp::Ordering {
     let key = |s: &str| -> Vec<(u8, char)> {
         s.chars()
             .map(|c| {
-                let class = if c.is_alphabetic() { 2 } else if c.is_numeric() { 1 } else { 0 };
+                let class = if c.is_alphabetic() {
+                    2
+                } else if c.is_numeric() {
+                    1
+                } else {
+                    0
+                };
                 let rank = match c {
                     // The order the Unicode collation gives common punctuation.
-                    '_' => '\u{1}', '-' => '\u{2}', ',' => '\u{3}', ';' => '\u{4}', ':' => '\u{5}',
-                    '!' => '\u{6}', '?' => '\u{7}', '.' => '\u{8}',
+                    '_' => '\u{1}',
+                    '-' => '\u{2}',
+                    ',' => '\u{3}',
+                    ';' => '\u{4}',
+                    ':' => '\u{5}',
+                    '!' => '\u{6}',
+                    '?' => '\u{7}',
+                    '.' => '\u{8}',
                     c => c.to_lowercase().next().unwrap_or(c),
                 };
                 (class, rank)
@@ -425,7 +457,9 @@ pub fn variables_map<'a>(rows: impl IntoIterator<Item = &'a Value>) -> Map<Strin
     let mut out = Map::new();
     let mut secrets = std::collections::HashSet::new();
     for row in rows {
-        let Some(name) = row.get("name").filter(|n| js::truthy(n)).map(js::to_string).filter(|_| on(row)) else { continue };
+        let Some(name) = row.get("name").filter(|n| js::truthy(n)).map(js::to_string).filter(|_| on(row)) else {
+            continue;
+        };
         if row.get("secret").is_some_and(js::truthy) {
             secrets.insert(name.clone());
         } else if secrets.contains(&name) {

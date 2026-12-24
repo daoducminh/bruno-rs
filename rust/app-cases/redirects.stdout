@@ -1,0 +1,33 @@
+get (200 OK) - 0 ms
+post302 (200 OK) - 0 ms
+post303 (200 OK) - 0 ms
+post307 (200 OK) - 0 ms
+put301 (200 OK) - 0 ms
+form307 (200 OK) - 0 ms
+multipart307 (200 OK) - 0 ms
+off (302 Whatever) - 0 ms
+limited (302 Whatever) - 0 ms
+zero (302 Whatever) - 0 ms
+script (302 Whatever) - 0 ms
+other-host (200 OK) - 0 ms
+forwarded (200 OK) - 0 ms
+nowhere (302 Whatever) - 0 ms
+relative (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬────────────────┐
+│ Metric        │     Result     │
+├───────────────┼────────────────┤
+│ Status        │     ✓ PASS     │
+├───────────────┼────────────────┤
+│ Requests      │ 15 (15 Passed) │
+├───────────────┼────────────────┤
+│ Tests         │      0/0       │
+├───────────────┼────────────────┤
+│ Assertions    │      0/0       │
+├───────────────┼────────────────┤
+│ Duration (ms) │                │
+└───────────────┴────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

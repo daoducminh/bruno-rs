@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="refused" file="refused.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="refused" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="dropped" file="dropped.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="dropped" time="">
+      <error type="error" message="socket hang up"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="slow" file="slow.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="slow" time="">
+      <error type="error" message="timeout of 50ms exceeded"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="patient" file="patient.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="tested" file="tested.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="tested" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+</testsuites>

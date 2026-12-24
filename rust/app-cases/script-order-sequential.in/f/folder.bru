@@ -1,0 +1,15 @@
+meta {
+  name: f
+}
+
+script:pre-request {
+  console.log("folder before", req.getHeader("x-by")); req.setHeader("X-By", "folder")
+}
+
+script:post-response {
+  console.log("folder after", res.getStatus())
+}
+
+tests {
+  test("folder", () => expect(res.status).to.equal(200)); console.log("folder tests")
+}

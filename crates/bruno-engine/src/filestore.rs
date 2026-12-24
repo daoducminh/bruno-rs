@@ -112,9 +112,10 @@ fn request_from_bru(j: &Value) -> Value {
     set(&mut out, "name", js::get(j, "meta.name"));
     out.insert("seq".into(), sequence(js::get(j, "meta.seq")));
     out.insert("settings".into(), or(j, "settings", json!({})));
-    let app = j.get("app").filter(|a| js::truthy(a)).map_or(Value::Null, |a| {
-        json!({"code": or(a, "code", Value::Null), "enabled": a.get("enabled") == Some(&Value::Bool(true))})
-    });
+    let app = j.get("app").filter(|a| js::truthy(a)).map_or(
+        Value::Null,
+        |a| json!({"code": or(a, "code", Value::Null), "enabled": a.get("enabled") == Some(&Value::Bool(true))}),
+    );
     out.insert("app".into(), app);
     out.insert("tags".into(), array_or_empty(js::get(j, "meta.tags")));
 
@@ -134,8 +135,13 @@ fn request_from_bru(j: &Value) -> Value {
     set(&mut request, "url", url.or_else(|| js::get(j, "http.url")));
     request.insert("headers".into(), or(j, if grpc { "metadata" } else { "headers" }, json!([])));
     for (key, empty) in [
-        ("auth", json!({})), ("body", json!({})), ("script", json!({})), ("vars", json!({})),
-        ("assertions", json!([])), ("tests", "".into()), ("docs", "".into()),
+        ("auth", json!({})),
+        ("body", json!({})),
+        ("script", json!({})),
+        ("vars", json!({})),
+        ("assertions", json!([])),
+        ("tests", "".into()),
+        ("docs", "".into()),
     ] {
         request.insert(key.into(), or(j, key, empty));
     }
@@ -223,15 +229,18 @@ fn example_from_bru(e: &Value, method: Option<&Value>) -> Value {
         set(&mut row, "value", h.get("value"));
         Value::Object(row)
     });
-    out.insert("response".into(), json!({
-        "headers": headers.collect::<Value>(),
-        "status": if code.is_nan() || code == 0.0 { js::num(200.0) } else { js::num(code) },
-        "statusText": if js::truthy(&text) { text } else { "OK".into() },
-        "body": {
-            "type": or(e, "response.body.type", "json".into()),
-            "content": or(e, "response.body.content", "".into()),
-        },
-    }));
+    out.insert(
+        "response".into(),
+        json!({
+            "headers": headers.collect::<Value>(),
+            "status": if code.is_nan() || code == 0.0 { js::num(200.0) } else { js::num(code) },
+            "statusText": if js::truthy(&text) { text } else { "OK".into() },
+            "body": {
+                "type": or(e, "response.body.type", "json".into()),
+                "content": or(e, "response.body.content", "".into()),
+            },
+        }),
+    );
     out.into()
 }
 

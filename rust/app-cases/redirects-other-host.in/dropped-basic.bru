@@ -1,0 +1,20 @@
+meta {
+  name: dropped-basic
+  type: http
+  seq: 4
+}
+
+get {
+  url: http://localhost:48099/reply?status=307&h=Location%3A%20http%3A%2F%2F127.0.0.1%3A48099%2Fecho
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: u
+  password: p
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}

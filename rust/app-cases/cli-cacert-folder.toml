@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "--cacert", "certs", "--reporter-json", "out.json", "--reporter-junit", "out.xml"]
+status.code = 1
+fs.sandbox = true
+fs.base = "cli-cacert-folder.in"

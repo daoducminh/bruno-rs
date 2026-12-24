@@ -1,0 +1,4 @@
+Error: Line 1, col 7:
+> 1 | vars {
+            ^
+Expected "\n"

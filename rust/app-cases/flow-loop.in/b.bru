@@ -1,0 +1,15 @@
+meta {
+  name: b
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (bru.getVar("n") < 3) bru.setNextRequest("a")
+}

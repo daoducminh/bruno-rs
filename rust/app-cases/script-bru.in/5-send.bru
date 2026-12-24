@@ -1,0 +1,19 @@
+meta {
+  name: 5-send
+  type: http
+  seq: 5
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const r = await bru.sendRequest({ url: "http://localhost:48099/echo?sent=1", method: "POST", headers: { "X-S": "1" }, data: { a: 1 } }); console.log(r.status, r.statusText, r.data, Object.keys(r));
+  const t = await bru.sendRequest("http://localhost:48099/reply?body=short"); console.log(t.data, t.headers);
+  await bru.sendRequest({ url: "http://localhost:48099/reply?status=404&body=x" }).catch((e) => console.log(e.message, e.status ?? null, e.response?.status ?? null));
+  await bru.sendRequest({ url: "http://localhost:1/" }).catch((e) => console.log(e.message, e.code));
+  await bru.sendRequest({ url: "http://localhost:48099/reply?body=cb" }, (err, res) => console.log(err, res.data));
+}

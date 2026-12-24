@@ -1,0 +1,23 @@
+meta {
+  name: 4-multipart-related
+  type: http
+  seq: 5
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: multipart/related
+}
+
+body:json {
+  {"a": "{{v}}", "b": [1, 2]}
+}
+
+vars:pre-request {
+  v: "é"
+}

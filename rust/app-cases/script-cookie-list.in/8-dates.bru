@@ -1,0 +1,18 @@
+meta {
+  name: 8-dates
+  type: http
+  seq: 8
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const a = async (name, f) => { try { console.log(name, await f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  await bru.cookies.clear(); const dates = [new Date("2099-01-01T03:04:05.678Z"), "2099-01-01T03:04:05Z", "2099-01-01", "Thu, 01 Jan 2099 03:04:05 GMT", "01 Jan 2099 03:04:05 +0200", "2099", "2099-13-45", "", null, 0, 1, -1, 4070908800000, 1e20, "2001-01-01"];
+  for (let i = 0; i < dates.length; i++) await a(JSON.stringify(dates[i]), async () => { const key = "k" + i; await bru.cookies.add({ key, value: "v", expires: dates[i] }); return [bru.cookies.one(key)?.expires, (await bru.cookies.jar().getCookie("http://localhost:48099/echo", key))?.expires]; });
+  const jar = bru.cookies.jar(); await jar.setCookies("http://localhost:48099/echo", [{ key: "last", value: "1", creation: "2098-01-01T00:00:00Z" }, { key: "first", value: "2", creation: "2001-01-01T00:00:00Z", lastAccessed: "2001-01-01T00:00:00Z" }, { key: "text", value: "3", expires: "2098-02-03T04:05:06Z" }]); console.log((await jar.getCookies("http://localhost:48099/echo")).map((c) => c.key).join(" "));
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="after" file="after.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="names.bru" file="names.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request Skipped"/>
+  </testsuite>
+  <testsuite name="one.bru" file="one.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request Skipped"/>
+  </testsuite>
+</testsuites>

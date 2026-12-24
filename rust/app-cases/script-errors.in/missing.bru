@@ -1,0 +1,15 @@
+meta {
+  name: missing
+  type: http
+  seq: 15
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+tests {
+  bru.getVar();
+}

@@ -1,0 +1,16 @@
+meta {
+  name: open
+  type: http
+  seq: 6
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: digest
+}
+
+auth:digest {
+  username: user
+  password: pass
+}

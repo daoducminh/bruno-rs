@@ -1,0 +1,19 @@
+meta {
+  name: 4-cookies
+  type: http
+  seq: 4
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const jar = bru.cookies.jar(); await jar.setCookie("http://localhost:48099", "one", "1"); await jar.setCookie("http://localhost:48099", { key: "two", value: "2", path: "/echo", httpOnly: true });
+  await jar.setCookies("http://localhost:48099", [{ name: "three", value: "3" }, { key: "gone", value: "4" }]); await jar.deleteCookie("http://localhost:48099", "gone");
+  const strip = (c) => c && Object.fromEntries(Object.entries(c).filter(([k]) => !["creation", "lastAccessed"].includes(k)));
+  console.log(strip(await jar.getCookie("http://localhost:48099", "one")), await jar.getCookie("http://localhost:48099", "none"), (await jar.getCookies("http://localhost:48099/echo")).map((c) => c.key), await jar.hasCookie("http://localhost:48099", "three"));
+  for (const f of [() => jar.setCookie("", "a", "b"), () => jar.setCookie("http://localhost:48099", "", "b"), () => jar.setCookies("http://localhost:48099", {}), () => jar.getCookies("not a url"), () => jar.getCookie("", "a")]) { try { console.log(await f()) } catch (e) { console.log(e.message) } }
+}

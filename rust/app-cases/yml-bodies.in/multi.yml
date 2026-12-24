@@ -1,0 +1,18 @@
+info:
+  name: multi
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://localhost:48099/echo
+  body:
+    type: multipart-form
+    data:
+      - name: a
+        type: text
+        value: b
+      - name: f
+        type: file
+        value:
+          - up.txt

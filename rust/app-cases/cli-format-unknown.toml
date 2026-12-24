@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "--output", "r.txt", "--format", "csv"]
+status.code = 9
+fs.sandbox = true
+fs.base = "cli-format-unknown.in"

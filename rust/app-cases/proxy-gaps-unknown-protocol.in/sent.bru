@@ -1,0 +1,15 @@
+meta {
+  name: sent
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const r = await bru.sendRequest("http://parity.invalid/x?y=1"); console.log(r.status, r.data);
+}

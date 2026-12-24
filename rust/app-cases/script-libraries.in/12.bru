@@ -1,0 +1,15 @@
+meta {
+  name: 12
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const qs = (() => { try { return require("qs") } catch (e) { return e.message } })(); console.log(typeof qs, typeof qs === "string" ? qs.split("\n")[0] : "");
+}

@@ -1,0 +1,42 @@
+client (200 OK) - 0 ms
+client-basic (200 OK) - 0 ms
+password (200 OK) - 0 ms
+password-basic (200 OK) - 0 ms
+query (200 OK) - 0 ms
+prefix (200 OK) - 0 ms
+no-prefix (200 OK) - 0 ms
+extra (200 OK) - 0 ms
+code (200 OK) - 0 ms
+implicit (200 OK) - 0 ms
+failing (200 OK) - 0 ms
+refused (200 OK) - 0 ms
+no-url (200 OK) - 0 ms
+no-client (200 OK) - 0 ms
+no-user (200 OK) - 0 ms
+no-password (200 OK) - 0 ms
+no-password-client (200 OK) - 0 ms
+bad-url (200 OK) - 0 ms
+bad-target (getaddrinfo ENOTFOUND {{nowhere}})
+no-token (200 OK) - 0 ms
+text-token (200 OK) - 0 ms
+id-token (200 OK) - 0 ms
+form (200 OK) - 0 ms
+manual (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────────────────┐
+│ Metric        │          Result          │
+├───────────────┼──────────────────────────┤
+│ Status        │          ✗ FAIL          │
+├───────────────┼──────────────────────────┤
+│ Requests      │ 24 (23 Passed, 1 Failed) │
+├───────────────┼──────────────────────────┤
+│ Tests         │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Assertions    │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Duration (ms) │                          │
+└───────────────┴──────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

@@ -1,0 +1,27 @@
+nested (200 OK) - 0 ms
+loop (200 OK) - 0 ms
+paths (200 OK) - 0 ms
+dynamic (200 OK) - 0 ms
+after (200 OK) - 0 ms
+{"a":{"b":[10,20]},"s":"text"} 20 200 "application/json" 3 {"name":"ReferenceError","message":"'$res' is not defined","stack":"    at <eval> (eval.js:1:1)\n"}   10
+used (200 OK) - 0 ms
+prompt Skipped: (Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. 
+Prompts: Ask me)
+
+📊 Execution Summary
+┌───────────────┬─────────────────────────┐
+│ Metric        │         Result          │
+├───────────────┼─────────────────────────┤
+│ Status        │         ✓ PASS          │
+├───────────────┼─────────────────────────┤
+│ Requests      │ 7 (6 Passed, 1 Skipped) │
+├───────────────┼─────────────────────────┤
+│ Tests         │           0/0           │
+├───────────────┼─────────────────────────┤
+│ Assertions    │           0/0           │
+├───────────────┼─────────────────────────┤
+│ Duration (ms) │                         │
+└───────────────┴─────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

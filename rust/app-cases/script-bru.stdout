@@ -1,0 +1,86 @@
+true false 1 null { x: [ 1 ] } { a: 1, 'b-1': { x: [ 1 ] }, 'c.d': 'dot' }
+Creating a variable without specifying a name is not allowed.
+Variable name: "a b" contains invalid characters! Names must only contain alpha-numeric characters, "-", "_", "."
+Creating a variable without specifying a name is not allowed.
+Variable name: "a{" contains invalid characters! Names must only contain alpha-numeric characters, "-", "_", "."
+{ 'b-1': { x: [ 1 ] }, 'c.d': 'dot' }
+yes 1 {{none}} { a: 'yes' } 5
+[CWD] null null parity true yes
+hasEnvVar false
+getEnvVar null
+getGlobalEnvVar null
+getCollectionVar null
+getFolderVar null
+getRequestVar null
+1-variables (200 OK) - 0 ms
+true
+{}
+2-kept (200 OK) - 0 ms
+Creating a env variable without specifying a name is not allowed.
+Variable name: "a b" contains invalid characters! Names must only contain alpha-numeric characters, "-", "_", "."
+null
+null
+Variable name: "bad name" contains invalid characters! Names must only contain alpha-numeric characters, "-", "_", "."
+1 1 { x: 1 }
+3-env (200 OK) - 0 ms
+{
+  key: 'one',
+  value: '1',
+  domain: 'localhost',
+  path: '/',
+  hostOnly: false,
+  pathIsDefault: true
+} null [ 'two', 'one', 'three' ] true
+URL is required
+Cookie name is required
+setCookies expects an array of cookie objects
+Invalid URL
+URL and cookie name are required
+4-cookies (200 OK) - 0 ms
+200 OK {
+  method: 'POST',
+  url: '/echo?sent=1',
+  headers: [
+    'Accept: application/json, text/plain, */*',
+    'Content-Type: application/json',
+    'X-S: 1',
+    'User-Agent: axios/1.21.0',
+    'Content-Length: 7',
+    'Accept-Encoding: gzip, compress, deflate, br',
+    'Host: localhost:48099',
+    'Connection: keep-alive'
+  ],
+  body: '{"a":1}'
+} [
+  'status',
+  'statusText',
+  'headers',
+  'config',
+  'request',
+  'data',
+  'duration',
+  'responseTime'
+]
+short { 'content-length': '5' }
+Request failed with status code 404 404 null
+connect ECONNREFUSED 127.0.0.1:1 ECONNREFUSED
+null cb
+5-send (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 5 (5 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

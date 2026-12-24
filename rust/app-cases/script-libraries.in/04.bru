@@ -1,0 +1,15 @@
+meta {
+  name: 04
+  type: http
+  seq: 10
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const uuid = require("uuid"); console.log(uuid.v4().length, uuid.validate("x"), uuid.v5("a", uuid.v5.URL));
+}

@@ -1,0 +1,19 @@
+meta {
+  name: 91-variable-url
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{base}}/echo
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  base: http://localhost:48099
+}
+
+script:pre-request {
+  console.log(bru.cookies.all().map((c) => c.key), bru.cookies.count());
+}

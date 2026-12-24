@@ -1,0 +1,19 @@
+meta {
+  name: paths
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: text
+  auth: none
+}
+
+body:text {
+  {{o}} {{o.k}} {{o.l[1]}} {{o.l.0.m}} {{o.none}} {{n}} {{t}} {{z}} {{ o.k }} {{}} {{o k}}
+}
+
+script:pre-request {
+  bru.setVar("o", { k: "v", l: [{ m: 1 }, "two"] }); bru.setVar("n", 1.5); bru.setVar("t", true); bru.setVar("z", null)
+}

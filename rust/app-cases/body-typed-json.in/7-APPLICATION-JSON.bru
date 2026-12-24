@@ -1,0 +1,23 @@
+meta {
+  name: 7-APPLICATION-JSON
+  type: http
+  seq: 8
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: APPLICATION/JSON
+}
+
+body:json {
+  {"a": "{{v}}", "b": [1, 2]}
+}
+
+vars:pre-request {
+  v: "é"
+}

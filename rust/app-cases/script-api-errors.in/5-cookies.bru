@@ -1,0 +1,34 @@
+meta {
+  name: 5-cookies
+  type: http
+  seq: 5
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const jar = bru.cookies.jar();
+  const line = (label, e) => {
+    if (e === null || typeof e !== "object") return console.log(label, "!", String(e));
+    const { stack, ...rest } = e;
+    console.log(label, "!", JSON.stringify(rest), Object.prototype.toString.call(e), e instanceof TypeError, e instanceof Error, Object.getOwnPropertyNames(e).join(), String(e));
+  };
+  try { console.log("jar.getCookie()", "=>", JSON.stringify(await (jar.getCookie()))); } catch (e) { line("jar.getCookie()", e); }
+  try { console.log("jar.getCookies()", "=>", JSON.stringify(await (jar.getCookies()))); } catch (e) { line("jar.getCookies()", e); }
+  try { console.log("jar.setCookie()", "=>", JSON.stringify(await (jar.setCookie()))); } catch (e) { line("jar.setCookie()", e); }
+  try { console.log("jar.setCookie(\"nope\", \"a\", \"b\")", "=>", JSON.stringify(await (jar.setCookie("nope", "a", "b")))); } catch (e) { line("jar.setCookie(\"nope\", \"a\", \"b\")", e); }
+  try { console.log("jar.setCookie(\"http://a.example\", {})", "=>", JSON.stringify(await (jar.setCookie("http://a.example", {})))); } catch (e) { line("jar.setCookie(\"http://a.example\", {})", e); }
+  try { console.log("jar.setCookie(\"http://a.example\", 5)", "=>", JSON.stringify(await (jar.setCookie("http://a.example", 5)))); } catch (e) { line("jar.setCookie(\"http://a.example\", 5)", e); }
+  try { console.log("jar.setCookies(\"http://a.example\", 5)", "=>", JSON.stringify(await (jar.setCookies("http://a.example", 5)))); } catch (e) { line("jar.setCookies(\"http://a.example\", 5)", e); }
+  try { console.log("jar.setCookies(\"http://a.example\", [{}])", "=>", JSON.stringify(await (jar.setCookies("http://a.example", [{}])))); } catch (e) { line("jar.setCookies(\"http://a.example\", [{}])", e); }
+  try { console.log("jar.hasCookie()", "=>", JSON.stringify(await (jar.hasCookie()))); } catch (e) { line("jar.hasCookie()", e); }
+  try { console.log("jar.deleteCookie()", "=>", JSON.stringify(await (jar.deleteCookie()))); } catch (e) { line("jar.deleteCookie()", e); }
+  try { console.log("jar.deleteCookies()", "=>", JSON.stringify(await (jar.deleteCookies()))); } catch (e) { line("jar.deleteCookies()", e); }
+  try { console.log("bru.cookies.add({})", "=>", JSON.stringify(await (bru.cookies.add({})))); } catch (e) { line("bru.cookies.add({})", e); }
+  try { console.log("bru.cookies.remove(\"none\")", "=>", JSON.stringify(await (bru.cookies.remove("none")))); } catch (e) { line("bru.cookies.remove(\"none\")", e); }
+  try { console.log("bru.cookies.get()", "=>", JSON.stringify(await (bru.cookies.get()))); } catch (e) { line("bru.cookies.get()", e); }
+}

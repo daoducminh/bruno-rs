@@ -1,0 +1,38 @@
+bool (The "chunk" argument must be of type string or an instance of Buffer or Uint8Array. Received type boolean (true))
+object (source.on is not a function)
+empty (200 OK) - 0 ms
+null (200 OK) - 0 ms
+list (The "chunk" argument must be of type string or an instance of Buffer or Uint8Array. Received type boolean (true))
+names (200 OK) - 0 ms
+file-text (filePaths.forEach is not a function)
+file-missing (200 OK) - 0 ms
+file-number (filePath.trim is not a function)
+file-null (Cannot read properties of null (reading 'trim'))
+number (200 OK) - 0 ms
+true (200 OK) - 0 ms
+nothing (200 OK) - 0 ms
+undefined (200 OK) - 0 ms
+rows (200 OK) - 0 ms
+plain (200 OK) - 0 ms
+type (200 OK) - 0 ms
+escapes (200 OK) - 0 ms
+mixed (200 OK) - 0 ms
+loose (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────────────────┐
+│ Metric        │          Result          │
+├───────────────┼──────────────────────────┤
+│ Status        │          ✗ FAIL          │
+├───────────────┼──────────────────────────┤
+│ Requests      │ 20 (14 Passed, 6 Failed) │
+├───────────────┼──────────────────────────┤
+│ Tests         │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Assertions    │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Duration (ms) │                          │
+└───────────────┴──────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

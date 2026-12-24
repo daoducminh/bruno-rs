@@ -1,0 +1,20 @@
+meta {
+  name: text
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: text
+  auth: none
+}
+
+body:text {
+  hello {{who}}
+    indented
+}
+
+vars:pre-request {
+  who: world
+}

@@ -1,0 +1,15 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:post-response {
+  const n = (bru.getVar("n") ?? 0) + 1; bru.setVar("n", n); console.log(n)
+}

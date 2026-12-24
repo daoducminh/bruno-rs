@@ -43,9 +43,12 @@ pub fn parse(text: &str) -> Result<Value, String> {
     let mut document = None;
     for event in Parser::new_from_str(text) {
         let (event, span) = event.map_err(|e| e.to_string())?;
-        let fail = |message: &str| Err(format!("{message} at line {}, column {}", span.start.line(), span.start.col() + 1));
+        let fail =
+            |message: &str| Err(format!("{message} at line {}, column {}", span.start.line(), span.start.col() + 1));
         let node = match event {
-            Event::DocumentStart(_) if document.is_some() => return Err("Source contains multiple documents; please use YAML.parseAllDocuments()".into()),
+            Event::DocumentStart(_) if document.is_some() => {
+                return Err("Source contains multiple documents; please use YAML.parseAllDocuments()".into())
+            }
             Event::SequenceStart(anchor, _) => {
                 open.push((Open::List(Vec::new()), anchor, 0));
                 None
@@ -61,7 +64,11 @@ pub fn parse(text: &str) -> Result<Value, String> {
                 };
                 Node { value, anchor, aliases }
             }),
-            Event::Scalar(text, style, anchor, tag) => Some(Node { value: resolve(&text.replace(mark, "\u{feff}"), style, tag.as_deref()), anchor, aliases: 1 }),
+            Event::Scalar(text, style, anchor, tag) => Some(Node {
+                value: resolve(&text.replace(mark, "\u{feff}"), style, tag.as_deref()),
+                anchor,
+                aliases: 1,
+            }),
             Event::Alias(id) => {
                 let Some(source) = anchors.get_mut(&id) else { return fail("Unresolved alias") };
                 source.used += 1;
@@ -165,7 +172,9 @@ fn resolve(text: &str, style: ScalarStyle, tag: Option<&Tag>) -> Value {
         return text.into();
     }
     let wants = |k: &str| kind.is_none_or(|kind| kind == k);
-    let radix = |digits: &str, radix: u32| js::num(digits.chars().filter_map(|c| c.to_digit(radix)).fold(0.0, |n, d| n * f64::from(radix) + f64::from(d)));
+    let radix = |digits: &str, radix: u32| {
+        js::num(digits.chars().filter_map(|c| c.to_digit(radix)).fold(0.0, |n, d| n * f64::from(radix) + f64::from(d)))
+    };
     match text {
         "" | "~" | "null" | "Null" | "NULL" if wants("null") => Value::Null,
         "true" | "True" | "TRUE" if wants("bool") => true.into(),
@@ -177,7 +186,11 @@ fn resolve(text: &str, style: ScalarStyle, tag: Option<&Tag>) -> Value {
         _ if wants("int") && regex!(r"^0o[0-7]+$").is_match(text) => radix(&text[2..], 8),
         _ if wants("int") && regex!(r"^0x[0-9a-fA-F]+$").is_match(text) => radix(&text[2..], 16),
         _ if wants("int") && regex!(r"^[-+]?[0-9]+$").is_match(text) => js::num(js::parse_float(text)),
-        _ if wants("float") && regex!(r"^[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][-+]?[0-9]+)?$").is_match(text) => js::num(js::parse_float(text)),
+        _ if wants("float")
+            && regex!(r"^[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][-+]?[0-9]+)?$").is_match(text) =>
+        {
+            js::num(js::parse_float(text))
+        }
         _ => text.into(),
     }
 }

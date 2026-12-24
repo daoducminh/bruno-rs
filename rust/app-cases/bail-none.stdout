@@ -1,0 +1,24 @@
+a (200 OK) - 0 ms
+Tests
+   ✕ bad
+      expected 1 to equal 2
+   ✓ good
+b (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬────────────────────────┐
+│ Metric        │         Result         │
+├───────────────┼────────────────────────┤
+│ Status        │         ✗ FAIL         │
+├───────────────┼────────────────────────┤
+│ Requests      │ 2 (1 Passed, 1 Failed) │
+├───────────────┼────────────────────────┤
+│ Tests         │          1/2           │
+├───────────────┼────────────────────────┤
+│ Assertions    │          0/0           │
+├───────────────┼────────────────────────┤
+│ Duration (ms) │                        │
+└───────────────┴────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

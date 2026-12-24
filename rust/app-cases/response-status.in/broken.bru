@@ -1,0 +1,11 @@
+meta {
+  name: broken
+  type: http
+  seq: 6
+}
+
+get {
+  url: http://localhost:48099/reply?status=500&reason=Internal%20Server%20Error&h=Content-Type%3A%20application%2Fjson&body=%7B%22e%22%3A1%7D
+  body: none
+  auth: none
+}

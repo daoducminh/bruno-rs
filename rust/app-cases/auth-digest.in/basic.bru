@@ -1,0 +1,16 @@
+meta {
+  name: basic
+  type: http
+  seq: 7
+}
+
+get {
+  url: http://localhost:48099/digest?challenge=Basic%20realm%3D%22r%22
+  body: none
+  auth: digest
+}
+
+auth:digest {
+  username: user
+  password: pass
+}

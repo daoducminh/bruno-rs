@@ -1,0 +1,71 @@
+
+File: before.yml
+
+   9 |  runtime:
+  10 |    scripts:
+  11 |      - type: before-request
+  12 |        code: |-
+  13 |          const a = 1;
+> 14 |          nope.call();
+  15 |  
+
+ReferenceError: 'nope' is not defined
+    at <anonymous> ([CWD]/before.yml:14)
+    at <anonymous> ([CWD]/before.yml:15)
+
+after (200 OK) - 0 ms
+
+File: after.yml
+
+  12 |        code: "true"
+  13 |      # the one that fails
+  14 |      - code: |
+  15 |  
+  16 |          const b = 1;
+> 17 |          throw new Error("after")
+  18 |        type: after-response
+  19 |  
+
+Error: after
+    at <anonymous> ([CWD]/after.yml:17)
+    at <anonymous> ([CWD]/after.yml:19)
+
+Post-Response Tests
+   ✕ Post-Response Script Error
+      after
+tests (200 OK) - 0 ms
+
+File: tests.yml
+
+   7 |    method: GET
+   8 |    url: http://localhost:48099/echo
+   9 |  runtime:
+  10 |    scripts:
+  11 |      - { type: 'tests', code: 'undefined.x' }
+> 12 |  
+
+TypeError: cannot read property 'x' of undefined
+    at <anonymous> ([CWD]/tests.yml:12)
+    at <anonymous> ([CWD]/tests.yml:13)
+
+Tests
+   ✕ Test Script Error
+      cannot read property 'x' of undefined
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✗ FAIL    │
+├───────────────┼──────────────┤
+│ Requests      │ 3 (3 Failed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

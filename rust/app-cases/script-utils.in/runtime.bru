@@ -1,0 +1,20 @@
+meta {
+  name: runtime
+  type: http
+  seq: 6
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const t = (name, f) => { try { console.log(name, f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  t("reserved", () => bru.setVar("__name__", 1)); t("undefined", () => bru.setVar("u", undefined)); t("function", () => bru.setVar("fn", () => 1)); t("date", () => bru.setVar("d", new Date(0))); t("nested", () => bru.setVar("n", { a: { b: [1, "{{u}}"] } })); t("all", () => bru.getAllVars()); t("types", () => ["u", "fn", "d", "n"].map((k) => typeof bru.getVar(k))); t("in text", () => bru.interpolate("{{u}}|{{fn}}|{{d}}|{{n}}|{{n.a.b[0]}}|{{n.a.b[1]}}")); t("delete none", () => bru.deleteVar("no")); t("secret", () => bru.getSecretVar?.("x")); t("folder", () => bru.getFolderVar("x")); t("request", () => bru.getRequestVar("r"));
+}
+
+vars:pre-request {
+  r: own
+}

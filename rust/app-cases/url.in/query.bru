@@ -1,0 +1,22 @@
+meta {
+  name: query
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:48099/echo?a=1&b=x y&c={{v}}&d
+  body: none
+  auth: none
+}
+
+params:query {
+  a: 1
+  b: x y
+  c: {{v}}
+  ~off: no
+}
+
+vars:pre-request {
+  v: é&=/
+}

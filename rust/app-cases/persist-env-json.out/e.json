@@ -1,0 +1,19 @@
+{
+  "name": "J",
+  "variables": [
+    {
+      "name": "a",
+      "value": "x",
+      "enabled": true,
+      "type": "text",
+      "secret": false
+    },
+    {
+      "name": "b",
+      "value": "y",
+      "type": "text",
+      "enabled": true,
+      "secret": false
+    }
+  ]
+}

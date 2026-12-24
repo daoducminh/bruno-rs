@@ -1,0 +1,24 @@
+meta {
+  name: repopulate
+  type: http
+  seq: 7
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+headers {
+  X-A: 1
+  X-B: b c
+  ~X-Off: off
+  X-A: 1b
+  x-empty:
+}
+
+script:pre-request {
+  const t = (name, f) => { try { console.log(name, f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  const l = req.headerList; const show = () => console.log(l.all(), req.getHeaders()); t("repopulate", () => l.repopulate("X-Only: 1\nX-Two: 2")); show(); t("list", () => l.repopulate([{ key: "X-A", value: "back" }])); show(); t("nothing", () => l.repopulate()); show();
+}

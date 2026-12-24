@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "ping.bru", "-o", "r.xml", "-f", "junit"]
+status.code = 0
+fs.sandbox = true
+fs.base = "cli-short-options.in"

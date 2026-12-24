@@ -1,0 +1,23 @@
+meta {
+  name: script-form-odd
+  type: http
+  seq: 20
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  a: {{v}}
+  b: x y
+  a: again
+  ~off: 1
+  empty:
+}
+
+script:pre-request {
+  req.setBody({ "a b": "!'()*~", l: [], o: {}, n: [{ x: 1, y: [true, null] }], u: undefined, "é": "ü" });
+}

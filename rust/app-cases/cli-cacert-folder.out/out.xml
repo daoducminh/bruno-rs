@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="ping" file="ping.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="ping" time="">
+      <error type="error" message="Unable to load custom CA certificate: EISDIR: illegal operation on a directory, read"/>
+    </testcase>
+  </testsuite>
+</testsuites>

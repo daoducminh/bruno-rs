@@ -1,0 +1,31 @@
+meta {
+  name: many
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:48099/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22n%22%3A5%2C%22s%22%3A%22text%22%2C%22t%22%3Atrue%2C%22f%22%3Afalse%2C%22z%22%3Anull%2C%22l%22%3A%5B1%2C2%2C3%5D%2C%22o%22%3A%7B%22k%22%3A%22v%22%7D%2C%22e%22%3A%22%22%2C%22el%22%3A%5B%5D%2C%22eo%22%3A%7B%7D%2C%22j%22%3A%22%7B%5C%22a%5C%22%3A1%7D%22%2C%22d%22%3A%2212%22%7D
+  body: none
+  auth: none
+}
+
+tests {
+  test("equal", () => expect(res.body.n).to.equal(6));
+  test("deep", () => expect(res.body.o).to.deep.equal({ k: "w" }));
+  test("type", () => expect(res.body.s).to.be.a("number"));
+  test("include", () => expect(res.body.l).to.include(9));
+  test("message", () => expect(1, "why").to.equal(2));
+  test("throws", () => { throw new Error("plain"); });
+  test("async", async () => { await new Promise((r) => setTimeout(r, 5)); expect(true).to.be.false; });
+  test("fine", async () => { await bru.sleep(1); });
+  test("assert", () => assert.strictEqual(1, 2));
+  test("strings", () => expect("abc").to.startWith("b"));
+  test("schema", () => expect(res.body).to.have.jsonSchema({ type: "object", required: ["missing"] }));
+  test("json body", () => expect(res).to.have.jsonBody("o.k", "v"));
+  test("long", () => expect(res.body).to.equal({}));
+  test("undefined", () => expect(undefined).to.exist);
+  test("", () => {});
+  test("nested", () => { test("inner", () => expect(1).to.equal(1)); });
+  expect(1).to.equal(1);
+}

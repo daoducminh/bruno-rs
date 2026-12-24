@@ -16,19 +16,71 @@ pub fn invalid_url(address: &str) -> String {
 
 /// What `encodeURIComponent` leaves alone.
 const COMPONENT: &AsciiSet = &NON_ALPHANUMERIC
-    .remove(b'-').remove(b'_').remove(b'.').remove(b'!').remove(b'~')
-    .remove(b'*').remove(b'\'').remove(b'(').remove(b')');
+    .remove(b'-')
+    .remove(b'_')
+    .remove(b'.')
+    .remove(b'!')
+    .remove(b'~')
+    .remove(b'*')
+    .remove(b'\'')
+    .remove(b'(')
+    .remove(b')');
 
 pub fn encode_component(s: &str) -> String {
     percent_encode(s.as_bytes(), COMPONENT).to_string()
 }
 
-/// `decodeURIComponent`, falling back to single escapes when the whole is malformed.
-/// Like `encodeURIComponent`, but only letters, digits and `-._~` stay.
-pub fn rfc3986(s: &str) -> String {
-    encode_component(s).replace('!', "%21").replace('*', "%2A").replace('\'', "%27").replace('(', "%28").replace(')', "%29")
+/// `encodeURI`.
+pub fn encode_uri(s: &str) -> String {
+    const URI: &AsciiSet = &COMPONENT
+        .remove(b';')
+        .remove(b'/')
+        .remove(b'?')
+        .remove(b':')
+        .remove(b'@')
+        .remove(b'&')
+        .remove(b'=')
+        .remove(b'+')
+        .remove(b'$')
+        .remove(b',')
+        .remove(b'#');
+    percent_encode(s.as_bytes(), URI).to_string()
 }
 
+/// `decodeURIComponent` or, when these characters are to stay escaped, `decodeURI`.
+/// `None` when something is malformed.
+pub fn strictly_decoded(s: &str, keep: &str) -> Option<String> {
+    let mut out = String::new();
+    let mut rest = s;
+    while let Some(at) = rest.find('%') {
+        out += &rest[..at];
+        rest = &rest[at..];
+        let byte = |n: usize| {
+            rest.get(n * 3..n * 3 + 3)?
+                .strip_prefix('%')
+                .filter(|s| !s.starts_with('+'))
+                .and_then(|s| u8::from_str_radix(s, 16).ok())
+        };
+        let size = byte(0)?.leading_ones().max(1) as usize;
+        let bytes = (0..size).map(byte).collect::<Option<Vec<_>>>()?;
+        let decoded = std::str::from_utf8(&bytes).ok()?;
+        out += if keep.contains(decoded) { &rest[..3] } else { decoded };
+        rest = &rest[size * 3..];
+    }
+    Some(out + rest)
+}
+
+/// Like `encodeURIComponent`, but only letters, digits and `-._~` stay.
+pub fn rfc3986(s: &str) -> String {
+    encode_component(s)
+        .replace('!', "%21")
+        .replace('*', "%2A")
+        .replace('\'', "%27")
+        .replace('(', "%28")
+        .replace(')', "%29")
+}
+
+/// `decodeURIComponent`, falling back to single escapes when the whole is malformed.
 pub fn decode_component(s: &str) -> String {
     let decode = |s: &str| percent_decode_str(s).decode_utf8().ok().map(|v| v.into_owned());
     let escapes = regex!(r"%[0-9A-Fa-f]{2}");
@@ -130,7 +182,9 @@ pub fn nested_pairs(data: &Value) -> Vec<(String, String)> {
         let flat = |all: &[Value]| !all.iter().any(|v| v.is_object() || v.is_array());
         match value {
             Value::Null => {}
-            Value::Object(_) | Value::Array(_) if top && name.ends_with("{}") => out.push((name.into(), js::json_stringify(value, 0))),
+            Value::Object(_) | Value::Array(_) if top && name.ends_with("{}") => {
+                out.push((name.into(), js::json_stringify(value, 0)))
+            }
             Value::Array(all) if top && (flat(all) || name.ends_with("[]")) => {
                 let name = name.strip_suffix("[]").unwrap_or(name);
                 out.extend(all.iter().filter(|v| !v.is_null()).map(|v| (format!("{name}[]"), js::to_string(v))));

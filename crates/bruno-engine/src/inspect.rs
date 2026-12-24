@@ -9,7 +9,15 @@ const MAX_ITEMS: usize = 100;
 const MAX_STRING: usize = 10_000;
 
 fn quoted(s: &str) -> String {
-    let quote = if !s.contains('\'') { '\'' } else if !s.contains('"') { '"' } else if !s.contains('`') && !s.contains("${") { '`' } else { '\'' };
+    let quote = if !s.contains('\'') {
+        '\''
+    } else if !s.contains('"') {
+        '"'
+    } else if !s.contains('`') && !s.contains("${") {
+        '`'
+    } else {
+        '\''
+    };
     let mut out = String::from(quote);
     for c in s.chars() {
         match c {
@@ -30,7 +38,8 @@ fn quoted(s: &str) -> String {
 
 fn key(k: &str) -> String {
     let mut c = k.chars();
-    let plain = c.next().is_some_and(|c| c.is_ascii_alphabetic() || c == '_') && c.all(|c| c.is_ascii_alphanumeric() || c == '_');
+    let plain = c.next().is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
+        && c.all(|c| c.is_ascii_alphanumeric() || c == '_');
     match k {
         "__proto__" => "['__proto__']".into(),
         _ if plain => k.into(),
@@ -61,7 +70,8 @@ impl Depth {
             Value::Object(_) if level > self.limit => return "[Object]".into(),
             Value::Array(a) => {
                 self.current = level + 1;
-                let mut parts: Vec<String> = a.iter().take(MAX_ITEMS).map(|v| self.show(v, level + 1, indent + 2)).collect();
+                let mut parts: Vec<String> =
+                    a.iter().take(MAX_ITEMS).map(|v| self.show(v, level + 1, indent + 2)).collect();
                 if let Some(more) = a.len().checked_sub(MAX_ITEMS).filter(|n| *n > 0) {
                     parts.push(format!("... {more} more item{}", if more > 1 { "s" } else { "" }));
                 }
@@ -72,7 +82,12 @@ impl Depth {
             }
             Value::Object(o) => {
                 self.current = level + 1;
-                ('{', '}', o.iter().map(|(k, v)| format!("{}: {}", key(k), self.show(v, level + 1, indent + 2))).collect(), None)
+                (
+                    '{',
+                    '}',
+                    o.iter().map(|(k, v)| format!("{}: {}", key(k), self.show(v, level + 1, indent + 2))).collect(),
+                    None,
+                )
             }
             v => return js::to_string(v),
         };
@@ -123,7 +138,8 @@ fn group(parts: Vec<String>, indent: usize, values: &[Value]) -> Vec<String> {
     if columns <= 1 {
         return parts;
     }
-    let widths: Vec<usize> = (0..columns).map(|c| sizes.iter().skip(c).step_by(columns).copied().max().unwrap_or(0)).collect();
+    let widths: Vec<usize> =
+        (0..columns).map(|c| sizes.iter().skip(c).step_by(columns).copied().max().unwrap_or(0)).collect();
     let numeric = (0..parts.len()).all(|i| values.get(i).is_some_and(Value::is_number));
     let mut out: Vec<String> = Vec::new();
     for row in parts[..count].chunks(columns) {
@@ -173,7 +189,9 @@ pub fn format(args: &[Value]) -> String {
         rest = others;
         chars.next();
         out += &match kind {
-            Some('s') if value.is_object() || value.is_array() => Depth { limit: 0, hidden: false, current: 0 }.show(value, 0, 0),
+            Some('s') if value.is_object() || value.is_array() => {
+                Depth { limit: 0, hidden: false, current: 0 }.show(value, 0, 0)
+            }
             Some('s') => js::to_string(value),
             Some('d') => js::number_to_string(number(value)),
             Some('i') => js::number_to_string(js::parse_int(&js::to_string(value)).unwrap_or(f64::NAN)),

@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "parity",
+  "type": "collection",
+  "proxy": {
+    "inherit": true,
+    "config": {}
+  }
+}

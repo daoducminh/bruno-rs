@@ -1,0 +1,2 @@
+Error parsing environment: TypeError: Cannot read properties of null (reading 'name')
+Failed to parse global environment: Cannot read properties of null (reading 'name')

@@ -1,0 +1,52 @@
+{
+  "summary": {
+    "totalRequests": 1,
+    "passedRequests": 0,
+    "failedRequests": 0,
+    "errorRequests": 0,
+    "skippedRequests": 1,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "a.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Line 15, col 1:\n  14 | }\n> 15 | \n       ^\nExpected \"\\n\"",
+        "data": null,
+        "responseTime": 0
+      },
+      "error": "Line 15, col 1:\n  14 | }\n> 15 | \n       ^\nExpected \"\\n\"",
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "a",
+      "name": "a.bru",
+      "path": "a.bru"
+    }
+  ]
+}

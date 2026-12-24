@@ -1,0 +1,6 @@
+Warning: Skipping invalid file [CWD]/a.bru
+Error: Line 15, col 1:
+  14 | }
+> 15 | 
+       ^
+Expected "\n"

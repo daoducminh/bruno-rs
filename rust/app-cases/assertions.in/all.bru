@@ -1,0 +1,80 @@
+meta {
+  name: all
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:48099/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22n%22%3A5%2C%22s%22%3A%22text%22%2C%22t%22%3Atrue%2C%22f%22%3Afalse%2C%22z%22%3Anull%2C%22l%22%3A%5B1%2C2%2C3%5D%2C%22o%22%3A%7B%22k%22%3A%22v%22%7D%2C%22e%22%3A%22%22%2C%22el%22%3A%5B%5D%2C%22eo%22%3A%7B%7D%2C%22j%22%3A%22%7B%5C%22a%5C%22%3A1%7D%22%2C%22d%22%3A%2212%22%7D
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  five: 5
+}
+
+script:pre-request {
+  bru.setVar("five", 5)
+}
+
+assert {
+  res.body.n: eq 5
+  res.body.n: neq 5
+  res.body.n: gt 4
+  res.body.n: gte 5
+  res.body.n: lt 4
+  res.body.n: lte 5
+  res.body.n: in 1,5
+  res.body.n: in [1, 5]
+  res.body.s: notIn a,b
+  res.body.s: contains ex
+  res.body.s: notContains ex
+  res.body.l: length 3
+  res.body.s: length 3
+  res.body.s: matches ^t.*t$
+  res.body.s: matches /TEXT/i
+  res.body.s: notMatches x
+  res.body.s: startsWith te
+  res.body.s: endsWith te
+  res.body.n: between 1,6
+  res.body.n: between 6,9
+  res.body.e: isEmpty
+  res.body.s: isEmpty
+  res.body.el: isEmpty
+  res.body.eo: isNotEmpty
+  res.body.z: isNull
+  res.body.s: isNull
+  res.body.none: isUndefined
+  res.body.n: isUndefined
+  res.body.n: isDefined
+  res.body.t: isTruthy
+  res.body.f: isTruthy
+  res.body.f: isFalsy
+  res.body.o: isJson
+  res.body.j: isJson
+  res.body.n: isNumber
+  res.body.d: isNumber
+  res.body.s: isString
+  res.body.t: isBoolean
+  res.body.l: isArray
+  res.body.o: isArray
+  ~res.body.n: eq 1
+  res.status: 200
+  res.status: nonsense 200
+  res.body.s: eq "text"
+  res.body.s: eq 'text'
+  res.body.t: eq true
+  res.body.z: eq null
+  res.body.none: eq undefined
+  res.body.n: eq {{five}}
+  res.body.x.y: eq 1
+  res.body.o: eq v
+  res("l[1]"): eq 2
+  res.headers["content-type"]: eq application/json
+  req.method: eq GET
+  bru.getVar("five"): eq 5
+  res.responseTime: lt 5000
+  res.body.l[0] + 1: eq 2
+  res.body.l.map(x => x * 2): contains 4
+}

@@ -69,7 +69,12 @@ impl Parser<'_> {
             len => (part(at - 10, len), false, true),
         };
         let dots = |hidden: bool| if hidden { "" } else { "..." };
-        format!("Unexpected token '{}', {}\"{context}\"{} is not valid JSON", part(at, at + 1), dots(near_start), dots(near_end))
+        format!(
+            "Unexpected token '{}', {}\"{context}\"{} is not valid JSON",
+            part(at, at + 1),
+            dots(near_start),
+            dots(near_end)
+        )
     }
 
     fn value(&mut self, depth: usize) -> Result<Value, String> {

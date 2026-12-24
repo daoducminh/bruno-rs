@@ -33,7 +33,8 @@ fn type_error(message: impl Into<String>) -> Value {
 /// `parseInt(text)`, which also knows hexadecimal numbers.
 fn number(text: &str) -> Option<f64> {
     let digits = text.trim_start_matches(['+', '-']);
-    let Some(hex) = digits.strip_prefix("0x").or(digits.strip_prefix("0X")).filter(|_| text.len() - digits.len() < 2) else {
+    let Some(hex) = digits.strip_prefix("0x").or(digits.strip_prefix("0X")).filter(|_| text.len() - digits.len() < 2)
+    else {
         return js::parse_int(text);
     };
     let end = hex.bytes().take_while(u8::is_ascii_hexdigit).count();
@@ -125,7 +126,10 @@ fn field(source: &Value, name: &str, deep: bool) -> Result<Option<Value>, Value>
         Value::Null => return Err(type_error(format!("Cannot read properties of null (reading '{name}')"))),
         Value::Array(a) => normalize(Value::Array(all(&mut a.iter())?)),
         Value::Object(o) if deep => {
-            let below = all(&mut o.iter().filter(|(k, v)| *k != name && !v.is_string() && !v.is_number() && !v.is_boolean()).map(|(_, v)| v))?;
+            let below = all(&mut o
+                .iter()
+                .filter(|(k, v)| *k != name && !v.is_string() && !v.is_number() && !v.is_boolean())
+                .map(|(_, v)| v))?;
             normalize(Value::Array(o.get(name).cloned().into_iter().chain(below).collect()))
         }
         Value::Object(o) => o.get(name).cloned().and_then(normalize),

@@ -1,0 +1,16 @@
+meta {
+  name: digest
+  type: http
+  seq: 9
+}
+
+get {
+  url: http://localhost:48099/reply?status=302&h=Location%3A%20%2Fdigest
+  body: none
+  auth: digest
+}
+
+auth:digest {
+  username: user
+  password: pass
+}

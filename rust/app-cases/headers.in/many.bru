@@ -1,0 +1,27 @@
+meta {
+  name: many
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+headers {
+  X-One: 1
+  x-one: 2
+  X-Var: {{v}}
+  ~X-Off: no
+  accept: text/html
+  user-agent: mine
+  X-Empty: 
+  X-{{v}}: named
+  "X-Quoted": q
+}
+
+vars:pre-request {
+  v: vee
+}

@@ -1,0 +1,15 @@
+meta {
+  name: 00
+  type: http
+  seq: 6
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const moment = require("moment"); console.log(moment.utc(0).format("YYYY-MM-DD"), moment.duration(90, "s").humanize());
+}

@@ -1,0 +1,6 @@
+Warning: Skipping invalid file [CWD]/broken.bru
+Error: Line 3, col 1:
+  2 |   name: x
+> 3 | 
+      ^
+Expected "\n"

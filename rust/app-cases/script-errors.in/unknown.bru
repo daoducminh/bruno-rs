@@ -1,0 +1,15 @@
+meta {
+  name: unknown
+  type: http
+  seq: 10
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  require("no-such-module")
+}

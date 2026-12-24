@@ -48,7 +48,11 @@ fn enabled(v: &Value) -> bool {
 
 /// `v.name`, which fails for null.
 fn field<'a>(v: &'a Value, name: &str) -> Read<Option<&'a Value>> {
-    if v.is_null() { Err(format!("Cannot read properties of null (reading '{name}')")) } else { Ok(v.get(name)) }
+    if v.is_null() {
+        Err(format!("Cannot read properties of null (reading '{name}')"))
+    } else {
+        Ok(v.get(name))
+    }
 }
 
 /// `name in v`, which fails for everything but maps and lists.
@@ -83,7 +87,9 @@ fn describe_unless_blank(from: &Value, to: &mut Value, call: &str) -> Read<()> {
     match if d.is_string() { Some(d) } else { d.get("content") } {
         Some(Value::String(s)) if js::trim(s).is_empty() => {}
         Some(Value::String(s)) => to["description"] = s.clone().into(),
-        Some(v) if !v.is_null() && (js::truthy(v) || call.contains("?.")) => return Err(format!("{call} is not a function")),
+        Some(v) if !v.is_null() && (js::truthy(v) || call.contains("?.")) => {
+            return Err(format!("{call} is not a function"))
+        }
         _ => {}
     }
     Ok(())
@@ -171,7 +177,8 @@ fn assertions(rows: Option<&Value>) -> Read {
             Some(v) => format!("{} {}", operator.map_or("undefined".into(), js::to_string), js::to_string(v)).into(),
             None => text(operator, ""),
         };
-        let mut out = json!({"uid": uid(), "name": text(a.get("expression"), ""), "value": value, "enabled": enabled(a)});
+        let mut out =
+            json!({"uid": uid(), "name": text(a.get("expression"), ""), "value": value, "enabled": enabled(a)});
         describe_unless_blank(a, &mut out, "e.description.content?.trim")?;
         Ok(out)
     })
@@ -277,11 +284,17 @@ fn auth(v: Option<&Value>) -> Read {
     let kind = js::get_str(v, "type").unwrap_or_default();
     let (key, value) = match kind {
         "akamai-edgegrid" => {
-            let mut a = pick(&["accessToken", "clientToken", "clientSecret", "nonce", "timestamp", "baseURL", "headersToSign"], "".into());
+            let mut a = pick(
+                &["accessToken", "clientToken", "clientSecret", "nonce", "timestamp", "baseURL", "headersToSign"],
+                "".into(),
+            );
             a["maxBodySize"] = v.get("maxBodySize").filter(|m| m.is_number()).cloned().unwrap_or(Value::Null);
             ("akamaiEdgegrid", a)
         }
-        "awsv4" => (kind, pick(&["accessKeyId", "secretAccessKey", "sessionToken", "service", "region", "profileName"], Value::Null)),
+        "awsv4" => (
+            kind,
+            pick(&["accessKeyId", "secretAccessKey", "sessionToken", "service", "region", "profileName"], Value::Null),
+        ),
         "basic" | "digest" | "wsse" => (kind, pick(&["username", "password"], Value::Null)),
         "bearer" => (kind, pick(&["token"], "".into())),
         "ntlm" => (kind, pick(&["username", "password", "domain"], Value::Null)),
@@ -296,11 +309,31 @@ fn auth(v: Option<&Value>) -> Read {
         }
         "oauth1" => {
             let mut a = pick(
-                &["consumerKey", "consumerSecret", "accessToken", "accessTokenSecret", "callbackUrl", "verifier", "signatureMethod",
-                  "privateKey", "privateKeyType", "timestamp", "nonce", "version", "realm", "placement", "includeBodyHash"],
+                &[
+                    "consumerKey",
+                    "consumerSecret",
+                    "accessToken",
+                    "accessTokenSecret",
+                    "callbackUrl",
+                    "verifier",
+                    "signatureMethod",
+                    "privateKey",
+                    "privateKeyType",
+                    "timestamp",
+                    "nonce",
+                    "version",
+                    "realm",
+                    "placement",
+                    "includeBodyHash",
+                ],
                 Value::Null,
             );
-            for (f, d) in [("signatureMethod", json!("HMAC-SHA1")), ("version", json!("1.0")), ("placement", json!("header")), ("includeBodyHash", json!(false))] {
+            for (f, d) in [
+                ("signatureMethod", json!("HMAC-SHA1")),
+                ("version", json!("1.0")),
+                ("placement", json!("header")),
+                ("includeBodyHash", json!(false)),
+            ] {
                 a[f] = either(v.get(f), d);
             }
             let key = v.get("privateKey").filter(|k| js::truthy(k));
@@ -375,7 +408,9 @@ fn oauth2(v: &Value) -> Read {
                 Some("body") => "body",
                 _ => "headers",
             };
-            Ok(json!({"name": text(p.get("name"), ""), "value": text(p.get("value"), ""), "sendIn": send_in, "enabled": true}))
+            Ok(
+                json!({"name": text(p.get("name"), ""), "value": text(p.get("value"), ""), "sendIn": send_in, "enabled": true}),
+            )
         })?;
         if rows != json!([]) {
             extra.insert(to.into(), rows);
@@ -408,7 +443,8 @@ fn settings(v: &Value, omit: bool) -> Value {
         "maxRedirects": js::num(redirects.unwrap_or(5.0).trunc()),
         "forwardAuthorizationHeader": to_bool(s.get("forwardAuthorizationHeader")),
     });
-    let names: Vec<_> = list(s, "omitHeaders").filter_map(Value::as_str).map(js::trim).filter(|n| !n.is_empty()).collect();
+    let names: Vec<_> =
+        list(s, "omitHeaders").filter_map(Value::as_str).map(js::trim).filter(|n| !n.is_empty()).collect();
     if omit && !names.is_empty() {
         out["omitHeaders"] = names.into();
     }
@@ -439,7 +475,13 @@ fn move_auth(v: &mut Value) -> Read<()> {
         None => Err("Cannot set properties of undefined (setting 'auth')".into()),
         Some(Value::Null) => Err("Cannot set properties of null (setting 'auth')".into()),
         Some(v) => {
-            let kind = if v.is_string() { "string" } else if v.is_number() { "number" } else { "boolean" };
+            let kind = if v.is_string() {
+                "string"
+            } else if v.is_number() {
+                "number"
+            } else {
+                "boolean"
+            };
             Err(format!("Cannot create property 'auth' on {kind} '{}'", js::to_string(v)))
         }
     }
@@ -466,7 +508,13 @@ fn read_item(source: &str) -> Read {
         Some("grpc") => "grpc",
         Some("websocket") => "websocket",
         Some("script") => {
-            return Ok(item("js", json!({"name": "Script", "seq": 1}), Value::Null, Value::Null, json!({"fileContent": either(v.get("script"), "".into())})));
+            return Ok(item(
+                "js",
+                json!({"name": "Script", "seq": 1}),
+                Value::Null,
+                Value::Null,
+                json!({"fileContent": either(v.get("script"), "".into())}),
+            ));
         }
         Some("app") => {
             let info = json!({
@@ -474,7 +522,13 @@ fn read_item(source: &str) -> Read {
                 "seq": at(&v, "info.seq").filter(|s| s.is_number()).cloned().unwrap_or(1.into()),
                 "tags": at(&v, "info.tags").filter(|t| t.is_array()).cloned().unwrap_or(json!([])),
             });
-            return Ok(item("app", info, Value::Null, Value::Null, json!({"app": {"code": either(v.get("code"), "".into())}})));
+            return Ok(item(
+                "app",
+                info,
+                Value::Null,
+                Value::Null,
+                json!({"app": {"code": either(v.get("code"), "".into())}}),
+            ));
         }
         Some("folder") => return Err("Folder items should be handled separately using parseFolder".into()),
         _ => return Err(format!("Unsupported item type: {}", js::to_string(kind))),
@@ -492,7 +546,8 @@ fn read_item(source: &str) -> Read {
         _ => {}
     }
     let web = matches!(section, "http" | "graphql");
-    request["headers"] = if section == "grpc" { metadata(part.get("metadata"))? } else { headers(part.get("headers"))? };
+    request["headers"] =
+        if section == "grpc" { metadata(part.get("metadata"))? } else { headers(part.get("headers"))? };
     if web {
         request["params"] = params(part.get("params"))?;
     }
@@ -535,7 +590,10 @@ fn read_item(source: &str) -> Read {
         "http" => ("http-request", settings(&v, true)),
         "graphql" => ("graphql-request", settings(&v, false)),
         "grpc" => ("grpc-request", json!({})),
-        _ => ("ws-request", json!({"timeout": number("settings.timeout"), "keepAliveInterval": number("settings.keepAliveInterval")})),
+        _ => (
+            "ws-request",
+            json!({"timeout": number("settings.timeout"), "keepAliveInterval": number("settings.keepAliveInterval")}),
+        ),
     };
     let mut out = item(kind, info, request, item_settings, json!({}));
     if let Some(info) = v.get("info") {
@@ -638,7 +696,8 @@ fn read_collection(source: &str) -> Read<(Value, Value)> {
         }
     }
     let nested = |v: &Value| v.is_object() || v.is_array();
-    let proxy = at(&v, "config.proxy").filter(|p| p.get("inherit").is_some_and(Value::is_boolean) && p.get("config").is_some_and(nested));
+    let proxy = at(&v, "config.proxy")
+        .filter(|p| p.get("inherit").is_some_and(Value::is_boolean) && p.get("config").is_some_and(nested));
     let field_or = |path: &str, fallback: &str| either(proxy.and_then(|p| at(p, path)), fallback.into());
     config["proxy"] = json!({
         "inherit": proxy.map_or(json!(true), |p| p["inherit"].clone()),
@@ -670,7 +729,9 @@ fn read_collection(source: &str) -> Read<(Value, Value)> {
         field(c, "type")?;
         let get = |k: &str| c.get(k).cloned().unwrap_or(Value::Null);
         let mut out = match js::get_str(c, "type") {
-            Some("pem") => json!({"domain": get("domain"), "type": "cert", "certFilePath": get("certificateFilePath"), "keyFilePath": get("privateKeyFilePath")}),
+            Some("pem") => {
+                json!({"domain": get("domain"), "type": "cert", "certFilePath": get("certificateFilePath"), "keyFilePath": get("privateKeyFilePath")})
+            }
             Some("pkcs12") => json!({"domain": get("domain"), "type": "pfx", "pfxFilePath": get("pkcs12FilePath")}),
             _ => return Ok(Value::Null),
         };
@@ -713,7 +774,8 @@ fn read_environment(source: &str) -> Read {
         describe(x, &mut out);
         Ok(out)
     })?;
-    let mut out = json!({"uid": uid(), "name": name, "variables": variables, "color": either(v.get("color"), Value::Null)});
+    let mut out =
+        json!({"uid": uid(), "name": name, "variables": variables, "color": either(v.get("color"), Value::Null)});
     if let Some(parent) = v.get("extends").and_then(bruno_lang::environment_extends) {
         out["extends"] = parent;
     }
@@ -729,7 +791,8 @@ fn read_environment(source: &str) -> Read {
             let rest = own.into_iter().filter(|(k, _)| k != "name").map(|(k, v)| (k, text(Some(&v), "")));
             js::order_keys(std::iter::once(("name".to_string(), text(x.get("name"), ""))).chain(rest).collect()).into()
         });
-        out["externalSecrets"] = json!({"type": text(secrets.get("type"), ""), "variables": variables.collect::<Vec<Value>>()});
+        out["externalSecrets"] =
+            json!({"type": text(secrets.get("type"), ""), "variables": variables.collect::<Vec<Value>>()});
     }
     Ok(out)
 }
@@ -785,7 +848,8 @@ pub fn write_environment(env: &Value) -> String {
         let rows: Vec<_> = list(secrets, "variables").filter_map(Value::as_object).collect();
         out += if rows.is_empty() { "  variables: []\n" } else { "  variables:\n" };
         for row in rows {
-            let fields: Vec<_> = row.iter().map(|(k, v)| format!("{}: {}", yaml::key(k, 8), yaml::value(v, 8))).collect();
+            let fields: Vec<_> =
+                row.iter().map(|(k, v)| format!("{}: {}", yaml::key(k, 8), yaml::value(v, 8))).collect();
             out += &format!("    - {}\n", fields.join("\n      "));
         }
     }

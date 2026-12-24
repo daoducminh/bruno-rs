@@ -67,9 +67,18 @@ fn safe_name(name: &str) -> bool {
 /// `name=value` pairs from the command line.
 fn overrides(rows: &[String], kind: &str) -> Result<Vec<(String, String)>, Stop> {
     rows.iter()
-        .map(|row| match row.split_once('=').filter(|(k, v)| !k.is_empty() && !v.contains(['\n', '\r', '\u{2028}', '\u{2029}'])) {
-            Some((k, v)) => Ok((k.into(), v.into())),
-            None => stop(8, format!("Overridable {kind}environment variable not correct: use name=value - presented: "), row),
+        .map(|row| {
+            match row
+                .split_once('=')
+                .filter(|(k, v)| !k.is_empty() && !v.contains(['\n', '\r', '\u{2028}', '\u{2029}']))
+            {
+                Some((k, v)) => Ok((k.into(), v.into())),
+                None => stop(
+                    8,
+                    format!("Overridable {kind}environment variable not correct: use name=value - presented: "),
+                    row,
+                ),
+            }
         })
         .collect()
 }
@@ -92,7 +101,8 @@ fn environments(args: &Args, collection: &Collection) -> Result<Environments, St
         if !path.exists() {
             return stop(6, "Environment file not found: ", given);
         }
-        let loaded = environment::load(&path, None, false, &mut on_warning).map_err(|e| unloadable(e, &path, "environment file"))?;
+        let loaded = environment::load(&path, None, false, &mut on_warning)
+            .map_err(|e| unloadable(e, &path, "environment file"))?;
         out.env = loaded.variables;
         from_file = loaded.own;
         out.env_file = file(path.clone(), environment::format_of(&path), Vec::new());
@@ -141,7 +151,8 @@ fn environments(args: &Args, collection: &Collection) -> Result<Environments, St
         if !path.exists() {
             return stop(13, "Global environment not found: ", format!("environments/{name}.yml\nWorkspace: {shown}"));
         }
-        let loaded = environment::load(&path, Some(name), true, &mut on_warning).map_err(|e| unloadable(e, &path, "global environment"))?;
+        let loaded = environment::load(&path, Some(name), true, &mut on_warning)
+            .map_err(|e| unloadable(e, &path, "global environment"))?;
         out.global = loaded.variables;
         out.global_file = file(path, EnvFormat::Store(Format::Yml), loaded.inherited);
     }
@@ -197,15 +208,17 @@ fn system_proxy() -> Option<(Option<String>, Option<String>, String)> {
 /// Whether a script calls `test(…)` outside comments and strings.
 fn calls_test(script: &str) -> bool {
     // INFALLIBLE: constant patterns.
-    let drop = |text: String, pattern: &str, with: &str| Regex::new(pattern).expect("valid pattern").replace_all(&text, with).into_owned();
+    let drop = |text: String, pattern: &str, with: &str| {
+        Regex::new(pattern).expect("valid pattern").replace_all(&text, with).into_owned()
+    };
     let mut text = drop(script.into(), r"(?m)//.*$", "");
     text = drop(text, r"(?s)/\*.*?\*/", "");
     text = drop(text, r#"(?s)"(?:[^"\\]|\\.)*""#, "\"\"");
     text = drop(text, r"(?s)'(?:[^'\\]|\\.)*'", "''");
     text = drop(text, r"(?s)`(?:[^`\\]|\\.)*`", "``");
-    let found = text.match_indices("test").any(|(at, word)| {
-        text[at + word.len()..].trim_start().starts_with('(') && !text[..at].ends_with('.')
-    });
+    let found = text
+        .match_indices("test")
+        .any(|(at, word)| text[at + word.len()..].trim_start().starts_with('(') && !text[..at].ends_with('.'));
     found
 }
 
@@ -213,7 +226,11 @@ fn has_tests(item: &Item) -> bool {
     let request = |path: &str| js::get(&item.data, &format!("request.{path}"));
     let scripts = ["tests", "script.req", "script.res"];
     scripts.iter().any(|p| request(p).and_then(Value::as_str).is_some_and(calls_test))
-        || request("assertions").and_then(Value::as_array).into_iter().flatten().any(|a| a.get("enabled").is_some_and(js::truthy))
+        || request("assertions")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .any(|a| a.get("enabled").is_some_and(js::truthy))
 }
 
 fn reports(args: &Args) -> Result<Vec<(&'static str, String)>, Stop> {
@@ -297,7 +314,11 @@ fn run_all(runner: &mut Runner, items: &[Rc<Item>], args: &Args) -> Result<Vec<V
             let reason = if failure.is_some() { "bail" } else { "stopExecution" };
             results.extend(rest.iter().map(|i| not_run(runner, i, reason)));
             if let Some(why) = failure {
-                let line = format!("Bail: Stopping run, {why} in \"{}\". Remaining {} request(s) skipped.", item.name(), rest.len());
+                let line = format!(
+                    "Bail: Stopping run, {why} in \"{}\". Remaining {} request(s) skipped.",
+                    item.name(),
+                    rest.len()
+                );
                 println!("\n{}", style::orange(line));
             }
             break;
@@ -366,7 +387,8 @@ pub fn run(args: &Args) -> Result<i32, Stop> {
     });
     let outputs = reports(args)?;
 
-    let mut process: Vars = std::env::vars_os().map(|(k, v)| (k.to_string_lossy().into(), v.to_string_lossy().into())).collect();
+    let mut process: Vars =
+        std::env::vars_os().map(|(k, v)| (k.to_string_lossy().into(), v.to_string_lossy().into())).collect();
     if let Ok(text) = std::fs::read(cwd.join(".env")) {
         process.extend(bruno_lang::dotenv_to_json(&String::from_utf8_lossy(&text)));
     }
@@ -380,7 +402,9 @@ pub fn run(args: &Args) -> Result<i32, Stop> {
     if args.flag("tests-only") {
         items.retain(|i| has_tests(i));
     }
-    let list = |name: &str| -> Vec<String> { args.get(name).map_or(Vec::new(), |v| v.split(',').map(str::to_string).collect()) };
+    let list = |name: &str| -> Vec<String> {
+        args.get(name).map_or(Vec::new(), |v| v.split(',').map(str::to_string).collect())
+    };
     let (include, exclude) = (list("tags"), list("exclude-tags"));
     if !include.is_empty() || !exclude.is_empty() {
         items.retain(|i| tags_included(&collection.effective_tags(i), &include, &exclude));

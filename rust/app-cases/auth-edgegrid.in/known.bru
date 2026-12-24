@@ -1,0 +1,26 @@
+meta {
+  name: known
+  type: http
+  seq: 21
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: json
+  auth: akamai-edgegrid
+}
+
+auth:akamai-edgegrid {
+  accessToken: akab-a
+  clientToken: akab-c
+  clientSecret: c2VjcmV0
+  nonce: n1
+  timestamp: 20240101T00:00:00+0000
+  baseURL: http://localhost:48099
+  headersToSign: accept,content-type,user-agent,host,accept-encoding,content-length,connection
+  maxBodySize: 131072
+}
+
+body:json {
+  {}
+}

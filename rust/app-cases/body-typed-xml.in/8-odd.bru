@@ -1,0 +1,23 @@
+meta {
+  name: 8-odd
+  type: http
+  seq: 9
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: xml
+  auth: none
+}
+
+headers {
+  Content-Type: odd
+}
+
+body:xml {
+  <a>{{v}}</a>
+}
+
+vars:pre-request {
+  v: "é"
+}

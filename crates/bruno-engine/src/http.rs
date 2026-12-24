@@ -40,6 +40,7 @@ pub type Headers = Vec<(String, String)>;
 
 #[derive(Clone, Default, Debug)]
 pub struct Proxy {
+    /// Empty when the settings name no protocol or no host.
     pub uri: String,
     /// Hosts that are reached directly.
     pub bypass: String,
@@ -60,15 +61,18 @@ pub struct Identity {
 pub enum Unusable {
     /// Which files of its client certificate cannot be read, and why.
     Certificate(&'static str, String),
-    /// The environment variable whose proxy address is not a URL.
-    Proxy(&'static str),
+    /// What is wrong with the proxy.
+    Proxy(String),
+    /// The address of the proxy, which is not a URL.
+    Address(String),
 }
 
 impl std::fmt::Display for Unusable {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
             Unusable::Certificate(files, why) => write!(f, "Error reading {files} file: {why}"),
-            Unusable::Proxy(name) => write!(f, "Invalid system {name}"),
+            Unusable::Proxy(why) => f.write_str(why),
+            Unusable::Address(_) => f.write_str("Invalid URL"),
         }
     }
 }
@@ -120,7 +124,6 @@ impl Reply {
     }
 }
 
-
 /// A proxy's refusal to open a tunnel, which stands in for the server's answer.
 struct Refusal {
     head: io::Cursor<Vec<u8>>,
@@ -157,7 +160,11 @@ pub struct Connection {
 }
 
 pub fn default_port(scheme: &str) -> u16 {
-    if scheme == "https" { 443 } else { 80 }
+    if scheme == "https" {
+        443
+    } else {
+        80
+    }
 }
 
 /// The `no_proxy` rules of the `proxy-from-env` package.
@@ -169,7 +176,9 @@ pub fn should_use_proxy(url: &Url, bypass: &str) -> bool {
     let port = url.port().unwrap_or(default_port(url.scheme()));
     bypass.split(|c: char| c == ',' || c == ';' || c.is_whitespace()).filter(|s| !s.is_empty()).all(|rule| {
         let (name, rule_port) = match rule.rsplit_once(':') {
-            Some((n, p)) if !n.is_empty() && !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()) => (n, p.parse().unwrap_or(0)),
+            Some((n, p)) if !n.is_empty() && !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()) => {
+                (n, p.parse().unwrap_or(0))
+            }
             _ => (rule, 0),
         };
         if rule_port != 0 && rule_port != port {
@@ -194,18 +203,26 @@ impl Transport {
 
     /// The transport for a request that begins at `url`. Redirects keep its client certificate.
     pub fn starting_at(&self, url: &str) -> Result<Transport, Unusable> {
-        if let (None, Some((http, https, _)), Ok(target)) = (&self.proxy, &self.system, Url::parse(url)) {
-            let (name, uri) = if target.scheme() == "https" { ("https_proxy", https) } else { ("http_proxy", http) };
-            if uri.as_ref().is_some_and(|u| Url::parse(u).is_err()) && self.proxy_for(&target).is_some() {
-                return Err(Unusable::Proxy(name));
-            }
-        }
         let identity = self.identity_for(url).cloned();
         if let Some(Identity { cert, key, pfx, no_path, .. }) = &identity {
             let files = if pfx.is_some() { "pfx" } else { "cert/key" };
             let unread = |f: &PathBuf| Some(crate::script::node_io_error(&std::fs::read(f).err()?, "open", f));
             if let Some(why) = no_path.clone().or_else(|| [cert, key, pfx].into_iter().flatten().find_map(unread)) {
                 return Err(Unusable::Certificate(files, why));
+            }
+        }
+        if let Ok(target) = Url::parse(url) {
+            let uri = self.proxy_for(&target).filter(|uri| Url::parse(uri).is_err());
+            let name = if target.scheme() == "https" { "https_proxy" } else { "http_proxy" };
+            match (uri, &self.proxy) {
+                (None, _) => {}
+                (Some(_), None) => return Err(Unusable::Proxy(format!("Invalid system {name}"))),
+                (Some(uri), _) if uri.is_empty() => {
+                    return Err(Unusable::Proxy(
+                        "Proxy protocol and hostname are required when proxy is enabled".into(),
+                    ))
+                }
+                (Some(uri), _) => return Err(Unusable::Address(uri)),
             }
         }
         Ok(Transport { identity, ..self.clone() })
@@ -228,8 +245,15 @@ impl Transport {
         let Some(uri) = self.proxy_for(url) else {
             let socket = dial(url.host().map(|h| h.to_owned()), &host, port, deadline)?;
             let clone = clone_socket(&socket)?;
-            let stream: Box<dyn Stream> = if secure { tls::wrap(self, &host, Box::new(socket))? } else { Box::new(socket) };
-            return Ok(Connection { stream: BufReader::new(stream), socket: clone, deadline, absolute: false, proxy_auth: None });
+            let stream: Box<dyn Stream> =
+                if secure { tls::wrap(self, &host, Box::new(socket))? } else { Box::new(socket) };
+            return Ok(Connection {
+                stream: BufReader::new(stream),
+                socket: clone,
+                deadline,
+                absolute: false,
+                proxy_auth: None,
+            });
         };
         let proxy = Url::parse(&uri).map_err(|_| Error::new("Invalid URL"))?;
         let proxy_host = proxy.host_str().unwrap_or_default().to_string();
@@ -241,15 +265,24 @@ impl Transport {
         let clone = clone_socket(&socket)?;
         if socks {
             socks_handshake(&mut socket, proxy.scheme(), &user, &password, &host, port)?;
-            let stream: Box<dyn Stream> = if secure { tls::wrap(self, &host, Box::new(socket))? } else { Box::new(socket) };
-            return Ok(Connection { stream: BufReader::new(stream), socket: clone, deadline, absolute: false, proxy_auth: None });
+            let stream: Box<dyn Stream> =
+                if secure { tls::wrap(self, &host, Box::new(socket))? } else { Box::new(socket) };
+            return Ok(Connection {
+                stream: BufReader::new(stream),
+                socket: clone,
+                deadline,
+                absolute: false,
+                proxy_auth: None,
+            });
         }
         let auth = credentials(&proxy);
         let mut stream: Box<dyn Stream> =
             if proxy.scheme() == "https" { tls::wrap(self, &proxy_host, Box::new(socket))? } else { Box::new(socket) };
         if secure {
             let line = auth.map_or(String::new(), |a| format!("Proxy-Authorization: {a}\r\n"));
-            let hello = format!("CONNECT {host}:{port} HTTP/1.1\r\n{line}Host: {host}:{port}\r\nProxy-Connection: close\r\n\r\n");
+            let hello = format!(
+                "CONNECT {host}:{port} HTTP/1.1\r\n{line}Host: {host}:{port}\r\nProxy-Connection: close\r\n\r\n"
+            );
             stream.write_all(hello.as_bytes()).and_then(|()| stream.flush()).map_err(|e| io_error(&e, deadline))?;
             let mut head = Vec::new();
             let mut byte = [0];
@@ -261,9 +294,18 @@ impl Transport {
                 }
             }
             let opened = String::from_utf8_lossy(&head).split(' ').nth(1) == Some("200");
-            let stream: Box<dyn Stream> =
-                if opened { tls::wrap(self, &host, stream)? } else { Box::new(Refusal { head: io::Cursor::new(head), rest: stream }) };
-            return Ok(Connection { stream: BufReader::new(stream), socket: clone, deadline, absolute: false, proxy_auth: None });
+            let stream: Box<dyn Stream> = if opened {
+                tls::wrap(self, &host, stream)?
+            } else {
+                Box::new(Refusal { head: io::Cursor::new(head), rest: stream })
+            };
+            return Ok(Connection {
+                stream: BufReader::new(stream),
+                socket: clone,
+                deadline,
+                absolute: false,
+                proxy_auth: None,
+            });
         }
         Ok(Connection { stream: BufReader::new(stream), socket: clone, deadline, absolute: true, proxy_auth: auth })
     }
@@ -307,7 +349,8 @@ fn complete(call: &Call, url: &Url, proxied: bool, proxy_auth: Option<&str>) -> 
     if !call.omit_connection && !has(&headers, "connection") {
         headers.push(("Connection".into(), "keep-alive".into()));
     }
-    let bodyless = matches!(call.method.to_uppercase().as_str(), "GET" | "HEAD" | "DELETE" | "OPTIONS" | "TRACE" | "CONNECT");
+    let bodyless =
+        matches!(call.method.to_uppercase().as_str(), "GET" | "HEAD" | "DELETE" | "OPTIONS" | "TRACE" | "CONNECT");
     if call.body.is_none() && !bodyless && !has(&headers, "content-length") {
         headers.push(("Content-Length".into(), "0".into()));
     }
@@ -339,7 +382,9 @@ fn dial(host: Option<Host>, name: &str, port: u16, deadline: Option<(Instant, Du
         Some(Host::Ipv4(ip)) => vec![(ip, port).into()],
         Some(Host::Ipv6(ip)) => vec![(ip, port).into()],
         // Resolvers may not know subdomains of localhost, which always mean this machine.
-        Some(Host::Domain(d)) if d.to_lowercase().ends_with(".localhost") && (d.as_str(), port).to_socket_addrs().is_err() => {
+        Some(Host::Domain(d))
+            if d.to_lowercase().ends_with(".localhost") && (d.as_str(), port).to_socket_addrs().is_err() =>
+        {
             vec![([127, 0, 0, 1], port).into()]
         }
         _ => (name, port)
@@ -349,7 +394,9 @@ fn dial(host: Option<Host>, name: &str, port: u16, deadline: Option<(Instant, Du
     };
     let mut first = None;
     for address in addresses {
-        let limit = deadline.map_or(Duration::from_secs(120), |(at, _)| at.saturating_duration_since(Instant::now()).max(Duration::from_millis(1)));
+        let limit = deadline.map_or(Duration::from_secs(120), |(at, _)| {
+            at.saturating_duration_since(Instant::now()).max(Duration::from_millis(1))
+        });
         match TcpStream::connect_timeout(&address, limit) {
             Ok(s) => {
                 let _ = s.set_nodelay(true);
@@ -358,13 +405,19 @@ fn dial(host: Option<Host>, name: &str, port: u16, deadline: Option<(Instant, Du
             }
             Err(e) => {
                 let error = match e.kind() {
-                    io::ErrorKind::ConnectionRefused => Error::coded("ECONNREFUSED", format!("connect ECONNREFUSED {address}")),
+                    io::ErrorKind::ConnectionRefused => {
+                        Error::coded("ECONNREFUSED", format!("connect ECONNREFUSED {address}"))
+                    }
                     io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock => match deadline {
                         Some((_, t)) => timeout_error(t),
                         None => Error::coded("ETIMEDOUT", format!("connect ETIMEDOUT {address}")),
                     },
-                    io::ErrorKind::NetworkUnreachable => Error::coded("ENETUNREACH", format!("connect ENETUNREACH {address}")),
-                    io::ErrorKind::HostUnreachable => Error::coded("EHOSTUNREACH", format!("connect EHOSTUNREACH {address}")),
+                    io::ErrorKind::NetworkUnreachable => {
+                        Error::coded("ENETUNREACH", format!("connect ENETUNREACH {address}"))
+                    }
+                    io::ErrorKind::HostUnreachable => {
+                        Error::coded("EHOSTUNREACH", format!("connect EHOSTUNREACH {address}"))
+                    }
                     _ => Error::new(format!("connect {e} {address}")),
                 };
                 first.get_or_insert(error);
@@ -379,6 +432,9 @@ fn timeout_error(t: Duration) -> Error {
 }
 
 fn io_error(e: &io::Error, deadline: Option<(Instant, Duration)>) -> Error {
+    if let Some(e) = e.get_ref().and_then(|e| e.downcast_ref::<Error>()) {
+        return e.clone();
+    }
     match (e.kind(), deadline) {
         (io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut, Some((_, t))) => timeout_error(t),
         (io::ErrorKind::UnexpectedEof, _) => Error::coded("ECONNRESET", "socket hang up"),
@@ -388,7 +444,14 @@ fn io_error(e: &io::Error, deadline: Option<(Instant, Duration)>) -> Error {
     }
 }
 
-fn socks_handshake(s: &mut TcpStream, scheme: &str, user: &str, password: &str, host: &str, port: u16) -> Result<(), Error> {
+fn socks_handshake(
+    s: &mut TcpStream,
+    scheme: &str,
+    user: &str,
+    password: &str,
+    host: &str,
+    port: u16,
+) -> Result<(), Error> {
     let fail = |e: io::Error| Error::new(format!("Socks5 proxy failure: {e}"));
     let refused = |why: &str| Error::new(format!("Socks5 proxy rejected connection - {why}"));
     let (host, port_bytes) = (host.as_bytes(), port.to_be_bytes());
@@ -423,7 +486,11 @@ fn socks_handshake(s: &mut TcpStream, scheme: &str, user: &str, password: &str, 
     let mut head = [0; 4];
     s.read_exact(&mut head).map_err(fail)?;
     if head[1] != 0 {
-        return Err(refused(["", "Failure", "NotAllowed", "NetworkUnreachable", "HostUnreachable", "ConnectionRefused"].get(head[1] as usize).unwrap_or(&"Failure")));
+        return Err(refused(
+            ["", "Failure", "NotAllowed", "NetworkUnreachable", "HostUnreachable", "ConnectionRefused"]
+                .get(head[1] as usize)
+                .unwrap_or(&"Failure"),
+        ));
     }
     let rest = match head[3] {
         1 => 4,
@@ -461,15 +528,24 @@ impl Connection {
     fn exchange(&mut self, method: &str, call: &Call, url: &Url, headers: &Headers) -> Result<Reply, Error> {
         let target = target(url, self.absolute);
         if method.is_empty() || !method.bytes().all(|b| b.is_ascii_graphic()) {
-            return Err(Error::coded("ERR_INVALID_HTTP_TOKEN", format!("Method must be a valid HTTP token [\"{method}\"]")));
+            return Err(Error::coded(
+                "ERR_INVALID_HTTP_TOKEN",
+                format!("Method must be a valid HTTP token [\"{method}\"]"),
+            ));
         }
         let mut head = format!("{method} {target} HTTP/1.1\r\n").into_bytes();
         for (name, value) in headers {
             if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(&b)) {
-                return Err(Error::coded("ERR_INVALID_HTTP_TOKEN", format!("Header name must be a valid HTTP token [\"{name}\"]")));
+                return Err(Error::coded(
+                    "ERR_INVALID_HTTP_TOKEN",
+                    format!("Header name must be a valid HTTP token [\"{name}\"]"),
+                ));
             }
             if value.chars().any(|c| c as u32 > 255 || (c.is_ascii_control() && c != '\t')) {
-                return Err(Error::coded("ERR_INVALID_CHAR", format!("Invalid character in header content [\"{name}\"]")));
+                return Err(Error::coded(
+                    "ERR_INVALID_CHAR",
+                    format!("Invalid character in header content [\"{name}\"]"),
+                ));
             }
             head.extend(name.bytes().chain(*b": "));
             head.extend(value.chars().map(|c| c as u8));
@@ -497,7 +573,10 @@ impl Connection {
 
     fn arm(&mut self) -> Result<(), Error> {
         if let Some((at, total)) = self.deadline {
-            let left = at.checked_duration_since(Instant::now()).filter(|d| !d.is_zero()).ok_or_else(|| timeout_error(total))?;
+            let left = at
+                .checked_duration_since(Instant::now())
+                .filter(|d| !d.is_zero())
+                .ok_or_else(|| timeout_error(total))?;
             let _ = self.socket.set_read_timeout(Some(left));
         }
         Ok(())
@@ -535,11 +614,14 @@ impl Connection {
     fn read_reply(&mut self, method: &str) -> io::Result<Reply> {
         let (status, reason, version, mut headers) = loop {
             let line = self.line()?;
-            let bad = || io::Error::other("Parse Error: Expected HTTP/");
+            let bad = || io::Error::other(Error::coded("HPE_INVALID_CONSTANT", "Parse Error: Expected HTTP/"));
             let rest = line.strip_prefix("HTTP/").ok_or_else(bad)?;
             let (version, rest) = rest.split_once(' ').ok_or_else(bad)?;
             let (code, reason) = rest.split_once(' ').unwrap_or((rest, ""));
-            let status: u16 = code.parse().map_err(|_| bad())?;
+            let status = Some(code).filter(|c| c.len() == 3).and_then(|c| c.parse::<u16>().ok());
+            let status = status.ok_or_else(|| {
+                io::Error::other(Error::coded("HPE_INVALID_STATUS", "Parse Error: Invalid status code"))
+            })?;
             let headers = self.read_headers()?;
             // Interim replies such as 100 Continue are not the answer.
             if status >= 200 || status == 101 {
@@ -552,8 +634,13 @@ impl Connection {
         } else if text(&headers, "transfer-encoding").to_lowercase().contains("chunked") {
             loop {
                 let size = self.line()?;
-                let size = usize::from_str_radix(size.split(';').next().unwrap_or_default().trim(), 16)
-                    .map_err(|_| io::Error::other("Parse Error: Invalid character in chunk size"))?;
+                let size =
+                    usize::from_str_radix(size.split(';').next().unwrap_or_default().trim(), 16).map_err(|_| {
+                        io::Error::other(Error::coded(
+                            "HPE_INVALID_CHUNK_SIZE",
+                            "Parse Error: Invalid character in chunk size",
+                        ))
+                    })?;
                 if size == 0 {
                     while !self.line()?.is_empty() {}
                     break;
@@ -591,9 +678,24 @@ impl Connection {
 
     fn read_headers(&mut self) -> io::Result<Map<String, Value>> {
         const ONCE: &[&str] = &[
-            "age", "authorization", "content-length", "content-type", "etag", "expires", "from", "host", "if-modified-since",
-            "if-unmodified-since", "last-modified", "location", "max-forwards", "proxy-authorization", "referer", "retry-after",
-            "server", "user-agent",
+            "age",
+            "authorization",
+            "content-length",
+            "content-type",
+            "etag",
+            "expires",
+            "from",
+            "host",
+            "if-modified-since",
+            "if-unmodified-since",
+            "last-modified",
+            "location",
+            "max-forwards",
+            "proxy-authorization",
+            "referer",
+            "retry-after",
+            "server",
+            "user-agent",
         ];
         let mut out = Map::new();
         loop {
@@ -604,10 +706,11 @@ impl Connection {
             let Some((name, value)) = line.split_once(':') else { continue };
             let (name, value) = (name.to_lowercase(), value.trim_matches([' ', '\t']));
             match out.get_mut(&name) {
-                _ if name == "set-cookie" => match out.entry(name).or_insert_with(|| Value::Array(Vec::new())) {
-                    Value::Array(all) => all.push(value.into()),
-                    _ => {}
-                },
+                _ if name == "set-cookie" => {
+                    if let Value::Array(all) = out.entry(name).or_insert_with(|| Value::Array(Vec::new())) {
+                        all.push(value.into());
+                    }
+                }
                 Some(Value::String(old)) => {
                     if !ONCE.contains(&name.as_str()) {
                         *old += if name == "cookie" { "; " } else { ", " };
@@ -639,11 +742,22 @@ fn unbrotli(body: &[u8]) -> io::Result<Vec<u8>> {
     let (mut out, mut buffer) = (Vec::new(), vec![0; 1 << 16]);
     loop {
         let (mut room, mut written) = (buffer.len(), 0);
-        let result = BrotliDecompressStream(&mut left, &mut read, body, &mut room, &mut written, &mut buffer, &mut total, &mut state);
+        let result = BrotliDecompressStream(
+            &mut left,
+            &mut read,
+            body,
+            &mut room,
+            &mut written,
+            &mut buffer,
+            &mut total,
+            &mut state,
+        );
         out.extend_from_slice(&buffer[..written]);
         match result {
             BrotliResult::NeedsMoreOutput => {}
-            BrotliResult::ResultFailure => return Err(io::Error::new(io::ErrorKind::InvalidData, "Decompression failed")),
+            BrotliResult::ResultFailure => {
+                return Err(io::Error::new(io::ErrorKind::InvalidData, "Decompression failed"))
+            }
             BrotliResult::ResultSuccess | BrotliResult::NeedsMoreInput => return Ok(out),
         }
     }
@@ -693,13 +807,20 @@ pub fn basic_login(headers: &mut Headers, url: &Url, login: &str) {
 pub const ACCEPT: &str = "application/json, text/plain, */*";
 
 /// Adds the headers axios adds, in the order it sends them.
-pub fn outgoing_headers(method: &str, given: &Map<String, Value>, body: Option<&[u8]>, omit: &[String], user_agent: Option<&str>) -> Headers {
-    let mut slots: Vec<(String, Option<String>)> = vec![
-        ("Accept".into(), Some(ACCEPT.into())),
-        ("Content-Type".into(), None),
-    ];
+pub fn outgoing_headers(
+    method: &str,
+    given: &Map<String, Value>,
+    body: Option<&[u8]>,
+    omit: &[String],
+    user_agent: Option<&str>,
+) -> Headers {
+    let mut slots: Vec<(String, Option<String>)> =
+        vec![("Accept".into(), Some(ACCEPT.into())), ("Content-Type".into(), None)];
     slots.extend(user_agent.filter(|ua| *ua != AXIOS).map(|ua| ("User-Agent".to_string(), Some(ua.to_string()))));
-    let mut set = |name: &str, value: Option<String>, keep: bool| match slots.iter_mut().find(|(k, _)| k.eq_ignore_ascii_case(name)) {
+    let mut set = |name: &str, value: Option<String>, keep: bool| match slots
+        .iter_mut()
+        .find(|(k, _)| k.eq_ignore_ascii_case(name))
+    {
         Some(slot) if keep && slot.1.is_some() => {}
         Some(slot) => slot.1 = value,
         None => slots.push((name.into(), value)),
@@ -725,7 +846,9 @@ pub fn outgoing_headers(method: &str, given: &Map<String, Value>, body: Option<&
         set("Content-Length", Some(body.len().to_string()), false);
     }
     set("Accept-Encoding", Some("gzip, compress, deflate, br".into()), true);
-    let explicit = |name: &str| given.iter().any(|(k, v)| k.eq_ignore_ascii_case(name) && !v.is_null() && *v != Value::Bool(false));
+    let explicit = |name: &str| {
+        given.iter().any(|(k, v)| k.eq_ignore_ascii_case(name) && !v.is_null() && *v != Value::Bool(false))
+    };
     slots
         .into_iter()
         .filter(|(k, _)| explicit(k) || !omit.iter().any(|o| o.eq_ignore_ascii_case(k)))
@@ -735,19 +858,58 @@ pub fn outgoing_headers(method: &str, given: &Map<String, Value>, body: Option<&
 
 pub fn reason(status: u16) -> &'static str {
     match status {
-        200 => "OK", 201 => "Created", 202 => "Accepted", 203 => "Non-Authoritative Information", 204 => "No Content",
-        205 => "Reset Content", 206 => "Partial Content", 300 => "Multiple Choices", 301 => "Moved Permanently", 302 => "Found",
-        303 => "See Other", 304 => "Not Modified", 307 => "Temporary Redirect", 308 => "Permanent Redirect", 400 => "Bad Request",
-        401 => "Unauthorized", 402 => "Payment Required", 403 => "Forbidden", 404 => "Not Found", 405 => "Method Not Allowed",
-        406 => "Not Acceptable", 407 => "Proxy Authentication Required", 408 => "Request Timeout", 409 => "Conflict", 410 => "Gone",
-        411 => "Length Required", 412 => "Precondition Failed", 413 => "Payload Too Large", 414 => "URI Too Long",
-        415 => "Unsupported Media Type", 416 => "Range Not Satisfiable", 417 => "Expectation Failed", 418 => "I'm a Teapot",
-        421 => "Misdirected Request", 422 => "Unprocessable Entity", 423 => "Locked", 424 => "Failed Dependency", 425 => "Too Early",
-        426 => "Upgrade Required", 428 => "Precondition Required", 429 => "Too Many Requests",
-        431 => "Request Header Fields Too Large", 451 => "Unavailable For Legal Reasons", 500 => "Internal Server Error",
-        501 => "Not Implemented", 502 => "Bad Gateway", 503 => "Service Unavailable", 504 => "Gateway Timeout",
-        505 => "HTTP Version Not Supported", 507 => "Insufficient Storage", 508 => "Loop Detected", 511 => "Network Authentication Required",
+        200 => "OK",
+        201 => "Created",
+        202 => "Accepted",
+        203 => "Non-Authoritative Information",
+        204 => "No Content",
+        205 => "Reset Content",
+        206 => "Partial Content",
+        300 => "Multiple Choices",
+        301 => "Moved Permanently",
+        302 => "Found",
+        303 => "See Other",
+        304 => "Not Modified",
+        307 => "Temporary Redirect",
+        308 => "Permanent Redirect",
+        400 => "Bad Request",
+        401 => "Unauthorized",
+        402 => "Payment Required",
+        403 => "Forbidden",
+        404 => "Not Found",
+        405 => "Method Not Allowed",
+        406 => "Not Acceptable",
+        407 => "Proxy Authentication Required",
+        408 => "Request Timeout",
+        409 => "Conflict",
+        410 => "Gone",
+        411 => "Length Required",
+        412 => "Precondition Failed",
+        413 => "Payload Too Large",
+        414 => "URI Too Long",
+        415 => "Unsupported Media Type",
+        416 => "Range Not Satisfiable",
+        417 => "Expectation Failed",
+        418 => "I'm a Teapot",
+        421 => "Misdirected Request",
+        422 => "Unprocessable Entity",
+        423 => "Locked",
+        424 => "Failed Dependency",
+        425 => "Too Early",
+        426 => "Upgrade Required",
+        428 => "Precondition Required",
+        429 => "Too Many Requests",
+        431 => "Request Header Fields Too Large",
+        451 => "Unavailable For Legal Reasons",
+        500 => "Internal Server Error",
+        501 => "Not Implemented",
+        502 => "Bad Gateway",
+        503 => "Service Unavailable",
+        504 => "Gateway Timeout",
+        505 => "HTTP Version Not Supported",
+        507 => "Insufficient Storage",
+        508 => "Loop Detected",
+        511 => "Network Authentication Required",
         _ => "",
     }
 }
-

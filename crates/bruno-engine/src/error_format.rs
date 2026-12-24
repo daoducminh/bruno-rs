@@ -25,13 +25,20 @@ struct Frame {
 fn frame(line: &str) -> Option<Frame> {
     // INFALLIBLE: constant patterns.
     static AT: LazyLock<[Regex; 2]> = LazyLock::new(|| {
-        [r"at (?:[^\s(]+\s*)?\(((?:[A-Za-z]:)?[^:]+):(\d+)((?::\d+)?\))", r"at (?:.*?\()?((?:[A-Za-z]:)?[^:]+):(\d+)((?::\d+)?)"]
-            .map(|p| Regex::new(p).expect("valid pattern"))
+        [
+            r"at (?:[^\s(]+\s*)?\(((?:[A-Za-z]:)?[^:]+):(\d+)((?::\d+)?\))",
+            r"at (?:.*?\()?((?:[A-Za-z]:)?[^:]+):(\d+)((?::\d+)?)",
+        ]
+        .map(|p| Regex::new(p).expect("valid pattern"))
     });
     AT.iter().find_map(|at| {
         let c = at.captures(line).ok()??;
         let part = |i| c.get(i).map_or("", |m| m.as_str());
-        part(1).contains(['/', '\\']).then(|| Frame { file: part(1).into(), line: part(2).parse().unwrap_or(0), tail: part(3).into() })
+        part(1).contains(['/', '\\']).then(|| Frame {
+            file: part(1).into(),
+            line: part(2).parse().unwrap_or(0),
+            tail: part(3).into(),
+        })
     })
 }
 
@@ -49,7 +56,10 @@ fn block_start(path: &str, kind: Kind) -> Option<usize> {
             Kind::PostResponse => "script:post-response",
             Kind::Test => "tests",
         };
-        return lines.iter().position(|l| l.strip_prefix(head).is_some_and(|r| r.trim_start().starts_with('{'))).map(|i| i + 2);
+        return lines
+            .iter()
+            .position(|l| l.strip_prefix(head).is_some_and(|r| r.trim_start().starts_with('{')))
+            .map(|i| i + 2);
     }
     if !path.ends_with(".yml") {
         return None;
@@ -61,8 +71,12 @@ fn block_start(path: &str, kind: Kind) -> Option<usize> {
     };
     let places = crate::yaml::places(&lines.join("\n"));
     ["runtime.scripts", "request.scripts"].iter().find_map(|list| {
-        let items = places.iter().filter(|p| p.text == wanted).filter_map(|p| p.path.strip_prefix(list)?.strip_suffix(".type"));
-        items.filter_map(|item| places.iter().find(|p| p.path == format!("{list}{item}.code"))).map(|p| p.line + 1).next()
+        let items =
+            places.iter().filter(|p| p.text == wanted).filter_map(|p| p.path.strip_prefix(list)?.strip_suffix(".type"));
+        items
+            .filter_map(|item| places.iter().find(|p| p.path == format!("{list}{item}.code")))
+            .map(|p| p.line + 1)
+            .next()
     })
 }
 
@@ -91,9 +105,9 @@ fn locate(f: &Frame, kind: Kind, meta: &Value, shown: &str) -> Option<Place> {
         }));
     }
     let segments = meta.get("segments").and_then(Value::as_array)?;
-    let segment = segments.iter().find(|s| {
-        number(s, "startLine").zip(number(s, "endLine")).is_some_and(|(a, b)| (a..=b).contains(&at))
-    })?;
+    let segment = segments
+        .iter()
+        .find(|s| number(s, "startLine").zip(number(s, "endLine")).is_some_and(|(a, b)| (a..=b).contains(&at)))?;
     let file = js::get_str(segment, "filePath")?.to_string();
     let line = (block_start(&file, kind)? + at - number(segment, "startLine")?).checked_sub(1)?;
     Some(Place { file, shown: js::get_str(segment, "displayPath")?.into(), line })
@@ -109,7 +123,11 @@ fn rewrite(line: &str, kind: Kind, meta: &Value) -> String {
 pub fn format(error: &ScriptError, shown: &str, kind: Kind, meta: &Value) -> String {
     // `Error.prototype.toString`, then the trace.
     let plain = || {
-        let named = if error.name.is_empty() || error.message.is_empty() { format!("{}{}", error.name, error.message) } else { title(error) };
+        let named = if error.name.is_empty() || error.message.is_empty() {
+            format!("{}{}", error.name, error.message)
+        } else {
+            title(error)
+        };
         let head = if error.stack.is_empty() { named } else { title(error) };
         format!("{}\n{head}\n{}", error.message, error.stack.trim_end()).trim_end_matches('\n').to_string()
     };
@@ -140,4 +158,3 @@ pub fn format(error: &ScriptError, shown: &str, kind: Kind, meta: &Value) -> Str
 fn title(e: &ScriptError) -> String {
     format!("{}: {}", if e.name.is_empty() { "QuickJSUnwrapError" } else { &e.name }, e.message)
 }
-

@@ -1,0 +1,15 @@
+meta {
+  name: 06
+  type: http
+  seq: 12
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  console.log(btoa("héllo".normalize("NFD").replace(/[^a-z]/g, "")), atob("aGk="), Buffer.from("é").toString("hex"), Buffer.from("aGk=", "base64").toString());
+}

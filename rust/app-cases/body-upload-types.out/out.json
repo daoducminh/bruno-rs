@@ -1,0 +1,81 @@
+{
+  "summary": {
+    "totalRequests": 1,
+    "passedRequests": 1,
+    "failedRequests": 0,
+    "errorRequests": 0,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "a.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Content-Length": "2210",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": "multipart/form-data; boundary=--------------------------[..]
+        },
+        "data": "multipart form"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "2754"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: multipart/form-data; boundary=--------------------------[..]",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Content-Length: 2210",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": "----------------------------[..]\r\nContent-Disposition: form-data; name=\"f0\"; filename=\"a.json\"\r\nContent-Type: application/json\r\n\r\nx\r\n----------------------------[..]\r\nContent-Disposition: form-data; name=\"f1\"; filename=\"README\"\r\nContent-Type: application/octet-stream\r\n\r\nx\r\n----------------------------[..]\r\nContent-Disposition: form-data; name=\"f2\"; filename=\"png\"\r\nContent-Type: image/png\r\n\r\nx\r\n----------------------------[..]\r\nContent-Disposition: form-data; name=\"f3\"; filename=\"x.tar.gz\"\r\nContent-Type: application/gzip\r\n\r\nx\r\n----------------------------[..]\r\nContent-Disposition: form-data; name=\"f4\"; filename=\"b.JS\"\r\nContent-Type: application/javascript\r\n\r\nx\r\n----------------------------[..]\r\nContent-Disposition: form-data; name=\"f5\"; filename=\"c.ts\"\r\nContent-Type: video/mp2t\r\n\r\nx\r\n----------------------------[..]\r\nContent-Disposition: form-data; name=\"f6\"; filename=\"d.docm\"\r\nContent-Type: application/vnd.ms-word.document.macroenabled.12\r\n\r\nx\r\n----------------------------[..]\r\nContent-Disposition: form-data; name=\"f7\"; filename=\"e.flac\"\r\nContent-Type: audio/x-flac\r\n\r\nx\r\n----------------------------[..]\r\nContent-Disposition: form-data; name=\"f8\"; filename=\"f.unknown\"\r\nContent-Type: application/octet-stream\r\n\r\nx\r\n----------------------------[..]\r\nContent-Disposition: form-data; name=\"f9\"; filename=\".gitignore\"\r\nContent-Type: application/octet-stream\r\n\r\nx\r\n----------------------------[..]\r\nContent-Disposition: form-data; name=\"f10\"; filename=\"h.h\"\r\nContent-Type: text/x-c\r\n\r\nx\r\n----------------------------[..]\r\nContent-Disposition: form-data; name=\"f11\"; filename=\"é.svg\"\r\nContent-Type: image/svg+xml\r\n\r\nx\r\n----------------------------[..]\r\nContent-Disposition: form-data; name=\"t\"\r\nContent-Type: text/x-own\r\n\r\ntext\r\n----------------------------[..]\r\nContent-Disposition: form-data; name=\"u\"; filename=\"a.json\"\r\nContent-Type: application/x-own\r\n\r\nx\r\n----------------------------[..]--\r\n"
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 2754
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/a",
+      "name": "a",
+      "path": "a.bru"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+meta {
+  name: minify
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const t = (name, f) => { try { console.log(name, f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  const u = bru.utils; for (const v of ['{ "a": [1, 2 ] }', " [1] ", "", "  ", "{bad", { a: 1 }, [1, { b: null }], null, undefined, 5, true, '"x"', "1e3"]) t("json " + JSON.stringify(v), () => u.minifyJson(v));
+  for (const v of ["<a>\n  <b>text</b>\n  <c/>\n</a>", "<a/>", "", "not xml", "<a><b></a>", "<?xml version='1.0'?>\n<!-- c -->\n<r a='1'>\n <x>  y  </x>\n</r>", "<a><![CDATA[ <b> ]]></a>", null, undefined, 5, {}]) t("xml " + JSON.stringify(v), () => u.minifyXml(v)); console.log(Object.keys(u));
+}

@@ -1,0 +1,11 @@
+info:
+  name: Folder
+  type: folder
+  seq: 2
+request:
+  headers:
+    - name: X-Folder
+      value: "1"
+  auth:
+    type: bearer
+    token: "{{v}}"

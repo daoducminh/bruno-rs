@@ -1,6 +1,8 @@
 [workspace]
 resolver = "2"
 members = ["crates/bruno-lang", "crates/bruno-engine", "crates/bruno-cli"]
+# Made by `rust-anything bridge`; each has its own lock file and builds a module for Node.js.
+exclude = ["rust"]
 
 [workspace.package]
 version = "0.1.0"

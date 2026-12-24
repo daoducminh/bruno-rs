@@ -1,0 +1,2 @@
+Failed to read custom CA certificate from certs: EISDIR: illegal operation on a directory, read
+Error configuring CA certificates: Unable to load custom CA certificate: EISDIR: illegal operation on a directory, read

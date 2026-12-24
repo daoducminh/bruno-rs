@@ -1,0 +1,1156 @@
+{
+  "summary": {
+    "totalRequests": 22,
+    "passedRequests": 16,
+    "failedRequests": 0,
+    "errorRequests": 6,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "get.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Authorization": "EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=tKRd+FUNCUfBkL5896FjqwnGI4jbjg11LZZ5uiXyMsM=",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "X-One": "1",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "408"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "X-One: 1",
+            "Authorization: EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=tKRd+FUNCUfBkL5896FjqwnGI4jbjg11LZZ5uiXyMsM=",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 408
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/get",
+      "name": "get",
+      "path": "get.bru"
+    },
+    {
+      "test": {
+        "filename": "post.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Authorization": "EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=j2Gbp4Iflljis6EwPWx5WeCddZQ0V/GPrDi1oy8XTK0=",
+          "Content-Length": "7",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": "application/json"
+        },
+        "data": "{\"a\":1}"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "460"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: application/json",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=j2Gbp4Iflljis6EwPWx5WeCddZQ0V/GPrDi1oy8XTK0=",
+            "Content-Length: 7",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": "{\"a\":1}"
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 460
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/post",
+      "name": "post",
+      "path": "post.bru"
+    },
+    {
+      "test": {
+        "filename": "generated.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Authorization": "EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=NOW;nonce=RANDOM;signature=OF-BOTH",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "431"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=NOW;nonce=RANDOM;signature=OF-BOTH",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 431
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/generated",
+      "name": "generated",
+      "path": "generated.bru"
+    },
+    {
+      "test": {
+        "filename": "no-token.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "EdgeGrid: accessToken is required",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/no-token",
+      "name": "no-token",
+      "path": "no-token.bru"
+    },
+    {
+      "test": {
+        "filename": "no-client.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "EdgeGrid: clientToken is required",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/no-client",
+      "name": "no-client",
+      "path": "no-client.bru"
+    },
+    {
+      "test": {
+        "filename": "no-secret.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "EdgeGrid: clientSecret is required",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/no-secret",
+      "name": "no-secret",
+      "path": "no-secret.bru"
+    },
+    {
+      "test": {
+        "filename": "empty.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "EdgeGrid: accessToken is required",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/empty",
+      "name": "empty",
+      "path": "empty.bru"
+    },
+    {
+      "test": {
+        "filename": "odd-size.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Authorization": "EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=drjZ9lw5ucj6UQJUU8tgRer73hMyux9j/WB/BYlRkMM=",
+          "Content-Length": "17",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": "text/plain"
+        },
+        "data": "longer than three"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "463"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: text/plain",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=drjZ9lw5ucj6UQJUU8tgRer73hMyux9j/WB/BYlRkMM=",
+            "Content-Length: 17",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": "longer than three"
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 463
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/odd-size",
+      "name": "odd-size",
+      "path": "odd-size.bru"
+    },
+    {
+      "test": {
+        "filename": "text-size.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Authorization": "EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=+TQIj2NflYXBlsD4DdU8kSzHMRCfOqjuliN/etilxf4=",
+          "Content-Length": "9",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": "text/plain"
+        },
+        "data": "some text"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "454"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: text/plain",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=+TQIj2NflYXBlsD4DdU8kSzHMRCfOqjuliN/etilxf4=",
+            "Content-Length: 9",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": "some text"
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 454
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/text-size",
+      "name": "text-size",
+      "path": "text-size.bru"
+    },
+    {
+      "test": {
+        "filename": "signed.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/echo/a b/%C3%A9?z=1&a=é",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Authorization": "EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=sw3SKybO/GzPNbE7qd6jVG7wE3mi+xGfXhbT3b8GIPE=",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "X-One": "a   b",
+          "x-two": "é",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "450"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo/a%20b/%C3%A9?z=1&a=%C3%A9",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "X-One: a   b",
+            "x-two: é",
+            "Authorization: EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=sw3SKybO/GzPNbE7qd6jVG7wE3mi+xGfXhbT3b8GIPE=",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo/a%20b/%C3%A9?z=1&a=%C3%A9",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 450
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/signed",
+      "name": "signed",
+      "path": "signed.bru"
+    },
+    {
+      "test": {
+        "filename": "elsewhere.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Authorization": "EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=XTLkAGsGA413kKEUhQR9ogWMwtjJFrcdDkJqWntbszk=",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "397"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=XTLkAGsGA413kKEUhQR9ogWMwtjJFrcdDkJqWntbszk=",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 397
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/elsewhere",
+      "name": "elsewhere",
+      "path": "elsewhere.bru"
+    },
+    {
+      "test": {
+        "filename": "odd-base.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Authorization": "EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=s1HX1y4ACEtFI90JnQMkLJK5+uHvmf6zc8SLaLQh3nA=",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "397"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=s1HX1y4ACEtFI90JnQMkLJK5+uHvmf6zc8SLaLQh3nA=",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 397
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/odd-base",
+      "name": "odd-base",
+      "path": "odd-base.bru"
+    },
+    {
+      "test": {
+        "filename": "variables.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Authorization": "EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-v;timestamp=20240101T00:00:00+0000;nonce=n2;signature=yGMLJh+UyPi0yeknhcmDUGwglpiqMw4d9jjVEK3rVK4=",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "397"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-v;timestamp=20240101T00:00:00+0000;nonce=n2;signature=yGMLJh+UyPi0yeknhcmDUGwglpiqMw4d9jjVEK3rVK4=",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 397
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/variables",
+      "name": "variables",
+      "path": "variables.bru"
+    },
+    {
+      "test": {
+        "filename": "form.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Authorization": "EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=VwYPIYVWiarx+wYAhiSs4SZIpk+khcCfbfedn8BS7vM=",
+          "Content-Length": "12",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "data": "a=1&b=%C3%A9"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "481"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: application/x-www-form-urlencoded",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=VwYPIYVWiarx+wYAhiSs4SZIpk+khcCfbfedn8BS7vM=",
+            "Content-Length: 12",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": "a=1&b=%C3%A9"
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 481
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/form",
+      "name": "form",
+      "path": "form.bru"
+    },
+    {
+      "test": {
+        "filename": "zero-size.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Authorization": "EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=+TQIj2NflYXBlsD4DdU8kSzHMRCfOqjuliN/etilxf4=",
+          "Content-Length": "9",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": "text/plain"
+        },
+        "data": "some text"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "454"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: text/plain",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=+TQIj2NflYXBlsD4DdU8kSzHMRCfOqjuliN/etilxf4=",
+            "Content-Length: 9",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": "some text"
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 454
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/zero-size",
+      "name": "zero-size",
+      "path": "zero-size.bru"
+    },
+    {
+      "test": {
+        "filename": "negative-size.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Authorization": "EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=7FxZCalelePhV1a7qu0+fnwt/C7O5qy0bN/A6Y5osJE=",
+          "Content-Length": "9",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": "text/plain"
+        },
+        "data": "some text"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "454"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: text/plain",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=7FxZCalelePhV1a7qu0+fnwt/C7O5qy0bN/A6Y5osJE=",
+            "Content-Length: 9",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": "some text"
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 454
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/negative-size",
+      "name": "negative-size",
+      "path": "negative-size.bru"
+    },
+    {
+      "test": {
+        "filename": "bad-base.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "Invalid URL",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/bad-base",
+      "name": "bad-base",
+      "path": "bad-base.bru"
+    },
+    {
+      "test": {
+        "filename": "bad-url.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "Invalid URL",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/bad-url",
+      "name": "bad-url",
+      "path": "bad-url.bru"
+    },
+    {
+      "test": {
+        "filename": "redirect.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/reply?status=307&h=Location%3A%20%2Fecho%3Fafter%3D1",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Authorization": "EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=NFXt6rnyjDR0vifYxFrA3qgEgni8Vmiy9Zcq7EnEwGU=",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "405"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo?after=1",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=NFXt6rnyjDR0vifYxFrA3qgEgni8Vmiy9Zcq7EnEwGU=",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo?after=1",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 405
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/redirect",
+      "name": "redirect",
+      "path": "redirect.bru"
+    },
+    {
+      "test": {
+        "filename": "file.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Authorization": "EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=Q/Ys9cbZE6/L+xHzFxZXKnm9tppCSWQ6jx59no4XnQY=",
+          "Content-Length": "10",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": "application/x-thing"
+        },
+        "data": {
+          "type": "Buffer",
+          "data": [
+            115,
+            111,
+            109,
+            101,
+            32,
+            98,
+            121,
+            116,
+            101,
+            115
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "465"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: application/x-thing",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=Q/Ys9cbZE6/L+xHzFxZXKnm9tppCSWQ6jx59no4XnQY=",
+            "Content-Length: 10",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": "some bytes"
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 465
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/file",
+      "name": "file",
+      "path": "file.bru"
+    },
+    {
+      "test": {
+        "filename": "known.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Authorization": "EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=GBfhWlFiqeb2asEcWkItCLFCBR6uMrBz/MUvXJRfiwE=",
+          "Content-Length": "2",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": "application/json"
+        },
+        "data": "{}"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "453"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: application/json",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=GBfhWlFiqeb2asEcWkItCLFCBR6uMrBz/MUvXJRfiwE=",
+            "Content-Length: 2",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": "{}"
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 453
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/known",
+      "name": "known",
+      "path": "known.bru"
+    },
+    {
+      "test": {
+        "filename": "put.bru"
+      },
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Authorization": "EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=AG7KLN8Ge4NqXvzoiB5oHz154o57Nt/tb/VPSqgF64s=",
+          "Content-Length": "7",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": "application/json"
+        },
+        "data": "{\"a\":1}"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "459"
+        },
+        "data": {
+          "method": "PUT",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: application/json",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;timestamp=20240101T00:00:00+0000;nonce=n1;signature=AG7KLN8Ge4NqXvzoiB5oHz154o57Nt/tb/VPSqgF64s=",
+            "Content-Length: 7",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": "{\"a\":1}"
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 459
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/put",
+      "name": "put",
+      "path": "put.bru"
+    }
+  ]
+}

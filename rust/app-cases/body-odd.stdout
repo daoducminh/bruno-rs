@@ -1,0 +1,39 @@
+none-typed (200 OK) - 0 ms
+json-empty (200 OK) - 0 ms
+form-none (200 OK) - 0 ms
+multipart-none (200 OK) - 0 ms
+json-missing (200 OK) - 0 ms
+text-missing (200 OK) - 0 ms
+graphql-missing (200 OK) - 0 ms
+file-missing (200 OK) - 0 ms
+unknown (200 OK) - 0 ms
+file-none (200 OK) - 0 ms
+file-two (200 OK) - 0 ms
+multipart-missing-file (ENOENT: no such file or directory, open '[CWD]/none.bin')
+multipart-many-files (200 OK) - 0 ms
+comments (200 OK) - 0 ms
+json-variables (200 OK) - 0 ms
+script-form (200 OK) - 0 ms
+script-form-text (200 OK) - 0 ms
+script-multipart-object (200 OK) - 0 ms
+script-multipart-rows (200 OK) - 0 ms
+script-form-odd (200 OK) - 0 ms
+script-multipart-text (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────────────────┐
+│ Metric        │          Result          │
+├───────────────┼──────────────────────────┤
+│ Status        │          ✗ FAIL          │
+├───────────────┼──────────────────────────┤
+│ Requests      │ 21 (20 Passed, 1 Failed) │
+├───────────────┼──────────────────────────┤
+│ Tests         │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Assertions    │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Duration (ms) │                          │
+└───────────────┴──────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

@@ -1,0 +1,11 @@
+meta {
+  name: deflate-not
+  type: http
+  seq: 24
+}
+
+get {
+  url: http://localhost:48099/reply?h=Content-Encoding%3A%20deflate&h=Content-Type%3A%20application%2Fjson&b64=cGxhaW4gdGV4dA%3D%3D
+  body: none
+  auth: none
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="a" file="a.bru" errors="0" failures="1" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="res.status eq 201" status="fail" classname="a" time="">
+      <failure type="failure" message="expected 200 to equal 201"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="b" file="b.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request skipped due to bail"/>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,6 @@
+Error parsing item: Error: Invalid item: missing type
+Warning: Skipping invalid file [CWD]/a.yml
+Error: Invalid item: missing type
+Error parsing item: Error: Unsupported item type: other
+Warning: Skipping invalid file [CWD]/c.yml
+Error: Unsupported item type: other

@@ -155,10 +155,16 @@ impl Args {
             }
         }
         if !unknown.is_empty() {
-            return Err(format!("Unknown argument{}: {}", if unknown.len() > 1 { "s" } else { "" }, unknown.join(", ")));
+            return Err(format!(
+                "Unknown argument{}: {}",
+                if unknown.len() > 1 { "s" } else { "" },
+                unknown.join(", ")
+            ));
         }
         if let Some(v) = out.get("http-version").filter(|v| !["auto", "1.1", "2"].contains(v)) {
-            return Err(format!("Invalid values:\n  Argument: http-version, Given: \"{v}\", Choices: \"auto\", \"1.1\", \"2\""));
+            return Err(format!(
+                "Invalid values:\n  Argument: http-version, Given: \"{v}\", Choices: \"auto\", \"1.1\", \"2\""
+            ));
         }
         Ok(out)
     }

@@ -83,10 +83,15 @@ pub fn merge_environment(rows: &[Value], vars: &Vars, file: &EnvFile) -> Vec<Val
             r
         })
         .collect();
-    let taken: HashSet<String> = out.iter().filter(|r| !disabled(r) || is_secret(r)).map(|r| name(r).to_string()).collect();
+    let taken: HashSet<String> =
+        out.iter().filter(|r| !disabled(r) || is_secret(r)).map(|r| name(r).to_string()).collect();
     for (key, value) in wanted.into_iter().filter(|(k, _)| !taken.contains(k)) {
         let mut entry = json!({"name": key, "value": value, "type": "text", "enabled": true, "secret": false});
-        if foreign_secret(&key) { hide(&mut entry) } else { set_type(&mut entry, &value) }
+        if foreign_secret(&key) {
+            hide(&mut entry)
+        } else {
+            set_type(&mut entry, &value)
+        }
         out.push(entry);
     }
     out
@@ -173,7 +178,9 @@ pub fn save_collection(collection: &mut Collection, vars: &Vars) -> Result<(), S
     }
     root["request"]["vars"]["req"] = merge_collection(&rows, vars).into();
     if collection.format == Format::Yml {
-        return Err("bruno-rs cannot write collection variables to opencollection.yml yet; they apply to this run only".into());
+        return Err(
+            "bruno-rs cannot write collection variables to opencollection.yml yet; they apply to this run only".into(),
+        );
     }
     let content = filestore::stringify_bru_collection(root);
     let existing = std::fs::read_to_string(&path).unwrap_or_default();

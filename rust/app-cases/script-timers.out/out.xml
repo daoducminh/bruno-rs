@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="all" file="all.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="all" time="">
+      <error type="error" message="'clearTimeout' is not defined"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="interval" file="interval.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="interval" time="">
+      <error type="error" message="'setInterval' is not defined"/>
+    </testcase>
+  </testsuite>
+</testsuites>

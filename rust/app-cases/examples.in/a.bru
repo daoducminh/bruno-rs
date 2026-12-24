@@ -1,0 +1,36 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+example {
+  name: One
+  description: d
+
+  request: {
+    url: http://localhost/x
+    method: get
+    mode: none
+  }
+
+  response: {
+    status: {
+      code: 200
+      text: OK
+    }
+
+    body: {
+      type: json
+      content: '''
+        {}
+      '''
+    }
+  }
+}

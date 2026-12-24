@@ -1,0 +1,15 @@
+meta {
+  name: 01
+  type: http
+  seq: 7
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const _ = require("lodash"); console.log(_.chunk([1, 2, 3], 2), _.get({ a: { b: 1 } }, "a.b"));
+}

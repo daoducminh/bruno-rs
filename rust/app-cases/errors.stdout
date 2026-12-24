@@ -1,0 +1,23 @@
+refused (connect ECONNREFUSED 127.0.0.1:1)
+dropped (socket hang up)
+slow (timeout of 50ms exceeded)
+patient (200 OK) - 0 ms
+tested (connect ECONNREFUSED 127.0.0.1:1)
+
+📊 Execution Summary
+┌───────────────┬────────────────────────┐
+│ Metric        │         Result         │
+├───────────────┼────────────────────────┤
+│ Status        │         ✗ FAIL         │
+├───────────────┼────────────────────────┤
+│ Requests      │ 5 (1 Passed, 4 Failed) │
+├───────────────┼────────────────────────┤
+│ Tests         │          0/0           │
+├───────────────┼────────────────────────┤
+│ Assertions    │          0/0           │
+├───────────────┼────────────────────────┤
+│ Duration (ms) │                        │
+└───────────────┴────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

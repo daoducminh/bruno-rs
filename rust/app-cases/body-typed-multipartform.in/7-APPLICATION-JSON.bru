@@ -1,0 +1,27 @@
+meta {
+  name: 7-APPLICATION-JSON
+  type: http
+  seq: 8
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  Content-Type: APPLICATION/JSON
+}
+
+body:multipart-form {
+  a: {{v}}
+  b: x y
+  f: @file(up.bin)
+  j: {"k":1} @contentType(application/json)
+  ~off: 1
+}
+
+vars:pre-request {
+  v: "é"
+}

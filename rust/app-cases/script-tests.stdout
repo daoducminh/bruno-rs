@@ -1,0 +1,98 @@
+many (200 OK) - 0 ms
+Tests
+   ✕ equal
+      expected 5 to equal 6
+   ✕ deep
+      expected { k: 'v' } to deeply equal { k: 'w' }
+   ✕ type
+      expected 'text' to be a number
+   ✕ include
+      expected [ 1, 2, 3 ] to include 9
+   ✕ message
+      why: expected 1 to equal 2
+   ✕ throws
+      plain
+   ✕ assert
+      expected 1 to equal 2
+   ✕ strings
+      Invalid Chai property: startWith
+   ✕ schema
+      expected {"n":5,"s":"text","t":true,"f":false,"z":null,"l":[1,2,3],"o":{"k":"v"},"e":"","el":[],"eo":{},"j":"{\"a\":1}","d":"12"} to match JSON schema, validation errors: [{"instancePath":"","schemaPath":"#/required","keyword":"required","params":{"missingProperty":"missing"},"message":"must have required property 'missing'"}]
+   ✕ json body
+      expected body to have nested property 'o.k' equal to given value
+   ✕ long
+      expected { n: 5, s: 'text', t: true, …(9) } to equal {}
+   ✕ undefined
+      expected undefined to exist
+   ✓ undefined: undefined
+   ✓ inner
+   ✓ nested
+   ✓ fine
+   ✕ async
+      expected true to be false
+results (200 OK) - 0 ms
+{
+  summary: { total: 2, passed: 1, failed: 1, skipped: 0 },
+  results: [
+    {
+      status: 'fail',
+      description: 'b',
+      error: 'expected 1 to equal 2'
+    },
+    { status: 'pass', description: 'a' }
+  ]
+} {
+  summary: { total: 2, passed: 1, failed: 1, skipped: 0 },
+  results: [
+    {
+      status: 'pass',
+      lhsExpr: 'res.status',
+      rhsExpr: 'eq 200',
+      operator: 'eq',
+      rhsOperand: '200'
+    },
+    {
+      status: 'fail',
+      lhsExpr: 'res.status',
+      rhsExpr: 'eq 1',
+      operator: 'eq',
+      rhsOperand: '1',
+      error: 'expected 200 to equal 1'
+    }
+  ]
+}
+Tests
+   ✕ b
+      expected 1 to equal 2
+   ✓ a
+Assertions
+   ✓ res.status: eq 200
+   ✕ res.status: eq 1
+      expected 200 to equal 1
+phases (200 OK) - 0 ms
+Pre-Request Tests
+   ✕ pre bad
+      expected 1 to equal 2
+   ✓ pre
+Post-Response Tests
+   ✕ post bad
+      expected 'x' to equal 'y'
+   ✓ post
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✗ FAIL    │
+├───────────────┼──────────────┤
+│ Requests      │ 3 (3 Failed) │
+├───────────────┼──────────────┤
+│ Tests         │     7/23     │
+├───────────────┼──────────────┤
+│ Assertions    │     1/2      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

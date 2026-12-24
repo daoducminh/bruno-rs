@@ -1,0 +1,15 @@
+meta {
+  name: multipart-missing-file
+  type: http
+  seq: 12
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  f: @file(none.bin)
+}

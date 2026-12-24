@@ -1,0 +1,90 @@
+{
+  "summary": {
+    "totalRequests": 2,
+    "passedRequests": 0,
+    "failedRequests": 0,
+    "errorRequests": 1,
+    "skippedRequests": 1,
+    "skippedByBail": 1,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "a.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:1/",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:1",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "connect ECONNREFUSED 127.0.0.1:1",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/a",
+      "name": "a",
+      "path": "a.bru"
+    },
+    {
+      "test": {
+        "filename": "b.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/echo",
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": null,
+        "data": null,
+        "responseTime": 0
+      },
+      "status": "skipped",
+      "skipped": true,
+      "skipReason": "bail",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/b",
+      "name": "b",
+      "path": "b.bru"
+    }
+  ]
+}

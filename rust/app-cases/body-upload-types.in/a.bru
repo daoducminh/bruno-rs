@@ -1,0 +1,28 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  f0: @file(up/a.json)
+  f1: @file(up/README)
+  f2: @file(up/png)
+  f3: @file(up/x.tar.gz)
+  f4: @file(up/b.JS)
+  f5: @file(up/c.ts)
+  f6: @file(up/d.docm)
+  f7: @file(up/e.flac)
+  f8: @file(up/f.unknown)
+  f9: @file(up/.gitignore)
+  f10: @file(up/h.h)
+  f11: @file(up/é.svg)
+  t: text @contentType(text/x-own)
+  u: @file(up/a.json) @contentType(application/x-own)
+}

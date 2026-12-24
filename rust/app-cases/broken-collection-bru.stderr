@@ -1,0 +1,4 @@
+Error: Line 1, col 10:
+> 1 | headers {
+               ^
+Expected "\n"

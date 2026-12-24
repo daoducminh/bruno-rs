@@ -1,0 +1,12 @@
+{
+  "name": "J",
+  "variables": [
+    {
+      "name": "a",
+      "value": "json",
+      "enabled": true,
+      "type": "text",
+      "secret": false
+    }
+  ]
+}

@@ -98,7 +98,11 @@ pub fn normalize(base: &Path, parts: &[&str]) -> PathBuf {
 
 /// `path.resolve(base, path)`.
 pub fn resolve_path(base: &Path, path: &str) -> PathBuf {
-    if Path::new(path).is_absolute() { normalize(Path::new(""), &[path]) } else { normalize(base, &[path]) }
+    if Path::new(path).is_absolute() {
+        normalize(Path::new(""), &[path])
+    } else {
+        normalize(base, &[path])
+    }
 }
 
 fn read_module(cwd: &Path, name: &str) -> Result<String, String> {
@@ -197,7 +201,11 @@ fn install(ctx: &Ctx, cwd: &Path, cookies: &Rc<RefCell<Jar>>, started: &Started)
         if op == "console" {
             let level = args.first().and_then(Value::as_str).unwrap_or("log");
             let line = inspect::format(args.get(1).and_then(Value::as_array).map_or(&[][..], |a| a));
-            if matches!(level, "warn" | "error") { eprintln!("{line}") } else { println!("{line}") }
+            if matches!(level, "warn" | "error") {
+                eprintln!("{line}")
+            } else {
+                println!("{line}")
+            }
             return "=".into();
         }
         match answer(&op, &args, &dir, &jar) {
@@ -216,7 +224,10 @@ fn install(ctx: &Ctx, cwd: &Path, cookies: &Rc<RefCell<Jar>>, started: &Started)
     let load = Function::new(ctx.clone(), load_libs)?;
     globals.set("__loadLibs", load)?;
     let find = Function::new(ctx.clone(), |data: String, path: String, args: Vec<String>, call: Function| -> String {
-        let args: Vec<_> = args.iter().map(|a| if a == "function" { query::Arg::Function } else { query::Arg::Value(read(a)) }).collect();
+        let args: Vec<_> = args
+            .iter()
+            .map(|a| if a == "function" { query::Arg::Function } else { query::Arg::Value(read(a)) })
+            .collect();
         let mut filter = |i: usize, item: &Value| -> Result<Option<Value>, Value> {
             let out: String = call.call((i, json_text(item))).map_err(|e| json!(e.to_string()))?;
             match out.strip_prefix('=') {
@@ -253,11 +264,14 @@ fn call<'js, A: rquickjs::function::IntoArgs<'js>>(ctx: &Ctx<'js>, name: &str, a
 /// Turns the pending exception into plain data.
 fn thrown(ctx: &Ctx) -> Value {
     let error: JsValue = ctx.catch();
-    let text: rquickjs::Result<String> =
-        ctx.globals().get::<_, Function>("__describe").and_then(|f| f.call((error,))).and_then(|v: JsValue| {
-            Ok(ctx.json_stringify(v)?.map(|s| s.to_string()).transpose()?.unwrap_or_default())
-        });
-    text.ok().and_then(|t| read(&t)).unwrap_or_else(|| json!({"name": "Error", "message": "Script failed", "stack": ""}))
+    let text: rquickjs::Result<String> = ctx
+        .globals()
+        .get::<_, Function>("__describe")
+        .and_then(|f| f.call((error,)))
+        .and_then(|v: JsValue| Ok(ctx.json_stringify(v)?.map(|s| s.to_string()).transpose()?.unwrap_or_default()));
+    text.ok()
+        .and_then(|t| read(&t))
+        .unwrap_or_else(|| json!({"name": "Error", "message": "Script failed", "stack": ""}))
 }
 
 fn as_error(v: &Value) -> ScriptError {
@@ -269,6 +283,14 @@ fn new_runtime() -> Result<Runtime, String> {
     let runtime = Runtime::new().map_err(|e| e.to_string())?;
     runtime.set_max_stack_size(4 << 20);
     Ok(runtime)
+}
+
+/// `new Date(text).getTime()`: only JavaScript knows what it accepts.
+pub fn parse_date(text: &str) -> Option<i64> {
+    let context = Context::full(&new_runtime().ok()?).ok()?;
+    let ms: f64 =
+        context.with(|ctx| eval(&ctx, &format!("new Date({}).getTime()", js::quote(text)), "eval.js")).ok()?;
+    ms.is_finite().then_some(ms as i64)
 }
 
 /// Runs a script to completion, including everything it started but did not wait for.

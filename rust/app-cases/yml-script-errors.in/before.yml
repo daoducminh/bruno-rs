@@ -1,0 +1,14 @@
+info:
+  name: before
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://localhost:48099/echo
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        const a = 1;
+        nope.call();

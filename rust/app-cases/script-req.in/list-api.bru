@@ -1,0 +1,20 @@
+meta {
+  name: list-api
+  type: http
+  seq: 12
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+headers {
+  X-A: 1
+  X-B: 2
+}
+
+script:pre-request {
+  const l = req.headerList; if (l) { for (const f of ["count", "all", "toObject"]) console.log(f, typeof l[f] === "function" ? l[f]() : typeof l[f]); l.add({ key: "X-C", value: "3" }); l.remove("X-A"); console.log(l.get("x-b"), l.has("X-C")); }
+}

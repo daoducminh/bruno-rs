@@ -1,0 +1,17 @@
+meta {
+  name: all
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  console.log(typeof process, typeof global, typeof globalThis, typeof window, typeof fetch, typeof URL, typeof URLSearchParams, typeof TextEncoder, typeof structuredClone, typeof crypto, typeof __dirname, typeof module, typeof exports, typeof eval, typeof WebAssembly, typeof queueMicrotask, typeof setImmediate, typeof Intl);
+  console.log(new Date(Date.UTC(2020, 0, 2)).toISOString(), (1234.5).toLocaleString(), [3, 1, 2].toSorted?.(), "abc".at(-1), Object.groupBy ? "groupBy" : "none");
+  console.log(JSON.stringify({ d: new Date(0), u: undefined, n: NaN, nested: [undefined] }), [1, 2, 3].includes(2), "é".normalize("NFD").length, "a-b".replaceAll("-", "+"));
+}

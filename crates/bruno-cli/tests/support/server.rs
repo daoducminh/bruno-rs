@@ -51,7 +51,11 @@ fn converse(stream: TcpStream, tokens: &Tokens) -> std::io::Result<()> {
             head += &format!("{name}: {value}\r\n");
         }
         let bodyless = request.method == "HEAD" || reply.status.starts_with("204") || reply.status.starts_with("304");
-        head += &if reply.chunked { "Transfer-Encoding: chunked\r\n\r\n".into() } else { format!("Content-Length: {}\r\n\r\n", reply.body.len()) };
+        head += &if reply.chunked {
+            "Transfer-Encoding: chunked\r\n\r\n".into()
+        } else {
+            format!("Content-Length: {}\r\n\r\n", reply.body.len())
+        };
         writer.write_all(head.as_bytes())?;
         if reply.chunked {
             for piece in reply.body.chunks(5) {
@@ -123,7 +127,10 @@ fn decode(text: &str, plus: bool) -> Vec<u8> {
     let mut out = Vec::new();
     let mut i = 0;
     while i < bytes.len() {
-        let hex = bytes.get(i + 1..i + 3).and_then(|h| std::str::from_utf8(h).ok()).and_then(|h| u8::from_str_radix(h, 16).ok());
+        let hex = bytes
+            .get(i + 1..i + 3)
+            .and_then(|h| std::str::from_utf8(h).ok())
+            .and_then(|h| u8::from_str_radix(h, 16).ok());
         match (bytes[i], hex) {
             (b'%', Some(byte)) => {
                 out.push(byte);

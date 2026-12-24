@@ -1,0 +1,15 @@
+meta {
+  name: get
+  type: graphql
+  seq: 4
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: graphql
+  auth: none
+}
+
+body:graphql {
+  query { a }
+}

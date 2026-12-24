@@ -1,0 +1,15 @@
+meta {
+  name: text-limit
+  type: http
+  seq: 25
+}
+
+get {
+  url: http://localhost:48099/reply?status=302&h=Location%3A%20%2Fecho
+  body: none
+  auth: none
+}
+
+settings {
+  maxRedirects: many
+}

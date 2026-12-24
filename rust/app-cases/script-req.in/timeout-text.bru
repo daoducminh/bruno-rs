@@ -1,0 +1,15 @@
+meta {
+  name: timeout-text
+  type: http
+  seq: 7
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  req.setTimeout("x")
+}

@@ -1,0 +1,36 @@
+collection before null
+folder before null
+inner before null
+request before null
+f/g/a (200 OK) - 0 ms
+collection after 200
+folder after 200
+inner after 200
+request after 200
+collection tests
+folder tests
+inner tests
+request tests
+Tests
+   ✓ collection
+   ✓ folder
+   ✓ inner
+   ✓ request
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 1 (1 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     4/4      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

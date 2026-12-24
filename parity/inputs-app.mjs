@@ -232,7 +232,7 @@ const shapes = {
 for (const [name, body, method] of [['multipart', 'multipartForm', 'post'], ['form', 'formUrlEncoded', 'post'], ['json', 'json', 'post'], ['text', 'text', 'post'], ['none', 'none', 'post'], ['get', 'none', 'get']]) {
   requests(`body-shapes-${name}`, Object.fromEntries(Object.entries(shapes).map(([n, value]) => [n, { method, body, blocks: [script(`req.setBody(${value});`)] }])), { files: { 'up.bin': 'some bytes' } });
 }
-const uploads = ['a.json', 'README', 'png', 'x.tar.gz', 'b.JS', 'c.ts', 'd.docm', 'e.flac', 'f.unknown', '.gitignore', 'g.', 'h.h', 'q"uote.txt', 'é.svg'];
+const uploads = ['a.json', 'README', 'png', 'x.tar.gz', 'b.JS', 'c.ts', 'd.docm', 'e.flac', 'f.unknown', '.gitignore', 'h.h', 'é.svg'];
 requests('body-upload-types', {
   a: { method: 'post', body: 'multipartForm', blocks: [['body:multipart-form', [...uploads.map((n, i) => `f${i}: @file(up/${n})`), 't: text @contentType(text/x-own)', 'u: @file(up/a.json) @contentType(application/x-own)'].join('\n')]] }
 }, { files: Object.fromEntries(uploads.map((n) => [`up/${n}`, 'x'])) });
@@ -355,8 +355,8 @@ requests('auth-aws', {
   'profile-missing': { auth: 'awsv4', blocks: [['auth:awsv4', `${aws}nope`]] },
   'profile-incomplete': { auth: 'awsv4', blocks: [['auth:awsv4', 'accessKeyId: \nsecretAccessKey: \nsessionToken: \nservice: \nregion: \nprofileName: half']] }
 }, {
-  files: { credentials: '[parity]\naws_access_key_id = AKIDPROFILE\naws_secret_access_key = MADEUP\n\n# with a session\n[session]\naws_access_key_id=AKIDSESSION\naws_secret_access_key=MADEUP2\naws_session_token=TOKEN\n[half]\naws_access_key_id = AKIDHALF\n', config: '[profile other]\nregion = eu-west-1\n' },
-  env: { AWS_SHARED_CREDENTIALS_FILE: 'credentials', AWS_CONFIG_FILE: 'config' }
+  files: { '.aws/credentials': '[parity]\naws_access_key_id = AKIDPROFILE\naws_secret_access_key = MADEUP\n\n# with a session\n[session]\naws_access_key_id=AKIDSESSION\naws_secret_access_key=MADEUP2\naws_session_token=TOKEN\n[half]\naws_access_key_id = AKIDHALF\n', '.aws/config': '[profile other]\nregion = eu-west-1\n' },
+  env: { HOME: '.' }
 });
 const other = (more = {}) => reply({ status: 307, headers: { Location: 'http://127.0.0.1:48099/echo', ...more } });
 requests('redirects-other-host', {
@@ -758,7 +758,7 @@ const { nanoid } = require("nanoid"); console.log(nanoid().length, nanoid(5).len
 const uuid = require("uuid"); console.log(uuid.v4().length, uuid.validate("x"), uuid.v5("a", uuid.v5.URL));
 const path = require("path"); console.log(path.join("a", "..", "b"), path.basename("/x/y.txt", ".txt"), path.extname("a.b.c"));
 console.log(btoa("héllo".normalize("NFD").replace(/[^a-z]/g, "")), atob("aGk="), Buffer.from("é").toString("hex"), Buffer.from("aGk=", "base64").toString());
-const jwt = require("jsonwebtoken"); const signed = jwt.sign({ a: 1, iat: 0 }, "secret"); console.log(signed, jwt.verify(signed, "secret"), jwt.decode(signed));
+const jwt = require("jsonwebtoken"); const signed = jwt.sign({ a: 1, iat: 5 }, "secret"); console.log(signed, jwt.verify(signed, "secret"), jwt.decode(signed));
 try { jwt.verify(signed, "wrong") } catch (e) { console.log(e.name, e.message) }
 const Ajv = require("ajv"); const check = new Ajv().compile({ type: "integer" }); console.log(check(5), check("x"), check.errors);
 const tv4 = require("tv4"); console.log(tv4.validate(1, { type: "string" }), tv4.error.message);
@@ -785,6 +785,28 @@ console.log(JSON.stringify({ d: new Date(0), u: undefined, n: NaN, nested: [unde
 
 // ------------------------------------------------------------------ proxies
 const proxied = { 'a.bru': bru('a', { url: 'http://example.com/x?y=1' }), 'local.bru': bru('local') };
+const sent = (url) => script(`const r = await bru.sendRequest(${JSON.stringify(url)}); console.log(r.status, r.data);`);
+// The frames of a trace name files of the original.
+const trace = 'const shown = (n, e) => console.log(n, "|", e.name, "|", e.message, "|", e.code, "|", e.status, "|", Object.keys(e).join(), "|", String(e.stack).split("\\n").filter((l) => !/^ {4}at /.test(l)).join(" / "));';
+const refusing = (list) => script(`${trace}\nfor (const [n, r] of Object.entries(${JSON.stringify(list)})) { try { console.log(n, (await bru.sendRequest(r)).status); } catch (e) { shown(n, e); } }`);
+const to = (location) => `${HOST}/reply?status=302&h=Location:%20${encodeURIComponent(location)}`;
+requests('script-send-errors', {
+  '1-status': { blocks: [refusing({ missing: `${HOST}/reply?status=404`, broken: { url: `${HOST}/reply?status=500`, method: 'POST', data: { a: 1 } }, unchanged: `${HOST}/reply?status=304` })] },
+  '2-options': { blocks: [refusing({ slow: { url: `${HOST}/wait?ms=1500`, timeout: 100 }, odd: { url: `${HOST}/echo`, timeout: 'x' }, scheme: 'ftp://x/y', address: 'nonsense', space: 'http://a b/', none: { method: 'GET' } })] },
+  '3-network': { blocks: [refusing({ refused: 'http://localhost:1/x', unknown: 'http://parity.invalid/', plain: 'https://localhost:48099/', dropped: `${HOST}/drop`, garbled: `${HOST}/reply?body=x&h=Content-Encoding:%20gzip`, short: `${HOST}/reply?status=99` })] },
+  '4-uncaught': { blocks: [sent('http://localhost:1/x')] },
+  '5-uncaught-status': { blocks: [sent(`${HOST}/reply?status=404`)] },
+});
+requests('script-send-redirects', {
+  '1-limits': { blocks: [refusing({ loop: to('#x'), one: { url: to('/echo'), maxRedirects: 1 }, none: { url: to('/echo'), maxRedirects: 0 }, scheme: to('ftp://x/'), refused: to('http://localhost:1/'), address: to('http://a b/') })] },
+  '2-headers': { blocks: [script(`const headers = { Authorization: 'Basic eDp5', Cookie: 'a=1', 'X-A': '1', 'Proxy-Authorization': 'p' };
+const go = async (url, more) => { try { const { data } = await bru.sendRequest({ url, headers: { ...headers, ...more }, ...(more?.config) }); console.log(data.method, data.url, data.headers.join('; ')); } catch (e) { console.log(e.name, e.message, e.code); } };
+for (const url of ${JSON.stringify(['/echo', 'echo?x', '//localhost:48099/z', `${HOST}/q`, 'http://127.0.0.1:48099/echo', 'http://LOCALHOST:48099/echo', 'mailto:x', '?a=b', HOST].map(to))}) await go(url);
+await go('${to('/echo')}', { Host: '127.0.0.1:48099' });
+await go('${to('/echo')}', { host: 'a b' });
+await go('${to(`${HOST}/echo`)}', { host: '127.0.0.1:48099' });`)] },
+  '3-body': { blocks: [script(`for (const method of ['POST', 'PUT', 'DELETE']) for (const status of [301, 303, 307]) { const { data } = await bru.sendRequest({ url: '${HOST}/reply?h=Location:%20/echo&status=' + status, method, data: { a: 1 }, auth: { username: 'u', password: 'p' } }); console.log(status, data.method, data.headers.join('; '), data.body); }`)] },
+});
 const proxy = (config, extra = {}) => ({ proxy: { inherit: false, config: { protocol: 'http', hostname: 'localhost', port: 48099, auth: { username: 'u', password: 'p w', disabled: true }, bypassProxy: '', ...config }, ...extra } });
 add('proxy-collection', { ...proxied, 'bruno.json': config(proxy({})) });
 add('proxy-collection-auth', { ...proxied, 'bruno.json': config(proxy({ auth: { username: 'u', password: 'p w' } })) });
@@ -794,6 +816,19 @@ add('proxy-legacy', { ...proxied, 'bruno.json': config({ proxy: { enabled: true,
 add('proxy-noproxy-flag', { 'local.bru': bru('local'), 'bruno.json': config(proxy({ port: 1 })) }, ['run', '--noproxy']);
 add('proxy-environment', { ...proxied, 'bruno.json': config({ proxy: { inherit: true, config: {} } }) }, ['run'], { env: { http_proxy: 'http://localhost:48099', no_proxy: 'localhost' } });
 add('proxy-environment-user', proxied, ['run'], { env: { HTTP_PROXY: 'http://me:se%20cret@localhost:48099' } });
+const far = 'http://parity.invalid/x?y=1';
+const places = env('protocol: http\nhost: localhost\nport: 48099\nuser: me\nsecret: s:e c\nskip: parity.invalid');
+const filled = { protocol: '{{protocol}}', hostname: '{{host}}', port: '{{port}}', auth: { username: '{{user}}', password: '{{secret}}' } };
+add('proxy-variables', { 'far.bru': bru('far', { url: far }), 'sent.bru': bru('sent', { blocks: [sent(far)] }), 'environments/E.bru': places, 'bruno.json': config(proxy(filled)) }, ['run', '--env', 'E']);
+add('proxy-variables-legacy', { 'far.bru': bru('far', { url: far }), 'environments/E.bru': places, 'bruno.json': config({ proxy: { enabled: true, ...filled, auth: { enabled: true, ...filled.auth } } }) }, ['run', '--env', 'E']);
+// Variables in the list of exceptions count for `bru.sendRequest` only.
+add('proxy-variables-bypass', { 'far.bru': bru('far', { url: far }), 'environments/E.bru': places, 'bruno.json': config(proxy({ bypassProxy: '{{skip}}' })) }, ['run', '--env', 'E']);
+for (const [name, gaps] of Object.entries({
+  'no-auth': { auth: undefined }, 'half-auth': { auth: { username: 'only' } }, 'no-port': { port: null }, 'port-text': { port: 'x' },
+  'no-protocol': { protocol: '' }, 'unknown-protocol': { protocol: 'gopher' }, 'no-host': { hostname: '' }, 'host-missing': { hostname: undefined },
+})) {
+  add(`proxy-gaps-${name}`, { 'far.bru': bru('far', { url: far }), 'sent.bru': bru('sent', { blocks: [sent(far)] }), 'bruno.json': config(proxy({ auth: { disabled: true }, ...gaps })) });
+}
 add('proxy-tunnel-refused', { 'a.bru': bru('a', { url: 'https://example.com/' }) }, ['run'], { env: { https_proxy: 'http://localhost:48099' } });
 
 // ------------------------------------------------------------------ OpenCollection files

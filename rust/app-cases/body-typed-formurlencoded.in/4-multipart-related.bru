@@ -1,0 +1,27 @@
+meta {
+  name: 4-multipart-related
+  type: http
+  seq: 5
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: formUrlEncoded
+  auth: none
+}
+
+headers {
+  Content-Type: multipart/related
+}
+
+body:form-urlencoded {
+  a: {{v}}
+  b: x y
+  a: again
+  ~off: 1
+  empty:
+}
+
+vars:pre-request {
+  v: "é"
+}

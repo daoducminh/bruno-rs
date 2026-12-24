@@ -70,11 +70,8 @@ impl Reader<'_> {
             }
             "externalsecrets" => {
                 let kind = m.find(n, "externalsecretsname").map(|t| m.text(t)).unwrap_or_default();
-                let rows: Vec<Value> = self
-                    .env_rows(n)
-                    .into_iter()
-                    .map(|r| json!({"name": r["name"], "value": r["value"]}))
-                    .collect();
+                let rows: Vec<Value> =
+                    self.env_rows(n).into_iter().map(|r| json!({"name": r["name"], "value": r["value"]})).collect();
                 json!({"externalSecrets": {"type": kind, "variables": rows}})
             }
             "extends" => {

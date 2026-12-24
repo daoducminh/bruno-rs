@@ -1,0 +1,100 @@
+
+File: local.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:pre-request {
+> 14 |    const m = require("./lib/m"); console.log(m.double(4), m.name, require("./lib/m.js") === m, require("./data.json"));
+  15 |  }
+  16 |  
+
+SyntaxError: expecting ';'
+    at Function (native)
+    at <anonymous> ([CWD]/local.bru:14)
+    at <anonymous> ([CWD]/local.bru:15)
+
+
+File: outside.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:pre-request {
+> 14 |    require("../outside")
+  15 |  }
+  16 |  
+
+Error: Cannot find module ../outside
+    at <anonymous> ([CWD]/outside.bru:14)
+    at <anonymous> ([CWD]/outside.bru:15)
+
+
+File: missing.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:pre-request {
+> 14 |    require("./lib/none")
+  15 |  }
+  16 |  
+
+Error: Cannot find module ./lib/none
+    at <anonymous> ([CWD]/missing.bru:14)
+    at <anonymous> ([CWD]/missing.bru:15)
+
+
+File: broken.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:pre-request {
+> 14 |    require("./lib/broken")
+  15 |  }
+  16 |  
+
+SyntaxError: invalid property name
+    at Function (native)
+    at <anonymous> ([CWD]/broken.bru:14)
+    at <anonymous> ([CWD]/broken.bru:15)
+
+
+File: throwing.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:pre-request {
+> 14 |    require("./lib/throws")
+  15 |  }
+  16 |  
+
+Error: while loading
+    at <anonymous> ([CWD]/throwing.bru:14)
+    at <anonymous> ([CWD]/throwing.bru:15)
+
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✗ FAIL    │
+├───────────────┼──────────────┤
+│ Requests      │ 5 (5 Failed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

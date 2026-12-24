@@ -1,0 +1,19 @@
+meta {
+  name: 3-write
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const a = async (name, f) => { try { console.log(name, await f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  const l = bru.cookies; const show = () => console.log(l.all());
+  for (const v of [{ key: "c", value: "3" }, { key: "a", value: "changed" }, { name: "n", value: "by name" }, { key: "p", value: "p", path: "/echo" }, { key: "h", value: "h", httpOnly: true, secure: true }, { key: "novalue" }, {}, null, 5, "text=1"]) await a("add " + JSON.stringify(v), () => l.add(v)); show();
+  await a("append", () => l.append({ key: "ap", value: "1" })); await a("upsert", () => l.upsert({ key: "ap", value: "2" })); await a("callback", () => l.add({ key: "cb", value: "1" }, (...x) => console.log("called", x))); await a("callback fails", () => l.add({ key: "cb2", value: "1" }, () => { throw new Error("in callback"); })); show();
+  await a("remove", () => l.remove("ap")); await a("remove none", () => l.remove("none")); await a("remove object", () => l.remove({ key: "cb" })); await a("delete", () => l.delete("a")); await a("delete callback", () => l.delete("b", (...x) => console.log("called", x))); show();
+}

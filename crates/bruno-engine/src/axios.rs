@@ -7,7 +7,7 @@ use serde_json::{json, Map, Value};
 use url::Url;
 
 use crate::address::{decode_component, encode_component, has_scheme, nested_pairs, same_origin};
-use crate::http::{basic_login, outgoing_headers, Call, Error, Headers, Reply, Transport, AXIOS};
+use crate::http::{basic_login, outgoing_headers, Call, Error, Headers, Reply, Transport, Unusable, AXIOS};
 use crate::prepare::header_name;
 use crate::send::body_bytes;
 
@@ -50,22 +50,45 @@ impl Request {
                 omit_connection: false,
             };
             let (reply, _) = transport.call(&call, &self.url).map_err(|(e, _)| e)?;
-            let location = reply.header("location").filter(|l| !l.is_empty() && self.redirects > 0 && (300..400).contains(&reply.status));
+            let location = reply
+                .header("location")
+                .filter(|l| !l.is_empty() && self.redirects > 0 && (300..400).contains(&reply.status));
             let Some(location) = location else { return Ok(reply) };
             hops += 1;
             if hops > self.redirects {
                 return Err(Error::coded("ERR_FR_TOO_MANY_REDIRECTS", "Maximum number of redirects exceeded"));
             }
-            let next = self.url.join(location).map_err(|_| Error::coded("ERR_INVALID_URL", "Invalid URL"))?;
-            if (reply.status == 303 && !matches!(self.method.as_str(), "GET" | "HEAD")) || (reply.status < 303 && reply.status > 300 && self.method == "POST") {
+            let refused =
+                |why: &str| Error::coded("ERR_FR_REDIRECTION_FAILURE", format!("Redirected request failed: {why}"));
+            // An address without a host leads to the one that the request was meant for.
+            let is_host = |k: &str| k.eq_ignore_ascii_case("host");
+            let host = self.headers.iter().rfind(|(k, _)| is_host(k)).map(|(_, v)| js::to_string(v));
+            let relative = !location
+                .split_once(':')
+                .is_some_and(|(s, _)| !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_'));
+            if let Some(host) = host.as_ref().filter(|_| relative) {
+                // One that is no host changes nothing.
+                let _ = url::quirks::set_host(&mut self.url, js::trim(host));
+            }
+            let next = self.url.join(location).map_err(|_| refused("Invalid URL"))?;
+            if !matches!(next.scheme(), "http" | "https") {
+                return Err(refused(&format!("Unsupported protocol {}:", next.scheme())));
+            }
+            if (reply.status == 303 && !matches!(self.method.as_str(), "GET" | "HEAD"))
+                || (reply.status < 303 && reply.status > 300 && self.method == "POST")
+            {
                 self.method = "GET".into();
                 self.body = None;
                 self.headers.retain(|k, _| !k.to_lowercase().starts_with("content-"));
             }
-            self.headers.retain(|k, _| !k.eq_ignore_ascii_case("host"));
+            self.headers.retain(|k, _| !is_host(k) && !k.eq_ignore_ascii_case("proxy-authorization"));
+            let there = url::quirks::host(&next);
+            let known = host.is_none_or(|h| there == js::trim(&h) || there.ends_with(&format!(".{}", js::trim(&h))));
+            if !known || !same_origin(self.url.as_str(), next.as_str()) {
+                self.headers.retain(|k, _| !["authorization", "cookie"].contains(&k.to_lowercase().as_str()));
+            }
             if !same_origin(self.url.as_str(), next.as_str()) {
                 self.login = None;
-                self.headers.retain(|k, _| !["authorization", "cookie", "proxy-authorization"].contains(&k.to_lowercase().as_str()));
             }
             self.url = next;
         }
@@ -74,7 +97,8 @@ impl Request {
 
 /// `params` as axios writes them into the address.
 fn query_string(params: &Value) -> String {
-    let encode = |s: &str| encode_component(s).replace("%3A", ":").replace("%24", "$").replace("%2C", ",").replace("%20", "+");
+    let encode =
+        |s: &str| encode_component(s).replace("%3A", ":").replace("%24", "$").replace("%2C", ",").replace("%20", "+");
     nested_pairs(params).iter().map(|(k, v)| format!("{}={}", encode(k), encode(v))).collect::<Vec<_>>().join("&")
 }
 
@@ -105,13 +129,29 @@ fn shown(config: &Value, request: &Request) -> Value {
 pub fn send(config: &Value, transport: &Transport, bru: bool) -> Result<Value, Value> {
     let config = &if config.is_object() { config.clone() } else { json!({"url": config}) };
     let get = |k: &str| js::get_str(config, k).unwrap_or_default();
-    let fail = |message: String, code: &str, config: &Value| {
-        let mut e = json!({"message": message, "name": "AxiosError", "stack": "", "config": config, "code": code, "status": null});
-        if !bru {
-            e = json!({"message": message, "code": code, "isAxiosError": true, "config": pick(config, &["url", "method", "headers", "data"])});
+    let failed = |e: &Error, config: &Value, response: Option<&Value>| {
+        let mut out = match bru {
+            true => {
+                let (name, stack) = named(e);
+                json!({"name": name, "message": e.message, "stack": stack, "config": config})
+            }
+            false => json!({"message": e.message}),
+        };
+        if let Some(code) = e.code {
+            out["code"] = code.into();
         }
-        e
+        if !bru {
+            out["isAxiosError"] = true.into();
+            if let Some(response) = response {
+                out["response"] = pick(response, &["status", "statusText", "headers", "data"]);
+            }
+            out["config"] = pick(config, &["url", "method", "headers", "data"]);
+        } else if let Some(response) = response {
+            out["status"] = response["status"].clone();
+        }
+        out
     };
+    let fail = |message: String, code: &'static str, config: &Value| failed(&Error::coded(code, message), config, None);
     let mut headers = config.get("headers").and_then(Value::as_object).cloned().unwrap_or_default();
     let is_json = header_name(&headers, "content-type").is_some_and(|k| js::to_string(&headers[k]).contains("json"));
     let body = match config.get("data") {
@@ -121,7 +161,9 @@ pub fn send(config: &Value, transport: &Transport, bru: bool) -> Result<Value, V
     };
     let auth = config.get("auth").filter(|a| js::truthy(a));
     let mut address = match (get("baseURL"), get("url")) {
-        (base, path) if !base.is_empty() && !has_scheme(path) => format!("{}/{}", base.trim_end_matches('/'), path.trim_start_matches('/')),
+        (base, path) if !base.is_empty() && !has_scheme(path) => {
+            format!("{}/{}", base.trim_end_matches('/'), path.trim_start_matches('/'))
+        }
         (_, url) => url.to_string(),
     };
     let query = config.get("params").map_or(String::new(), query_string);
@@ -131,10 +173,7 @@ pub fn send(config: &Value, transport: &Transport, bru: bool) -> Result<Value, V
         address += &query;
     }
     let url = Url::parse(&address).map_err(|_| {
-        // Node.js itself refuses these, so the error is not one of axios.
-        let (message, code) = ("Invalid URL", "ERR_INVALID_URL");
-        let input = if config.get("url").is_some_and(Value::is_string) { address.as_str() } else { "undefined" };
-        if bru { json!({"name": "TypeError", "message": message, "stack": format!("TypeError: {message}"), "code": code, "input": input}) } else { json!({"message": message, "code": code}) }
+        invalid_url(if config.get("url").is_some_and(Value::is_string) { &address } else { "undefined" }, bru)
     })?;
     if !matches!(url.scheme(), "http" | "https") {
         return Err(fail(format!("Unsupported protocol {}:", url.scheme()), "ERR_BAD_REQUEST", config));
@@ -144,15 +183,24 @@ pub fn send(config: &Value, transport: &Transport, bru: bool) -> Result<Value, V
         url,
         headers,
         body,
-        login: auth.map(|a| format!("{}:{}", js::get_str(a, "username").unwrap_or_default(), js::get_str(a, "password").unwrap_or_default())),
+        login: auth.map(|a| {
+            format!(
+                "{}:{}",
+                js::get_str(a, "username").unwrap_or_default(),
+                js::get_str(a, "password").unwrap_or_default()
+            )
+        }),
         timeout: timeout(config.get("timeout")).map_err(|m| fail(m, "ERR_BAD_OPTION_VALUE", config))?,
         redirects: config.get("maxRedirects").and_then(Value::as_u64).unwrap_or(REDIRECTS),
     };
     let config = &shown(config, &request);
     let (method, host) = (request.method.clone(), crate::address::host_with_port(&request.url));
     let start = Instant::now();
-    let transport = transport.starting_at(request.url.as_str()).map_err(|e| json!({"name": "Error", "message": e.to_string()}))?;
-    let reply = request.send(&transport).map_err(|e| fail(e.message, e.code.unwrap_or("ERR_NETWORK"), config))?;
+    let transport = transport.starting_at(request.url.as_str()).map_err(|e| match e {
+        Unusable::Address(uri) => invalid_url(&uri, bru),
+        e => json!({"name": "Error", "message": e.to_string(), "stack": format!("Error: {e}")}),
+    })?;
+    let reply = request.send(&transport).map_err(|e| failed(&e, config, None))?;
     let millis = start.elapsed().as_millis() as u64;
     let response = json!({
         "status": reply.status, "statusText": reply.reason, "headers": reply.headers, "config": config,
@@ -163,13 +211,33 @@ pub fn send(config: &Value, transport: &Transport, bru: bool) -> Result<Value, V
         return Ok(if bru { response } else { pick(&response, &["status", "headers", "data"]) });
     }
     let code = if (400..500).contains(&reply.status) { "ERR_BAD_REQUEST" } else { "ERR_BAD_RESPONSE" };
-    let mut error = fail(format!("Request failed with status code {}", reply.status), code, config);
-    if bru {
-        error["status"] = reply.status.into();
-    } else {
-        error["response"] = pick(&response, &["status", "statusText", "headers", "data"]);
+    let error = Error::coded(code, format!("Request failed with status code {}", reply.status));
+    Err(failed(&error, config, Some(&response)))
+}
+
+/// Node.js itself refuses these, so the error is not one of axios.
+fn invalid_url(input: &str, bru: bool) -> Value {
+    let (message, code) = ("Invalid URL", "ERR_INVALID_URL");
+    match bru {
+        true => {
+            json!({"name": "TypeError", "message": message, "stack": format!("TypeError: {message}"), "code": code, "input": input})
+        }
+        false => json!({"message": message, "code": code}),
     }
-    Err(error)
+}
+
+/// The name and the stack of an error. Those that axios did not make itself keep their name and are the cause of another one.
+fn named(e: &Error) -> (String, String) {
+    let name = match e.code {
+        Some(code) if code.starts_with("ERR_FR_") => format!("Error [{code}]"),
+        Some("ECONNABORTED" | "ERR_BAD_REQUEST" | "ERR_BAD_RESPONSE" | "ERR_BAD_OPTION_VALUE") => {
+            return ("AxiosError".into(), format!("AxiosError: {}", e.message));
+        }
+        _ => "Error".into(),
+    };
+    let line = format!("{name}: {}", e.message);
+    let stack = format!("{line}\nCaused by: {line}");
+    (name, stack)
 }
 
 fn parse_data(reply: &Reply) -> Value {

@@ -1,0 +1,16 @@
+{
+  "version": "1",
+  "name": "parity",
+  "type": "collection",
+  "proxy": {
+    "enabled": true,
+    "protocol": "{{protocol}}",
+    "hostname": "{{host}}",
+    "port": "{{port}}",
+    "auth": {
+      "enabled": true,
+      "username": "{{user}}",
+      "password": "{{secret}}"
+    }
+  }
+}

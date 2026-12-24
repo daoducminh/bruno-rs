@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "--global-env", "Global", "--workspace-path", "w", "--reporter-json", "out.json", "--reporter-junit", "out.xml"]
+status.code = 11
+fs.sandbox = true
+fs.base = "global-no-workspace-file.in"

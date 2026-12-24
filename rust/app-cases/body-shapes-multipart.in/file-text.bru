@@ -1,0 +1,15 @@
+meta {
+  name: file-text
+  type: http
+  seq: 7
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: multipartForm
+  auth: none
+}
+
+script:pre-request {
+  req.setBody([{ name: "f", type: "file", value: "up.bin" }]);
+}

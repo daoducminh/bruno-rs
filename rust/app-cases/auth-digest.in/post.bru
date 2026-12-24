@@ -1,0 +1,20 @@
+meta {
+  name: post
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:48099/digest
+  body: json
+  auth: digest
+}
+
+auth:digest {
+  username: user
+  password: pass
+}
+
+body:json {
+  {"a":1}
+}

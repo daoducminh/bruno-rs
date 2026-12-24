@@ -1,0 +1,16 @@
+meta {
+  name: 2-options
+  type: http
+  seq: 4
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const shown = (n, e) => console.log(n, "|", e.name, "|", e.message, "|", e.code, "|", e.status, "|", Object.keys(e).join(), "|", String(e.stack).split("\n").filter((l) => !/^ {4}at /.test(l)).join(" / "));
+  for (const [n, r] of Object.entries({"slow":{"url":"http://localhost:48099/wait?ms=1500","timeout":100},"odd":{"url":"http://localhost:48099/echo","timeout":"x"},"scheme":"ftp://x/y","address":"nonsense","space":"http://a b/","none":{"method":"GET"}})) { try { console.log(n, (await bru.sendRequest(r)).status); } catch (e) { shown(n, e); } }
+}

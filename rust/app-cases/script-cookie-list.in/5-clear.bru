@@ -1,0 +1,16 @@
+meta {
+  name: 5-clear
+  type: http
+  seq: 5
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const a = async (name, f) => { try { console.log(name, await f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  await a("clear", () => bru.cookies.clear()); console.log(bru.cookies.all(), bru.cookies.count()); await a("clear callback", () => bru.cookies.clear((...x) => console.log("called", x)));
+}

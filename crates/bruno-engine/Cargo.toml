@@ -11,9 +11,12 @@ bruno-lang = { path = "../bruno-lang" }
 serde_json.workspace = true
 regex.workspace = true
 fancy-regex.workspace = true
+aes = "0.8"
 base64 = "0.22"
 brotli-decompressor = "4"
+cbc = { version = "0.1", features = ["alloc"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+des = "0.8"
 encoding_rs = "0.8"
 flate2 = "1"
 hex = "0.4"
@@ -39,4 +42,6 @@ saphyr-parser = "0.4"
 sha1 = { version = "0.10", features = ["oid"] }
 sha2 = { version = "0.10", features = ["oid"] }
 url = "2"
-webpki-roots = "0.26"
+webpki = { package = "rustls-webpki", version = "0.103" }
+webpki-root-certs = "1"
+x509-parser = { version = "0.17", features = ["verify"] }

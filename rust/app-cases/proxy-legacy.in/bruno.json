@@ -1,0 +1,17 @@
+{
+  "version": "1",
+  "name": "parity",
+  "type": "collection",
+  "proxy": {
+    "enabled": true,
+    "protocol": "http",
+    "hostname": "localhost",
+    "port": 48099,
+    "auth": {
+      "enabled": true,
+      "username": "u",
+      "password": "p"
+    },
+    "bypassProxy": ""
+  }
+}

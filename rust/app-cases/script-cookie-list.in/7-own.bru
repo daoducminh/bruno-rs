@@ -1,0 +1,20 @@
+meta {
+  name: 7-own
+  type: http
+  seq: 7
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+headers {
+  Cookie: mine=1
+}
+
+script:pre-request {
+  const a = async (name, f) => { try { console.log(name, await f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  await a("set", () => bru.cookies.add({ key: "jar", value: "1" }));
+}

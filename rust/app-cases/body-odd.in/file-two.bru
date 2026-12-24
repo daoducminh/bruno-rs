@@ -1,0 +1,16 @@
+meta {
+  name: file-two
+  type: http
+  seq: 11
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: file
+  auth: none
+}
+
+body:file {
+  ~file: @file(none.bin)
+  file: @file(up.bin) @contentType(text/x-up)
+}

@@ -109,12 +109,26 @@ fn oauth2(a: &Value) -> String {
     let grant = js::get_str(a, "grantType").unwrap_or("");
     let keys: &[&str] = match grant {
         "password" => &[
-            "access_token_url", "refresh_token_url", "username", "password", "client_id", "client_secret", "scope",
+            "access_token_url",
+            "refresh_token_url",
+            "username",
+            "password",
+            "client_id",
+            "client_secret",
+            "scope",
             "credentials_placement",
         ],
         "authorization_code" => &[
-            "callback_url", "authorization_url", "access_token_url", "refresh_token_url", "client_id",
-            "client_secret", "scope", "state", "pkce", "credentials_placement",
+            "callback_url",
+            "authorization_url",
+            "access_token_url",
+            "refresh_token_url",
+            "client_id",
+            "client_secret",
+            "scope",
+            "state",
+            "pkce",
+            "credentials_placement",
         ],
         "client_credentials" => {
             &["access_token_url", "refresh_token_url", "client_id", "client_secret", "scope", "credentials_placement"]
@@ -537,8 +551,7 @@ fn example_to_bru(e: &Value) -> String {
         out += &format!("  mode: {mode}\n");
     }
     for t in ["query", "path"] {
-        let rows: Vec<&Value> =
-            items(request, "params").iter().filter(|p| js::get_str(p, "type") == Some(t)).collect();
+        let rows: Vec<&Value> = items(request, "params").iter().filter(|p| js::get_str(p, "type") == Some(t)).collect();
         if !rows.is_empty() {
             out += &simple(&format!("params:{t}"), &rows, true);
         }

@@ -1,0 +1,20 @@
+meta {
+  name: odata-many
+  type: http
+  seq: 9
+}
+
+get {
+  url: http://localhost:48099/echo/Items(A=:a,B=:b)/f(x=:a)
+  body: none
+  auth: none
+}
+
+params:path {
+  a: 1
+  b: 2
+}
+
+vars:pre-request {
+  v: from var
+}

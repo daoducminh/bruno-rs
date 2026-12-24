@@ -1,0 +1,21 @@
+meta {
+  name: delete-headers
+  type: http
+  seq: 4
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+headers {
+  X-A: 1
+  X-B: 2
+  X-C: 3
+}
+
+script:pre-request {
+  req.deleteHeaders(["x-a", "X-B"]); req.deleteHeader("User-Agent"); req.deleteHeader("accept")
+}

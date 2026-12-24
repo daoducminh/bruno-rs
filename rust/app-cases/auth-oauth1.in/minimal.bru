@@ -1,0 +1,28 @@
+meta {
+  name: minimal
+  type: http
+  seq: 13
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: oauth1
+}
+
+auth:oauth1 {
+  consumer_key: ck
+  consumer_secret: cs
+  access_token: 
+  token_secret: 
+  callback_url: 
+  verifier: 
+  signature_method: HMAC-SHA1
+  private_key: 
+  timestamp: 1700000000
+  nonce: fixed
+  version: 1.0
+  realm: 
+  placement: header
+  include_body_hash: false
+}

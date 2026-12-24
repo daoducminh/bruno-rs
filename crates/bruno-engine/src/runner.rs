@@ -90,7 +90,13 @@ fn log_results(results: &[Value], title: &str) {
     for r in results {
         let get = |k: &str| js::get_str(r, k).filter(|s| !s.is_empty());
         let message = get("description").map_or_else(
-            || format!("{}: {}", get("lhsExpr").unwrap_or("undefined"), r.get("rhsExpr").map_or("undefined".into(), js::to_string)),
+            || {
+                format!(
+                    "{}: {}",
+                    get("lhsExpr").unwrap_or("undefined"),
+                    r.get("rhsExpr").map_or("undefined".into(), js::to_string)
+                )
+            },
             str::to_string,
         );
         if get("status") == Some("pass") {
@@ -106,7 +112,15 @@ fn log_results(results: &[Value], title: &str) {
 
 impl Runner {
     pub fn new(collection: Collection, scopes: Scopes, options: Options) -> Self {
-        Runner { collection, scopes, options, env_file: None, global_env_file: None, cookies: Rc::default(), tokens: Default::default() }
+        Runner {
+            collection,
+            scopes,
+            options,
+            env_file: None,
+            global_env_file: None,
+            cookies: Rc::default(),
+            tokens: Default::default(),
+        }
     }
 
     /// Runs one request and prints its progress. The result is the entry for the report.
@@ -127,7 +141,8 @@ impl Runner {
     /// `bru.runRequest`: the response of another request, run with the caller's variables.
     fn nested(&mut self, path: &str, state: &Value) -> Result<(Value, Value), String> {
         let extension = format!(".{}", self.collection.format.extension());
-        let mut file = script::normalize(&self.collection.path, &[path.trim_start_matches('/')]).to_string_lossy().into_owned();
+        let mut file =
+            script::normalize(&self.collection.path, &[path.trim_start_matches('/')]).to_string_lossy().into_owned();
         if !file.ends_with(&extension) {
             file += &extension;
         }
@@ -173,10 +188,19 @@ impl Runner {
     }
 
     /// Runs a script and takes over everything it changed.
-    fn script(&mut self, code: &str, item: &Item, request: &mut Value, response: Option<&mut Value>, assertions: Value, flow: &mut Flow) -> Outcome {
+    fn script(
+        &mut self,
+        code: &str,
+        item: &Item,
+        request: &mut Value,
+        response: Option<&mut Value>,
+        assertions: Value,
+        flow: &mut Flow,
+    ) -> Outcome {
         let state = self.state(request, response.as_deref(), assertions);
         let vars = self.scopes.combined(request);
-        let (cwd, cookies, transport) = (self.collection.path.clone(), self.cookies.clone(), self.transport(&vars));
+        let (cwd, cookies, transport) =
+            (self.collection.path.clone(), self.cookies.clone(), self.transport(&vars, false));
         let file = item.path.to_string_lossy().into_owned();
         let outcome = {
             let mut run_request = |path: &str, state: &Value| self.nested(path, state);
@@ -218,7 +242,14 @@ impl Runner {
         Ok(())
     }
 
-    fn report_script_error(&self, outcome: &Outcome, shown: &str, label: &str, kind: Kind, request: &Value) -> Option<String> {
+    fn report_script_error(
+        &self,
+        outcome: &Outcome,
+        shown: &str,
+        label: &str,
+        kind: Kind,
+        request: &Value,
+    ) -> Option<String> {
         let error = outcome.error.as_ref()?;
         let meta = match kind {
             Kind::PreRequest => js::get(request, "script.reqMetadata"),
@@ -231,24 +262,29 @@ impl Runner {
         Some(Some(error.message.clone()).filter(|m| !m.is_empty()).unwrap_or_else(fallback))
     }
 
-    fn transport(&self, vars: &Vars) -> Transport {
+    fn transport(&self, vars: &Vars, own: bool) -> Transport {
         let config = &self.collection.config;
         let fill = |v: Option<&Value>| interpolate(v.and_then(Value::as_str).unwrap_or_default(), vars, false);
         let certs = js::get(config, "clientCertificates.certs").and_then(Value::as_array);
-        let identities = certs.into_iter().flatten().filter(|c| !c.get("disabled").is_some_and(js::truthy)).filter_map(|c| {
-            let domain = Some(fill(c.get("domain"))).filter(|d| !d.is_empty())?;
-            let file = |k: &str| Some(resolve(&self.collection.path, &fill(c.get(k))));
-            let passphrase = fill(c.get("passphrase"));
-            let (files, identity) = match js::get_str(c, "type").filter(|t| !t.is_empty()).unwrap_or("cert") {
-                "cert" => (&["certFilePath", "keyFilePath"][..], Identity { cert: file("certFilePath"), key: file("keyFilePath"), ..Default::default() }),
-                "pfx" => (&["pfxFilePath"][..], Identity { pfx: file("pfxFilePath"), ..Default::default() }),
-                _ => (&[][..], Identity::default()),
-            };
-            let no_path = files.iter().map(|k| c.get(*k)).find(|v| !v.is_some_and(Value::is_string));
-            let no_path = no_path.map(|v| format!("The \"path\" argument must be of type string. Received {}", js::received(v)));
-            Some((domain, Identity { passphrase, no_path, ..identity }))
-        });
-        let (proxy, system) = self.proxy(vars);
+        let identities =
+            certs.into_iter().flatten().filter(|c| !c.get("disabled").is_some_and(js::truthy)).filter_map(|c| {
+                let domain = Some(fill(c.get("domain"))).filter(|d| !d.is_empty())?;
+                let file = |k: &str| Some(resolve(&self.collection.path, &fill(c.get(k))));
+                let passphrase = fill(c.get("passphrase"));
+                let (files, identity) = match js::get_str(c, "type").filter(|t| !t.is_empty()).unwrap_or("cert") {
+                    "cert" => (
+                        &["certFilePath", "keyFilePath"][..],
+                        Identity { cert: file("certFilePath"), key: file("keyFilePath"), ..Default::default() },
+                    ),
+                    "pfx" => (&["pfxFilePath"][..], Identity { pfx: file("pfxFilePath"), ..Default::default() }),
+                    _ => (&[][..], Identity::default()),
+                };
+                let no_path = files.iter().map(|k| c.get(*k)).find(|v| !v.is_some_and(Value::is_string));
+                let no_path = no_path
+                    .map(|v| format!("The \"path\" argument must be of type string. Received {}", js::received(v)));
+                Some((domain, Identity { passphrase, no_path, ..identity }))
+            });
+        let (proxy, system) = self.proxy(vars, own);
         Transport {
             insecure: self.options.insecure,
             ca_file: self.options.ca_file.clone().filter(|_| !self.options.insecure),
@@ -260,17 +296,16 @@ impl Runner {
         }
     }
 
-    /// The collection's proxy, or whether the one from the environment applies.
-    fn proxy(&self, vars: &Vars) -> (Option<Proxy>, bool) {
-        let mut config = self.collection.config.get("proxy").cloned().unwrap_or_default();
-        interpolate_value(&mut config, vars);
-        let (disabled, inherit, data) = match config.get("enabled") {
-            Some(enabled) => (*enabled == false, *enabled != true, config.clone()),
-            None => (
-                config.get("disabled").is_some_and(js::truthy),
-                config.get("inherit").is_none_or(js::truthy),
-                config.get("config").cloned().unwrap_or_default(),
-            ),
+    /// The collection's proxy, or whether the one from the environment applies. `own` is for the
+    /// request itself, which treats missing settings in another way than the ones around it.
+    fn proxy(&self, vars: &Vars, own: bool) -> (Option<Proxy>, bool) {
+        let raw = self.collection.config.get("proxy").unwrap_or(&Value::Null);
+        let filled = interpolate_value(raw, vars);
+        let is_old = raw.get("enabled").is_some();
+        let on = |k: &str| js::get(&filled, k).is_some_and(js::truthy);
+        let (disabled, inherit) = match filled.get("enabled") {
+            Some(enabled) => (*enabled == false, *enabled != true),
+            None => (on("disabled"), filled.get("inherit").is_none_or(js::truthy)),
         };
         if self.options.no_proxy || disabled {
             return (None, false);
@@ -278,28 +313,53 @@ impl Runner {
         if inherit {
             return (None, true);
         }
-        let get = |k: &str| js::get(&data, k).filter(|v| !v.is_null()).map(js::to_string).unwrap_or_default();
-        let auth_off = js::get(&data, "auth.disabled").is_some_and(js::truthy) || js::get(&data, "auth.enabled") == Some(&Value::Bool(false));
-        let login = if auth_off || (get("auth.username").is_empty() && get("auth.password").is_empty()) {
-            String::new()
-        } else {
-            format!("{}:{}@", encode_component(&get("auth.username")), encode_component(&get("auth.password")))
+        // An old setting without a value counts as empty, a new one is the word `undefined`.
+        let get = |k: &str| {
+            let v = if is_old {
+                js::get(&filled, k).filter(|v| js::truthy(v))
+            } else {
+                js::get(&filled, &format!("config.{k}"))
+            };
+            v.map(js::to_string)
         };
-        let protocol = Some(get("protocol")).filter(|p| !p.is_empty()).unwrap_or_else(|| "http".into());
-        let port = Some(get("port")).filter(|p| !p.is_empty()).map_or(String::new(), |p| format!(":{p}"));
-        (Some(Proxy { uri: format!("{protocol}://{login}{}{port}", get("hostname")), bypass: get("bypassProxy") }), false)
+        let word = |k: &str| get(k).unwrap_or_else(|| if is_old { String::new() } else { "undefined".into() });
+        let login = |k: &str| encode_component(&if own { word(k) } else { get(k).unwrap_or_default() });
+        let login = match if is_old {
+            js::get(&filled, "auth.enabled") == Some(&Value::Bool(false))
+        } else {
+            on("config.auth.disabled")
+        } {
+            true => String::new(),
+            false => format!("{}:{}@", login("auth.username"), login("auth.password")),
+        };
+        let port = get("port").filter(|p| p != "null").map_or(String::new(), |p| format!(":{p}"));
+        let (mut protocol, host) = (word("protocol"), word("hostname"));
+        if is_old && protocol.is_empty() {
+            protocol = "http".into();
+        }
+        let is_missing = |k: &str, v: &str| v.is_empty() || get(k).is_none_or(|v| v == "null") && !is_old;
+        let uri = match !own && (is_missing("protocol", &protocol) || is_missing("hostname", &host)) {
+            true => String::new(),
+            false => format!("{protocol}://{login}{host}{port}"),
+        };
+        let bypass =
+            js::get(if own { raw } else { &filled }, if is_old { "bypassProxy" } else { "config.bypassProxy" });
+        (Some(Proxy { uri, bypass: bypass.filter(|v| js::truthy(v)).map(js::to_string).unwrap_or_default() }), false)
     }
 
     fn prompts(&self, request: &Value) -> Vec<String> {
         let mut found = Vec::new();
-        let hidden = ["vars", "collectionVariables", "folderVariables", "requestVariables", "globalEnvironmentVariables"];
+        let hidden =
+            ["vars", "collectionVariables", "folderVariables", "requestVariables", "globalEnvironmentVariables"];
         for (_, v) in request.as_object().into_iter().flatten().filter(|(k, _)| !hidden.contains(&k.as_str())) {
             prompt_variables(v, &mut found);
         }
         prompt_variables(&self.scopes.combined(request).into(), &mut found);
         let vars = self.scopes.combined(&Value::Null);
         let url = js::get_str(request, "url").unwrap_or_default();
-        for cert in js::get(&self.collection.config, "clientCertificates.certs").and_then(Value::as_array).into_iter().flatten() {
+        for cert in
+            js::get(&self.collection.config, "clientCertificates.certs").and_then(Value::as_array).into_iter().flatten()
+        {
             let domain = interpolate(js::get_str(cert, "domain").unwrap_or_default(), &vars, false);
             let one = Transport { identities: vec![(domain.clone(), Identity::default())], ..Default::default() };
             if !cert.get("disabled").is_some_and(js::truthy) && !domain.is_empty() && one.identity_for(url).is_some() {
@@ -332,7 +392,11 @@ impl Runner {
                 "Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. \nPrompts: {}",
                 prompts.join(", ")
             );
-            println!("{}{}", style::yellow(format!("{} Skipped:", strip_extension(shown))), style::dim(format!(" ({why})")));
+            println!(
+                "{}{}",
+                style::yellow(format!("{} Skipped:", strip_extension(shown))),
+                style::dim(format!(" ({why})"))
+            );
             return Ok(skipped(&request, &why, Vec::new(), false));
         }
         request["__bruno__executionMode"] = "cli".into();
@@ -353,7 +417,8 @@ impl Runner {
         if !code.is_empty() {
             let outcome = self.script(&code, item, &mut request, None, json!([]), &mut flow);
             tests.before = results(&outcome);
-            if let Some(message) = self.report_script_error(&outcome, shown, "Pre-request", Kind::PreRequest, &request) {
+            if let Some(message) = self.report_script_error(&outcome, shown, "Pre-request", Kind::PreRequest, &request)
+            {
                 log_results(&tests.before, "Pre-Request Tests");
                 return Ok(failed(&request, message, &tests, flow));
             }
@@ -365,7 +430,8 @@ impl Runner {
         fill_variables(&mut request, &self.scopes)?;
         if js::get_str(&request, "mode") == Some("graphql") {
             if let Some(text) = js::get_str(&request, "data.variables") {
-                let parsed = bruno_lang::json::parse(text).map_err(|e| format!("Failed to parse GraphQL variables: {e}"))?;
+                let parsed =
+                    bruno_lang::json::parse(text).map_err(|e| format!("Failed to parse GraphQL variables: {e}"))?;
                 request["data"]["variables"] = parsed;
             }
         }
@@ -389,7 +455,12 @@ impl Runner {
         println!(
             "{}{}",
             style::green(strip_extension(shown)),
-            style::dim(format!(" ({} {}) - {} ms", response["status"], js::to_string(&response["statusText"]), response["responseTime"]))
+            style::dim(format!(
+                " ({} {}) - {} ms",
+                response["status"],
+                js::to_string(&response["statusText"]),
+                response["responseTime"]
+            ))
         );
         log_results(&tests.before, "Pre-Request Tests");
         self.response_variables(&data, &request, &response)?;
@@ -398,7 +469,9 @@ impl Runner {
         if !code.is_empty() {
             let outcome = self.script(&code, item, &mut request, Some(&mut response), Value::Null, &mut flow);
             tests.after = results(&outcome);
-            if let Some(message) = self.report_script_error(&outcome, shown, "Post-response", Kind::PostResponse, &request) {
+            if let Some(message) =
+                self.report_script_error(&outcome, shown, "Post-response", Kind::PostResponse, &request)
+            {
                 tests.after.push(script_failure("Post-Response Script Error", &message));
             }
             log_results(&tests.after, "Post-Response Tests");
@@ -498,7 +571,7 @@ impl Runner {
     /// Turns the prepared request into bytes and sends it. The inner error is a failed exchange.
     fn exchange(&mut self, request: &mut Value) -> Result<Result<(Value, usize), String>, String> {
         let url = js::get_str(request, "url").unwrap_or_default().to_string();
-        let mut transport = self.transport(&self.scopes.combined(&Value::Null));
+        let mut transport = self.transport(&self.scopes.combined(&Value::Null), true);
         // Only here does the original go on without a proxy whose address it cannot read.
         if let Some((http, https, _)) = &mut transport.system {
             [http, https].into_iter().for_each(|uri| *uri = uri.take().filter(|u| Url::parse(u).is_ok()));
@@ -510,12 +583,14 @@ impl Runner {
             eprintln!("Error configuring CA certificates: {message}");
             return Err(message);
         }
-        let transport = transport.starting_at(&url).unwrap_or_else(|problem| {
-            if let Unusable::Certificate(files, why) = problem {
+        let transport = match transport.starting_at(&url) {
+            Ok(transport) => transport,
+            Err(Unusable::Certificate(files, why)) => {
                 println!("{} {}", style::red(format!("Error reading {files} file")), style::red(why));
+                transport
             }
-            transport
-        });
+            Err(problem) => return Err(problem.to_string()),
+        };
         Url::parse(&url).map_err(|_| "Invalid URL")?;
         if !request["headers"].is_object() {
             request["headers"] = json!({});
@@ -526,7 +601,8 @@ impl Runner {
         }
         let rows = encode_body(request)?;
         let setting = |k: &str| js::get(request, &format!("settings.{k}")).filter(|v| !v.is_null());
-        let limit = setting("maxRedirects").or(request.get("maxRedirects")).and_then(Value::as_f64).filter(|n| *n >= 0.0);
+        let limit =
+            setting("maxRedirects").or(request.get("maxRedirects")).and_then(Value::as_f64).filter(|n| *n >= 0.0);
         let redirects = Redirects {
             follow: setting("followRedirects").is_none_or(js::truthy),
             limit: limit.map_or(5, |n| n.ceil() as u64),
@@ -543,7 +619,8 @@ impl Runner {
         let (omit, deleted) = (names(setting("omitHeaders")), names(request.get("__headersToDelete")));
 
         self.fetch_token(request);
-        let take = |request: &mut Value, k: &str| request.as_object_mut().and_then(|r| r.shift_remove(k)).filter(js::truthy);
+        let take =
+            |request: &mut Value, k: &str| request.as_object_mut().and_then(|r| r.shift_remove(k)).filter(js::truthy);
         let ntlm = take(request, "ntlmConfig");
         if let Err(e) = auth::oauth1(request, &self.collection.path) {
             return Ok(Err(format!("OAuth1 signing failed: {e}")));
@@ -562,7 +639,14 @@ impl Runner {
         let mut sender = Sender {
             transport: &transport,
             cookies: (!self.options.disable_cookies).then_some(&self.cookies),
-            redirects, timeout, omit, deleted, ntlm, aws, digest, edgegrid,
+            redirects,
+            timeout,
+            omit,
+            deleted,
+            ntlm,
+            aws,
+            digest,
+            edgegrid,
             broken: None,
         };
         let outcome = match &rows {
@@ -599,7 +683,8 @@ impl Runner {
         }
         add_sent_headers(request, &done.sent);
         let reply = &done.reply;
-        let raw = request.get("__brunoDisableParsingResponseJson").is_some_and(js::truthy) && (200..300).contains(&reply.status);
+        let raw = request.get("__brunoDisableParsingResponseJson").is_some_and(js::truthy)
+            && (200..300).contains(&reply.status);
         let reason = if reply.reason.is_empty() { crate::http::reason(reply.status) } else { &reply.reason };
         let u = &done.url;
         let response = json!({
@@ -615,14 +700,16 @@ impl Runner {
     fn fetch_token(&mut self, request: &mut Value) {
         let Some(config) = request.get("oauth2").filter(|c| js::truthy(c)).cloned() else { return };
         let text = |k: &str| js::get_str(&config, k).unwrap_or_default().to_string();
-        let transport = self.transport(&self.scopes.combined(request));
-        let mut post = |url: String, headers: Map<String, Value>, body: String| post_form(&transport, &url, headers, body);
+        let transport = self.transport(&self.scopes.combined(request), false);
+        let mut post =
+            |url: String, headers: Map<String, Value>, body: String| post_form(&transport, &url, headers, body);
         if !text("accessTokenUrl").is_empty() || !text("refreshTokenUrl").is_empty() {
             match self.tokens.token(&config, &mut post) {
                 Ok(Some(token)) if !token.is_empty() => {
                     let placement = config.get("tokenPlacement").and_then(Value::as_str).unwrap_or("header");
                     if placement == "header" {
-                        request["headers"]["Authorization"] = js::trim(&format!("{} {token}", text("tokenHeaderPrefix"))).into();
+                        request["headers"]["Authorization"] =
+                            js::trim(&format!("{} {token}", text("tokenHeaderPrefix"))).into();
                     } else if placement == "url" {
                         let key = config.get("tokenQueryKey").and_then(Value::as_str).unwrap_or("access_token");
                         match Url::parse(js::get_str(request, "url").unwrap_or_default()) {
@@ -678,7 +765,8 @@ fn merge_cookies(headers: &mut Value, line: &str) {
         }
     }
     let all = js::order_keys(all);
-    let line = all.iter().map(|(k, v)| format!("{k}={}", v.as_str().unwrap_or_default())).collect::<Vec<_>>().join("; ");
+    let line =
+        all.iter().map(|(k, v)| format!("{k}={}", v.as_str().unwrap_or_default())).collect::<Vec<_>>().join("; ");
     headers.insert(name.unwrap_or_else(|| "Cookie".into()), line.into());
 }
 
@@ -694,15 +782,18 @@ fn encode_body(request: &mut Value) -> Result<Option<String>, String> {
         let value = |row: &Value| row.get("value").filter(|v| !v.is_null()).map_or(String::new(), js::to_string);
         request["data"] = match &data {
             Value::Array(rows) => {
-                let named: Vec<_> = rows.iter().filter_map(|row| Some((js::to_string(row.get("name")?), value(row)))).collect();
+                let named: Vec<_> =
+                    rows.iter().filter_map(|row| Some((js::to_string(row.get("name")?), value(row)))).collect();
                 form_encode(named.iter().map(|(name, value)| (name.as_str(), value.clone()))).into()
             }
             other => qs(other).into(),
         };
     } else if media.starts_with("multipart/") {
         let own = boundary(&kind);
-        let mark = own.clone().unwrap_or_else(|| format!("{}{}", "-".repeat(26), hex::encode(rand::random::<[u8; 12]>())));
-        let full = if own.is_some() && kind != "multipart/form-data" { kind } else { format!("{kind}; boundary={mark}") };
+        let mark =
+            own.clone().unwrap_or_else(|| format!("{}{}", "-".repeat(26), hex::encode(rand::random::<[u8; 12]>())));
+        let full =
+            if own.is_some() && kind != "multipart/form-data" { kind } else { format!("{kind}; boundary={mark}") };
         request["headers"]["content-type"] = full.into();
         return Ok(Some(mark));
     }

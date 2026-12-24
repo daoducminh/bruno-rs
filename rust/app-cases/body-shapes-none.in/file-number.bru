@@ -1,0 +1,15 @@
+meta {
+  name: file-number
+  type: http
+  seq: 9
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  req.setBody([{ name: "f", type: "file", value: [5] }]);
+}

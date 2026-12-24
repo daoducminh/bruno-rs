@@ -1,0 +1,27 @@
+meta {
+  name: 0-application-json
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: formUrlEncoded
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:form-urlencoded {
+  a: {{v}}
+  b: x y
+  a: again
+  ~off: 1
+  empty:
+}
+
+vars:pre-request {
+  v: "é"
+}

@@ -1,0 +1,1 @@
+{"enabled":true,"certs":[{"domain":"localhost","certFilePath":"second.pem","keyFilePath":"second.key"}]}

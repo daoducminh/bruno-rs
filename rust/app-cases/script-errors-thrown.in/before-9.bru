@@ -1,0 +1,15 @@
+meta {
+  name: before-9
+  type: http
+  seq: 19
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  throw Object.assign(new Error("x"), { stack: "" })
+}

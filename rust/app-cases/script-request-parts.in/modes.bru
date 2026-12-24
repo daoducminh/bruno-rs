@@ -1,0 +1,16 @@
+meta {
+  name: modes
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const t = (name, f) => { try { console.log(name, f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  for (const h of [["Authorization", "Bearer x"], ["authorization", "Basic x"], ["Authorization", "Other x"], ["X-WSSE", "x"]]) { req.setHeader(h[0], h[1]); t(h.join(" "), () => req.getAuthMode()); req.deleteHeader(h[0]); } t("none", () => req.getAuthMode()); t("mode", () => req.getExecutionMode());
+}

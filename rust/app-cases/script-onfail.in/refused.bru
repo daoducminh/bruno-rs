@@ -1,0 +1,19 @@
+meta {
+  name: refused
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:1/
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  req.onFail((e) => { console.log("failed", e.message); bru.setVar("failed", "yes") })
+}
+
+tests {
+  test("never", () => {})
+}

@@ -1,0 +1,19 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  bru.runner.skipRequest()
+}
+
+tests {
+  test("no", () => {})
+}

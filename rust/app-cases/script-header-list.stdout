@@ -1,0 +1,515 @@
+count 7
+all [
+  { key: 'X-Collection-Off', value: 'o', disabled: true },
+  { key: 'X-Off', value: 'off', disabled: true },
+  { key: 'X-Collection', value: 'c' },
+  { key: 'X-A', value: '1b' },
+  { key: 'X-B', value: 'b c' },
+  { key: 'x-empty', value: '' },
+  { key: 'content-type', value: null }
+]
+toJSON [
+  { key: 'X-Collection-Off', value: 'o', disabled: true },
+  { key: 'X-Off', value: 'off', disabled: true },
+  { key: 'X-Collection', value: 'c' },
+  { key: 'X-A', value: '1b' },
+  { key: 'X-B', value: 'b c' },
+  { key: 'x-empty', value: '' },
+  { key: 'content-type', value: null }
+]
+toObject {
+  'X-Collection-Off': 'o',
+  'X-Off': 'off',
+  'X-Collection': 'c',
+  'X-A': '1b',
+  'X-B': 'b c',
+  'x-empty': '',
+  'content-type': null
+}
+toString X-Collection: c
+X-A: 1b
+X-B: b c
+x-empty: 
+content-type: null
+
+text [{"key":"X-Collection-Off","value":"o","disabled":true},{"key":"X-Off","value":"off","disabled":true},{"key":"X-Collection","value":"c"},{"key":"X-A","value":"1b"},{"key":"X-B","value":"b c"},{"key":"x-empty","value":""},{"key":"content-type","value":null}]
+get "x-a" 1b
+has "x-a" true
+one "x-a" { key: 'X-A', value: '1b' }
+indexOf "x-a" 3
+get "X-A" 1b
+has "X-A" true
+one "X-A" { key: 'X-A', value: '1b' }
+indexOf "X-A" 3
+get "x-off" off
+has "x-off" true
+one "x-off" { key: 'X-Off', value: 'off', disabled: true }
+indexOf "x-off" 1
+get "none" null
+has "none" false
+one "none" null
+indexOf "none" -1
+get "" null
+has "" false
+one "" null
+indexOf "" -1
+get undefined null
+has undefined false
+one undefined null
+indexOf undefined -1
+get null null
+has null false
+one null null
+indexOf null -1
+get 5 null
+has 5 false
+one 5 null
+indexOf 5 -1
+get {} null
+has {} false
+one {} null
+indexOf {} -1
+get {"key":"X-A"} null
+has {"key":"X-A"} true
+one {"key":"X-A"} null
+indexOf {"key":"X-A"} -1
+get {"key":"x-a","value":"1"} null
+has {"key":"x-a","value":"1"} true
+one {"key":"x-a","value":"1"} null
+indexOf {"key":"x-a","value":"1"} -1
+get {"key":"X-A","value":"2"} null
+has {"key":"X-A","value":"2"} true
+one {"key":"X-A","value":"2"} null
+indexOf {"key":"X-A","value":"2"} -1
+has value [ false, false, true, false ]
+idx 0 { key: 'X-Collection-Off', value: 'o', disabled: true }
+idx 1 { key: 'X-Off', value: 'off', disabled: true }
+idx -1 null
+idx 99 null
+idx 0 { key: 'X-Collection-Off', value: 'o', disabled: true }
+idx x null
+idx undefined null
+idx null null
+idx 0.5 null
+0 X-Collection-Off
+1 X-Off
+2 X-Collection
+3 X-A
+4 X-B
+5 x-empty
+6 content-type
+each null
+1 X-Collection-Off
+1 X-Off
+1 X-Collection
+1 X-A
+1 X-B
+1 x-empty
+1 content-type
+each this null
+filter []
+find null
+find none null
+map [
+  'X-Collection-Off',
+  'X-Off',
+  'X-Collection',
+  'X-A',
+  'X-B',
+  'x-empty',
+  'content-type'
+]
+reduce X-Collection-OffX-OffX-CollectionX-AX-Bx-emptycontent-type
+reduce bare string
+each nothing threw not a function
+map text threw not a function
+read (200 OK) - 0 ms
+add {"key":"X-New","value":"n"} null
+add {"key":"x-a","value":"other"} null
+add "X-Text: from text" null
+add "no colon" null
+add ": empty name" null
+add "" null
+add undefined null
+add null null
+add 5 null
+add {} null
+add {"key":""} null
+add {"key":"X-No-Value"} null
+add {"key":"X-Null","value":null} null
+add {"key":"X-Number","value":5} null
+add {"key":"X-Dis","value":"d","disabled":true} null
+add {"key":"x-off","value":"on now"} null
+add ["X-Array","1"] null
+add {"name":"X-Name","value":"1"} null
+[
+  { key: 'X-Collection-Off', value: 'o', disabled: true },
+  { key: 'X-Off', value: 'off', disabled: true },
+  { key: 'X-Collection', value: 'c' },
+  { key: 'X-B', value: 'b c' },
+  { key: 'x-empty', value: '' },
+  { key: 'content-type', value: null },
+  { key: 'X-New', value: 'n' },
+  { key: 'x-a', value: 'other' },
+  { key: 'X-Text', value: 'from text' },
+  { key: 'X-No-Value' },
+  { key: 'X-Null', value: null },
+  { key: 'X-Number', value: 5 },
+  { key: 'X-Dis', value: 'd' },
+  { key: 'x-off', value: 'on now' }
+] {
+  'X-Collection': 'c',
+  'X-B': 'b c',
+  'x-empty': '',
+  'content-type': null,
+  'X-New': 'n',
+  'x-a': 'other',
+  'X-Text': 'from text',
+  'X-Null': null,
+  'X-Number': 5,
+  'X-Dis': 'd',
+  'x-off': 'on now'
+}
+add (200 OK) - 0 ms
+upsert {"key":"x-b","value":"new"} null
+upsert "X-Text: from text" null
+upsert "X-A: again" null
+upsert "no colon" null
+upsert undefined null
+upsert null null
+upsert 5 null
+upsert {} null
+upsert {"key":"X-Off","value":"on"} null
+upsert {"key":"X-Dis","value":"d","disabled":true} null
+two null
+two odd null
+[
+  { key: 'X-Collection-Off', value: 'o', disabled: true },
+  { key: 'X-Off', value: 'off', disabled: true },
+  { key: 'X-Collection', value: 'c' },
+  { key: 'X-A', value: '1b' },
+  { key: 'x-empty', value: '' },
+  { key: 'content-type', value: null },
+  { key: 'x-b', value: 'new' },
+  { key: 'X-Text: from text' },
+  { key: 'X-A: again' },
+  { key: 'no colon' },
+  { key: 'X-Off', value: 'on' },
+  { key: 'X-Dis', value: 'd' },
+  { key: 'X-Two', value: '2' },
+  { key: 'X-Odd', value: { a: 1 } }
+] {
+  'X-Collection': 'c',
+  'X-A': '1b',
+  'x-empty': '',
+  'content-type': null,
+  'x-b': 'new',
+  'X-Off': 'on',
+  'X-Dis': 'd',
+  'X-Two': '2',
+  'X-Odd': { a: 1 }
+}
+upsert (200 OK) - 0 ms
+name null
+[
+  { key: 'X-Collection-Off', value: 'o', disabled: true },
+  { key: 'X-Off', value: 'off', disabled: true },
+  { key: 'X-Collection', value: 'c' },
+  { key: 'X-A', value: '1b' },
+  { key: 'x-empty', value: '' },
+  { key: 'content-type', value: null }
+] {
+  'X-Collection': 'c',
+  'X-A': '1b',
+  'x-empty': '',
+  'content-type': null
+}
+off null
+[
+  { key: 'X-Collection-Off', value: 'o', disabled: true },
+  { key: 'X-Collection', value: 'c' },
+  { key: 'X-A', value: '1b' },
+  { key: 'x-empty', value: '' },
+  { key: 'content-type', value: null }
+] {
+  'X-Collection': 'c',
+  'X-A': '1b',
+  'x-empty': '',
+  'content-type': null
+}
+function null
+[
+  { key: 'X-Collection-Off', value: 'o', disabled: true },
+  { key: 'X-Collection', value: 'c' },
+  { key: 'X-A', value: '1b' },
+  { key: 'content-type', value: null }
+] { 'X-Collection': 'c', 'X-A': '1b', 'content-type': null }
+object null
+[
+  { key: 'X-Collection-Off', value: 'o', disabled: true },
+  { key: 'X-Collection', value: 'c' },
+  { key: 'content-type', value: null }
+] { 'X-Collection': 'c', 'content-type': null }
+remove undefined null
+remove null null
+remove 5 null
+remove "" null
+remove {} null
+remove [] null
+remove "none" null
+[
+  { key: 'X-Collection-Off', value: 'o', disabled: true },
+  { key: 'X-Collection', value: 'c' },
+  { key: 'content-type', value: null }
+] { 'X-Collection': 'c', 'content-type': null }
+[
+  { key: 'X-Collection-Off', value: 'o', disabled: true },
+  { key: 'X-Collection', value: 'c' },
+  { key: 'content-type', value: null },
+  { key: 'X-B', value: 'back' }
+] { 'X-Collection': 'c', 'content-type': null, 'X-B': 'back' }
+remove (200 OK) - 0 ms
+clear null
+[] 0  {}
+clear (200 OK) - 0 ms
+text null
+[
+  { key: 'X-Collection-Off', value: 'o', disabled: true },
+  { key: 'X-Off', value: 'off', disabled: true },
+  { key: 'X-Collection', value: 'c' },
+  { key: 'X-A', value: '1b' },
+  { key: 'X-B', value: 'b c' },
+  { key: 'x-empty', value: '' },
+  { key: 'content-type', value: null },
+  { key: 'X-P', value: '1' },
+  { key: 'X-Q', value: 'a:b' }
+] {
+  'X-Collection': 'c',
+  'X-A': '1b',
+  'X-B': 'b c',
+  'x-empty': '',
+  'content-type': null,
+  'X-P': '1',
+  'X-Q': 'a:b'
+}
+array null
+[
+  { key: 'X-Collection-Off', value: 'o', disabled: true },
+  { key: 'X-Off', value: 'off', disabled: true },
+  { key: 'X-Collection', value: 'c' },
+  { key: 'X-A', value: '1b' },
+  { key: 'X-B', value: 'b c' },
+  { key: 'x-empty', value: '' },
+  { key: 'content-type', value: null },
+  { key: 'X-P', value: '1' },
+  { key: 'X-Q', value: 'a:b' },
+  { key: 'X-R', value: 'r' },
+  { key: 'X-D', value: 'd' }
+] {
+  'X-Collection': 'c',
+  'X-A': '1b',
+  'X-B': 'b c',
+  'x-empty': '',
+  'content-type': null,
+  'X-P': '1',
+  'X-Q': 'a:b',
+  'X-R': 'r',
+  'X-D': 'd'
+}
+populate undefined null
+populate null null
+populate 5 null
+populate [object Object] null
+[
+  { key: 'X-Collection-Off', value: 'o', disabled: true },
+  { key: 'X-Off', value: 'off', disabled: true },
+  { key: 'X-Collection', value: 'c' },
+  { key: 'X-A', value: '1b' },
+  { key: 'X-B', value: 'b c' },
+  { key: 'x-empty', value: '' },
+  { key: 'content-type', value: null },
+  { key: 'X-P', value: '1' },
+  { key: 'X-Q', value: 'a:b' },
+  { key: 'X-R', value: 'r' },
+  { key: 'X-D', value: 'd' }
+] {
+  'X-Collection': 'c',
+  'X-A': '1b',
+  'X-B': 'b c',
+  'x-empty': '',
+  'content-type': null,
+  'X-P': '1',
+  'X-Q': 'a:b',
+  'X-R': 'r',
+  'X-D': 'd'
+}
+populate (200 OK) - 0 ms
+repopulate null
+[ { key: 'X-Only', value: '1' }, { key: 'X-Two', value: '2' } ] { 'X-Only': '1', 'X-Two': '2' }
+list null
+[ { key: 'X-A', value: 'back' } ] { 'X-A': 'back' }
+nothing null
+[] {}
+repopulate (200 OK) - 0 ms
+list null
+[
+  { key: 'X-Collection-Off', value: 'o', disabled: true },
+  { key: 'X-Off', value: 'off', disabled: true },
+  { key: 'X-Collection', value: 'c' },
+  { key: 'X-B', value: 'b c' },
+  { key: 'x-empty', value: '' },
+  { key: 'content-type', value: null },
+  { key: 'x-a', value: 'over' },
+  { key: 'X-Z', value: 'z' }
+] {
+  'X-Collection': 'c',
+  'X-B': 'b c',
+  'x-empty': '',
+  'content-type': null,
+  'x-a': 'over',
+  'X-Z': 'z'
+}
+prune null
+[
+  { key: 'X-Off', value: 'off', disabled: true },
+  { key: 'X-Z', value: 'zz' },
+  { key: 'X-Off', value: 'o' }
+] { 'X-Z': 'zz', 'X-Off': 'o' }
+assimilate undefined null
+assimilate null null
+assimilate 5 null
+assimilate "X-T: 1" null
+assimilate {} null
+assimilate [null] threw Cannot read properties of null (reading 'key')
+assimilate [{}] null
+assimilate [] null
+[] {}
+own null
+[] {}
+assimilate (200 OK) - 0 ms
+[
+  { key: 'X-Collection-Off', value: 'o', disabled: true },
+  { key: 'X-Off', value: 'off', disabled: true },
+  { key: 'X-Collection', value: 'c' },
+  { key: 'X-A', value: '1b' },
+  { key: 'x-empty', value: '' },
+  { key: 'content-type', value: null },
+  { key: 'X-Set', value: '1' },
+  { key: 'x-late', value: '2' }
+]
+[
+  { key: 'X-Collection-Off', value: 'o', disabled: true },
+  { key: 'X-Off', value: 'off', disabled: true },
+  { key: 'X-Whole', value: 'w' }
+] { 'X-Whole': 'w' }
+3 {
+  'X-Collection': 'c',
+  'X-A': '1b',
+  'X-B': 'b c',
+  'x-empty': '',
+  'content-type': null
+}
+mixed (200 OK) - 0 ms
+response (200 OK) - 0 ms
+count 4
+names [ 'content-length', 'set-cookie', 'x-a', 'x-b' ]
+get "x-a" 1
+has "x-a" true
+one "x-a" { key: 'x-a', value: '1' }
+indexOf "x-a" 0
+get "X-A" 1
+has "X-A" true
+one "X-A" { key: 'x-a', value: '1' }
+indexOf "X-A" 0
+get "x-off" null
+has "x-off" false
+one "x-off" null
+indexOf "x-off" -1
+get "none" null
+has "none" false
+one "none" null
+indexOf "none" -1
+get "" null
+has "" false
+one "" null
+indexOf "" -1
+get undefined null
+has undefined false
+one undefined null
+indexOf undefined -1
+get null null
+has null false
+one null null
+indexOf null -1
+get 5 null
+has 5 false
+one 5 null
+indexOf 5 -1
+get {} null
+has {} false
+one {} null
+indexOf {} -1
+get {"key":"X-A"} null
+has {"key":"X-A"} true
+one {"key":"X-A"} null
+indexOf {"key":"X-A"} -1
+get {"key":"x-a","value":"1"} null
+has {"key":"x-a","value":"1"} true
+one {"key":"x-a","value":"1"} null
+indexOf {"key":"x-a","value":"1"} 0
+get {"key":"X-A","value":"2"} null
+has {"key":"X-A","value":"2"} true
+one {"key":"X-A","value":"2"} null
+indexOf {"key":"X-A","value":"2"} -1
+has value [ true, false, true, false ]
+idx 0 { key: 'x-a', value: '1' }
+idx 1 { key: 'x-b', value: 'b c' }
+idx -1 null
+idx 99 null
+idx 0 { key: 'x-a', value: '1' }
+idx x null
+idx undefined null
+idx null null
+idx 0.5 null
+0 x-a
+1 x-b
+2 set-cookie
+3 content-length
+each null
+1 x-a
+1 x-b
+1 set-cookie
+1 content-length
+each this null
+filter [ { key: 'x-a', value: '1' } ]
+find { key: 'x-a', value: '1' }
+find none null
+map [ 'x-a', 'x-b', 'set-cookie', 'content-length' ]
+reduce bare string
+each nothing threw not a function
+map text threw not a function
+add threw HeaderList is read-only (response headers cannot be modified)
+upsert threw HeaderList is read-only (response headers cannot be modified)
+remove threw HeaderList is read-only (response headers cannot be modified)
+clear threw HeaderList is read-only (response headers cannot be modified)
+populate threw HeaderList is read-only (response headers cannot be modified)
+repopulate threw HeaderList is read-only (response headers cannot be modified)
+assimilate threw HeaderList is read-only (response headers cannot be modified)
+
+📊 Execution Summary
+┌───────────────┬────────────────┐
+│ Metric        │     Result     │
+├───────────────┼────────────────┤
+│ Status        │     ✓ PASS     │
+├───────────────┼────────────────┤
+│ Requests      │ 10 (10 Passed) │
+├───────────────┼────────────────┤
+│ Tests         │      0/0       │
+├───────────────┼────────────────┤
+│ Assertions    │      0/0       │
+├───────────────┼────────────────┤
+│ Duration (ms) │                │
+└───────────────┴────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

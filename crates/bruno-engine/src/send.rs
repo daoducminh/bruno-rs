@@ -12,8 +12,8 @@ use url::Url;
 use crate::address::{decode_component, same_origin};
 use crate::cookies::Jar;
 use crate::http::{self, outgoing_headers, Call, Headers, Reply, Transport};
-use crate::prepare::{as_binary, header_name, resolve};
 use crate::interpolate::regex;
+use crate::prepare::{as_binary, header_name, resolve};
 use crate::{auth, time};
 
 pub const USER_AGENT: &str = "bruno-runtime/1.16.0";
@@ -55,16 +55,20 @@ pub struct Sender<'a> {
     pub broken: Option<Broken>,
 }
 
-/// The bytes of a request body.
 /// Turns a request's data into bytes the way axios does, which can add a content type.
 pub fn body_bytes(data: Option<&Value>, headers: &mut Map<String, Value>) -> Result<Option<Vec<u8>>, String> {
     let Some(data) = data else { return Ok(None) };
     if let Some(bytes) = as_binary(data) {
         return Ok(Some(bytes));
     }
-    let kind = header_name(headers, "content-type").map(|k| &headers[k]).filter(|v| js::truthy(v)).map_or(String::new(), js::to_string);
+    let kind = header_name(headers, "content-type")
+        .map(|k| &headers[k])
+        .filter(|v| js::truthy(v))
+        .map_or(String::new(), js::to_string);
     let text = match data {
-        Value::Object(_) | Value::Array(_) if kind.contains("application/x-www-form-urlencoded") => crate::address::nested_form(data),
+        Value::Object(_) | Value::Array(_) if kind.contains("application/x-www-form-urlencoded") => {
+            crate::address::nested_form(data)
+        }
         Value::String(s) if kind.contains("application/json") && js::json_parse(s).is_some() => js::trim(s).to_string(),
         Value::String(s) if !kind.contains("application/json") => s.clone(),
         v if v.is_object() || v.is_array() || kind.contains("application/json") => {
@@ -73,7 +77,9 @@ pub fn body_bytes(data: Option<&Value>, headers: &mut Map<String, Value>) -> Res
             }
             js::json_stringify(v, 0)
         }
-        v if js::truthy(v) => return Err("Data after transformation must be a string, an ArrayBuffer, a Buffer, or a Stream".into()),
+        v if js::truthy(v) => {
+            return Err("Data after transformation must be a string, an ArrayBuffer, a Buffer, or a Stream".into())
+        }
         _ => String::new(),
     };
     Ok(Some(text.into_bytes()).filter(|t| !t.is_empty()))
@@ -83,7 +89,9 @@ pub fn body_bytes(data: Option<&Value>, headers: &mut Map<String, Value>) -> Res
 fn type_of_file(name: &str) -> &'static str {
     let extension = name.rsplit_once('.').map_or(name, |(_, extension)| extension).to_lowercase();
     let mut types = include_str!("../js/mime.types").lines().map(|line| line.split(' '));
-    types.find_map(|mut words| words.next().filter(|_| words.any(|e| e == extension))).unwrap_or("application/octet-stream")
+    types
+        .find_map(|mut words| words.next().filter(|_| words.any(|e| e == extension)))
+        .unwrap_or("application/octet-stream")
 }
 
 /// Why a form cannot be sent to its end.
@@ -103,9 +111,16 @@ pub fn multipart(data: &Value, collection: &Path, boundary: &str) -> Result<(Vec
         let word = |k: &str| row.get(k).map_or("undefined".into(), js::to_string);
         let quoted = |s: &str| s.replace('\r', "%0D").replace('\n', "%0A").replace('"', "%22");
         let kind = row.get("contentType").filter(|k| js::truthy(k)).map(js::to_string);
-        let kind = kind.or(file.map(|f| type_of_file(f).into())).map_or(String::new(), |k| format!("\r\nContent-Type: {k}"));
+        let kind =
+            kind.or(file.map(|f| type_of_file(f).into())).map_or(String::new(), |k| format!("\r\nContent-Type: {k}"));
         let file = file.map_or(String::new(), |f| format!("; filename=\"{}\"", quoted(f)));
-        out.extend(format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{}\"{file}{kind}\r\n\r\n", quoted(&word("name"))).bytes());
+        out.extend(
+            format!(
+                "--{boundary}\r\nContent-Disposition: form-data; name=\"{}\"{file}{kind}\r\n\r\n",
+                quoted(&word("name"))
+            )
+            .bytes(),
+        );
         out.extend(content);
         out.extend(b"\r\n");
     };
@@ -124,8 +139,11 @@ pub fn multipart(data: &Value, collection: &Path, boundary: &str) -> Result<(Vec
                         Value::Array(_) => return Err("Arrays are not supported.".into()),
                         Value::Object(_) => return Err("source.on is not a function".into()),
                         Value::Bool(_) => {
-                            let what = "The \"chunk\" argument must be of type string or an instance of Buffer or Uint8Array.";
-                            broken.get_or_insert_with(|| Broken::Value(format!("{what} Received {}", js::received(Some(one)))));
+                            let what =
+                                "The \"chunk\" argument must be of type string or an instance of Buffer or Uint8Array.";
+                            broken.get_or_insert_with(|| {
+                                Broken::Value(format!("{what} Received {}", js::received(Some(one))))
+                            });
                         }
                         one => part(row, None, js::to_string(one).as_bytes()),
                     }
@@ -139,7 +157,9 @@ pub fn multipart(data: &Value, collection: &Path, boundary: &str) -> Result<(Vec
                         _ => return Err("filePath.trim is not a function".into()),
                     };
                     match std::fs::read(&path) {
-                        Ok(content) => part(row, Some(&path.file_name().unwrap_or_default().to_string_lossy()), &content),
+                        Ok(content) => {
+                            part(row, Some(&path.file_name().unwrap_or_default().to_string_lossy()), &content)
+                        }
                         Err(e) => {
                             broken.get_or_insert_with(|| Broken::File(crate::script::node_io_error(&e, "open", &path)));
                         }
@@ -164,7 +184,8 @@ impl Sender<'_> {
         headers.retain(|k, _| !self.deleted.iter().any(|d| d.eq_ignore_ascii_case(k)));
         let mut body = body_bytes(request.get("data"), &mut headers).map_err(fail)?;
         let gone = |name: &str| {
-            let explicit = header_name(&headers, name).is_some_and(|k| !headers[k].is_null() && headers[k] != Value::Bool(false));
+            let explicit =
+                header_name(&headers, name).is_some_and(|k| !headers[k].is_null() && headers[k] != Value::Bool(false));
             let named = |list: &[String]| list.iter().any(|n| n.trim().eq_ignore_ascii_case(name));
             named(&self.deleted) || (named(&self.omit) && !explicit)
         };
@@ -183,7 +204,9 @@ impl Sender<'_> {
             if let Some(config) = &self.edgegrid {
                 // The signature covers the headers that axios has by then. One without a value counts as the word for it.
                 let mut known = headers.clone();
-                for (name, value) in [("accept", http::ACCEPT), ("content-type", "undefined"), ("user-agent", USER_AGENT)] {
+                for (name, value) in
+                    [("accept", http::ACCEPT), ("content-type", "undefined"), ("user-agent", USER_AGENT)]
+                {
                     if header_name(&known, name).is_none() {
                         known.insert(name.into(), value.into());
                     }
@@ -202,7 +225,10 @@ impl Sender<'_> {
             if let Some(config) = aws {
                 headers = unsigned.get_or_insert_with(|| headers.clone()).clone();
                 let known = outgoing_headers(&method, &headers, None, &["accept-encoding".into()], None);
-                for (name, value) in auth::aws(config, &method, &url, &known, body.as_deref().unwrap_or_default(), time::now_ms()) {
+                for (name, value) in
+                    auth::aws(config, &method, &url, &known, body.as_deref().unwrap_or_default(), time::now_ms())
+                        .map_err(fail)?
+                {
                     let name = header_name(&headers, &name).cloned().unwrap_or(name);
                     headers.insert(name, value.into());
                 }
@@ -214,20 +240,38 @@ impl Sender<'_> {
             let mut out = outgoing_headers(&method, &headers, body.as_deref(), &omit, Some(USER_AGENT));
             let has_user = !url.username().is_empty() || url.password().is_some();
             // Another request for the same call starts from what this one sends.
-            headers = out.iter().filter(|(k, _)| !(has_user && k.eq_ignore_ascii_case("authorization"))).map(|(k, v)| (k.clone(), v.clone().into())).collect();
+            headers = out
+                .iter()
+                .filter(|(k, _)| !(has_user && k.eq_ignore_ascii_case("authorization")))
+                .map(|(k, v)| (k.clone(), v.clone().into()))
+                .collect();
             if has_user {
                 // A user in the URL replaces any other authentication.
-                let login = format!("{}:{}", decode_component(url.username()), decode_component(url.password().unwrap_or_default()));
+                let login = format!(
+                    "{}:{}",
+                    decode_component(url.username()),
+                    decode_component(url.password().unwrap_or_default())
+                );
                 http::basic_login(&mut out, &url, &login);
             }
-            let call = Call { method: method.clone(), url: address.clone(), headers: out, body: body.clone(), timeout: self.timeout, omit_connection };
+            let call = Call {
+                method: method.clone(),
+                url: address.clone(),
+                headers: out,
+                body: body.clone(),
+                timeout: self.timeout,
+                omit_connection,
+            };
             match &self.broken {
                 Some(Broken::Value(message)) => return Err(fail(message.clone())),
-                Some(Broken::File(message)) => return Err(Failure { message: message.clone(), sent: http::streaming(&call, &url) }),
+                Some(Broken::File(message)) => {
+                    return Err(Failure { message: message.clone(), sent: http::streaming(&call, &url) })
+                }
                 None => {}
             }
             let start = Instant::now();
-            let (reply, sent) = self.exchange(ntlm, call, &url).map_err(|(e, sent)| Failure { message: e.message, sent })?;
+            let (reply, sent) =
+                self.exchange(ntlm, call, &url).map_err(|(e, sent)| Failure { message: e.message, sent })?;
             spent += start.elapsed();
 
             let location = matches!(reply.status, 301..=303 | 307 | 308)
@@ -235,7 +279,10 @@ impl Sender<'_> {
                 .flatten()
                 .filter(|_| self.redirects.follow && hops < self.redirects.limit);
             let Some(location) = location else {
-                let answer = digest.take().filter(|_| reply.status == 401).and_then(|c| self.answer_digest(c, &reply, &headers, &method, &url));
+                let answer = digest
+                    .take()
+                    .filter(|_| reply.status == 401)
+                    .and_then(|c| self.answer_digest(c, &reply, &headers, &method, &url));
                 if let Some(answer) = answer {
                     headers.insert("Authorization".into(), answer.into());
                     continue;
@@ -244,35 +291,48 @@ impl Sender<'_> {
                 return Ok(Exchange { reply, sent, url, millis });
             };
             hops += 1;
-            let next = if location.to_lowercase().starts_with("http://") || location.to_lowercase().starts_with("https://") {
-                location
-            } else {
-                url.join(&location).map_err(|_| fail("Invalid URL".into()))?.to_string()
-            };
+            let next =
+                if location.to_lowercase().starts_with("http://") || location.to_lowercase().starts_with("https://") {
+                    location
+                } else {
+                    url.join(&location).map_err(|_| fail("Invalid URL".into()))?.to_string()
+                };
             if let Some(jar) = self.cookies {
                 save_cookies(jar, &address, &reply);
             }
             if reply.status <= 303 && method != "HEAD" {
                 method = "GET".into();
                 body = None;
-                headers.retain(|k, _| !matches!(k.as_str(), "content-length" | "Content-Length" | "content-type" | "Content-Type"));
+                headers.retain(|k, _| {
+                    !matches!(k.as_str(), "content-length" | "Content-Length" | "content-type" | "Content-Type")
+                });
             }
             let same = same_origin(&address, &next);
             // NTLM goes on only after a request that needed it.
-            let negotiated = sent.iter().any(|(k, v)| k.eq_ignore_ascii_case("authorization") && regex!(r"(?i)^\s*NTLM(\s|$)").is_match(v));
+            let negotiated = sent
+                .iter()
+                .any(|(k, v)| k.eq_ignore_ascii_case("authorization") && regex!(r"(?i)^\s*NTLM(\s|$)").is_match(v));
             ntlm = ntlm.filter(|_| negotiated && (same || self.redirects.forward_auth));
             if !same {
                 aws = None;
                 headers.retain(|k, _| !k.to_lowercase().starts_with("x-amz-"));
                 if !self.redirects.forward_auth {
-                    headers.retain(|k, _| !matches!(k.to_lowercase().as_str(), "authorization" | "proxy-authorization"));
+                    headers
+                        .retain(|k, _| !matches!(k.to_lowercase().as_str(), "authorization" | "proxy-authorization"));
                 }
             }
             address = next;
         }
     }
 
-    fn answer_digest(&self, config: &Value, reply: &Reply, headers: &Map<String, Value>, method: &str, url: &Url) -> Option<String> {
+    fn answer_digest(
+        &self,
+        config: &Value,
+        reply: &Reply,
+        headers: &Map<String, Value>,
+        method: &str,
+        url: &Url,
+    ) -> Option<String> {
         let challenge = reply.header("www-authenticate").filter(|c| c.to_lowercase().contains("digest"))?;
         if header_name(headers, "authorization").is_some() {
             return None;
@@ -282,7 +342,12 @@ impl Sender<'_> {
     }
 
     /// One request and its answer, plus the extra steps NTLM needs on the same connection.
-    fn exchange(&self, ntlm: Option<&Value>, mut call: Call, url: &Url) -> Result<(Reply, Headers), (http::Error, Headers)> {
+    fn exchange(
+        &self,
+        ntlm: Option<&Value>,
+        mut call: Call,
+        url: &Url,
+    ) -> Result<(Reply, Headers), (http::Error, Headers)> {
         let Some(config) = ntlm else { return self.transport.call(&call, url) };
         let mut connection = self.transport.connect(url, self.timeout).map_err(|e| (e, Vec::new()))?;
         let mut last = connection.send(&call, url)?;
@@ -293,7 +358,11 @@ impl Sender<'_> {
             }
             let hello = challenge.len() < 50;
             let machine = hostname::get().unwrap_or_default().to_string_lossy().into_owned();
-            let answer = if hello { Ok(auth::ntlm_hello(config, &machine)) } else { auth::ntlm_answer(config, &challenge, &machine, None, time::now_ms()) };
+            let answer = if hello {
+                Ok(auth::ntlm_hello(config, &machine))
+            } else {
+                auth::ntlm_answer(config, &challenge, &machine, None, time::now_ms())
+            };
             let answer = answer.map_err(|e| (http::Error::new(e), Vec::new()))?;
             call.headers.retain(|(k, _)| !k.eq_ignore_ascii_case("authorization"));
             call.headers.push(("Authorization".into(), answer));

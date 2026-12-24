@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "--env", "Test", "--reporter-json", "out.json", "--reporter-junit", "out.xml"]
+status.code = 0
+fs.sandbox = true
+fs.base = "vars-typed.in"

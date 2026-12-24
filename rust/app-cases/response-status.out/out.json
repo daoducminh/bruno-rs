@@ -1,0 +1,314 @@
+{
+  "summary": {
+    "totalRequests": 7,
+    "passedRequests": 7,
+    "failedRequests": 0,
+    "errorRequests": 0,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "created.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/reply?status=201&reason=Created",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 201,
+        "statusText": "Created",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-length": "0"
+        },
+        "data": "",
+        "url": "http://localhost/reply?status=201&reason=Created",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/created",
+      "name": "created",
+      "path": "created.bru"
+    },
+    {
+      "test": {
+        "filename": "none.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/reply?status=204&reason=No%20Content",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 204,
+        "statusText": "No Content",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-length": "0"
+        },
+        "data": "",
+        "url": "http://localhost/reply?status=204&reason=No%20Content",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/none",
+      "name": "none",
+      "path": "none.bru"
+    },
+    {
+      "test": {
+        "filename": "odd.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/reply?status=299",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 299,
+        "statusText": "Whatever",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-length": "0"
+        },
+        "data": "",
+        "url": "http://localhost/reply?status=299",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/odd",
+      "name": "odd",
+      "path": "odd.bru"
+    },
+    {
+      "test": {
+        "filename": "missing.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/reply?status=404&reason=Not%20Found&body=gone",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 404,
+        "statusText": "Not Found",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-length": "4"
+        },
+        "data": "gone",
+        "url": "http://localhost/reply?status=404&reason=Not%20Found&body=gone",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 4
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/missing",
+      "name": "missing",
+      "path": "missing.bru"
+    },
+    {
+      "test": {
+        "filename": "teapot.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/reply?status=418&reason=",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 418,
+        "statusText": "I'm a Teapot",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-length": "0"
+        },
+        "data": "",
+        "url": "http://localhost/reply?status=418&reason=",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/teapot",
+      "name": "teapot",
+      "path": "teapot.bru"
+    },
+    {
+      "test": {
+        "filename": "broken.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/reply?status=500&reason=Internal%20Server%20Error&h=Content-Type%3A%20application%2Fjson&body=%7B%22e%22%3A1%7D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 500,
+        "statusText": "Internal Server Error",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "7"
+        },
+        "data": {
+          "e": 1
+        },
+        "url": "http://localhost/reply?status=500&reason=Internal%20Server%20Error&h=Content-Type%3A%20application%2Fjson&body=%7B%22e%22%3A1%7D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 7
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/broken",
+      "name": "broken",
+      "path": "broken.bru"
+    },
+    {
+      "test": {
+        "filename": "unmodified.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/reply?status=304&reason=Not%20Modified",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 304,
+        "statusText": "Not Modified",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-length": "0"
+        },
+        "data": "",
+        "url": "http://localhost/reply?status=304&reason=Not%20Modified",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/unmodified",
+      "name": "unmodified",
+      "path": "unmodified.bru"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="header" file="header.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="sha256" file="sha256.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="sha512" file="sha512.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="plaintext" file="plaintext.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="query" file="query.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="body" file="body.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="body-json" file="body-json.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="hash-file" file="hash-file.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="hash-none" file="hash-none.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="hash" file="hash.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="generated" file="generated.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="rsa" file="rsa.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="rsa" time="">
+      <error type="error" message="OAuth1 signing failed: error:1E08010C:DECODER routines::unsupported"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="minimal" file="minimal.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="rsa-no-key" file="rsa-no-key.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="rsa-no-key" time="">
+      <error type="error" message="OAuth1 signing failed: Private key is required for RSA-SHA256 signature method"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="rsa-file" file="rsa-file.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="rsa-file" time="">
+      <error type="error" message="OAuth1 signing failed: ENOENT: no such file or directory, stat '[CWD]/none.pem'"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="unknown" file="unknown.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="unknown" time="">
+      <error type="error" message="OAuth1 signing failed: Unsupported OAuth1 signature method: HMAC-MD5"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="no-consumer" file="no-consumer.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+</testsuites>

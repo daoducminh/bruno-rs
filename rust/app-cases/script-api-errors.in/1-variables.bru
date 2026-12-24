@@ -1,0 +1,39 @@
+meta {
+  name: 1-variables
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const line = (label, e) => {
+    if (e === null || typeof e !== "object") return console.log(label, "!", String(e));
+    const { stack, ...rest } = e;
+    console.log(label, "!", JSON.stringify(rest), Object.prototype.toString.call(e), e instanceof TypeError, e instanceof Error, Object.getOwnPropertyNames(e).join(), String(e));
+  };
+  try { console.log("bru.setVar(\"a b\", 1)", "=>", JSON.stringify(await (bru.setVar("a b", 1)))); } catch (e) { line("bru.setVar(\"a b\", 1)", e); }
+  try { console.log("bru.setVar(\"\", 1)", "=>", JSON.stringify(await (bru.setVar("", 1)))); } catch (e) { line("bru.setVar(\"\", 1)", e); }
+  try { console.log("bru.setVar(\"a\")", "=>", JSON.stringify(await (bru.setVar("a")))); } catch (e) { line("bru.setVar(\"a\")", e); }
+  try { console.log("bru.getVar()", "=>", JSON.stringify(await (bru.getVar()))); } catch (e) { line("bru.getVar()", e); }
+  try { console.log("bru.setEnvVar(undefined, 1)", "=>", JSON.stringify(await (bru.setEnvVar(undefined, 1)))); } catch (e) { line("bru.setEnvVar(undefined, 1)", e); }
+  try { console.log("bru.setGlobalEnvVar(\"a b\", 1)", "=>", JSON.stringify(await (bru.setGlobalEnvVar("a b", 1)))); } catch (e) { line("bru.setGlobalEnvVar(\"a b\", 1)", e); }
+  try { console.log("bru.hasEnvVar()", "=>", JSON.stringify(await (bru.hasEnvVar()))); } catch (e) { line("bru.hasEnvVar()", e); }
+  try { console.log("bru.deleteVar()", "=>", JSON.stringify(await (bru.deleteVar()))); } catch (e) { line("bru.deleteVar()", e); }
+  try { console.log("bru.interpolate()", "=>", JSON.stringify(await (bru.interpolate()))); } catch (e) { line("bru.interpolate()", e); }
+  try { console.log("bru.getProcessEnv()", "=>", JSON.stringify(await (bru.getProcessEnv()))); } catch (e) { line("bru.getProcessEnv()", e); }
+  try { console.log("bru.getOauth2CredentialVar()", "=>", JSON.stringify(await (bru.getOauth2CredentialVar()))); } catch (e) { line("bru.getOauth2CredentialVar()", e); }
+  try { console.log("bru.resetOauth2Credential()", "=>", JSON.stringify(await (bru.resetOauth2Credential()))); } catch (e) { line("bru.resetOauth2Credential()", e); }
+  try { console.log("bru.resetOauth2Credential(5)", "=>", JSON.stringify(await (bru.resetOauth2Credential(5)))); } catch (e) { line("bru.resetOauth2Credential(5)", e); }
+  try { console.log("bru.visualize(\"x\")", "=>", JSON.stringify(await (bru.visualize("x")))); } catch (e) { line("bru.visualize(\"x\")", e); }
+  try { console.log("bru.visualize()", "=>", JSON.stringify(await (bru.visualize()))); } catch (e) { line("bru.visualize()", e); }
+  try { console.log("bru.getSecretVar(\"x\")", "=>", JSON.stringify(await (bru.getSecretVar("x")))); } catch (e) { line("bru.getSecretVar(\"x\")", e); }
+  try { console.log("bru.setCollectionVar(\"x\")", "=>", JSON.stringify(await (bru.setCollectionVar("x")))); } catch (e) { line("bru.setCollectionVar(\"x\")", e); }
+  try { console.log("bru.sleep()", "=>", JSON.stringify(await (bru.sleep()))); } catch (e) { line("bru.sleep()", e); }
+  try { console.log("bru.nope()", "=>", JSON.stringify(await (bru.nope()))); } catch (e) { line("bru.nope()", e); }
+  try { console.log("bru.runRequest(\"nope\")", "=>", JSON.stringify(await (bru.runRequest("nope")))); } catch (e) { line("bru.runRequest(\"nope\")", e); }
+}

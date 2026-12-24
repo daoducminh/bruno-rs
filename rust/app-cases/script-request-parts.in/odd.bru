@@ -1,0 +1,16 @@
+meta {
+  name: odd
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{nowhere}}
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const t = (name, f) => { try { console.log(name, f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  for (const u of ["http://localhost:48099/a/b?x=1#h", "no scheme/x", "http://", "{{host}}/p?q", "", "http://h:1", "mailto:a@example.com"]) { req.setUrl(u); for (const f of ["getUrl", "getHost", "getPath", "getQueryString"]) t(f + " " + u, () => req[f]()); } req.setUrl("http://localhost:48099/echo");
+}

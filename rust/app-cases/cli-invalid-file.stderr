@@ -1,0 +1,5 @@
+Warning: Skipping invalid file [CWD]/broken.bru
+Error: Line 1, col 1:
+> 1 | this is not a request
+      ^
+Expected end of input

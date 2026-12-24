@@ -1,0 +1,20 @@
+meta {
+  name: body
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: text
+  auth: none
+}
+
+body:text {
+  x
+}
+
+script:pre-request {
+  const t = (name, f) => { try { console.log(name, f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  for (const v of [{ a: 1 }, [1], "text", 5, true, null, undefined, new Uint8Array([1, 2]), new Date(0), () => 1]) { t("set", () => req.setBody(v)); t("get", () => req.getBody()); t("raw", () => req.getBody({ raw: true })); } req.setBody(new Uint8Array([104, 105]));
+}

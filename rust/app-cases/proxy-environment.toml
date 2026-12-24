@@ -1,0 +1,7 @@
+bin.name = "bru"
+args = ["run", "--reporter-json", "out.json", "--reporter-junit", "out.xml"]
+env.add.http_proxy = "http://localhost:48099"
+env.add.no_proxy = "localhost"
+status.code = 0
+fs.sandbox = true
+fs.base = "proxy-environment.in"

@@ -1,0 +1,7 @@
+# Recorded output is compared byte for byte, on every system.
+rust/app-cases/** -text linguist-generated
+rust/*/cases.jsonl -text -diff linguist-generated
+rust/*/src/js.rs linguist-generated
+rust/*/src/lib.rs linguist-generated
+rust/*/src/wire.rs linguist-generated
+crates/bruno-engine/js/libs.js linguist-vendored

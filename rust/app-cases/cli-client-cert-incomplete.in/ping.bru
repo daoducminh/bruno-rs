@@ -1,0 +1,15 @@
+meta {
+  name: ping
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+tests {
+  test("ok", () => expect(res.status).to.equal(200));
+}

@@ -1,5 +1,6 @@
 //! Request signing: OAuth 1 and 2, AWS, digest, NTLM and Akamai EdgeGrid.
 
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use base64::engine::{DecodePaddingMode, GeneralPurpose, GeneralPurposeConfig};
@@ -7,13 +8,14 @@ use base64::prelude::{Engine, BASE64_STANDARD as B64};
 use bruno_lang::js;
 use hmac::{Hmac, Mac};
 use md5::Md5;
+use percent_encoding::percent_decode_str;
 use rand::Rng;
 use serde_json::{json, Map, Value};
 use sha1::Sha1;
 use sha2::{Digest, Sha256, Sha512};
 use url::Url;
 
-use crate::address::{form_encode, invalid_url, media_type, rfc3986, set_query};
+use crate::address::{self, form_encode, invalid_url, media_type, rfc3986, set_query};
 use crate::interpolate::regex;
 use crate::prepare::{as_binary, content_type, header, header_name, resolve};
 use crate::{mock, time};
@@ -49,6 +51,11 @@ pub fn oauth1(request: &mut Value, collection: &Path) -> Result<(), String> {
     let Some(config) = request.as_object_mut().and_then(|r| r.shift_remove("oauth1config")) else { return Ok(()) };
     let get = |k: &str| text(&config, k);
     let or = |k: &str, d: &str| Some(get(k)).filter(|v| !v.is_empty()).unwrap_or_else(|| d.into());
+    let mut key = get("privateKey").replace("\\n", "\n");
+    if !key.is_empty() && get("privateKeyType") == "file" {
+        let path = resolve(collection, &get("privateKey"));
+        key = std::fs::read_to_string(&path).map_err(|e| crate::script::node_io_error(&e, "stat", &path))?;
+    }
     let signature_method = or("signatureMethod", "HMAC-SHA1");
     let mut oauth: Vec<(String, String)> = vec![
         ("oauth_consumer_key".into(), get("consumerKey")),
@@ -57,7 +64,9 @@ pub fn oauth1(request: &mut Value, collection: &Path) -> Result<(), String> {
         ("oauth_timestamp".into(), or("timestamp", &(time::now_ms() / 1000).to_string())),
         ("oauth_version".into(), or("version", "1.0")),
     ];
-    for (name, key) in [("oauth_token", "accessToken"), ("oauth_callback", "callbackUrl"), ("oauth_verifier", "verifier")] {
+    for (name, key) in
+        [("oauth_token", "accessToken"), ("oauth_callback", "callbackUrl"), ("oauth_verifier", "verifier")]
+    {
         if !get(key).is_empty() {
             oauth.push((name.into(), get(key)));
         }
@@ -67,8 +76,11 @@ pub fn oauth1(request: &mut Value, collection: &Path) -> Result<(), String> {
     let placement = or("placement", "header");
     let data = body_text(request);
     let mut extra: Vec<(String, String)> = Vec::new();
+    // Like `URLSearchParams`, without a `?` at the start.
     let pairs = |s: &str| -> Vec<(String, String)> {
-        url::form_urlencoded::parse(s.as_bytes()).map(|(k, v)| (k.into_owned(), v.into_owned())).collect()
+        url::form_urlencoded::parse(s.strip_prefix('?').unwrap_or(s).as_bytes())
+            .map(|(k, v)| (k.into_owned(), v.into_owned()))
+            .collect()
     };
     let raw_url = js::get_str(request, "url").unwrap_or_default().to_string();
     let url = Url::parse(&raw_url).ok();
@@ -77,7 +89,11 @@ pub fn oauth1(request: &mut Value, collection: &Path) -> Result<(), String> {
     }
     if form && (placement == "body" || !matches!(method.as_str(), "GET" | "HEAD")) {
         for (k, v) in pairs(&data) {
-            if k.starts_with("oauth_") { set_pair(&mut oauth, &k, v) } else { extra.push((k, v)) }
+            if k.starts_with("oauth_") {
+                set_pair(&mut oauth, &k, v)
+            } else {
+                extra.push((k, v))
+            }
         }
     }
     if config.get("includeBodyHash").is_some_and(js::truthy) && !form {
@@ -93,26 +109,25 @@ pub fn oauth1(request: &mut Value, collection: &Path) -> Result<(), String> {
     all.sort();
     let parameters = all.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("&");
     let base_url = match &url {
-        Some(u) => format!("{}://{}{}", u.scheme(), crate::address::host_with_port(u).to_lowercase(), u.path()),
+        Some(u) => format!("{}://{}{}", u.scheme(), address::host_with_port(u).to_lowercase(), u.path()),
         None => raw_url.split(['?', '#']).next().unwrap_or_default().into(),
     };
     let base = format!("{method}&{}&{}", rfc3986(&base_url), rfc3986(&parameters));
-    let key = format!("{}&{}", rfc3986(&get("consumerSecret")), rfc3986(&if get("accessToken").is_empty() { String::new() } else { get("accessTokenSecret") }));
+    let secrets = format!(
+        "{}&{}",
+        rfc3986(&get("consumerSecret")),
+        rfc3986(&if get("accessToken").is_empty() { String::new() } else { get("accessTokenSecret") })
+    );
     let signature = match signature_method.as_str() {
-        "PLAINTEXT" => key,
-        "HMAC-SHA1" => B64.encode(mac::<Hmac<Sha1>>(key.as_bytes(), base.as_bytes())),
-        "HMAC-SHA256" => B64.encode(mac::<Hmac<Sha256>>(key.as_bytes(), base.as_bytes())),
-        "HMAC-SHA512" => B64.encode(mac::<Hmac<Sha512>>(key.as_bytes(), base.as_bytes())),
+        "PLAINTEXT" => secrets,
+        "HMAC-SHA1" => B64.encode(mac::<Hmac<Sha1>>(secrets.as_bytes(), base.as_bytes())),
+        "HMAC-SHA256" => B64.encode(mac::<Hmac<Sha256>>(secrets.as_bytes(), base.as_bytes())),
+        "HMAC-SHA512" => B64.encode(mac::<Hmac<Sha512>>(secrets.as_bytes(), base.as_bytes())),
         "RSA-SHA1" | "RSA-SHA256" | "RSA-SHA512" => {
-            let mut pem = get("privateKey");
-            if pem.is_empty() {
+            if key.is_empty() {
                 return Err(format!("Private key is required for {signature_method} signature method"));
             }
-            if get("privateKeyType") == "file" {
-                let path = resolve(collection, &pem);
-                pem = std::fs::read_to_string(&path).map_err(|e| crate::script::node_io_error(&e, "stat", &path))?;
-            }
-            B64.encode(rsa_sign(&pem.replace("\\n", "\n"), &signature_method[4..], base.as_bytes())?)
+            B64.encode(rsa_sign(&key, &signature_method[4..], base.as_bytes())?)
         }
         other => return Err(format!("Unsupported OAuth1 signature method: {other}")),
     };
@@ -122,7 +137,11 @@ pub fn oauth1(request: &mut Value, collection: &Path) -> Result<(), String> {
         "header" => {
             oauth.sort();
             let realm = get("realm");
-            let realm = if realm.is_empty() { realm } else { format!("realm=\"{}\", ", realm.replace('\\', "\\\\").replace('"', "\\\"")) };
+            let realm = if realm.is_empty() {
+                realm
+            } else {
+                format!("realm=\"{}\", ", realm.replace('\\', "\\\\").replace('"', "\\\""))
+            };
             let parts: Vec<_> = oauth.iter().map(|(k, v)| format!("{}=\"{}\"", rfc3986(k), rfc3986(v))).collect();
             request["headers"]["Authorization"] = format!("OAuth {realm}{}", parts.join(", ")).into();
         }
@@ -150,11 +169,11 @@ pub fn oauth1(request: &mut Value, collection: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// `URLSearchParams.set`: replaces the first pair with this name and drops the others.
 fn set_pair(pairs: &mut Vec<(String, String)>, key: &str, value: String) {
-    match pairs.iter_mut().find(|(k, _)| k == key) {
-        Some(p) => p.1 = value,
-        None => pairs.push((key.into(), value)),
-    }
+    let at = pairs.iter().position(|(k, _)| k == key).unwrap_or(pairs.len());
+    pairs.retain(|(k, _)| k != key);
+    pairs.insert(at, (key.into(), value));
 }
 
 fn random_text(len: usize) -> String {
@@ -200,55 +219,108 @@ pub fn aws_profile(profile: &str) -> Option<(String, String, Option<String>)> {
     None
 }
 
-/// AWS Signature Version 4 over the headers that will be sent. Returns the headers to set.
-pub fn aws(config: &Value, method: &str, url: &Url, headers: &[(String, String)], body: &[u8], now_ms: i64) -> Vec<(String, String)> {
+/// Signs a request like the package `aws4`: AWS Signature Version 4 over the headers that will be
+/// sent. Returns the headers to set, or why there is no signature.
+pub fn aws(
+    config: &Value,
+    method: &str,
+    url: &Url,
+    headers: &[(String, String)],
+    body: &[u8],
+    now_ms: i64,
+) -> Result<Vec<(String, String)>, String> {
     let get = |k: &str| text(config, k);
-    let own = |name: &str| headers.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v.clone());
-    let stamp: String = time::iso(now_ms).chars().filter(|c| !matches!(c, '-' | ':')).collect();
-    let stamp = own("x-amz-date").unwrap_or_else(|| format!("{}Z", &stamp[..15]));
-    let date = stamp.get(..8).unwrap_or(&stamp);
-    let host = own("host").unwrap_or_else(|| crate::address::host_with_port(url));
-    let (host_service, host_region) = aws_host(&host);
-    let service = Some(get("service")).filter(|s| !s.is_empty()).or(host_service).unwrap_or_default();
-    let region = Some(get("region")).filter(|s| !s.is_empty()).or(host_region).unwrap_or_else(|| "us-east-1".into());
-    let hash = own("x-amz-content-sha256").unwrap_or_else(|| hex::encode(Sha256::digest(body)));
+    let (host_service, host_region) = aws_host(&address::host_with_port(url));
+    let or = |given: String, guessed: Option<String>| {
+        Some(given).filter(|s| !s.is_empty()).or(guessed.filter(|s| !s.is_empty()))
+    };
+    let service = or(get("service"), host_service).unwrap_or_default();
+    // Mail goes to another host name than the service has.
+    let service = if service == "email" { "ses".into() } else { service };
+    let region = or(get("region"), host_region).unwrap_or_else(|| "us-east-1".into());
+    let is_s3 = service == "s3";
+    let mut target =
+        url.path().to_string() + &url.query().filter(|q| !q.is_empty()).map_or(String::new(), |q| format!("?{q}"));
+    if !regex!(r"^[0-9A-Za-z;,/?:@&=+$\-_.!~*'()#%]*$").is_match(&target) {
+        target = address::encode_uri(&address::strictly_decoded(&target, ";/?:@&=+$,#").ok_or("URI malformed")?);
+    }
 
+    // A name counts in these two spellings only.
+    let own = |name: &str| {
+        let find = |name: &str| headers.iter().find(|(k, v)| k == name && !v.is_empty()).map(|(_, v)| v.clone());
+        find(name).or_else(|| find(&name.to_lowercase()))
+    };
+    let stamp = match own("X-Amz-Date") {
+        Some(stamp) => stamp,
+        None => {
+            let at = own("Date")
+                .map_or(Some(now_ms), |date| crate::script::parse_date(&date))
+                .ok_or("Invalid time value")?;
+            regex!(r"[:-]|\.\d{3}").replace_all(&time::iso(at), "").into_owned()
+        }
+    };
+    let hash = own("X-Amz-Content-Sha256").unwrap_or_else(|| hex::encode(Sha256::digest(body)));
     let mut add: Vec<(String, String)> = Vec::new();
     let mut put = |name: &str, value: String| {
-        if own(name).is_none() {
+        if own(name).is_none() && !value.is_empty() {
             add.push((name.into(), value));
         }
     };
-    put("Host", host);
+    put("Host", address::host_with_port(url));
     if !body.is_empty() {
+        put("Content-Type", "application/x-www-form-urlencoded; charset=utf-8".into());
         put("Content-Length", body.len().to_string());
     }
-    if !get("sessionToken").is_empty() {
-        put("X-Amz-Security-Token", get("sessionToken"));
-    }
-    if service == "s3" {
+    put("X-Amz-Security-Token", get("sessionToken"));
+    if is_s3 {
         put("X-Amz-Content-Sha256", hash.clone());
     }
     put("X-Amz-Date", stamp.clone());
-    const UNSIGNED: [&str; 7] = ["authorization", "connection", "x-amzn-trace-id", "user-agent", "expect", "presigned-expires", "range"];
+
+    const UNSIGNED: [&str; 7] =
+        ["authorization", "connection", "x-amzn-trace-id", "user-agent", "expect", "presigned-expires", "range"];
     let mut signed: Vec<(String, String)> = headers
         .iter()
+        .filter(|(k, _)| !add.iter().any(|(name, _)| name == k))
         .chain(&add)
-        .map(|(k, v)| (k.to_lowercase(), regex!(r"\s+").replace_all(v.trim(), " ").into_owned()))
+        .map(|(k, v)| {
+            (k.to_lowercase(), v.split(js::is_js_space).filter(|part| !part.is_empty()).collect::<Vec<_>>().join(" "))
+        })
         .filter(|(k, _)| !UNSIGNED.contains(&k.as_str()))
         .collect();
-    signed.sort();
+    signed.sort_by(|a, b| a.0.cmp(&b.0));
     let canonical: String = signed.iter().map(|(k, v)| format!("{k}:{v}\n")).collect();
     let names = signed.iter().map(|(k, _)| k.as_str()).collect::<Vec<_>>().join(";");
-    let mut query: Vec<_> = url.query_pairs().map(|(k, v)| (rfc3986(&k), rfc3986(&v))).collect();
-    query.sort();
-    let query = query.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("&");
-    let path = if service == "s3" {
-        url.path().split('/').map(|s| rfc3986(&crate::address::decode_component(&s.replace('+', " "))).replace("%2F", "/")).collect::<Vec<_>>().join("/")
+
+    let (path, query) = target.split_once('?').unwrap_or((&target, ""));
+    let mut fields: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for pair in query.split('&') {
+        let (name, value) = pair.split_once('=').unwrap_or((pair, ""));
+        let decode = |s: &str| rfc3986(&percent_decode_str(&s.replace('+', " ")).decode_utf8_lossy());
+        if !name.is_empty() {
+            fields.entry(decode(name)).or_default().push(decode(value));
+        }
+    }
+    for values in fields.values_mut() {
+        // S3 looks at the first one only.
+        values.truncate(if is_s3 { 1 } else { usize::MAX });
+        values.sort();
+    }
+    let query =
+        fields.iter().flat_map(|(k, all)| all.iter().map(move |v| format!("{k}={v}"))).collect::<Vec<_>>().join("&");
+    let path = if is_s3 {
+        address::strictly_decoded(&path.replace('+', " "), "")
+            .ok_or("URI malformed")?
+            .split('/')
+            .map(rfc3986)
+            .collect::<Vec<_>>()
+            .join("/")
     } else {
-        regex!("/{2,}").replace_all(url.path(), "/").split('/').map(rfc3986).collect::<Vec<_>>().join("/")
+        regex!("/{2,}").replace_all(path, "/").split('/').map(rfc3986).collect::<Vec<_>>().join("/")
     };
+
     let request = format!("{}\n{path}\n{query}\n{canonical}\n{names}\n{hash}", method.to_uppercase());
+    let date = stamp.get(..8).unwrap_or(&stamp);
     let scope = format!("{date}/{region}/{service}/aws4_request");
     let to_sign = format!("AWS4-HMAC-SHA256\n{stamp}\n{scope}\n{}", hex::encode(Sha256::digest(request)));
     let mut key = format!("AWS4{}", get("secretAccessKey")).into_bytes();
@@ -258,14 +330,19 @@ pub fn aws(config: &Value, method: &str, url: &Url, headers: &[(String, String)]
     let credential = get("accessKeyId");
     add.push((
         "Authorization".into(),
-        format!("AWS4-HMAC-SHA256 Credential={credential}/{scope}, SignedHeaders={names}, Signature={}", hex::encode(key)),
+        format!(
+            "AWS4-HMAC-SHA256 Credential={credential}/{scope}, SignedHeaders={names}, Signature={}",
+            hex::encode(key)
+        ),
     ));
-    add
+    Ok(add)
 }
 
 /// Service and region as an AWS host name spells them.
 fn aws_host(host: &str) -> (Option<String>, Option<String>) {
-    let Some(c) = regex!(r"([^.]{1,63})\.(?:([^.]{0,63})\.)?amazonaws\.com(?:\.cn)?$").captures(host) else { return (None, None) };
+    let Some(c) = regex!(r"([^.]{1,63})\.(?:([^.]{0,63})\.)?amazonaws\.com(?:\.cn)?$").captures(host) else {
+        return (None, None);
+    };
     let part = |i: usize| c.get(i).map(|m| m.as_str().to_string());
     let (mut service, mut region) = (part(1), part(2));
     if matches!(region.as_deref(), Some("es" | "aoss")) {
@@ -282,7 +359,14 @@ fn aws_host(host: &str) -> (Option<String>, Option<String>) {
 }
 
 /// Answers a digest challenge. `log` receives what Bruno prints while it works.
-pub fn digest(config: &Value, method: &str, url: &Url, challenge: &str, cnonce: Option<&str>, log: &mut dyn FnMut(String)) -> Option<String> {
+pub fn digest(
+    config: &Value,
+    method: &str,
+    url: &Url,
+    challenge: &str,
+    cnonce: Option<&str>,
+    log: &mut dyn FnMut(String),
+) -> Option<String> {
     let mut fields = Map::new();
     for pair in challenge.split(',') {
         let at = pair.find('=');
@@ -319,7 +403,8 @@ pub fn digest(config: &Value, method: &str, url: &Url, challenge: &str, cnonce: 
         log("No QOP specified, using simple digest".into());
         md5(format!("{ha1}:{nonce}:{ha2}"))
     };
-    let mut out = format!(r#"Digest username="{user}", realm="{realm}", nonce="{nonce}", uri="{uri}", response="{response}""#);
+    let mut out =
+        format!(r#"Digest username="{user}", realm="{realm}", nonce="{nonce}", uri="{uri}", response="{response}""#);
     if qop {
         out += &format!(r#", qop=auth, algorithm=MD5, nc=00000001, cnonce="{cnonce}""#);
     }
@@ -340,7 +425,9 @@ pub struct Unsigned {
 /// The `Authorization` header of Akamai EdgeGrid.
 pub fn edgegrid(config: &Value, request: &Value) -> Result<String, Unsigned> {
     let get = |k: &str| text(config, k);
-    let parse = |address: &str| Url::parse(address).map_err(|_| Unsigned { message: "Invalid URL".into(), printed: invalid_url(address) });
+    let parse = |address: &str| {
+        Url::parse(address).map_err(|_| Unsigned { message: "Invalid URL".into(), printed: invalid_url(address) })
+    };
     for field in ["accessToken", "clientToken", "clientSecret"] {
         if !present(&get(field)) {
             let message = format!("EdgeGrid: {field} is required");
@@ -356,11 +443,11 @@ pub fn edgegrid(config: &Value, request: &Value) -> Result<String, Unsigned> {
     let base = get("baseURL");
     let base = js::trim(&base);
     let (scheme, host) = if present(base) {
-        let full = if crate::address::has_scheme(base) { base.to_string() } else { format!("{}://{base}", url.scheme()) };
+        let full = if address::has_scheme(base) { base.to_string() } else { format!("{}://{base}", url.scheme()) };
         let b = parse(&full)?;
-        (b.scheme().to_string(), crate::address::host_with_port(&b))
+        (b.scheme().to_string(), address::host_with_port(&b))
     } else {
-        (url.scheme().to_string(), crate::address::host_with_port(&url))
+        (url.scheme().to_string(), address::host_with_port(&url))
     };
     let method = js::get_str(request, "method").unwrap_or("GET").to_uppercase();
     // A size that is not a number sets no limit.
@@ -384,9 +471,15 @@ pub fn edgegrid(config: &Value, request: &Value) -> Result<String, Unsigned> {
             Some(format!("{n}:{}", regex!(r"\s+").replace_all(value.trim(), " ")))
         })
         .collect();
-    let head = format!("EG1-HMAC-SHA256 client_token={};access_token={};timestamp={timestamp};nonce={nonce};", get("clientToken"), get("accessToken"));
+    let head = format!(
+        "EG1-HMAC-SHA256 client_token={};access_token={};timestamp={timestamp};nonce={nonce};",
+        get("clientToken"),
+        get("accessToken")
+    );
     let query = url.query().filter(|q| !q.is_empty()).map_or(String::new(), |q| format!("?{q}"));
-    let data = [&method, &scheme, &host, &format!("{}{query}", url.path()), &signed.join("\t"), &hash, &head].map(String::as_str).join("\t");
+    let data = [&method, &scheme, &host, &format!("{}{query}", url.path()), &signed.join("\t"), &hash, &head]
+        .map(String::as_str)
+        .join("\t");
     let sign = |data: &str, key: &str| B64.encode(mac::<Hmac<Sha256>>(key.as_bytes(), data.as_bytes()));
     Ok(format!("{head}signature={}", sign(&data, &sign(&timestamp, &get("clientSecret")))))
 }
@@ -395,7 +488,9 @@ const NTLM: &[u8] = b"NTLMSSP\0";
 
 const LENIENT: GeneralPurpose = GeneralPurpose::new(
     &base64::alphabet::STANDARD,
-    GeneralPurposeConfig::new().with_decode_allow_trailing_bits(true).with_decode_padding_mode(DecodePaddingMode::RequireNone),
+    GeneralPurposeConfig::new()
+        .with_decode_allow_trailing_bits(true)
+        .with_decode_padding_mode(DecodePaddingMode::RequireNone),
 );
 
 /// Appends a length and an offset, which is how NTLM points at its fields.
@@ -422,7 +517,13 @@ pub fn ntlm_hello(config: &Value, machine: &str) -> String {
 }
 
 /// Answers the server's NTLM challenge with an NTLMv2 response.
-pub fn ntlm_answer(config: &Value, challenge: &str, machine: &str, client: Option<[u8; 8]>, now_ms: i64) -> Result<String, String> {
+pub fn ntlm_answer(
+    config: &Value,
+    challenge: &str,
+    machine: &str,
+    client: Option<[u8; 8]>,
+    now_ms: i64,
+) -> Result<String, String> {
     let token = challenge.split(',').map(str::trim).find_map(|c| c.strip_prefix("NTLM")).unwrap_or_default().trim();
     let token = token.split_whitespace().next().unwrap_or_default();
     // Node.js skips what is not base64 and stops at the padding.
@@ -435,7 +536,10 @@ pub fn ntlm_answer(config: &Value, challenge: &str, machine: &str, client: Optio
     }
     let read = |at: usize, len: usize| match m.get(at..at + len) {
         Some(bytes) => Ok(bytes.iter().rev().fold(0, |n, b| n << 8 | usize::from(*b))),
-        None => Err(format!("The value of \"offset\" is out of range. It must be >= 0 and <= {}. Received {at}", m.len() - len)),
+        None => Err(format!(
+            "The value of \"offset\" is out of range. It must be >= 0 and <= {}. Received {at}",
+            m.len() - len
+        )),
     };
     if read(8, 4)? != 2 {
         return Err("Invalid message type (no type 2)".into());
@@ -527,7 +631,11 @@ impl TokenStore {
     }
 
     /// The token for a request. `post` sends the form and returns the reply body.
-    pub fn token(&mut self, config: &Value, post: &mut dyn FnMut(String, Map<String, Value>, String) -> Result<Vec<u8>, String>) -> Result<Option<String>, String> {
+    pub fn token(
+        &mut self,
+        config: &Value,
+        post: &mut dyn FnMut(String, Map<String, Value>, String) -> Result<Vec<u8>, String>,
+    ) -> Result<Option<String>, String> {
         let get = |k: &str| text(config, k);
         let (grant, url) = (get("grantType"), get("accessTokenUrl"));
         if url.is_empty() {
@@ -540,7 +648,10 @@ impl TokenStore {
         match self.0.get(&id).and_then(|u| u.get(&url)) {
             Some(stored) => {
                 let expired = !stored.get("access_token").is_some_and(js::truthy)
-                    || match (stored.get("expires_in").and_then(Value::as_f64), stored.get("created_at").and_then(Value::as_f64)) {
+                    || match (
+                        stored.get("expires_in").and_then(Value::as_f64),
+                        stored.get("created_at").and_then(Value::as_f64),
+                    ) {
                         (Some(life), Some(made)) if life != 0.0 => time::now_ms() as f64 > made + life * 1000.0,
                         _ => false,
                     };
@@ -603,7 +714,9 @@ impl TokenStore {
         }
         let body = fields.iter().map(|(k, v)| format!("{}={}", rfc3986(k), rfc3986(v))).collect::<Vec<_>>().join("&");
         let reply = post(target, headers, body)?;
-        let mut token = js::json_parse(&String::from_utf8_lossy(&reply)).filter(Value::is_object).ok_or("No access token received from server")?;
+        let mut token = js::json_parse(&String::from_utf8_lossy(&reply))
+            .filter(Value::is_object)
+            .ok_or("No access token received from server")?;
         let now = time::now_ms();
         token["created_at"] = now.into();
         if token.get("error").is_some_and(js::truthy) {
@@ -631,7 +744,9 @@ mod tests {
         let config = serde_json::json!({"username": "User", "password": "pässword", "domain": "PARITY"});
         assert_eq!(ntlm_hello(&config, "box"), "NTLM TlRMTVNTUAABAAAABoIIAAYABgAgAAAAAwADACYAAABQQVJJVFlib3g=");
         assert_eq!(ntlm_hello(&serde_json::json!({}), "box"), "NTLM TlRMTVNTUAABAAAABoIIAAAAAAAAAAAAAwADACAAAABib3g=");
-        let answer = |message: &str| ntlm_answer(&config, &format!("Negotiate, NTLM {message}"), "box", Some([0x88; 8]), 1_700_000_000_000);
+        let answer = |message: &str| {
+            ntlm_answer(&config, &format!("Negotiate, NTLM {message}"), "box", Some([0x88; 8]), 1_700_000_000_000)
+        };
         let cases = [
             ("TlRMTVNTUAACAAAADAAMADgAAAAFgogAASNFZ4mrze8AAAAAAAAAABQAFABEAAAAAAAAAAAAAABQAEEAUgBJAFQAWQACAAwAUABBAFIASQBUAFkAAAAAAA==", "NTLM TlRMTVNTUAADAAAAGAAYAEAAAABEAEQAWAAAAAwADACcAAAACAAIAKgAAAAGAAYAsAAAAAAAAAAAAAAABYKIAE47cVeLUxnRws5VKV2Sh5+IiIiIiIiIiN/99OXgNuBrS2u4AdYyd+oBAQAAAAAAAAAAbcZHF9oBiIiIiIiIiIgAAAAAAgAMAFAAQQBSAEkAVABZAAAAAAAAAAAAUABBAFIASQBUAFkAVQBzAGUAcgBiAG8AeAA="),
             ("TlRMTVNTUAACAAAABgAGADgAAAAGgogAASNFZ4mrze8AAAAAAAAAABQAFAA+AAAAAAAAAAAAAABQQVJJVFkCAAwAUABBAFIASQBUAFkAAAAAAA==", "NTLM TlRMTVNTUAADAAAAGAAYAEAAAABEAEQAWAAAAAYABgCcAAAABAAEAKIAAAADAAMApgAAAAAAAAAAAAAABoKIAE47cVeLUxnRws5VKV2Sh5+IiIiIiIiIiN/99OXgNuBrS2u4AdYyd+oBAQAAAAAAAAAAbcZHF9oBiIiIiIiIiIgAAAAAAgAMAFAAQQBSAEkAVABZAAAAAAAAAAAAUEFSSVRZVXNlcmJveA=="),

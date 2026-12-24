@@ -1,0 +1,16 @@
+{
+  "version": "1",
+  "name": "parity",
+  "type": "collection",
+  "clientCertificates": {
+    "enabled": true,
+    "certs": [
+      {
+        "domain": "localhost",
+        "type": "cert",
+        "certFilePath": "first.pem",
+        "keyFilePath": "first.key"
+      }
+    ]
+  }
+}

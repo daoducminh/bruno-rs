@@ -1,0 +1,24 @@
+meta {
+  name: form
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  a: 1
+  b: {"x": "é"} @contentType(application/json)
+  ~off: no
+  file: @file(up.txt)
+  typed: @file(up.txt) @contentType(text/csv)
+  two: @file(up.txt|sub/other.json)
+}
+
+script:pre-request {
+  req.setHeader("X-A", "1")
+}

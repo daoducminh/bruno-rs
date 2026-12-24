@@ -1,0 +1,24 @@
+meta {
+  name: post
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: json
+  auth: awsv4
+}
+
+auth:awsv4 {
+  accessKeyId: AKID
+  secretAccessKey: SECRET
+  sessionToken: 
+  service: execute-api
+  region: eu-west-1
+  profileName:
+}
+
+body:json {
+  {"a":"é"}
+}

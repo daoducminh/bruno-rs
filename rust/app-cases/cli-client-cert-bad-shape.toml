@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "--client-cert-config", "c.json", "--reporter-json", "out.json", "--reporter-junit", "out.xml"]
+status.code = 0
+fs.sandbox = true
+fs.base = "cli-client-cert-bad-shape.in"

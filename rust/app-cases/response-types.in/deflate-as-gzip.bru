@@ -1,0 +1,11 @@
+meta {
+  name: deflate-as-gzip
+  type: http
+  seq: 32
+}
+
+get {
+  url: http://localhost:48099/reply?h=Content-Encoding%3A%20gzip&h=Content-Type%3A%20application%2Fjson&b64=eJyrVipITM5OTVGyKikqTa0FACt0BZ8%3D
+  body: none
+  auth: none
+}

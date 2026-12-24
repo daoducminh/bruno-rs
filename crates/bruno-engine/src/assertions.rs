@@ -12,9 +12,33 @@ use crate::interpolate::{interpolate, Vars};
 use crate::script::{Checker, Evaluator, Tagged};
 
 const OPERATORS: [&str; 27] = [
-    "eq", "neq", "gt", "gte", "lt", "lte", "in", "notIn", "contains", "notContains", "length", "matches", "notMatches",
-    "startsWith", "endsWith", "between", "isEmpty", "isNotEmpty", "isNull", "isUndefined", "isDefined", "isTruthy",
-    "isFalsy", "isJson", "isNumber", "isString", "isBoolean",
+    "eq",
+    "neq",
+    "gt",
+    "gte",
+    "lt",
+    "lte",
+    "in",
+    "notIn",
+    "contains",
+    "notContains",
+    "length",
+    "matches",
+    "notMatches",
+    "startsWith",
+    "endsWith",
+    "between",
+    "isEmpty",
+    "isNotEmpty",
+    "isNull",
+    "isUndefined",
+    "isDefined",
+    "isTruthy",
+    "isFalsy",
+    "isJson",
+    "isNumber",
+    "isString",
+    "isBoolean",
 ];
 
 /// Splits `eq 200` into its operator and operand.
@@ -31,7 +55,14 @@ pub fn parse_operator(text: &str) -> (&str, &str) {
 }
 
 /// `names` are the variables that expressions can use directly.
-pub fn run(rows: &[Value], state: &mut Value, names: Vars, vars: &Vars, cwd: &Path, cookies: &Rc<RefCell<Jar>>) -> Result<Vec<Value>, String> {
+pub fn run(
+    rows: &[Value],
+    state: &mut Value,
+    names: Vars,
+    vars: &Vars,
+    cwd: &Path,
+    cookies: &Rc<RefCell<Jar>>,
+) -> Result<Vec<Value>, String> {
     let rows: Vec<&Value> = rows.iter().filter(|r| r.get("enabled").is_some_and(js::truthy)).collect();
     if rows.is_empty() {
         return Ok(Vec::new());

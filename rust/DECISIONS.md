@@ -1,0 +1,76 @@
+# Decisions of the port
+
+The owner asked for a Rust version of Bruno made with rust-anything and left the rest open. These
+decisions were made during the port and can still be changed.
+
+## ADR-001: Port the command line tool, not the desktop app
+Status: proposed (2026-12-23), built this way
+Context: Bruno is an Electron app with a React interface, and a command line tool that runs the same
+collections. Interface code is not a unit rust-anything can record.
+Decision: `bru run` becomes a native program. The app, `bru import` and `bru docs generate` stay with
+the original.
+Consequences: Collections are edited with Bruno or a text editor. The library crates hold what a Rust
+interface would need: the `.bru` language, the request engine and the script runtime.
+
+## ADR-002: Same output, byte for byte, after one shared filter
+Status: proposed (2026-12-23), built this way
+Context: Reports contain times, random boundaries, and stack frames of Node.js and Bruno's own files.
+Decision: Exit code, standard output, standard error and every written file must be equal. Both
+programs run behind the same filter, `crates/bruno-cli/tests/support/steady.rs`, which removes only
+what its first lines name.
+Consequences: Whatever the filter removes is not checked. `DIFFERENCES.md` lists what is different on
+purpose, and no recorded case contains it.
+
+## ADR-003: Keep the original's behaviour, bugs included
+Status: proposed (2026-12-23), built this way
+Context: Collections in use depend on what Bruno does, not on what it should do.
+Decision: The port does not repair the original, except where the original crashes or ends silently.
+Consequences: `DIFFERENCES.md` names the kept behaviour that looks wrong.
+
+## ADR-004: Run the original's grammars
+Status: proposed (2026-12-23), built this way
+Context: The `.bru` parsers are ohm-js grammars. What they accept, and the message for what they do
+not, follows from the matching rules of that library.
+Decision: `ohm.rs` is a small engine with the same rules. It reads the six grammar files of Bruno.
+Consequences: A new version of a grammar can be copied over. rust-anything's `runtime` check counts
+files that the crate reads as something the original still provides, so this gate stays red. The
+grammars are text in the program, not JavaScript that runs.
+
+## ADR-005: Scripts run in QuickJS
+Status: proposed (2026-12-23), built this way
+Context: The original has two sandboxes: "safe" is QuickJS compiled to WebAssembly, "developer" is
+Node.js itself.
+Decision: One sandbox, QuickJS-NG linked into the program, with Bruno's script API in
+`js/prelude.js`. `--sandbox developer` warns and uses it too.
+Consequences: Scripts that need Node.js modules or npm packages do not run. Texts of some script
+errors differ, because this QuickJS is a different branch.
+
+## ADR-006: Bundle the libraries that scripts can use
+Status: proposed (2026-12-23), built this way
+Context: Scripts call chai, moment, crypto-js, ajv and others directly, so their exact behaviour is
+visible.
+Decision: `tools/bundle-libs.mjs` packs the original libraries into `js/libs.js`. Tokens and the
+query language are Rust, because the original runs them outside its sandbox too.
+Consequences: 400 kB of JavaScript in the program, loaded only when a script needs it.
+
+## ADR-007: A small HTTP client of its own
+Status: proposed (2026-12-23), built this way
+Context: The order and spelling of headers, redirects, cookies and error texts come from axios and
+Node.js. Common Rust clients decide these themselves.
+Decision: HTTP/1.1 over TCP and rustls, with axios' rules written out.
+Consequences: What is sent is equal to the original's to the byte. No HTTP/2 and no kept connections.
+
+## ADR-008: Keep the original out of the repository
+Status: proposed (2026-12-23), built this way
+Context: Only recording again needs the original, and it installs a gigabyte of packages.
+Decision: `tools/fetch-original.sh` fetches and builds it at a fixed commit in `reference/bruno`,
+which git ignores. The recordings are stored here.
+Consequences: Building and testing need Rust only.
+
+## ADR-009: Record against a local server
+Status: proposed (2026-12-23), built this way
+Context: What a request looks like on the wire is as much of the behaviour as what is printed.
+Decision: The recorded requests go to `tests/support/server.rs`, which always answers the same way
+and shows what it received. It listens on 127.0.0.1:48099, an address that is part of the recordings.
+Consequences: No test needs the internet. TLS is not recorded, because certificates expire. A
+separate test covers it.

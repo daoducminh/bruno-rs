@@ -1,0 +1,15 @@
+meta {
+  name: 10
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const xml2js = require("xml2js"); xml2js.parseString("<a x='1'><b>t</b><b/></a>", (e, r) => console.log(e, JSON.stringify(r)));
+}

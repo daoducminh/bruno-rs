@@ -1,0 +1,15 @@
+meta {
+  name: number
+  type: http
+  seq: 11
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: formUrlEncoded
+  auth: none
+}
+
+script:pre-request {
+  req.setBody(5);
+}

@@ -1,0 +1,6 @@
+name: Test
+variables:
+  - name: a
+    value: two
+  - name: b
+    value: three

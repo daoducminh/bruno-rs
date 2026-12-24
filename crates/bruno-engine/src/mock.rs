@@ -1,5 +1,5 @@
-//! Random values for `{{$random...}}` placeholders. The names and formats
-//! follow Bruno; the word lists are this project's own.
+//! Random values for `{{$random...}}` placeholders, with the names and formats Bruno has from
+//! Faker and shorter lists of words.
 
 use rand::seq::IndexedRandom;
 use rand::Rng;
@@ -56,13 +56,14 @@ const BUZZ_ADJ: &str = "agentic|bleeding-edge|clicks-and-mortar|collaborative|co
 const BUZZ_NOUN: &str = "applications|architectures|bandwidth|blockchains|channels|communities|content|deliverables|e-commerce|experiences|infrastructures|initiatives|interfaces|large language models|markets|methodologies|metrics|mindshare|models|networks|paradigms|partnerships|platforms|solutions|supply-chains|synergies|systems|technologies|users|web services";
 const CURRENCY: &str = "AUD:Australian Dollar:$|BRL:Brazilian Real:R$|CAD:Canadian Dollar:$|CHF:Swiss Franc:CHF|CNY:Yuan Renminbi:¥|DKK:Danish Krone:kr|EUR:Euro:€|GBP:Pound Sterling:£|INR:Indian Rupee:₹|JPY:Yen:¥|KRW:Won:₩|MXN:Mexican Peso:$|NOK:Norwegian Krone:kr|PLN:Zloty:zł|SEK:Swedish Krona:kr|USD:US Dollar:$|VND:Dong:₫";
 const EXT: &str = "pdf:application/pdf:application|mp3:audio/mpeg:audio|wav:audio/wav:audio|gif:image/gif:image|jpeg:image/jpeg:image|png:image/png:image|css:text/css:text|csv:text/csv:text|html:text/html:text|mp4:video/mp4:video|webm:video/webm:video|zip:application/zip:application|json:application/json:application|xml:application/xml:application";
-const DIR: &str = "/bin|/etc|/home/user|/opt/bin|/opt/share|/private/tmp|/srv|/usr/lib|/usr/local/bin|/usr/share|/var/log|/var/tmp";
+const DIR: &str =
+    "/bin|/etc|/home/user|/opt/bin|/opt/share|/private/tmp|/srv|/usr/lib|/usr/local/bin|/usr/share|/var/log|/var/tmp";
 
 fn column(list: &str, i: usize) -> String {
     pick(list).split(':').nth(i).unwrap_or_default().to_string()
 }
 fn slugged(s: &str) -> String {
-    s.replace(' ', "_").replace('-', "_").to_lowercase()
+    s.replace([' ', '-'], "_").to_lowercase()
 }
 fn domain_word() -> String {
     format!("{}-{}", pick("bold|bright|calm|clever|eager|fair|gentle|grand|happy|kind|noble|proud|quick|quiet|swift|warm"), pick("apple|bridge|cloud|field|forest|garden|harbor|island|lantern|meadow|mountain|planet|river|stone|valley|window"))
