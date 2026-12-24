@@ -8,13 +8,46 @@ These are the known differences. Any other one is a bug.
 
 | Original | bruno-rs |
 | --- | --- |
-| The desktop app | Not ported |
+| The desktop app | Not ported. This project has one of its own, [with differences of its own](#the-desktop-app) |
 | `bru import`, `bru docs generate` | Not ported: `bru` says so and exits with 1 |
 | `--sandbox developer` | Prints a warning and runs the scripts in the safe sandbox. Node.js modules and npm packages are not available |
 | HTTP/2 | Not supported: `--http-version 2` says so and exits with 1, and `auto` uses HTTP/1.1. A collection with the setting `2` runs over HTTP/1.1 after a warning |
 | Proxy configuration scripts (PAC) and the proxy of the operating system's settings | Not supported. The proxy settings of the collection and the variables `http_proxy`, `https_proxy`, `all_proxy` and `no_proxy` are |
 | `bru.sendRequest` with `httpVersion: 2`, `socketPath` or `responseType: "stream"` | The script gets an error that says so |
 | Tokens signed or checked with RSA-PSS, DSA, Ed25519, Ed448, X25519 or secp256k1 keys | An error says that this kind of key is not supported |
+
+## The desktop app
+
+The app `bruno-rs` is not a port. It works with the files of the original and sends requests with the
+same code as `bru` from here, so what this page says about requests, scripts and connections is true
+for it too. Everything else about it is its own, and it can do much less.
+
+Not there:
+
+| Original | The app |
+| --- | --- |
+| gRPC and WebSocket requests, and apps in collections | They are in the list, but cannot be opened. Their files stay as they are |
+| OAuth 2 with a sign-in page (authorization code, implicit) | The settings can be changed, but the app cannot get a token this way |
+| The developer sandbox | Scripts always run in the safe one |
+| Saved examples of answers | They stay in the files. The app does not show them |
+| Imports and exports: Postman, Insomnia, OpenAPI, WSDL, environments, generated documentation | Only curl commands, pasted as an address |
+| Schemas of GraphQL servers | The app does not load them, so it cannot suggest fields |
+| Workspaces | Collections stand side by side. Environments for all of them are in the settings folder |
+| Git, OpenAPI sync, API specifications, mock servers, the AI assistant, the terminal | Not there |
+| Answers that stream | Shown when they have ended |
+| Answers as web pages, sound, video and PDF | HTML is shown as text. Pictures are shown, and everything can be saved as a file |
+| Themes and own shortcuts | A light and a dark look, and fixed shortcuts |
+
+On purpose:
+
+- Secret values are in `secrets.json` in the settings folder, which only you may read. They are not
+  encrypted. The original encrypts them with a key from the system.
+- Tokens of OAuth 2 are forgotten when the app ends. The original keeps them on the disk.
+- The app tells servers that it is `bruno-rs/0.1.0`. `bru` says `bruno-runtime/1.16.0`, like the
+  original.
+- The code for other languages is written in another way, and for fewer of them.
+
+Not on purpose, but like the original: when the app saves a `.yml` file, the comments in it are lost.
 
 ## On purpose
 
