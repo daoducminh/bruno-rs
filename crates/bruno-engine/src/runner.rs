@@ -1,35 +1,67 @@
 //! Runs one request from start to finish: scripts, sending, variables, assertions and tests.
 
-use std::cell::RefCell;
-use std::rc::Rc;
-
 use bruno_lang::js;
 use serde_json::{json, Map, Value};
 use url::Url;
 
 use crate::address::{boundary, encode_component, encode_url, form_encode, has_scheme, media_type, qs};
 use crate::collection::{Collection, Item};
-use crate::cookies::Jar;
-use crate::error_format::{self, Kind};
+use crate::cookies::SharedJar;
+use crate::error_format;
 use crate::files::normalize;
 use crate::identity::Setting;
-use crate::interpolate::{interpolate_value, odd_number, prompt_variables, Vars};
+use crate::interpolate::{interpolate_value, odd_number, placeholders, prompt_variables, Vars};
 use crate::network::{Network, Proxy, SystemProxies, Transport, Trust};
 use crate::persist::{self, EnvFile};
 use crate::prepare::{fill_variables, no_address, prepare, Scopes};
 use crate::request::{as_binary, content_type, header_name};
 use crate::script::{self, Evaluator, Host, Outcome};
 use crate::send::{multipart, new_boundary, save_cookies, Redirects, Sender};
+use crate::watch::{Event, Phase, Purpose, Watch};
 use crate::{assertions, auth, axios, style};
 
-#[derive(Default)]
+/// Who runs a request.
+#[derive(Clone, Copy, PartialEq, Eq, Default, Debug)]
+pub enum Mode {
+    /// The command line.
+    #[default]
+    Cli,
+    /// An interface that sends one request.
+    Standalone,
+    /// An interface that runs several.
+    Runner,
+}
+
+impl Mode {
+    /// What scripts see as `req.getExecutionMode()`.
+    fn name(self) -> &'static str {
+        match self {
+            Mode::Cli => "cli",
+            Mode::Standalone => "standalone",
+            Mode::Runner => "runner",
+        }
+    }
+}
+
+#[derive(Clone, Default)]
 pub struct Options {
+    pub mode: Mode,
     pub insecure: bool,
     pub trust: Trust,
-    pub disable_cookies: bool,
+    pub send_no_cookies: bool,
+    pub store_no_cookies: bool,
     pub no_proxy: bool,
     /// Proxies from the environment: for http, for https, and the no_proxy list.
     pub system_proxy: Option<SystemProxies>,
+    /// The proxy of collections without one of their own, in the form of their settings. Without this they use the
+    /// one from the environment.
+    pub proxy: Option<Value>,
+    /// Client certificates that count after those of the collection, in the form of its settings.
+    pub certificates: Vec<Value>,
+    /// How many milliseconds a request may take that does not say so itself.
+    pub timeout: Option<f64>,
+    /// What the program calls itself to servers. Without it, it uses the name of the original.
+    pub agent: Option<String>,
     pub safe: bool,
 }
 
@@ -39,8 +71,34 @@ pub struct Runner {
     pub options: Options,
     pub env_file: Option<EnvFile>,
     pub global_env_file: Option<EnvFile>,
-    cookies: Rc<RefCell<Jar>>,
-    tokens: auth::TokenStore,
+    pub cookies: SharedJar,
+    pub tokens: auth::TokenStore,
+    /// The variables of the collection after a script has changed them. The command line writes them to the file
+    /// instead.
+    pub changed_collection: Option<Vars>,
+    pub watch: Watch,
+}
+
+/// Prints a line about the progress, unless an interface shows it.
+macro_rules! say {
+    ($watch:expr, $($text:tt)*) => {
+        if !$watch.is_on() {
+            println!($($text)*);
+        }
+    };
+}
+
+/// Gives an address its protocol, and encodes it if the request wants that.
+fn finish_address(request: &mut Value) -> Result<(), String> {
+    let mut url = js::get_str(request, "url").ok_or_else(|| no_address("indexOf"))?.to_string();
+    if !has_scheme(&url) {
+        url = format!("http://{url}");
+    }
+    if js::get(request, "settings.encodeUrl").is_some_and(js::truthy) {
+        url = encode_url(&url);
+    }
+    request["url"] = url.into();
+    Ok(())
 }
 
 /// Lists of test results collected along the way.
@@ -80,8 +138,8 @@ pub fn unsupported(item: &Item) -> bool {
     matches!(item.kind(), "ws-request" | "grpc-request")
 }
 
-fn log_results(results: &[Value], title: &str) {
-    if results.is_empty() {
+fn log_results(results: &[Value], title: &str, watch: &Watch) {
+    if results.is_empty() || watch.is_on() {
         return;
     }
     println!("{}", style::dim(title));
@@ -116,8 +174,10 @@ impl Runner {
             options,
             env_file: None,
             global_env_file: None,
-            cookies: Rc::default(),
+            cookies: SharedJar::default(),
             tokens: Default::default(),
+            changed_collection: None,
+            watch: Watch::default(),
         }
     }
 
@@ -125,7 +185,7 @@ impl Runner {
     pub fn run(&mut self, item: &Item) -> Value {
         let shown = self.collection.relative(&item.path);
         self.attempt(item, &shown).unwrap_or_else(|message| {
-            println!("{}{}", style::red(strip_extension(&shown)), style::dim(format!(" ({message})")));
+            say!(self.watch, "{}{}", style::red(strip_extension(&shown)), style::dim(format!(" ({message})")));
             json!({
                 "test": {"filename": shown},
                 "request": {"method": null, "url": null, "headers": null, "data": null},
@@ -149,7 +209,9 @@ impl Runner {
             return Ok((json!({"status": "skipped"}), state.clone()));
         }
         self.take_scopes(state);
+        self.watch.tell(|| Event::Nested(Some(self.collection.relative(&item.path))));
         let response = self.run(&item)["response"].take();
+        self.watch.tell(|| Event::Nested(None));
         let mut state = state.clone();
         state["env"] = self.scopes.env.clone().into();
         state["runtime"] = self.scopes.runtime.clone().into();
@@ -169,7 +231,7 @@ impl Runner {
         let mut state = json!({
             "env": self.scopes.env, "runtime": self.scopes.runtime, "global": self.scopes.global,
             "collection": map("collectionVariables"), "folder": map("folderVariables"), "request": map("requestVariables"),
-            "oauth2": map("oauth2CredentialVariables"), "prompt": {}, "process": self.scopes.process,
+            "oauth2": map("oauth2CredentialVariables"), "prompt": self.scopes.prompt, "process": self.scopes.process,
             "cwd": self.collection.path.to_string_lossy(),
             "globalName": self.scopes.global.get("__name__"),
             "collectionName": self.collection.config.get("name"),
@@ -224,7 +286,8 @@ impl Runner {
         }
         flow.stop |= state.get("stopExecution").is_some_and(js::truthy);
         if let Err(message) = self.persist(state) {
-            eprintln!("{}", style::yellow(format!("Warning: failed to persist variable updates: {message}")));
+            let warning = format!("Warning: failed to persist variable updates: {message}");
+            self.watch.warn(&if self.watch.is_on() { warning } else { style::yellow(warning) });
         }
         outcome
     }
@@ -238,7 +301,13 @@ impl Runner {
             persist::save_environment(file, &self.scopes.global)?;
         }
         if let Some(vars) = state["collection"].as_object().filter(|_| dirty("collection")) {
-            persist::save_collection(&mut self.collection, vars)?;
+            match self.options.mode {
+                Mode::Cli => persist::save_collection(&mut self.collection, vars)?,
+                _ => {
+                    persist::set_collection(&mut self.collection.root, vars);
+                    self.changed_collection = Some(vars.clone());
+                }
+            }
         }
         Ok(())
     }
@@ -248,25 +317,32 @@ impl Runner {
         outcome: &Outcome,
         shown: &str,
         label: &str,
-        kind: Kind,
+        phase: Phase,
         request: &Value,
     ) -> Option<String> {
         let error = outcome.error.as_ref()?;
-        let meta = match kind {
-            Kind::PreRequest => js::get(request, "script.reqMetadata"),
-            Kind::PostResponse => js::get(request, "script.resMetadata"),
-            Kind::Test => request.get("testsMetadata"),
+        let meta = match phase {
+            Phase::PreRequest => js::get(request, "script.reqMetadata"),
+            Phase::PostResponse => js::get(request, "script.resMetadata"),
+            Phase::Tests => request.get("testsMetadata"),
         };
-        eprintln!("{}", style::red(format!("[{shown}] {label} script error:")));
-        println!("\n{}\n", error_format::format(error, shown, kind, meta.unwrap_or(&Value::Null)));
+        let place = error_format::format(error, shown, phase, meta.unwrap_or(&Value::Null));
         let fallback = || format!("An error occurred while executing the {} script.", label.to_lowercase());
-        Some(Some(error.message.clone()).filter(|m| !m.is_empty()).unwrap_or_else(fallback))
+        let message = Some(error.message.clone()).filter(|m| !m.is_empty()).unwrap_or_else(fallback);
+        if self.watch.is_on() {
+            self.watch.tell(|| Event::ScriptFailed { phase, message: message.clone(), place });
+        } else {
+            eprintln!("{}", style::red(format!("[{shown}] {label} script error:")));
+            println!("\n{place}\n");
+        }
+        Some(message)
     }
 
     /// The client certificates in the settings, with these variables, and whatever they are filled into.
     fn certificates<'a>(&'a self, vars: &'a Vars) -> impl Iterator<Item = (&'a Value, Setting)> {
-        let all = js::get(&self.collection.config, "clientCertificates.certs").and_then(Value::as_array);
-        let used = all.into_iter().flatten().filter(|c| !c.get("disabled").is_some_and(js::truthy));
+        let own = js::get(&self.collection.config, "clientCertificates.certs").and_then(Value::as_array);
+        let all = own.into_iter().flatten().chain(&self.options.certificates);
+        let used = all.filter(|c| !c.get("disabled").is_some_and(js::truthy));
         used.map(move |c| (c, Setting(interpolate_value(c, vars))))
     }
 
@@ -280,13 +356,20 @@ impl Runner {
             folder: self.collection.path.clone(),
             proxy,
             system: options.system_proxy.clone().filter(|_| system),
+            watch: self.watch.clone(),
         }
     }
 
     /// The collection's proxy, or whether the one from the environment applies. `own` is for the
     /// request itself, which treats missing settings in another way than the ones around it.
     fn proxy(&self, vars: &Vars, own: bool) -> (Option<Proxy>, bool) {
-        let raw = self.collection.config.get("proxy").unwrap_or(&Value::Null);
+        match self.proxy_in(self.collection.config.get("proxy").unwrap_or(&Value::Null), vars, own) {
+            (None, true) => self.options.proxy.as_ref().map_or((None, true), |all| self.proxy_in(all, vars, own)),
+            chosen => chosen,
+        }
+    }
+
+    fn proxy_in(&self, raw: &Value, vars: &Vars, own: bool) -> (Option<Proxy>, bool) {
         let filled = interpolate_value(raw, vars);
         let is_old = raw.get("enabled").is_some();
         let on = |k: &str| js::get(&filled, k).is_some_and(js::truthy);
@@ -335,6 +418,24 @@ impl Runner {
         (Some(Proxy { uri, bypass, login: None }), false)
     }
 
+    /// What a request asks for with `{{?name}}` before it can be sent.
+    pub fn prompts_of(&self, item: &Item) -> Result<Vec<String>, String> {
+        let data = self.collection.merged(item);
+        self.prompts(&prepare(&data, &item.path, &self.collection.path, Vec::new(), &mut |_| {})?)
+    }
+
+    /// The request as it would be sent if no script changed it. Without `fills`, variables stay as they are written.
+    pub fn outline_of(&self, item: &Item, fills: bool) -> Result<Value, String> {
+        let data = self.collection.merged(item);
+        let mut request = prepare(&data, &item.path, &self.collection.path, Vec::new(), &mut |_| {})?;
+        if fills {
+            request["oauth2CredentialVariables"] = self.tokens.variables().into();
+            fill_variables(&mut request, &self.scopes)?;
+            finish_address(&mut request)?;
+        }
+        Ok(request)
+    }
+
     fn prompts(&self, request: &Value) -> Result<Vec<String>, String> {
         let mut found = Vec::new();
         let hidden =
@@ -358,7 +459,7 @@ impl Runner {
         let mut flow = Flow::default();
         let data = self.collection.merged(item);
         let tags = self.collection.effective_tags(item);
-        let mut request = prepare(&data, &item.path, &self.collection.path, tags, &mut |line| eprintln!("{line}"))?;
+        let mut request = prepare(&data, &item.path, &self.collection.path, tags, &mut |line| self.watch.warn(&line))?;
         request["oauth2CredentialVariables"] = self.tokens.variables().into();
 
         let skipped = |request: &Value, why: &str, before: Vec<Value>, stop: bool| {
@@ -370,20 +471,24 @@ impl Runner {
                 "shouldStopRunnerExecution": stop,
             })
         };
-        let prompts = self.prompts(&request)?;
+        let prompts = if self.options.mode == Mode::Standalone { Vec::new() } else { self.prompts(&request)? };
         if !prompts.is_empty() {
-            let why = format!(
-                "Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. \nPrompts: {}",
-                prompts.join(", ")
-            );
-            println!(
+            let why = match self.options.mode {
+                Mode::Cli => format!(
+                    "Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. \nPrompts: {}",
+                    prompts.join(", ")
+                ),
+                _ => "Request has been skipped due to containing prompt variables".into(),
+            };
+            say!(
+                self.watch,
                 "{}{}",
                 style::yellow(format!("{} Skipped:", strip_extension(shown))),
                 style::dim(format!(" ({why})"))
             );
             return Ok(skipped(&request, &why, Vec::new(), false));
         }
-        request["__bruno__executionMode"] = "cli".into();
+        request["__bruno__executionMode"] = self.options.mode.name().into();
 
         let failed = |request: &Value, message: String, tests: &Tests, flow: Flow| {
             let mut out = json!({
@@ -399,11 +504,12 @@ impl Runner {
         };
         let code = js::get_str(&request, "script.req").unwrap_or_default().to_string();
         if !code.is_empty() {
+            self.watch.tell(|| Event::Script(Phase::PreRequest));
             let outcome = self.script(&code, item, &mut request, None, json!([]), &mut flow);
             tests.before = results(&outcome);
-            if let Some(message) = self.report_script_error(&outcome, shown, "Pre-request", Kind::PreRequest, &request)
+            if let Some(message) = self.report_script_error(&outcome, shown, "Pre-request", Phase::PreRequest, &request)
             {
-                log_results(&tests.before, "Pre-Request Tests");
+                log_results(&tests.before, "Pre-Request Tests", &self.watch);
                 return Ok(failed(&request, message, &tests, flow));
             }
             if outcome.state.get("skipRequest").is_some_and(js::truthy) {
@@ -412,6 +518,7 @@ impl Runner {
         }
 
         fill_variables(&mut request, &self.scopes)?;
+        self.tell_unknown(&request);
         if js::get_str(&request, "mode") == Some("graphql") {
             if let Some(text) = js::get_str(&request, "data.variables") {
                 let parsed =
@@ -419,24 +526,19 @@ impl Runner {
                 request["data"]["variables"] = parsed;
             }
         }
-        let mut url = js::get_str(&request, "url").ok_or_else(|| no_address("indexOf"))?.to_string();
-        if !has_scheme(&url) {
-            url = format!("http://{url}");
-        }
-        if js::get(&request, "settings.encodeUrl").is_some_and(js::truthy) {
-            url = encode_url(&url);
-        }
-        request["url"] = url.into();
+        finish_address(&mut request)?;
 
         let (response, size) = match self.exchange(&mut request)? {
             Ok(sent) => sent,
             Err(message) => {
-                println!("{}{}", style::red(strip_extension(shown)), style::dim(format!(" ({message})")));
+                say!(self.watch, "{}{}", style::red(strip_extension(shown)), style::dim(format!(" ({message})")));
                 return Ok(failed(&request, message, &tests, flow));
             }
         };
+        self.watch.check().map_err(|e| e.message)?;
         let mut response = response;
-        println!(
+        say!(
+            self.watch,
             "{}{}",
             style::green(strip_extension(shown)),
             style::dim(format!(
@@ -446,45 +548,52 @@ impl Runner {
                 response["responseTime"]
             ))
         );
-        log_results(&tests.before, "Pre-Request Tests");
+        log_results(&tests.before, "Pre-Request Tests", &self.watch);
         self.response_variables(&data, &request, &response)?;
 
         let code = js::get_str(&request, "script.res").unwrap_or_default().to_string();
         if !code.is_empty() {
+            self.watch.tell(|| Event::Script(Phase::PostResponse));
             let outcome = self.script(&code, item, &mut request, Some(&mut response), Value::Null, &mut flow);
             tests.after = results(&outcome);
             if let Some(message) =
-                self.report_script_error(&outcome, shown, "Post-response", Kind::PostResponse, &request)
+                self.report_script_error(&outcome, shown, "Post-response", Phase::PostResponse, &request)
             {
                 tests.after.push(script_failure("Post-Response Script Error", &message));
             }
-            log_results(&tests.after, "Post-Response Tests");
+            log_results(&tests.after, "Post-Response Tests", &self.watch);
         }
 
         if let Some(rows) = js::get(&data, "request.assertions").and_then(Value::as_array) {
             let vars = self.scopes.combined(&request);
             let mut state = self.state(&request, Some(&response), json!([]));
             let mut names = Vars::new();
-            for scope in ["global", "collection", "env", "folder", "request", "oauth2", "runtime", "process"] {
+            for scope in ["global", "collection", "env", "folder", "request", "oauth2", "runtime", "prompt", "process"]
+            {
                 names.extend(state[scope].as_object().into_iter().flatten().map(|(k, v)| (k.clone(), v.clone())));
             }
-            tests.assertions = assertions::run(rows, &mut state, names, &vars, &self.collection.path, &self.cookies)?;
+            tests.assertions = {
+                let (cwd, watch) = (&self.collection.path, &self.watch);
+                assertions::run(rows, &mut state, names, &vars, cwd, &self.cookies, watch)?
+            };
         }
 
         if let Some(code) = js::get_str(&request, "tests").map(str::to_string) {
             if !code.is_empty() {
+                self.watch.tell(|| Event::Script(Phase::Tests));
                 let known = Value::Array(tests.assertions.clone());
                 let outcome = self.script(&code, item, &mut request, Some(&mut response), known, &mut flow);
                 tests.own = results(&outcome);
-                if let Some(message) = self.report_script_error(&outcome, shown, "Test", Kind::Test, &request) {
+                if let Some(message) = self.report_script_error(&outcome, shown, "Test", Phase::Tests, &request) {
                     tests.own.push(script_failure("Test Script Error", &message));
                 }
             }
-            log_results(&tests.own, "Tests");
+            log_results(&tests.own, "Tests", &self.watch);
         }
-        log_results(&tests.assertions, "Assertions");
+        log_results(&tests.assertions, "Assertions", &self.watch);
 
         let size = if response.get("changed").is_some_and(js::truthy) {
+            self.watch.tell(|| Event::Body(response["data"].clone()));
             match &response["data"] {
                 Value::Null => 0,
                 Value::String(s) => s.len(),
@@ -516,6 +625,29 @@ impl Runner {
         Ok(out)
     }
 
+    /// Tells which variables of a filled request nobody knows.
+    fn tell_unknown(&self, request: &Value) {
+        let filled = [
+            "url",
+            "headers",
+            "data",
+            "pathParams",
+            "oauth2",
+            "oauth1config",
+            "awsv4config",
+            "digestConfig",
+            "ntlmConfig",
+            "edgeGridConfig",
+        ];
+        let mut names = Vec::new();
+        if self.watch.is_on() {
+            filled.iter().filter_map(|key| request.get(key)).for_each(|part| placeholders(part, &mut names));
+        }
+        if !names.is_empty() {
+            self.watch.tell(|| Event::Unknown(names));
+        }
+    }
+
     /// `vars:post-response`: each value is an expression over the response.
     fn response_variables(&mut self, data: &Value, request: &Value, response: &Value) -> Result<(), String> {
         let rows = js::get(data, "request.vars.res").and_then(Value::as_array).into_iter().flatten();
@@ -527,7 +659,7 @@ impl Runner {
         let mut names = self.scopes.env.clone();
         names.extend(self.scopes.runtime.clone());
         state["names"] = names.into();
-        let evaluator = Evaluator::new(&self.collection.path, self.cookies.clone())?;
+        let evaluator = Evaluator::new(&self.collection.path, self.cookies.clone(), self.watch.clone())?;
         for row in rows {
             let name = js::get_str(row, "name").unwrap_or_default();
             let value = evaluator.expression(js::get_str(row, "value").unwrap_or_default(), &state)?.value();
@@ -561,8 +693,8 @@ impl Runner {
         if !request["headers"].is_object() {
             request["headers"] = json!({});
         }
-        if !self.options.disable_cookies {
-            let line = self.cookies.borrow_mut().header(&url)?;
+        if !self.options.send_no_cookies {
+            let line = self.cookies.lock().header(&url)?;
             merge_cookies(&mut request["headers"], &line);
         }
         let rows = encode_body(request)?;
@@ -577,7 +709,10 @@ impl Runner {
             limit: limit.filter(|n| *n >= 0.0).map_or(5, |n| n.ceil() as u64),
             forward_auth: setting("forwardAuthorizationHeader").is_none_or(js::truthy),
         };
-        let limit = setting("timeout").filter(|t| t.as_f64().is_some_and(|t| t > 0.0)).or(request.get("timeout"));
+        let fixed = setting("timeout").filter(|t| t.is_number());
+        let preferred = self.options.timeout.filter(|_| fixed.is_none()).map(js::num);
+        let limit = fixed.filter(|t| t.as_f64().is_some_and(|t| t > 0.0)).or(request.get("timeout"));
+        let limit = limit.or(preferred.as_ref());
         let timeout = match crate::axios::timeout(limit) {
             Ok(timeout) => timeout,
             Err(e) => return Ok(Err(e.message)),
@@ -595,20 +730,22 @@ impl Runner {
         if let Err(e) = auth::oauth1(request, &self.collection.path) {
             return Ok(Err(format!("OAuth1 signing failed: {e}")));
         }
-        let aws = take(request, "awsv4config").and_then(aws_credentials);
+        let aws = take(request, "awsv4config").and_then(|config| aws_credentials(config, &self.watch));
         let digest = take(request, "digestConfig").filter(|c| {
-            println!("Digest Auth Interceptor Initialized");
+            say!(self.watch, "Digest Auth Interceptor Initialized");
             let ready = auth::has_login(c);
             if !ready {
-                eprintln!("Required Digest Auth fields (username/password) are not present");
+                self.watch.warn("Required Digest Auth fields (username/password) are not present");
             }
             ready
         });
         let edgegrid = take(request, "edgeGridConfig");
 
         let mut sender = Sender {
+            agent: self.options.agent.as_deref().unwrap_or(crate::send::USER_AGENT),
             transport: &transport,
-            cookies: (!self.options.disable_cookies).then_some(&self.cookies),
+            sent_cookies: (!self.options.send_no_cookies).then_some(&self.cookies),
+            kept_cookies: (!self.options.store_no_cookies).then_some(&self.cookies),
             redirects,
             timeout,
             omit,
@@ -650,7 +787,7 @@ impl Runner {
                 return Ok(Err(if is_late { format!("timeout of {limit}ms exceeded") } else { failure.message }));
             }
         };
-        if !self.options.disable_cookies {
+        if !self.options.store_no_cookies {
             save_cookies(&self.cookies, js::get_str(request, "url").unwrap_or_default(), &done.reply)?;
         }
         add_sent_headers(request, &done.sent);
@@ -669,16 +806,31 @@ impl Runner {
         Ok(Ok((response, reply.body.len())))
     }
 
+    /// Gets the OAuth 2 token that a request needs, without sending the request.
+    pub fn token_of(&mut self, item: &Item) -> Result<Option<String>, String> {
+        let data = self.collection.merged(item);
+        let mut request = prepare(&data, &item.path, &self.collection.path, Vec::new(), &mut |_| {})?;
+        fill_variables(&mut request, &self.scopes)?;
+        let config = request.get("oauth2").filter(|c| js::truthy(c)).ok_or("The request uses no OAuth 2")?;
+        self.token(&request, config).unwrap_or_else(|| Err("Access token URL is required for OAuth2".into()))
+    }
+
+    /// Nothing without an address to ask.
+    fn token(&mut self, request: &Value, config: &Value) -> Option<Result<Option<String>, String>> {
+        let urls = ["accessTokenUrl", "refreshTokenUrl"].into_iter().filter_map(|key| js::get_str(config, key));
+        let address = urls.into_iter().find(|url| !url.is_empty())?;
+        let network = self.network(&self.scopes.combined(request), false);
+        let transport = network.for_script(address, Purpose::Token).map_err(|e| e.to_string());
+        Some(transport.and_then(|transport| {
+            let mut post = |url: String, headers, body: String| post_form(&transport, &url, headers, body);
+            self.tokens.token(config, &mut post)
+        }))
+    }
+
     fn fetch_token(&mut self, request: &mut Value) {
         let Some(config) = request.get("oauth2").filter(|c| js::truthy(c)).cloned() else { return };
         let text = |k: &str| js::get_str(&config, k).unwrap_or_default().to_string();
-        let network = self.network(&self.scopes.combined(request), false);
-        let address = [text("accessTokenUrl"), text("refreshTokenUrl")].into_iter().find(|url| !url.is_empty());
-        if let Some(address) = address {
-            let token = network.for_script(&address).map_err(|e| e.to_string()).and_then(|transport| {
-                let mut post = |url: String, headers, body: String| post_form(&transport, &url, headers, body);
-                self.tokens.token(&config, &mut post)
-            });
+        if let Some(token) = self.token(request, &config) {
             match token {
                 Ok(Some(token)) if !token.is_empty() => {
                     let placement = config.get("tokenPlacement").and_then(Value::as_str).unwrap_or("header");
@@ -692,12 +844,12 @@ impl Runner {
                                 crate::address::set_query(&mut url, key, &token);
                                 request["url"] = url.as_str().into();
                             }
-                            Err(_) => eprintln!("Error applying OAuth2 token to URL: Invalid URL"),
+                            Err(_) => self.watch.warn("Error applying OAuth2 token to URL: Invalid URL"),
                         }
                     }
                 }
                 Ok(_) => {}
-                Err(message) => eprintln!("OAuth2 token fetch error: {message}"),
+                Err(message) => self.watch.warn(&format!("OAuth2 token fetch error: {message}")),
             }
         }
         request["oauth2CredentialVariables"] = self.tokens.variables().into();
@@ -774,7 +926,7 @@ fn encode_body(request: &mut Value) -> Result<Option<String>, String> {
     Ok(None)
 }
 
-fn aws_credentials(mut config: Value) -> Option<Value> {
+fn aws_credentials(mut config: Value, watch: &Watch) -> Option<Value> {
     let present = |v: &str| !v.is_empty() && v != "undefined";
     let get = |c: &Value, k: &str| js::get_str(c, k).unwrap_or_default().to_string();
     let profile = get(&config, "profileName");
@@ -785,18 +937,19 @@ fn aws_credentials(mut config: Value) -> Option<Value> {
                 config["secretAccessKey"] = secret.into();
                 config["sessionToken"] = token.into();
             }
-            None => eprintln!("Failed to fetch credentials from AWS profile."),
+            None => watch.warn("Failed to fetch credentials from AWS profile."),
         }
     }
     let ready = present(&get(&config, "accessKeyId")) && present(&get(&config, "secretAccessKey"));
     if !ready {
-        eprintln!("Required Auth Fields are not present");
+        watch.warn("Required Auth Fields are not present");
     }
     ready.then_some(config)
 }
 
 /// The body as text, or as the value it holds when it is JSON.
-fn decode_body(body: &[u8], content_type: &str, raw: bool) -> Value {
+/// The text of a body, in the encoding that its content type names.
+pub fn body_text(body: &[u8], content_type: &str) -> String {
     let label = bruno_core::regex!(r#"(?i)charset=([^()<>@,;:"/\[\]?.=\s]*)"#).captures(content_type);
     let label = label.map_or(String::new(), |c| c[1].to_lowercase());
     let encoding = match label.replace(['-', '_'], "").as_str() {
@@ -807,8 +960,15 @@ fn decode_body(body: &[u8], content_type: &str, raw: bool) -> Value {
         _ => encoding_rs::Encoding::for_label(label.as_bytes()).unwrap_or(encoding_rs::UTF_8),
     };
     let text = encoding.decode_without_bom_handling(body).0;
-    let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
-    if raw { None } else { js::json_parse(text) }.unwrap_or_else(|| text.into())
+    match text.strip_prefix('\u{feff}') {
+        Some(text) => text.into(),
+        None => text.into_owned(),
+    }
+}
+
+fn decode_body(body: &[u8], content_type: &str, raw: bool) -> Value {
+    let text = body_text(body, content_type);
+    if raw { None } else { js::json_parse(&text) }.unwrap_or_else(|| text.into())
 }
 
 /// Asks a token endpoint. The answer is its body.

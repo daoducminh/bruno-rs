@@ -294,7 +294,8 @@ fn body_blocks(body: &Value) -> String {
             .map(|i| {
                 let off = if is(i, "selected") { "" } else { "~" };
                 let head = serialize_annotations(&annotations_of(i));
-                format!("{head}{off}file: @file({}){}", or_empty(i, "filePath"), content_type(i))
+                let value = format!("@file({})", or_empty(i, "filePath"));
+                format!("{head}{off}file: {value}{}", content_type(i))
             })
             .collect();
         out += &dict("body:file", &lines);
@@ -595,7 +596,8 @@ fn example_to_bru(e: &Value) -> String {
             .iter()
             .map(|i| {
                 let off = if is(i, "selected") { "" } else { "~" };
-                format!("{off}file: @file({}){}", or_empty(i, "filePath"), content_type(i))
+                let value = format!("@file({})", or_empty(i, "filePath"));
+                format!("{off}file: {value}{}", content_type(i))
             })
             .collect();
         out += &format!("  body:file: {{\n{}\n  }}\n\n", pad(&lines.join("\n"), 4));

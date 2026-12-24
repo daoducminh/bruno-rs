@@ -1,15 +1,14 @@
 //! `assert { … }` blocks.
 
-use std::cell::RefCell;
 use std::path::Path;
-use std::rc::Rc;
 
 use bruno_lang::js;
 use serde_json::{json, Value};
 
-use crate::cookies::Jar;
+use crate::cookies::SharedJar;
 use crate::interpolate::{interpolate, Vars};
 use crate::script::{Checker, Evaluator, Tagged};
+use crate::watch::Watch;
 
 const OPERATORS: [&str; 27] = [
     "eq",
@@ -61,15 +60,16 @@ pub fn run(
     names: Vars,
     vars: &Vars,
     cwd: &Path,
-    cookies: &Rc<RefCell<Jar>>,
+    cookies: &SharedJar,
+    watch: &Watch,
 ) -> Result<Vec<Value>, String> {
     let rows: Vec<&Value> = rows.iter().filter(|r| r.get("enabled").is_some_and(js::truthy)).collect();
     if rows.is_empty() {
         return Ok(Vec::new());
     }
     state["names"] = names.into();
-    let evaluator = Evaluator::new(cwd, cookies.clone())?;
-    let checker = Checker::new(cwd, cookies)?;
+    let evaluator = Evaluator::new(cwd, cookies.clone(), watch.clone())?;
+    let checker = Checker::new(cwd, cookies, watch)?;
     let mut out = Vec::new();
     for row in rows {
         let left = js::get_str(row, "name").unwrap_or_default();

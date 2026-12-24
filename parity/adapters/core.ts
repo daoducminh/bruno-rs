@@ -60,7 +60,7 @@ const pinned = <T>(run: () => T): T => {
   });
 };
 
-const unused = ['uid', 'protobuf'];
+const unused = ['uid', 'itemUid'];
 const clean = (v: any): any => {
   if (Array.isArray(v)) return v.map(clean);
   if (!v || typeof v !== 'object') return v;
@@ -87,6 +87,15 @@ export function readEnvironment(text: string): any {
 }
 export function writeEnvironment(environment: any): string {
   return store.stringifyEnvironment(environment, yml);
+}
+export function writeRequest(item: any, format: string): string {
+  return pinned(() => store.stringifyRequest(item, { format }));
+}
+export function writeFolder(root: any, format: string): string {
+  return pinned(() => store.stringifyFolder(root, { format }));
+}
+export function writeCollection(root: any, config: any, format: string): string {
+  return pinned(() => store.stringifyCollection(root, config, { format }));
 }
 export function parseJson(text: string): any {
   return pinned(() => JSON.parse(text));

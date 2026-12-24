@@ -102,6 +102,37 @@ pub fn write_environment(environment: String) -> napi::Result<String> {
     })
 }
 
+/// `writeRequest`.
+#[napi(js_name = "writeRequest")]
+pub fn write_request(item: String, format: String) -> napi::Result<String> {
+    crate::run(move || {
+        let item = crate::js::from_json(&item)?;
+        let out = port::write_request(item, format)?;
+        Ok(out)
+    })
+}
+
+/// `writeFolder`.
+#[napi(js_name = "writeFolder")]
+pub fn write_folder(root: String, format: String) -> napi::Result<String> {
+    crate::run(move || {
+        let root = crate::js::from_json(&root)?;
+        let out = port::write_folder(root, format)?;
+        Ok(out)
+    })
+}
+
+/// `writeCollection`.
+#[napi(js_name = "writeCollection")]
+pub fn write_collection(root: String, config: String, format: String) -> napi::Result<String> {
+    crate::run(move || {
+        let root = crate::js::from_json(&root)?;
+        let config = crate::js::from_json(&config)?;
+        let out = port::write_collection(root, config, format)?;
+        Ok(out)
+    })
+}
+
 /// `parseJson`.
 #[napi(js_name = "parseJson")]
 pub fn parse_json(text: String) -> napi::Result<String> {
@@ -430,6 +461,50 @@ pub fn write_environment_wire() -> napi::Result<f64> {
     wire_io(|r, w| {
         let environment: serde_json::Value = wire::read_value(r, &S_WRITE_ENVIRONMENT_0)?;
         let out = &port::write_environment(environment)?;
+        w.string16(out);
+        Ok(())
+    })
+}
+
+static S_WRITE_REQUEST_0: wire::Schema = wire::Schema::Dyn;
+
+/// `writeRequest` over the binary wire.
+#[napi(js_name = "writeRequestWire")]
+pub fn write_request_wire() -> napi::Result<f64> {
+    wire_io(|r, w| {
+        let item: serde_json::Value = wire::read_value(r, &S_WRITE_REQUEST_0)?;
+        let format: String = r.string16()?;
+        let out = &port::write_request(item, format)?;
+        w.string16(out);
+        Ok(())
+    })
+}
+
+static S_WRITE_FOLDER_0: wire::Schema = wire::Schema::Dyn;
+
+/// `writeFolder` over the binary wire.
+#[napi(js_name = "writeFolderWire")]
+pub fn write_folder_wire() -> napi::Result<f64> {
+    wire_io(|r, w| {
+        let root: serde_json::Value = wire::read_value(r, &S_WRITE_FOLDER_0)?;
+        let format: String = r.string16()?;
+        let out = &port::write_folder(root, format)?;
+        w.string16(out);
+        Ok(())
+    })
+}
+
+static S_WRITE_COLLECTION_0: wire::Schema = wire::Schema::Dyn;
+static S_WRITE_COLLECTION_1: wire::Schema = wire::Schema::Dyn;
+
+/// `writeCollection` over the binary wire.
+#[napi(js_name = "writeCollectionWire")]
+pub fn write_collection_wire() -> napi::Result<f64> {
+    wire_io(|r, w| {
+        let root: serde_json::Value = wire::read_value(r, &S_WRITE_COLLECTION_0)?;
+        let config: serde_json::Value = wire::read_value(r, &S_WRITE_COLLECTION_1)?;
+        let format: String = r.string16()?;
+        let out = &port::write_collection(root, config, format)?;
         w.string16(out);
         Ok(())
     })

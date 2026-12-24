@@ -12,10 +12,13 @@ to the bytes it prints, writes and sends. Bruno itself is only a reference.
 | Unit | Original | State | Checked by |
 | --- | --- | --- | --- |
 | The `.bru` language, `.env` files | `packages/bruno-lang` | done | `bruno-lang-port`: 12,138 cases, gate passed |
-| What the engine only computes: YAML and OpenCollection files, JSON, variables, queries, `console.log`, cookies, signatures, tokens | `packages/bruno-{common,filestore,query,requests,js}` and the packages they use | done | `bruno-core-port`: 6,151 cases, gate passed |
+| What the engine only computes: YAML and OpenCollection files, JSON, variables, queries, `console.log`, cookies, signatures, tokens | `packages/bruno-{common,filestore,query,requests,js}` and the packages they use | done | `bruno-core-port`: 7,349 cases, gate passed |
 | Script runtime | `packages/bruno-js` (QuickJS sandbox) | done | `app-cases` |
 | HTTP client, proxies, TLS, authentication | `packages/bruno-cli/src/runner`, `packages/bruno-requests`, axios | done | `app-cases`; TLS in `crates/bruno-cli/tests/cli.rs` |
-| `bru run`: options, order, variables, reports | `packages/bruno-cli` | done | `app-cases`: 340 cases |
+| `bru run`: options, order, variables, reports | `packages/bruno-cli` | done | `app-cases`: 343 cases |
+
+The writers of requests, folders, settings and environments are part of the first two units. Only the
+desktop app needs most of them.
 
 The port crates only hand each call to `crates/bruno-lang` and `crates/bruno-core`, so what is
 checked is the code of the program. There is no front door: the program never calls the original.
@@ -86,7 +89,8 @@ cargo build --release && env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 TERM=dumb
 
 ## Out of scope
 
-- The desktop app and everything else that needs React or Electron.
+- The window of Bruno's desktop app and everything else that needs React or Electron. The app in
+  `crates/bruno-app` is a new one, not a unit of the port ([ADR-015](DECISIONS.md)).
 - `bru import` and `bru docs generate`.
 - `--sandbox developer`, HTTP/2, proxy configuration scripts.
 - gRPC and WebSocket requests, which the original's command line tool skips as well.

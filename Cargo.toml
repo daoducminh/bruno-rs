@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/bruno-lang", "crates/bruno-core", "crates/bruno-engine", "crates/bruno-cli"]
+members = ["crates/bruno-lang", "crates/bruno-core", "crates/bruno-engine", "crates/bruno-cli", "crates/bruno-app"]
 # Made by `rust-anything bridge`; each has its own lock file and builds a module for Node.js.
 exclude = ["rust"]
 

@@ -9,6 +9,7 @@ use crate::files;
 use crate::http::{default_port, Error};
 use crate::identity::{Identity, Setting, Unread};
 use crate::style;
+use crate::watch::{Purpose, Watch};
 
 #[derive(Clone, Default, Debug)]
 pub struct Proxy {
@@ -22,6 +23,19 @@ pub struct Proxy {
 
 /// The proxies of the environment: for http, for https, and the hosts that are reached directly.
 pub type SystemProxies = (Option<String>, Option<String>, String);
+
+/// The proxies in the variables of the environment; lowercase names win.
+pub fn system_proxies() -> Option<SystemProxies> {
+    let var = |name: &str| {
+        [name.to_string(), name.to_uppercase()].iter().find_map(|n| std::env::var(n).ok().filter(|v| !v.is_empty()))
+    };
+    let proxy = |name: &str| {
+        let uri = var(name).or_else(|| var("all_proxy"))?;
+        Some(if uri.contains("://") { uri } else { format!("http://{uri}") })
+    };
+    let (http, https) = (proxy("http_proxy"), proxy("https_proxy"));
+    (http.is_some() || https.is_some()).then(|| (http, https, var("no_proxy").unwrap_or_default()))
+}
 
 /// Whose word counts for the certificate of a server. `NODE_EXTRA_CA_CERTS` always adds to it.
 #[derive(Clone, Default, Debug, PartialEq)]
@@ -44,12 +58,12 @@ impl Trust {
         }
     }
 
-    fn check(&self) -> Result<(), Error> {
+    fn check(&self, watch: &Watch) -> Result<(), Error> {
         let Some(file) = self.file() else { return Ok(()) };
         files::read(file).map(drop).map_err(|e| {
             let message = format!("Unable to load custom CA certificate: {e}");
-            eprintln!("Failed to read custom CA certificate from {}: {e}", file.display());
-            eprintln!("Error configuring CA certificates: {message}");
+            watch.warn(&format!("Failed to read custom CA certificate from {}: {e}", file.display()));
+            watch.warn(&format!("Error configuring CA certificates: {message}"));
             Error::new(message)
         })
     }
@@ -65,6 +79,7 @@ pub struct Network {
     pub folder: PathBuf,
     pub proxy: Option<Proxy>,
     pub system: Option<SystemProxies>,
+    pub watch: Watch,
 }
 
 /// How the connections of one request are made. The default is what Node.js does by itself.
@@ -77,6 +92,7 @@ pub struct Transport {
     pub system: Option<SystemProxies>,
     /// The protocol it is for, if it is not for both.
     pub only: Option<&'static str>,
+    pub watch: Watch,
 }
 
 /// Why a request cannot begin.
@@ -136,11 +152,16 @@ impl Network {
     /// but look for their own proxy.
     pub fn for_request(&self, url: &str) -> Result<Transport, Error> {
         if !self.insecure {
-            self.trust.check()?;
+            self.trust.check(&self.watch)?;
         }
         let (identity, unread) = self.identity(url, false);
         if let Some(Unread { files, error }) = unread {
-            println!("{} {}", style::red(format!("Error reading {files} file")), style::red(error.message));
+            match self.watch.is_on() {
+                true => self.watch.warn(&format!("Error reading {files} file {}", error.message)),
+                false => {
+                    println!("{} {}", style::red(format!("Error reading {files} file")), style::red(error.message))
+                }
+            }
         }
         let target = Url::parse(url).map_err(|_| Error::new("Invalid URL"))?;
         // Only here does the original go on without a proxy whose address it cannot read.
@@ -152,6 +173,7 @@ impl Network {
             proxy: self.proxy.clone(),
             system: self.system.as_ref().map(|(http, https, none)| (usable(http), usable(https), none.clone())),
             only: None,
+            watch: self.watch.call(Purpose::Request),
         };
         if target.scheme() == "https" && !self.insecure {
             transport.check_identity()?;
@@ -162,16 +184,16 @@ impl Network {
         }
     }
 
-    /// For `bru.sendRequest` and token requests, by the address as it was given. They choose their
+    /// For `bru.sendRequest` and token requests, which `purpose` tells, by the address as it was given. They choose their
     /// way once, and for one protocol. Requests that a redirect sends to the other one leave it:
     /// see `Transport::is_for`.
-    pub fn for_script(&self, url: &str) -> Result<Transport, Unusable> {
+    pub fn for_script(&self, url: &str, purpose: Purpose) -> Result<Transport, Unusable> {
         if !self.insecure {
-            self.trust.check()?;
+            self.trust.check(&self.watch)?;
         }
         let (identity, unread) = self.identity(url, true);
         if let Some(Unread { files, error }) = unread {
-            eprintln!("Error reading {files} file {}", error.show(style::errors()));
+            self.watch.warn(&format!("Error reading {files} file {}", error.show(self.watch.errors())));
             return Err(Error::new(format!("Error reading {files} file: {error}")).into());
         }
         let protocol = if url.is_empty() || url.starts_with("https:") { "https" } else { "http" };
@@ -201,6 +223,7 @@ impl Network {
             proxy: uri.clone().map(|uri| Proxy { uri, ..Proxy::default() }),
             system: None,
             only: Some(protocol),
+            watch: self.watch.call(purpose),
         };
         let proxy = uri.as_deref().map(Url::parse);
         let is_secure = protocol == "https" || matches!(&proxy, Some(Ok(proxy)) if proxy.scheme() == "https");

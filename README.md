@@ -1,19 +1,36 @@
 # bruno-rs
 
-Runs [Bruno](https://www.usebruno.com) API collections from the command line, as one native program
-that needs no Node.js.
+Two native programs for [Bruno](https://www.usebruno.com) API collections. Neither needs Node.js or
+a browser engine:
 
-This is an unofficial Rust port of Bruno's command line tool `bru` 1.16.0. It is not made or endorsed
-by the Bruno project. The desktop app is not part of it: edit your collections with Bruno or a text
-editor.
+- `bruno-rs`, a desktop app to write requests, send them and look at what comes back
+- `bru`, which runs collections from the command line. It is a port of Bruno's own `bru` 1.16.0.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="crates/bruno-app/pictures/dark.png">
+  <img alt="The app with a list of requests, the JSON body of one of them, and its answer" src="crates/bruno-app/pictures/light.png">
+</picture>
+
+This is an unofficial project. It is not made or endorsed by the Bruno project. Both programs work
+with Bruno's files, so you can go back and forth between them and the original. The app is not a copy
+of Bruno's: it has its own look, its own words and its own way to do things.
 
 ## Install
 
-You need Rust 1.88 or newer and a C compiler.
+You need a C compiler, and Rust 1.95 or newer for the app. For the command line program 1.88 is
+enough.
 
 ```bash
 git clone https://github.com/daoducminh/bruno-rs
 ```
+
+The desktop app:
+
+```bash
+cargo install --locked --path bruno-rs/crates/bruno-app
+```
+
+The command line program:
 
 ```bash
 cargo install --locked --path bruno-rs/crates/bruno-cli
@@ -22,9 +39,47 @@ cargo install --locked --path bruno-rs/crates/bruno-cli
 `cargo install --git` does not work here, because Cargo cannot read repositories with SHA-256 commit
 ids yet.
 
-The program is called `bru`, like the original. If you have both, the first one in your `PATH` runs.
+The command line program is called `bru`, like the original. If you have both, the first one in your
+`PATH` runs.
 
-## Use
+The app has been tried on Linux only. For Windows and macOS its code compiles, but nobody has started
+it there yet. On Linux it needs OpenGL, and with X11 the library `libxkbcommon-x11`, which small
+systems lack:
+
+```bash
+sudo apt install libxkbcommon-x11-0
+```
+
+## Use the app
+
+Start it with the folder of a collection, or without one and open or create a collection in the
+window:
+
+```bash
+bruno-rs path/to/collection
+```
+
+- Collections in `.bru` and OpenCollection (`.yml`) files, with their folders and settings. Changes
+  that another program makes to the files show up at once.
+- HTTP and GraphQL requests with their parameters, headers, bodies, sign-in, variables, checks,
+  scripts, tests, notes and tags
+- Answers with coloured JSON, XML and HTML, a filter, a search, pictures, and what went over the
+  network, redirects included
+- Environments for one collection or for all of them. The values of secret variables stay out of the
+  files.
+- Runs of a collection or folder, in any order, with a pause, by tags, or only what failed before
+- Cookies, proxies, client certificates and a console for what scripts write
+- A curl command that you paste as an address becomes a request, and a request becomes code for curl
+  or one of nine languages
+
+The app sends your requests and nothing else. It does not look for updates and does not count what you
+do. What it remembers is in a folder that the preferences name; `--settings <folder>` takes another
+one.
+
+It is much smaller than Bruno's own app. gRPC, WebSocket, Git and imports from other programs are some
+of the things that are [not there](DIFFERENCES.md#the-desktop-app).
+
+## Use the command line
 
 Go to the folder of a collection and run all of it, or a part:
 
@@ -39,7 +94,7 @@ bru run users/create.bru --env-var token=abc --reporter-junit results.xml
 The options, the exit codes and the JSON and JUnit reports are those of the original.
 `bru run --help` lists all options.
 
-## What works
+What works:
 
 - `.bru` and OpenCollection (`.yml`) files, environments, `.env` files and workspaces
 - All kinds of request bodies, path parameters, cookies, redirects, proxies and client certificates
@@ -55,7 +110,7 @@ differ.
 
 ## Speed
 
-| | bruno-rs | Bruno 1.16.0 |
+| | `bru` from here | `bru` of Bruno 1.16.0 |
 | --- | --- | --- |
 | One request | 0.03 s | 1.2 s |
 | 100 requests, each with a body, a variable, an assertion, a script and a test | 1.2 s | 19.4 s |
@@ -65,14 +120,14 @@ Measured with 4 cores against a server on the same machine. Bruno ran on Node.js
 
 ## How it was made and checked
 
-The port was made with [rust-anything](https://github.com/erkamyaman/rust-anything), which records
-what the original does and replays it against the Rust code.
+What `bru` does was ported with [rust-anything](https://github.com/erkamyaman/rust-anything), which
+records what the original does and replays it against the Rust code.
 
 | Recorded from the original | Cases | Same here |
 | --- | --- | --- |
-| Whole runs of `bru`: exit code, printed text, reports, changed files, and what a server received | 340 | 340 |
+| Whole runs of `bru`: exit code, printed text, reports, changed files, and what a server received | 343 | 343 |
 | Reading and writing `.bru` and `.env` files | 12,138 | 12,138 |
-| YAML files, variables, queries, `console.log`, cookies, signatures and tokens | 6,151 | 6,151 |
+| YAML files, variables, queries, `console.log`, cookies, signatures and tokens | 7,349 | 7,349 |
 
 Random and damaged input went through both as well: 700,000 JSON bodies with comments, 240,000 `.bru`
 files, 240,000 YAML files, 120,000 certificate and key files, 90,000 logged values, 80,000 dates and
@@ -85,13 +140,25 @@ identical. The other 77 hold random values, answers of live servers that change,
 [DIFFERENCES.md](DIFFERENCES.md) lists. Two collections read an endless stream, and neither program
 ends there.
 
+The app uses the same code for its files, requests and scripts. The parts that only it needs, which
+write requests, folders, settings and environments, were recorded and compared as well. Its window is
+new, so there is no original to compare it with. Its tests use it like a person does: they click, type
+and drag, and look at the window, at the files and at what a server receives. The code that it writes
+for other languages was run by them, and the server had to receive the same request every time.
+
 This is evidence, not proof. Times, random values and stack frames inside Node.js are left out of the
 comparison. rust-anything also lists 345 parts that it cannot link to a recorded case, 224 of them in
 files of this repository. The [map](rust/MAP.md) says what they are.
 
 ## Work on it
 
-`cargo test` replays all recorded cases. It needs neither Node.js nor the internet.
+`cargo test` replays all recorded cases and uses the window. It needs neither Node.js, nor the
+internet, nor a screen. The code that the app writes for other languages is only tried when you ask
+for it, with those that are installed:
+
+```bash
+cargo test -p bruno-app --test snippets -- --ignored
+```
 
 | Folder | What is in it |
 | --- | --- |
@@ -99,6 +166,7 @@ files of this repository. The [map](rust/MAP.md) says what they are.
 | `crates/bruno-core` | YAML files, variables, queries, cookies, signatures and tokens |
 | `crates/bruno-engine` | Requests, scripts and reports |
 | `crates/bruno-cli` | The `bru` program |
+| `crates/bruno-app` | The desktop app |
 | `rust` | The recordings, the [map](rust/MAP.md) of the port and its [decisions](rust/DECISIONS.md) |
 | `parity` | What makes the inputs of the recordings, and `compare.mjs`, which runs both programs on a collection |
 

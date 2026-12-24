@@ -6,7 +6,7 @@ use std::ffi::CStr;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::mpsc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use base64::prelude::{Engine, BASE64_STANDARD as B64};
 use bruno_core::date;
@@ -17,12 +17,13 @@ use serde_json::{json, Map, Value};
 use sha2::Digest;
 
 use crate::compiled::BuiltIn;
-use crate::cookies::Jar;
+use crate::cookies::SharedJar;
 use crate::files::{normalize, read_text};
 use crate::inspect::{self, Look};
 use crate::interpolate::{interpolate, odd_number, Vars};
 use crate::network::Network;
-use crate::{axios, jwt, mock, query, style, time};
+use crate::watch::{Event, Watch};
+use crate::{axios, jwt, mock, query, time};
 
 macro_rules! built_in {
     ($path:literal, $file:literal) => {
@@ -62,6 +63,8 @@ const AFTER: &str = "
         return 'done';
       })()
     ";
+/// How long a script that somebody follows waits at most before it looks whether it is stopped.
+const PATIENCE: Duration = Duration::from_millis(50);
 /// How many lines come before the user's own code.
 pub const WRAPPER_LINES: usize = 9;
 
@@ -84,7 +87,7 @@ pub type RunRequest<'a> = dyn FnMut(&str, &Value) -> Result<(Value, Value), Stri
 /// What scripts can reach outside the sandbox.
 pub struct Host<'a> {
     pub cwd: PathBuf,
-    pub cookies: Rc<RefCell<Jar>>,
+    pub cookies: SharedJar,
     pub network: Network,
     pub run_request: &'a mut RunRequest<'a>,
 }
@@ -123,7 +126,7 @@ fn tokens(op: &str, args: &Value) -> Result<Value, String> {
 }
 
 /// Answers the prelude's immediate questions.
-fn answer(op: &str, args: &[Value], cwd: &Path, cookies: &RefCell<Jar>) -> Result<Value, String> {
+fn answer(op: &str, args: &[Value], cwd: &Path, cookies: &SharedJar) -> Result<Value, String> {
     let text = |i: usize| args.get(i).and_then(Value::as_str).unwrap_or_default();
     let bytes = |i: usize| -> Vec<u8> {
         let list = args.get(i).and_then(Value::as_array).into_iter().flatten();
@@ -140,14 +143,14 @@ fn answer(op: &str, args: &[Value], cwd: &Path, cookies: &RefCell<Jar>) -> Resul
         }
         "parseJson" => bruno_lang::json::parse(text(0))?,
         "date" => date::parse(text(0)).into(),
-        "cookies" => cookies.borrow_mut().list(text(0))?,
+        "cookies" => cookies.lock().list(text(0))?,
         "jar" => {
             let (op, url, arg) = (text(0), args.get(1).filter(|u| js::truthy(u)), args.get(2).unwrap_or(&Value::Null));
             let is_read = matches!(op, "getCookies" | "deleteCookies") || (op.ends_with("Cookie") && js::truthy(arg));
             if is_read && op != "setCookie" && url.is_some_and(|u| !u.is_string()) {
                 return Err("`url` argument is not a string or URL.".into());
             }
-            cookies.borrow_mut().call(op, &url.map_or(String::new(), js::to_string), arg)?
+            cookies.lock().call(op, &url.map_or(String::new(), js::to_string), arg)?
         }
         "randomBytes" => {
             let mut b = vec![0u8; args.first().and_then(Value::as_u64).unwrap_or(0) as usize];
@@ -206,16 +209,22 @@ fn failure(op: &str, message: &str) -> String {
 
 /// Prints the arguments of a `console` function. They follow its name, and the word whether they are
 /// what the script gave, or what JSON makes of that.
-fn console(mut args: Vec<Value>) -> Result<(), &'static str> {
+fn console(mut args: Vec<Value>, watch: &Watch) -> Result<(), &'static str> {
     let is_error = matches!(args[0].as_str(), Some("warn" | "error"));
     let raw = args[2] == true;
     let mut values = args[1].take();
     if !raw {
         tidy(&mut values);
     }
-    let look = if is_error { style::errors() } else { style::output() };
+    let look = if is_error { watch.errors() } else { watch.output() };
     let line = inspect::format(values.as_array().map_or(&[], Vec::as_slice), Look { raw, ..look })?;
-    if is_error {
+    if watch.is_on() {
+        watch.tell(|| Event::Console {
+            level: args[0].as_str().unwrap_or("log").into(),
+            values: values.as_array_mut().map(std::mem::take).unwrap_or_default(),
+            text: line,
+        });
+    } else if is_error {
         eprintln!("{line}");
     } else {
         println!("{line}");
@@ -275,13 +284,13 @@ fn promise_state<'js>(ctx: Ctx<'js>, v: JsValue<'js>) -> rquickjs::Result<Option
     }))
 }
 
-fn install(ctx: &Ctx, cwd: &Path, cookies: &Rc<RefCell<Jar>>, started: &Started) -> rquickjs::Result<()> {
+fn install(ctx: &Ctx, cwd: &Path, cookies: &SharedJar, started: &Started, watch: &Watch) -> rquickjs::Result<()> {
     let globals = ctx.globals();
-    let (dir, jar) = (cwd.to_path_buf(), cookies.clone());
+    let (dir, jar, watch) = (cwd.to_path_buf(), cookies.clone(), watch.clone());
     let host = Function::new(ctx.clone(), move |op: String, args: String| -> String {
         let args = parse_args(&args);
         if op == "console" {
-            return console(args).map_or_else(|e| failure(&op, e), |()| "=".into());
+            return console(args, &watch).map_or_else(|e| failure(&op, e), |()| "=".into());
         }
         match answer(&op, &args, &dir, &jar) {
             Ok(v) => format!("={}", json_text(&v)),
@@ -360,9 +369,14 @@ fn as_error(v: &Value) -> ScriptError {
     ScriptError { name: get("name"), message: get("message"), stack: get("stack").trim_end_matches('\n').into() }
 }
 
-fn new_runtime() -> Result<Runtime, String> {
+fn new_runtime(watch: &Watch) -> Result<Runtime, String> {
     let runtime = Runtime::new().map_err(|e| e.to_string())?;
     runtime.set_max_stack_size(4 << 20);
+    if watch.is_on() {
+        // Ends even a script that does nothing but loop.
+        let watch = watch.clone();
+        runtime.set_interrupt_handler(Some(Box::new(move || watch.is_stopped())));
+    }
     Ok(runtime)
 }
 
@@ -378,13 +392,14 @@ pub fn run(code: &str, file: &str, state: &Value, host: Host) -> Outcome {
 }
 
 fn run_inner(code: &str, file: &str, state: &Value, host: Host) -> Result<Outcome, String> {
-    let runtime = new_runtime()?;
+    let watch = host.network.watch.clone();
+    let runtime = new_runtime(&watch)?;
     let context = Context::full(&runtime).map_err(|e| e.to_string())?;
     let started: Started = Rc::default();
     let wrapped = format!("{BEFORE}{}{AFTER}", js::trim(code));
     let mut early = None;
     context.with(|ctx| -> Result<(), String> {
-        install(&ctx, &host.cwd, &host.cookies, &started).catch(&ctx).map_err(|e| e.to_string())?;
+        install(&ctx, &host.cwd, &host.cookies, &started, &watch).catch(&ctx).map_err(|e| e.to_string())?;
         prepare(&ctx, state, "script", file, &wrapped).catch(&ctx).map_err(|e| e.to_string())?;
         match eval::<JsValue>(&ctx, &wrapped, file) {
             Ok(promise) => ctx
@@ -412,6 +427,7 @@ fn run_inner(code: &str, file: &str, state: &Value, host: Host) -> Result<Outcom
         })
     };
     loop {
+        watch.check().map_err(|e| e.message)?;
         // Errors inside jobs reject their own promises.
         context.with(|ctx| while ctx.drain_jobs().is_err() {});
         let next = started.borrow_mut().pop_front();
@@ -455,14 +471,17 @@ fn run_inner(code: &str, file: &str, state: &Value, host: Host) -> Result<Outcom
             settle(id, Ok("slept".into()))?;
             continue;
         }
-        let arrived = match (in_flight, due) {
-            (0, None) => break,
-            (0, Some(d)) => {
+        if in_flight == 0 && due.is_none() {
+            break;
+        }
+        let wait = if watch.is_on() { Some(due.map_or(PATIENCE, |d| d.min(PATIENCE))) } else { due };
+        let arrived = match wait {
+            Some(d) if in_flight == 0 => {
                 std::thread::sleep(d);
                 None
             }
-            (_, Some(d)) => receive.recv_timeout(d).ok(),
-            (_, None) => receive.recv().ok(),
+            Some(d) => receive.recv_timeout(d).ok(),
+            None => receive.recv().ok(),
         };
         if let Some((id, result)) = arrived {
             in_flight -= 1;
@@ -511,12 +530,13 @@ impl Tagged {
 pub struct Evaluator {
     runtime: Runtime,
     cwd: PathBuf,
-    cookies: Rc<RefCell<Jar>>,
+    cookies: SharedJar,
+    watch: Watch,
 }
 
 impl Evaluator {
-    pub fn new(cwd: &Path, cookies: Rc<RefCell<Jar>>) -> Result<Self, String> {
-        Ok(Evaluator { runtime: new_runtime()?, cwd: cwd.into(), cookies })
+    pub fn new(cwd: &Path, cookies: SharedJar, watch: Watch) -> Result<Self, String> {
+        Ok(Evaluator { runtime: new_runtime(&watch)?, cwd: cwd.into(), cookies, watch })
     }
 
     pub fn expression(&self, code: &str, state: &Value) -> Result<Tagged, String> {
@@ -525,14 +545,16 @@ impl Evaluator {
         }
         let context = Context::full(&self.runtime).map_err(|e| e.to_string())?;
         context.with(|ctx| {
-            install(&ctx, &self.cwd, &self.cookies, &Rc::default()).catch(&ctx).map_err(|e| e.to_string())?;
+            install(&ctx, &self.cwd, &self.cookies, &Rc::default(), &self.watch)
+                .catch(&ctx)
+                .map_err(|e| e.to_string())?;
             let (code, file) = (js::trim(code), "eval.js");
             prepare(&ctx, state, "expression", file, code).catch(&ctx).map_err(|e| e.to_string())?;
             // A failed expression has its error as its value.
             let v = eval::<JsValue>(&ctx, code, file).unwrap_or_else(|_| ctx.catch());
             if v.is_promise() {
                 // Bruno's own bookkeeping stumbles over these.
-                eprintln!("Error executing the script! QuickJSUseAfterFree: Lifetime not alive");
+                self.watch.warn("Error executing the script! QuickJSUseAfterFree: Lifetime not alive");
                 return Ok(Tagged::undefined());
             }
             let tag = call(&ctx, "__tag", (v,)).catch(&ctx).map_err(|e| e.to_string())?;
@@ -584,10 +606,12 @@ pub struct Checker {
 }
 
 impl Checker {
-    pub fn new(cwd: &Path, cookies: &Rc<RefCell<Jar>>) -> Result<Self, String> {
-        let runtime = new_runtime()?;
+    pub fn new(cwd: &Path, cookies: &SharedJar, watch: &Watch) -> Result<Self, String> {
+        let runtime = new_runtime(watch)?;
         let context = Context::full(&runtime).map_err(|e| e.to_string())?;
-        context.with(|ctx| install(&ctx, cwd, cookies, &Rc::default()).catch(&ctx).map_err(|e| e.to_string()))?;
+        let ready =
+            |ctx: Ctx| install(&ctx, cwd, cookies, &Rc::default(), watch).catch(&ctx).map_err(|e| e.to_string());
+        context.with(ready)?;
         Ok(Checker { context, _runtime: runtime })
     }
 

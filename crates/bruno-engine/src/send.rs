@@ -1,8 +1,6 @@
 //! Sends a prepared request: cookies, redirects and per-request authentication.
 
-use std::cell::RefCell;
 use std::path::Path;
-use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use bruno_core::regex;
@@ -12,20 +10,22 @@ use url::Url;
 
 use crate::address::{decode_component, same_origin, Nesting};
 use crate::axios::header_lines;
-use crate::cookies::Jar;
+use crate::cookies::SharedJar;
 use crate::files::{self, resolve};
 use crate::http::{self, lines, outgoing_headers, Call, Headers, Reply, Slots};
 use crate::inspect::Thrown;
 use crate::network::Transport;
 use crate::request::{as_binary, header_name};
+use crate::watch::Watch;
 use crate::{auth, style, time};
 
+/// What the original calls itself.
 pub const USER_AGENT: &str = "bruno-runtime/1.16.0";
 
 /// The headers every request starts from.
-fn defaults() -> Slots {
+fn defaults(agent: &str) -> Slots {
     let mut slots = http::axios_defaults();
-    slots.push(("User-Agent".into(), Some(USER_AGENT.into())));
+    slots.push(("User-Agent".into(), Some(agent.into())));
     slots
 }
 
@@ -50,8 +50,12 @@ pub struct Redirects {
 
 pub struct Sender<'a> {
     pub transport: &'a Transport,
-    /// `None` when cookies are turned off.
-    pub cookies: Option<&'a Rc<RefCell<Jar>>>,
+    /// What the program calls itself.
+    pub agent: &'a str,
+    /// Where the cookies come from, unless none are sent.
+    pub sent_cookies: Option<&'a SharedJar>,
+    /// Where the cookies of the servers go, unless none are kept.
+    pub kept_cookies: Option<&'a SharedJar>,
     pub redirects: Redirects,
     pub timeout: Option<Duration>,
     /// Default headers to leave out.
@@ -207,7 +211,7 @@ impl Sender<'_> {
         headers.retain(|k, _| !self.deleted.iter().any(|d| d.eq_ignore_ascii_case(k)));
         // axios reads a name with a colon as a whole header, and sets it instead.
         for (name, value) in self.omit.iter().chain(&self.deleted).flat_map(|name| header_lines(&name.to_lowercase())) {
-            let is_default = defaults().iter().any(|(k, v)| v.is_some() && k.eq_ignore_ascii_case(&name));
+            let is_default = defaults(self.agent).iter().any(|(k, v)| v.is_some() && k.eq_ignore_ascii_case(&name));
             if !is_default && header_name(&headers, &name).is_none() {
                 headers.insert(name, value);
             }
@@ -238,7 +242,7 @@ impl Sender<'_> {
                 // The signature covers the headers that axios has by then. One without a value counts as the word for it.
                 let mut known = headers.clone();
                 for (name, value) in
-                    [("accept", http::ACCEPT), ("content-type", "undefined"), ("user-agent", USER_AGENT)]
+                    [("accept", http::ACCEPT), ("content-type", "undefined"), ("user-agent", self.agent)]
                 {
                     if header_name(&known, name).is_none() {
                         known.insert(name.into(), value.into());
@@ -246,7 +250,8 @@ impl Sender<'_> {
                 }
                 let view = json!({ "url": address, "method": method, "headers": known, "data": request.get("data") });
                 let value = auth::edgegrid(config, &view).map_err(|why| {
-                    eprintln!("EdgeGrid signing error: {}", why.show(style::errors()));
+                    let watch = &self.transport.watch;
+                    watch.warn(&format!("EdgeGrid signing error: {}", why.show(watch.errors())));
                     fail(why.message)
                 })?;
                 headers.insert("Authorization".into(), value.into());
@@ -260,7 +265,7 @@ impl Sender<'_> {
             }
             if let Some(config) = aws {
                 headers = unsigned.get_or_insert_with(|| headers.clone()).clone();
-                let mut known = outgoing_headers(&method, defaults(), &headers, None);
+                let mut known = outgoing_headers(&method, defaults(self.agent), &headers, None);
                 // This one comes later.
                 known.retain(|k, _| k != "Accept-Encoding" || headers.contains_key(k));
                 let known = lines(&known).map_err(|e| fail(e.message))?;
@@ -272,7 +277,7 @@ impl Sender<'_> {
                     headers.insert(name, value.into());
                 }
             }
-            let line = self.cookies.map(|c| c.borrow_mut().header(&address)).transpose().map_err(fail)?;
+            let line = self.sent_cookies.map(|c| c.lock().header(&address)).transpose().map_err(fail)?;
             if let Some(line) = line.filter(|l| !l.is_empty()) {
                 let name = header_name(&headers, "cookie").cloned().unwrap_or_else(|| "cookie".into());
                 headers.insert(name, line.into());
@@ -283,7 +288,7 @@ impl Sender<'_> {
                 }
             }
             // Another request for the same call starts from what this one sends.
-            headers = outgoing_headers(&method, defaults(), &headers, body.as_deref());
+            headers = outgoing_headers(&method, defaults(self.agent), &headers, body.as_deref());
             let mut out = lines(&headers).map_err(|e| fail(e.message))?;
             let has_user = !url.username().is_empty() || url.password().is_some();
             if has_user {
@@ -323,7 +328,8 @@ impl Sender<'_> {
                 .filter(|_| self.redirects.follow && hops < self.redirects.limit);
             let Some(location) = location else {
                 let refused = digest.take().filter(|_| reply.status == 401);
-                let answer = refused.map(|config| answer_digest(config, &reply, &headers, &method, &address));
+                let watch = &self.transport.watch;
+                let answer = refused.map(|c| answer_digest(c, &reply, &headers, &method, &address, watch));
                 if let Some(answer) = answer.transpose().map_err(fail)?.flatten() {
                     let name = header_name(&headers, "authorization").cloned();
                     headers.insert(name.unwrap_or_else(|| "Authorization".into()), answer.into());
@@ -342,7 +348,7 @@ impl Sender<'_> {
                 } else {
                     url.join(&location).map_err(|_| fail("Invalid URL".into()))?.to_string()
                 };
-            if let Some(jar) = self.cookies {
+            if let Some(jar) = self.kept_cookies {
                 save_cookies(jar, &address, &reply).map_err(fail)?;
             }
             if reply.status <= 303 && method != "HEAD" {
@@ -379,8 +385,10 @@ impl Sender<'_> {
     ) -> Result<(Reply, Headers), (http::Error, Headers)> {
         let Some(config) = ntlm else { return self.transport.call(&call, url) };
         self.transport.check(&call, url).map_err(|e| (e, Vec::new()))?;
-        let connect =
-            |call: &Call| self.transport.connect(url, self.timeout).map_err(|e| (e, self.transport.unsent(call, url)));
+        let connect = |call: &Call| {
+            let unreached = |e: http::Error| (e.clone(), self.transport.unreached(&e, call, url));
+            self.transport.connect(url, self.timeout).map_err(unreached)
+        };
         let mut connection = connect(&call)?;
         let mut last = connection.send(&call, url)?;
         for _ in 0..2 {
@@ -420,15 +428,21 @@ fn answer_digest(
     headers: &Map<String, Value>,
     method: &str,
     url: &str,
+    watch: &Watch,
 ) -> Result<Option<String>, String> {
     let Some(challenge) = reply.header("www-authenticate") else { return Ok(None) };
     // A header counts in these two spellings only.
     if ["Authorization", "authorization"].iter().any(|name| headers.get(*name).is_some_and(js::truthy)) {
         return Ok(None);
     }
-    auth::digest(config, method, url, challenge, None, &mut |values| style::log(values))
+    auth::digest(config, method, url, challenge, None, &mut |values| {
+        // The original prints these steps.
+        if !watch.is_on() {
+            style::log(values)
+        }
+    })
 }
 
-pub fn save_cookies(jar: &RefCell<Jar>, url: &str, reply: &Reply) -> Result<(), String> {
-    reply.set_cookies().filter(|c| !c.is_empty()).try_for_each(|cookie| jar.borrow_mut().save(url, cookie))
+pub fn save_cookies(jar: &SharedJar, url: &str, reply: &Reply) -> Result<(), String> {
+    reply.set_cookies().filter(|c| !c.is_empty()).try_for_each(|cookie| jar.lock().save(url, cookie))
 }

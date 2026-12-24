@@ -9,7 +9,7 @@ use bruno_engine::environment;
 use bruno_engine::files::{self, read_text};
 use bruno_engine::filestore::Format;
 use bruno_engine::interpolate::Vars;
-use bruno_engine::network::{SystemProxies, Trust};
+use bruno_engine::network::{system_proxies, Trust};
 use bruno_engine::persist::{EnvFile, EnvFormat};
 use bruno_engine::prepare::Scopes;
 use bruno_engine::report::{self, Hide};
@@ -220,19 +220,6 @@ fn client_certificates(path: &Arg, config: &mut Value) -> Result<(), Stop> {
         ),
     }
     Ok(())
-}
-
-/// Proxies from the environment; lowercase names win.
-fn system_proxy() -> Option<SystemProxies> {
-    let var = |name: &str| {
-        [name.to_string(), name.to_uppercase()].iter().find_map(|n| std::env::var(n).ok().filter(|v| !v.is_empty()))
-    };
-    let proxy = |name: &str| {
-        let uri = var(name).or_else(|| var("all_proxy"))?;
-        Some(if uri.contains("://") { uri } else { format!("http://{uri}") })
-    };
-    let (http, https) = (proxy("http_proxy"), proxy("https_proxy"));
-    (http.is_some() || https.is_some()).then(|| (http, https, var("no_proxy").unwrap_or_default()))
 }
 
 /// Whether a script calls `test(…)` outside comments and strings.
@@ -496,13 +483,15 @@ pub fn run(args: &Args) -> Result<i32, Stop> {
             Some(file) if args.flag("ignoreTruststore") => Trust::File(file),
             file => Trust::System(file),
         },
-        disable_cookies: args.flag("disableCookies"),
+        send_no_cookies: args.flag("disableCookies"),
+        store_no_cookies: args.flag("disableCookies"),
         no_proxy: args.flag("noproxy"),
-        system_proxy: if args.flag("noproxy") { None } else { system_proxy() },
+        system_proxy: if args.flag("noproxy") { None } else { system_proxies() },
         safe: !developer,
+        ..Options::default()
     };
     let environment = js::get_str(&json!(envs.env), "__name__").filter(|n| !n.is_empty()).map(str::to_string);
-    let scopes = Scopes { env: envs.env, runtime: Vars::new(), global: envs.global, process };
+    let scopes = Scopes { env: envs.env, global: envs.global, process, ..Scopes::default() };
     let mut runner = Runner::new(collection, scopes, options);
     runner.env_file = envs.env_file;
     runner.global_env_file = envs.global_file;

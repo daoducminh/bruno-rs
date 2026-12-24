@@ -23,6 +23,8 @@ pub struct Scopes {
     pub runtime: Vars,
     pub global: Vars,
     pub process: Vars,
+    /// What somebody typed in for `{{?name}}`, with the question mark in the names.
+    pub prompt: Vars,
 }
 
 impl Scopes {
@@ -62,6 +64,7 @@ impl Scopes {
         let mut all = self.global.clone();
         between.into_iter().for_each(|vars| all.extend(vars));
         all.extend(self.runtime.clone());
+        all.extend(self.prompt.clone());
         all.insert("process".into(), json!({"env": self.process}));
         all
     }

@@ -1,0 +1,60 @@
+opencollection: 1.0.0
+
+info:
+  name: parity-yml
+  version: "2"
+config:
+  proxy:
+    inherit: true
+    config:
+      protocol: http
+      hostname: ""
+      port: ""
+      auth:
+        username: ""
+        password: ""
+      bypassProxy: ""
+
+request:
+  headers:
+    - name: X-Base
+      value: "1"
+  auth:
+    type: bearer
+    token: t
+  variables:
+    - name: old
+      value:
+        type: number
+        data: "5"
+    - name: off
+      value: b
+      disabled: true
+    - name: fresh
+      value:
+        type: object
+        data: |-
+          {
+            "a": [
+              1,
+              "x"
+            ]
+          }
+    - name: none
+      value: ""
+  scripts:
+    - type: before-request
+      code: |-
+        const x = 1;
+        // two
+
+docs:
+  content: |
+    # Hello
+  type: text/markdown
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

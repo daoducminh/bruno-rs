@@ -4,7 +4,7 @@ The owner asked for a Rust version of Bruno made with rust-anything and left the
 decisions were made during the port and can still be changed.
 
 ## ADR-001: Port the command line tool, not the desktop app
-Status: proposed (2026-12-23), built this way
+Status: proposed (2026-12-23), built this way. Since ADR-015 there is also an app
 Context: Bruno is an Electron app with a React interface, and a command line tool that runs the same
 collections. Interface code is not a unit rust-anything can record.
 Decision: `bru run` becomes a native program. The app, `bru import` and `bru docs generate` stay with
@@ -123,3 +123,67 @@ from the original's source, as `password` and `yesterday` do. For strings in the
 first whether the original has them.
 Decision: `tools/bundle-words.mjs` writes the lists as strings into `words.rs`.
 Consequences: The gate reads every word. `words.rs` is not edited by hand.
+
+## ADR-015: A desktop app of its own, drawn with egui
+Status: proposed (2026-12-24), built this way
+Context: The owner asked for a desktop app in Rust. Bruno's app is a web page in Electron.
+rust-anything can move the logic of such an app to Rust, but its windows stay web pages, which need a
+browser engine to run and Node.js to build.
+Decision: `crates/bruno-app` is a new program on top of the library crates, and egui draws its window.
+What it does with files and requests follows the original. Its name, mark, colours, words and pages are
+its own.
+Consequences: One file without a browser engine, and tests that use the window without a screen. Every
+page has to be written anew, so the app can do much less than the original; `DIFFERENCES.md` lists
+what is not there. egui draws text itself: emoji have one colour, and a number next to Hebrew or
+Arabic can stand on the wrong side.
+
+## ADR-016: The app edits the values that the engine runs
+Status: proposed (2026-12-24), built this way
+Context: The readers of `.bru` and `.yml` files give a JSON value, the engine takes one, and the
+writers take one again.
+Decision: The app has no types of its own for requests, folders and settings. Its pages change that
+value in place. A request has changes when its value is not the one in the file.
+Consequences: What the app does not know, such as saved examples, survives. The compiler does not
+check the names of fields, so tests have to.
+
+## ADR-017: Port the writers of Bruno's files
+Status: proposed (2026-12-24), built this way
+Context: `bru` only reads collections and writes a few variables. An app writes all of their files,
+and people share them with others who use the original.
+Decision: The writers follow the original and were recorded with it, for both formats.
+Consequences: Opening and saving a request here leaves the same file as there, and the same small
+change in Git. Comments in `.yml` files are lost, as in the original.
+
+## ADR-018: The engine tells what it does
+Status: proposed (2026-12-24), built this way
+Context: `bru` prints a line when a request is done. A window shows what goes on in the meantime, and
+people want to stop it.
+Decision: A `Watch` belongs to every run. It gets each script, connection, redirect and logged line at
+the moment it happens, and can stop the run. `bru` uses one that does nothing.
+Consequences: Both programs send requests with the same code, so the app gains from the recorded cases
+too.
+
+## ADR-019: Secret values stay out of the collection, without encryption
+Status: proposed (2026-12-24), built this way
+Context: Environment files only have the names of secret variables. The original encrypts the values
+with a key from the system, or with one made from the number of the machine.
+Decision: They are in a file in the settings folder that only the user may read.
+Consequences: Nothing secret gets into Git. Whoever can read the user's files can read the values, for
+example in a backup. A key from the system would be better and can be added in `Secrets`.
+
+## ADR-020: The app writes code for other languages itself
+Status: proposed (2026-12-24), built this way
+Context: The original has an npm package for this. Quotes, line breaks and files are easy to get wrong
+there, and nobody notices before the code runs.
+Decision: `model/snippet.rs` writes curl, plain HTTP and nine languages. `tests/snippets.rs` runs what
+it writes and compares what a server receives.
+Consequences: Fewer languages than in the original. The tests need the languages, so they only run
+when somebody asks for them.
+
+## ADR-021: Test the window by its words
+Status: proposed (2026-12-24), built this way
+Context: Tests that click at fixed places, or compare pictures, break with every change of the look.
+Decision: `tests/window.rs` finds things by their kind and name, as a screen reader does, and uses them
+with the mouse and the keys. Files and requests are real, the server is on the same machine.
+Consequences: Everything that can be used needs a name, and one test looks for things without one.
+Whether the window looks right is for people to judge.

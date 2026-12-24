@@ -1,0 +1,37 @@
+[package]
+name = "bruno-app"
+description = "A desktop app for API collections"
+version.workspace = true
+edition.workspace = true
+# egui asks for this one.
+rust-version = "1.95"
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "bruno_app"
+
+[[bin]]
+# Not `bruno`, which is the program of the original.
+name = "bruno-rs"
+path = "src/main.rs"
+
+[dependencies]
+bruno-core.workspace = true
+bruno-engine.workspace = true
+bruno-lang.workspace = true
+serde_json.workspace = true
+url.workspace = true
+base64.workspace = true
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "links", "system_fonts", "wayland", "x11"] }
+egui_extras = { version = "0.38.1", default-features = false, features = ["gif", "image", "svg", "svg_text", "webp"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "ico"] }
+notify = "9.0.1"
+open = "5"
+rfd = "0.18"
+serde = { version = "1", default-features = false, features = ["std"] }
+
+[dev-dependencies]
+egui_kittest = { version = "0.38.1", features = ["eframe"] }
+tempfile = "3"

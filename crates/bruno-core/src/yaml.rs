@@ -1,4 +1,4 @@
-//! Reads YAML like the `yaml` npm package, errors included, and writes single values like it.
+//! Reads YAML like the `yaml` npm package, errors included, and writes like it.
 
 mod compose;
 mod lexer;
@@ -11,7 +11,7 @@ use bruno_lang::js;
 use serde_json::{Map, Value};
 
 use compose::{Content, Meaning, Problem};
-pub use write::{key, value};
+pub use write::{document, value};
 
 /// How often anchored values may be repeated.
 const MAX_ALIASES: u64 = 100;

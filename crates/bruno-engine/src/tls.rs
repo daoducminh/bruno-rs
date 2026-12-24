@@ -14,12 +14,13 @@ use rustls::{CertificateError, ClientConfig, ClientConnection, DigitallySignedSt
 use crate::certificate::{Refused, Verifier};
 use crate::http::Error;
 use crate::network::{Transport, Trust};
+use crate::watch::Watch;
 
 type Boxed = Box<dyn ReadWrite>;
 pub trait ReadWrite: Read + Write + Send {}
 impl<T: Read + Write + Send + ?Sized> ReadWrite for T {}
 
-pub fn wrap(config: &Arc<ClientConfig>, host: &str, socket: Boxed) -> Result<Boxed, Error> {
+pub fn wrap(config: &Arc<ClientConfig>, host: &str, socket: Boxed, watch: &Watch) -> Result<Boxed, Error> {
     let name = ServerName::try_from(host.trim_matches(['[', ']']).to_string())
         .map_err(|_| Error::new("Invalid server name"))?;
     let connection = ClientConnection::new(config.clone(), name).map_err(|e| describe(&e))?;
@@ -28,7 +29,26 @@ pub fn wrap(config: &Arc<ClientConfig>, host: &str, socket: Boxed) -> Result<Box
     while stream.conn.is_handshaking() {
         stream.conn.complete_io(&mut stream.sock).map_err(|e| error(&e))?;
     }
+    if watch.is_on() {
+        describe_connection(&stream.conn).into_iter().for_each(|line| watch.note(|| line));
+    }
     Ok(Box::new(stream))
+}
+
+/// The protocol of a connection, and whom the other end says it is.
+fn describe_connection(connection: &ClientConnection) -> Vec<String> {
+    let version = connection.protocol_version().map_or(String::new(), |v| format!("{v:?}").replace('_', "."));
+    let suite = connection.negotiated_cipher_suite().map_or(String::new(), |s| format!("{:?}", s.suite()));
+    let mut lines = vec![format!("SSL connection using {version} / {suite}")];
+    let shown = connection.peer_certificates().and_then(<[_]>::first);
+    if let Some((_, certificate)) = shown.and_then(|c| x509_parser::parse_x509_certificate(c).ok()) {
+        let life = certificate.validity();
+        lines.push("Server certificate:".into());
+        lines.push(format!("  subject: {}", certificate.subject()));
+        lines.push(format!("  issuer: {}", certificate.issuer()));
+        lines.push(format!("  valid from {} to {}", life.not_before, life.not_after));
+    }
+    lines
 }
 
 /// The certificates in a file, up to the first one that is broken.

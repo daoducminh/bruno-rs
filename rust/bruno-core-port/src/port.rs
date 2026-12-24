@@ -4,6 +4,7 @@
 
 use std::path::Path;
 
+use bruno_core::filestore::{self, Format};
 use bruno_core::inspect::{self, Look};
 use bruno_core::query::{self, Arg};
 use bruno_core::{auth, cookies::Jar, jwt, regex, yaml, yml};
@@ -21,7 +22,7 @@ fn clean(v: Value) -> Value {
             let is_empty = |v: &Value| v.is_null() || v.as_array().is_some_and(Vec::is_empty);
             let mut kept: Vec<_> = o
                 .into_iter()
-                .filter(|(k, v)| k != "uid" && !is_empty(v))
+                .filter(|(k, v)| k != "uid" && k != "itemUid" && !is_empty(v))
                 .collect();
             kept.sort_by(|(a, _), (b, _)| a.encode_utf16().cmp(b.encode_utf16()));
             let kept: Map<_, _> = kept.into_iter().map(|(k, v)| (k, clean(v))).collect();
@@ -58,6 +59,24 @@ pub fn read_environment(text: String) -> Result<Value, String> {
 }
 pub fn write_environment(environment: Value) -> Result<String, String> {
     Ok(yml::write_environment(&environment))
+}
+fn format(name: &str) -> Result<Format, String> {
+    match name {
+        "bru" => Ok(Format::Bru),
+        "yml" => Ok(Format::Yml),
+        _ => Err(format!("Unsupported format: {name}")),
+    }
+}
+pub fn write_request(item: Value, format: String) -> Result<String, String> {
+    filestore::stringify_request(&item, self::format(&format)?)
+}
+pub fn write_folder(root: Value, format: String) -> Result<String, String> {
+    let format = self::format(&format)?;
+    Ok(filestore::stringify_folder(&root, format))
+}
+pub fn write_collection(root: Value, config: Value, format: String) -> Result<String, String> {
+    let format = self::format(&format)?;
+    Ok(filestore::stringify_collection(&root, &config, format))
 }
 pub fn parse_json(text: String) -> Result<Value, String> {
     bruno_lang::json::parse(&text)

@@ -1,5 +1,5 @@
-//! Writes single values like the `yaml` package, so that saving a file changes only the lines whose
-//! values changed.
+//! Writes documents and single values like the `yaml` package, so that saving a file changes only the
+//! lines whose values changed.
 
 use bruno_lang::js;
 use serde_json::Value;
@@ -8,6 +8,32 @@ use super::compose::{self, meaning, Content, Meaning};
 use super::tree::Kind;
 use crate::inspect::length;
 use crate::regex;
+
+/// A whole document, with maps and lists on lines of their own.
+pub fn document(v: &Value) -> String {
+    format!("{}\n", nested(v, 0))
+}
+
+/// A value whose lines after the first start at `column`.
+fn nested(v: &Value, column: usize) -> String {
+    let lines: Vec<String> = match v {
+        Value::Object(fields) if !fields.is_empty() => fields
+            .iter()
+            .map(|(name, v)| {
+                let inner = column + 2;
+                let is_block =
+                    v.as_object().is_some_and(|v| !v.is_empty()) || v.as_array().is_some_and(|v| !v.is_empty());
+                let gap = if is_block { format!("\n{}", " ".repeat(inner)) } else { " ".into() };
+                format!("{}:{gap}{}", key(name, inner), nested(v, inner))
+            })
+            .collect(),
+        Value::Array(rows) if !rows.is_empty() => rows.iter().map(|v| format!("- {}", nested(v, column + 2))).collect(),
+        Value::Object(_) => return "{}".into(),
+        Value::Array(_) => return "[]".into(),
+        v => return value(v, column),
+    };
+    lines.join(&format!("\n{}", " ".repeat(column)))
+}
 
 /// A value in a block mapping whose values are indented by `indent` spaces.
 pub fn value(v: &Value, indent: usize) -> String {

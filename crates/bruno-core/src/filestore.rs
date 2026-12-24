@@ -280,7 +280,119 @@ fn meta_block(meta: &Value, tags: bool) -> Value {
     out.into()
 }
 
-pub fn stringify_bru_collection(root: &Value) -> String {
+pub fn stringify_request(item: &Value, format: Format) -> Result<String, String> {
+    match format {
+        Format::Bru => Ok(bruno_lang::json_to_bru(&request_to_bru(item))),
+        Format::Yml => yml::write_item(item),
+    }
+}
+
+pub fn stringify_folder(root: &Value, format: Format) -> String {
+    match format {
+        Format::Bru => stringify_bru_root(root, true),
+        Format::Yml => yml::write_folder(root),
+    }
+}
+
+/// The file of a collection. With `.bru` files the configuration is in `bruno.json` instead.
+pub fn stringify_collection(root: &Value, config: &Value, format: Format) -> String {
+    match format {
+        Format::Bru => stringify_bru_root(root, false),
+        Format::Yml => yml::write_collection(root, config),
+    }
+}
+
+pub fn stringify_environment(env: &Value, format: Format) -> String {
+    match format {
+        Format::Bru => bruno_lang::env_json_to_bru(env),
+        Format::Yml => yml::write_environment(env),
+    }
+}
+
+fn request_to_bru(item: &Value) -> Value {
+    let kind = match js::get_str(item, "type") {
+        Some("app") => "app",
+        Some("graphql-request") => "graphql",
+        Some("grpc-request") => "grpc",
+        Some("ws-request") => "ws",
+        _ => "http",
+    };
+    let mut meta = Map::new();
+    set(&mut meta, "name", item.get("name"));
+    meta.insert("type".into(), kind.into());
+    meta.insert("seq".into(), item.get("seq").map_or(js::num(1.0), |seq| js::num(js::to_number(&js::to_string(seq)))));
+    meta.insert("tags".into(), or(item, "tags", json!([])));
+    let mut out = json!({"meta": meta});
+    if kind == "app" {
+        out["settings"] = or(item, "settings", json!({}));
+        out["app"] = json!({"code": or(item, "app.code", "".into())});
+        return out;
+    }
+
+    let web = matches!(kind, "http" | "graphql");
+    let method = js::get(item, "request.method");
+    let mut part = Map::new();
+    if web {
+        let method = method.filter(|m| !m.is_null()).map_or(String::new(), js::to_string);
+        part.insert("method".into(), method.to_lowercase().into());
+    }
+    set(&mut part, "url", js::get(item, "request.url"));
+    part.insert("auth".into(), or(item, "request.auth.mode", "none".into()));
+    let mode = if web { "none" } else { kind };
+    part.insert("body".into(), or(item, "request.body.mode", mode.into()));
+    if kind == "grpc" {
+        set(&mut part, "method", method.filter(|m| js::truthy(m)));
+        for name in ["methodType", "protoPath"] {
+            set(&mut part, name, js::get(item, &format!("request.{name}")).filter(|v| js::truthy(v)));
+        }
+    }
+    out[if web { "http" } else { kind }] = part.into();
+    if web {
+        out["params"] = or(item, "request.params", json!([]));
+    }
+    let empty = if web {
+        json!({"mode": "json", "json": "{}"})
+    } else {
+        json!({"mode": kind, kind: [{"name": "message 1", "content": "{}"}]})
+    };
+    out["body"] = or(item, "request.body", empty);
+    out[if kind == "grpc" { "metadata" } else { "headers" }] = or(item, "request.headers", json!([]));
+    out["auth"] = or(item, "request.auth", json!({}));
+    out["script"] = or(item, "request.script", json!({}));
+    out["vars"] =
+        json!({"req": or(item, "request.vars.req", json!([])), "res": or(item, "request.vars.res", json!([]))});
+    out["assertions"] = or(item, "request.assertions", json!([]));
+    out["tests"] = or(item, "request.tests", "".into());
+    out["settings"] = or(item, "settings", json!({}));
+    out["docs"] = or(item, "request.docs", "".into());
+    let examples = item.get("examples").and_then(Value::as_array).into_iter().flatten();
+    out["examples"] = examples.map(example_to_bru).collect();
+    if let Some(app) = item.get("app").filter(|app| js::truthy(app)) {
+        let is_on = app.get("enabled") == Some(&Value::Bool(true));
+        let code = app.get("code").filter(|code| js::truthy(code));
+        if is_on || code.is_some() {
+            out["app"] = json!({"code": code, "enabled": is_on});
+        }
+    }
+    out
+}
+
+fn example_to_bru(e: &Value) -> Value {
+    let mut request = Map::new();
+    set(&mut request, "method", js::get(e, "request.method"));
+    set(&mut request, "url", js::get(e, "request.url"));
+    request.insert("headers".into(), or(e, "request.headers", json!([])));
+    request.insert("body".into(), or(e, "request.body", json!({})));
+    request.insert("params".into(), or(e, "request.params", json!([])));
+    let mut out = Map::new();
+    set(&mut out, "name", e.get("name"));
+    out.insert("description".into(), or(e, "description", "".into()));
+    out.insert("request".into(), request.into());
+    out.insert("response".into(), or(e, "response", json!({})));
+    out.into()
+}
+
+fn stringify_bru_root(root: &Value, is_folder: bool) -> String {
     let mut out = json!({
         "headers": or(root, "request.headers", json!([])),
         "script": {
@@ -296,7 +408,7 @@ pub fn stringify_bru_collection(root: &Value) -> String {
         "docs": or(root, "docs", "".into()),
     });
     if let Some(meta) = root.get("meta").filter(|m| js::truthy(m)) {
-        out["meta"] = meta_block(meta, false);
+        out["meta"] = meta_block(meta, is_folder);
     }
     bruno_lang::json_to_collection_bru(&out)
 }
