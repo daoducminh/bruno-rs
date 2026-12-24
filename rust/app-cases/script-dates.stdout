@@ -79,6 +79,7 @@
 "[..] Dec 25 2024" null null
 read (200 OK) - 0 ms
 own [ '[..]', true, true, true ]
+now [ true, true, true, true ]
 names [
   'Date',
   7,

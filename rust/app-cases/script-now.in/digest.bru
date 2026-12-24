@@ -1,0 +1,21 @@
+meta {
+  name: digest
+  type: http
+  seq: 5
+}
+
+get {
+  url: http://localhost:18099/digest?q=1
+  body: none
+  auth: digest
+}
+
+auth:digest {
+  username: u
+  password: p
+}
+
+script:post-response {
+  const CryptoJS = require("crypto-js"), near = (ms) => Math.abs(ms - Date.now()) < 30000, header = (name) => res.getBody().headers.find((line) => line.toLowerCase().startsWith(name + ": ")).slice(name.length + 2); const sent = header("authorization"), MD5 = (text) => CryptoJS.MD5(text).toString(), [nonce, response, nc, cnonce] = ["nonce", "response", "nc", "cnonce"].map((k) => sent.match(new RegExp(" " + k + '="?([^",]+)'))[1]);
+  console.log(cnonce.length, response === MD5([MD5("u:parity:p"), nonce, nc, cnonce, "auth", MD5("GET:/digest?q=1")].join(":")));
+}

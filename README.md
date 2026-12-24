@@ -63,14 +63,15 @@ what the original does and replays it against the Rust code.
 
 | Recorded from the original | Cases | Same here |
 | --- | --- | --- |
-| Whole runs of `bru`: exit code, printed text, reports, changed files, and what a server received | 339 | 339 |
+| Whole runs of `bru`: exit code, printed text, reports, changed files, and what a server received | 340 | 340 |
 | Reading and writing `.bru` and `.env` files | 12,138 | 12,138 |
 | YAML files, variables, queries, `console.log`, cookies, signatures and tokens | 6,151 | 6,151 |
 
 Random and damaged input went through both as well: 700,000 JSON bodies with comments, 240,000 `.bru`
 files, 240,000 YAML files, 120,000 certificate and key files, 90,000 logged values, 80,000 dates and
-75,000 regular expressions in scripts, 71,000 command lines and 36,000 replies. What still differs is
-in [DIFFERENCES.md](DIFFERENCES.md).
+75,000 regular expressions in scripts, 71,000 command lines and 36,000 replies. For each of the 120
+names like `{{$randomEmail}}`, 40,000 values of both were compared by their form and frequency. What
+still differs is in [DIFFERENCES.md](DIFFERENCES.md).
 
 Bruno's own repository contains 328 collections. Both programs ran them, and 944 of 1,021 results are
 identical. The other 77 hold random values, answers of live servers that change, or something that
@@ -78,7 +79,7 @@ identical. The other 77 hold random values, answers of live servers that change,
 ends there.
 
 This is evidence, not proof. Times, random values and stack frames inside Node.js are left out of the
-comparison. rust-anything also lists 343 parts that it cannot link to a recorded case, 222 of them in
+comparison. rust-anything also lists 345 parts that it cannot link to a recorded case, 224 of them in
 files of this repository. The [map](rust/MAP.md) says what they are.
 
 ## Work on it

@@ -1,0 +1,34 @@
+meta {
+  name: oauth1
+  type: http
+  seq: 6
+}
+
+get {
+  url: http://localhost:18099/echo?a=1
+  body: none
+  auth: oauth1
+}
+
+auth:oauth1 {
+  consumer_key: ck
+  consumer_secret: cs
+  access_token: at
+  token_secret: ts
+  callback_url: 
+  verifier: 
+  signature_method: HMAC-SHA1
+  private_key: 
+  timestamp: 
+  nonce: 
+  version: 1.0
+  realm: 
+  placement: header
+  include_body_hash: false
+}
+
+script:post-response {
+  const CryptoJS = require("crypto-js"), near = (ms) => Math.abs(ms - Date.now()) < 30000, header = (name) => res.getBody().headers.find((line) => line.toLowerCase().startsWith(name + ": ")).slice(name.length + 2); const sent = Object.fromEntries([...header("authorization").slice(6).split(", ")].map((pair) => pair.split("=")).map(([k, v]) => [k, decodeURIComponent(v.slice(1, -1))]));
+  const { realm, oauth_signature, ...signed } = { ...sent, a: "1" }, list = Object.keys(signed).sort().map((k) => k + "=" + encodeURIComponent(signed[k])).join("&");
+  console.log(Object.keys(sent).join(), near(sent.oauth_timestamp * 1000), sent.oauth_nonce.length, oauth_signature === CryptoJS.HmacSHA1(["GET", "http://localhost:18099/echo", list].map(encodeURIComponent).join("&"), "cs&ts").toString(CryptoJS.enc.Base64));
+}

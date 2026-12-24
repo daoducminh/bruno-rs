@@ -1,0 +1,23 @@
+meta {
+  name: clock
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const t = (name, f) => { try { console.log(name, f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  const jwt = require("jsonwebtoken"), uuid = require("uuid"), moment = require("moment"), now = () => Date.now() / 1000;
+  const near = (seconds) => Math.abs(seconds - now()) < 30, value = (name) => bru.interpolate("{{$" + name + "}}"), day = 86400;
+  t("clocks", () => [Date.now() / 1000, new Date() / 1000, moment().unix(), moment.utc().valueOf() / 1000, +value("timestamp"), Date.parse(value("isoTimestamp")) / 1000].map(near));
+  t("signed", () => { const { iat, nbf, exp } = jwt.decode(jwt.sign({}, "s", { expiresIn: "1h", notBefore: 5 })); return [near(iat), nbf - iat, exp - iat]; });
+  for (const claims of [{ exp: now() - 5 }, { exp: now() + 60 }, { nbf: now() + 60 }, { nbf: now() - 5 }]) t(Object.keys(claims) + "", () => typeof jwt.verify(jwt.sign(claims, "s"), "s"));
+  const hex = (id, parts) => parseInt(parts.map((i) => id.split("-")[i]).join(""), 16), ticks = (text) => parseInt(text, 16) / 1e7 - 12219292800;
+  t("ids", () => { const [a, b, c] = uuid.v1().split("-"), [d, e, f] = uuid.v6().split("-"); return [ticks(c.slice(1) + b + a), ticks(d + e + f.slice(1)), hex(uuid.v7(), [0, 1]) / 1000].map(near); });
+  for (const [name, from, to] of [["randomDateFuture", 0, 366 * day], ["randomDatePast", -366 * day, 0], ["randomDateRecent", -day - 60, 0]]) t(name, () => Array.from({ length: 40 }, () => Date.parse(value(name)) / 1000 - now()).every((away) => away > from && away < to));
+}

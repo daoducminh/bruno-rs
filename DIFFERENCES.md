@@ -20,7 +20,6 @@ These are the known differences. Any other one is a bug.
 ## On purpose
 
 - The help and version texts and the HTML report are this project's own.
-- `{{$randomFirstName}}` and the like choose from shorter lists of words.
 - A new connection is made for each request.
 - `--env-file` with a missing file: Node.js takes this option for itself and exits with 9. bruno-rs
   prints `Environment file not found` and exits with 6, or runs without a file if the name is empty.
@@ -100,6 +99,9 @@ bruno-rs uses rustls. It judges certificates like OpenSSL in the original, with 
   `transitional`.
 - Header names that axios uses for itself: the original never sends one called `constructor`, sends
   `getAccept` as `GetAccept`, and leaves out its usual headers when a request has one called `common`.
+- Names that JavaScript values have by themselves, as in `{{toString}}`, `{{$constructor}}`, `{{list.map}}`
+  or `res('valueOf')`: the original finds a function and uses its text, `function map() { [native code] }`.
+  For bruno-rs these names are unknown. A variable cannot be called `__proto__` in the original.
 - Numbers in JSON or in a `@number` variable that are too large for a double become `null`, not
   `Infinity`.
 - When a script gives Bruno a symbol or a big integer such as `10n`, for example as a variable or in a

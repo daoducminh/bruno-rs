@@ -228,6 +228,7 @@
     "script-errors-thrown",
     "script-api-errors",
     "script-dates",
+    "script-now",
     "script-engine-errors",
     "script-timeouts",
     "script-tests",

@@ -1114,7 +1114,7 @@
       "wild": []
     },
     "script-dates": {
-      "digest": "c9736fd7b83a894e1e3e55584099827445243c2843d6162305b29264ac8e44e4",
+      "digest": "b8beb90662f2a66e88434d0e07ff7f242c1104c89c47f6d80b6254471de91029",
       "wild": []
     },
     "script-engine-errors": {
@@ -1148,6 +1148,12 @@
     "script-modules": {
       "digest": "6d2240cf6b3c0e0a0cff6788ff54300615709ef73d8d238773f1d71f6d9b5dc6",
       "wild": []
+    },
+    "script-now": {
+      "digest": "ab6737822deb15f957a0732ab8049f3e144127f2dd39d1149bc20ebca489b91a",
+      "wild": [
+        "stdout"
+      ]
     },
     "script-odd-calls": {
       "digest": "3e888a5a05c85cdea43afa699d9657ea8e626dba4b305c3e0dc04784108a8eb1",

@@ -4,4 +4,5 @@ rust/*/cases.jsonl -text -diff linguist-generated
 rust/*/src/js.rs linguist-generated
 rust/*/src/lib.rs linguist-generated
 rust/*/src/wire.rs linguist-generated
+crates/bruno-core/src/words.rs linguist-generated
 crates/bruno-engine/js/libs/** linguist-vendored

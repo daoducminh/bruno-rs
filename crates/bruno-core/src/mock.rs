@@ -1,83 +1,88 @@
-//! Random values for `{{$random...}}` placeholders, with the names and formats Bruno has from
-//! Faker and shorter lists of words.
+//! Random values for `{{$random...}}` placeholders, with Faker's patterns. `words.rs` holds its words.
 
+use std::collections::HashMap;
+use std::sync::LazyLock;
+
+use base64::prelude::{Engine, BASE64_STANDARD as B64};
 use rand::seq::IndexedRandom;
 use rand::Rng;
 
-use crate::time;
+use crate::address::encode_component;
+use crate::{time, words};
+
+const DIGITS: &str = "0123456789";
+/// Faker draws hexadecimal digits of both cases and lowers them, so letters are twice as likely.
+const HEX: &str = "0123456789abcdefabcdef";
+const UPPER: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const UPPER_ALNUM: &str = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const ALNUM: &str = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+
+/// The lists of `words.rs` by name.
+static LISTS: LazyLock<HashMap<&str, Vec<&str>>> =
+    LazyLock::new(|| words::LISTS.iter().map(|(name, words)| (*name, words.split('|').collect())).collect());
 
 fn n(from: u64, to: u64) -> u64 {
     rand::rng().random_range(from..=to)
 }
-fn pick(list: &str) -> String {
-    let words: Vec<_> = list.split('|').collect();
-    words.choose(&mut rand::rng()).copied().unwrap_or_default().to_string()
+fn coin() -> bool {
+    rand::rng().random()
 }
 fn chars(set: &str, len: u64) -> String {
     let set: Vec<char> = set.chars().collect();
     (0..len).filter_map(|_| set.choose(&mut rand::rng())).collect()
 }
-fn capital(s: &str) -> String {
-    let mut c = s.chars();
-    c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect())
-}
 fn many(count: u64, sep: &str, f: impl Fn() -> String) -> String {
     (0..count).map(|_| f()).collect::<Vec<_>>().join(sep)
 }
+/// A word of a list, with what it has in braces filled in.
+fn word(list: &str) -> String {
+    debug_assert!(LISTS.contains_key(list), "no list {list}");
+    let words = LISTS.get(list).map_or(&[][..], Vec::as_slice);
+    fill(words.choose(&mut rand::rng()).copied().unwrap_or_default())
+}
+/// Puts a word of the list `name` for `{{name}}`, a number for `{{0-99}}` and one of the words for `{{a/b}}`.
+fn fill(text: &str) -> String {
+    let Some((before, rest)) = text.split_once("{{") else { return text.to_string() };
+    let (inside, after) = rest.split_once("}}").unwrap_or((rest, ""));
+    debug_assert!(LISTS.contains_key(inside) || inside.contains(['-', '/']), "no list {inside}");
+    let range = inside.split_once('-').and_then(|(from, to)| Some((from.parse().ok()?, to.parse().ok()?)));
+    let value = match range {
+        Some((from, to)) => n(from, to).to_string(),
+        None if LISTS.contains_key(inside) => word(inside),
+        None => inside.split('/').collect::<Vec<_>>().choose(&mut rand::rng()).copied().unwrap_or_default().to_string(),
+    };
+    format!("{before}{value}{}", fill(after))
+}
 
-const DIGITS: &str = "0123456789";
-const HEX: &str = "0123456789abcdef";
-const UPPER: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const ALNUM: &str = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-const FIRST: &str = "Ada|Alan|Amara|Benoit|Chen|Dalia|Elif|Farid|Grace|Hana|Ivan|Jonas|Keiko|Linus|Mina|Noor|Omar|Priya|Rosa|Tomas|Uma|Yara";
-const LAST: &str = "Abbott|Bauer|Costa|Dubois|Eriksen|Fischer|Garcia|Hughes|Ito|Jansen|Kaur|Larsen|Moreau|Nguyen|Okafor|Petrov|Rossi|Silva|Tanaka|Weber";
-const LOREM: &str = "lorem|ipsum|dolor|sit|amet|consectetur|adipiscing|elit|sed|eiusmod|tempor|incididunt|labore|magna|aliqua|veniam|nostrud|ullamco|laboris|nisi|commodo|consequat|aute|irure|velit|esse|cillum|fugiat|nulla|pariatur";
-const COLOR: &str = "red|green|blue|yellow|purple|orange|pink|teal|white|black|gray|gold|silver|violet|indigo|cyan";
-const COUNTRY: &str = "Argentina|Australia|Brazil|Canada|Chile|Denmark|Egypt|Finland|France|Germany|India|Ireland|Italy|Japan|Kenya|Mexico|Norway|Peru|Portugal|Spain|Sweden|Vietnam";
-const CODE: &str = "AR|AU|BR|CA|CL|DK|EG|FI|FR|DE|IN|IE|IT|JP|KE|MX|NO|PE|PT|ES|SE|VN";
-const CITY: &str = "Ashford|Brookhaven|Cedarville|Eastport|Fairview|Greenfield|Hillcrest|Lakewood|Milton|Northgate|Oakdale|Riverton|Springdale|Westbrook";
-const ADJ: &str = "auxiliary|primary|back-end|digital|open-source|virtual|cross-platform|redundant|online|haptic|multi-byte|wireless|mobile|optical|solid state|neural";
-const NOUN: &str = "driver|protocol|bandwidth|panel|microchip|program|port|card|array|interface|system|sensor|firewall|hard drive|pixel|alarm|feed|monitor|application|transmitter|bus|circuit|matrix";
-const VERB: &str = "back up|bypass|hack|override|compress|copy|navigate|index|connect|generate|quantify|calculate|synthesize|input|transmit|program|reboot|parse";
-const ING: &str = "backing up|bypassing|hacking|overriding|compressing|copying|navigating|indexing|connecting|generating|quantifying|calculating|synthesizing|transmitting|programming|parsing";
-const ABBR: &str = "TCP|HTTP|SDD|RAM|GB|CSS|SSL|AGP|SQL|FTP|PCI|AI|ADP|RSS|XML|EXE|COM|HDD|THX|SMTP|SMS|USB|PNG|SAS|IB|SCSI|JSON|XSS|JBOD";
-const MATERIAL: &str = "Bamboo|Bronze|Ceramic|Concrete|Cotton|Gold|Granite|Metal|Plastic|Rubber|Steel|Wooden";
-const PRODUCT: &str = "Bike|Car|Chair|Computer|Gloves|Hat|Keyboard|Mouse|Pants|Shirt|Shoes|Soap|Table|Towels";
-const PADJ: &str = "Awesome|Elegant|Fantastic|Generic|Handmade|Incredible|Intelligent|Licensed|Practical|Recycled|Refined|Rustic|Sleek|Small|Tasty";
-const DEPT: &str = "Automotive|Baby|Beauty|Books|Clothing|Computers|Electronics|Games|Garden|Grocery|Health|Home|Jewelry|Kids|Movies|Music|Outdoors|Shoes|Sports|Tools|Toys";
-const JOB_DESC: &str = "Central|Chief|Corporate|Customer|Direct|District|Dynamic|Forward|Future|Global|Internal|Investor|Lead|National|Principal|Regional|Senior";
-const JOB_AREA: &str = "Accountability|Accounts|Applications|Assurance|Brand|Communications|Configuration|Data|Functionality|Group|Identity|Infrastructure|Integration|Marketing|Mobility|Operations|Quality|Research|Security|Usability|Web";
-const JOB_TYPE: &str = "Administrator|Agent|Analyst|Architect|Assistant|Associate|Consultant|Coordinator|Designer|Developer|Director|Engineer|Executive|Manager|Officer|Planner|Producer|Specialist|Strategist|Supervisor|Technician";
-const CATCH_ADJ: &str = "Adaptive|Automated|Balanced|Configurable|Customizable|Distributed|Ergonomic|Focused|Integrated|Managed|Networked|Open-source|Optimized|Persistent|Reactive|Robust|Seamless|Secured|Streamlined|Universal";
-const CATCH_DESC: &str = "24/7|asynchronous|bi-directional|client-driven|cohesive|composite|context-sensitive|dynamic|fault-tolerant|holistic|incremental|modular|multi-state|object-oriented|real-time|scalable|stateless|transitional";
-const CATCH_NOUN: &str = "ability|access|algorithm|alliance|architecture|archive|benchmark|capability|collaboration|database|definition|encoding|framework|hub|interface|model|open system|paradigm|portal|process improvement|protocol|solution|synergy|toolset|workforce";
-const BUZZ_VERB: &str = "aggregate|benchmark|cultivate|deliver|deploy|embrace|enable|enhance|facilitate|grow|harness|implement|incentivize|innovate|integrate|iterate|leverage|maximize|orchestrate|scale|streamline|synthesize|transform|unleash";
-const BUZZ_ADJ: &str = "agentic|bleeding-edge|clicks-and-mortar|collaborative|compelling|cross-media|decentralized|dynamic|frictionless|generative|granular|holistic|immersive|interactive|intuitive|mission-critical|next-generation|plug-and-play|proactive|scalable|seamless|sustainable|value-added";
-const BUZZ_NOUN: &str = "applications|architectures|bandwidth|blockchains|channels|communities|content|deliverables|e-commerce|experiences|infrastructures|initiatives|interfaces|large language models|markets|methodologies|metrics|mindshare|models|networks|paradigms|partnerships|platforms|solutions|supply-chains|synergies|systems|technologies|users|web services";
-const CURRENCY: &str = "AUD:Australian Dollar:$|BRL:Brazilian Real:R$|CAD:Canadian Dollar:$|CHF:Swiss Franc:CHF|CNY:Yuan Renminbi:¥|DKK:Danish Krone:kr|EUR:Euro:€|GBP:Pound Sterling:£|INR:Indian Rupee:₹|JPY:Yen:¥|KRW:Won:₩|MXN:Mexican Peso:$|NOK:Norwegian Krone:kr|PLN:Zloty:zł|SEK:Swedish Krona:kr|USD:US Dollar:$|VND:Dong:₫";
-const EXT: &str = "pdf:application/pdf:application|mp3:audio/mpeg:audio|wav:audio/wav:audio|gif:image/gif:image|jpeg:image/jpeg:image|png:image/png:image|css:text/css:text|csv:text/csv:text|html:text/html:text|mp4:video/mp4:video|webm:video/webm:video|zip:application/zip:application|json:application/json:application|xml:application/xml:application";
-const DIR: &str =
-    "/bin|/etc|/home/user|/opt/bin|/opt/share|/private/tmp|/srv|/usr/lib|/usr/local/bin|/usr/share|/var/log|/var/tmp";
-
-fn column(list: &str, i: usize) -> String {
-    pick(list).split(':').nth(i).unwrap_or_default().to_string()
+fn last_name() -> String {
+    fill(if n(1, 100) > 5 {
+        "{{person.last_name.generic}}"
+    } else {
+        "{{person.last_name.generic}}-{{person.last_name.generic}}"
+    })
 }
-fn slugged(s: &str) -> String {
-    s.replace([' ', '-'], "_").to_lowercase()
-}
-fn domain_word() -> String {
-    format!("{}-{}", pick("bold|bright|calm|clever|eager|fair|gentle|grand|happy|kind|noble|proud|quick|quiet|swift|warm"), pick("apple|bridge|cloud|field|forest|garden|harbor|island|lantern|meadow|mountain|planet|river|stone|valley|window"))
-}
-fn suffix() -> String {
-    pick("biz|com|info|name|net|org")
+fn full_name() -> String {
+    let sex = fill("{{female/male}}");
+    let (first, last) = (word(&format!("person.first_name.{sex}")), last_name());
+    let (prefix, suffix) = (word(&format!("person.prefix.{sex}")), word("person.suffix"));
+    match n(1, 64) {
+        1..=49 => format!("{first} {last}"),
+        50..=56 => format!("{prefix} {first} {last}"),
+        57..=63 => format!("{first} {last} {suffix}"),
+        _ => format!("{prefix} {first} {last} {suffix}"),
+    }
 }
 fn user() -> String {
-    let (f, l) = (pick(FIRST), pick(LAST));
-    match n(0, 2) {
-        0 => format!("{f}_{l}{}", n(1, 99)),
-        1 => format!("{f}.{l}"),
-        _ => format!("{f}{}", n(1, 99)),
-    }
+    let (first, last) = (word("person.first_name.generic"), last_name());
+    let name = match n(0, 2) {
+        0 => format!("{first}{}{last}{}", fill("{{./_}}"), n(0, 99)),
+        1 => format!("{first}{}{last}", fill("{{./_}}")),
+        _ => format!("{first}{}", n(0, 99)),
+    };
+    name.replace('\'', "")
+}
+fn degrees(limit: i32) -> String {
+    bruno_lang::js::number_to_string(f64::from(rand::rng().random_range(-limit * 10_000..=limit * 10_000)) / 1e4)
 }
 fn ipv4() -> String {
     many(4, ".", || n(0, 255).to_string())
@@ -85,52 +90,117 @@ fn ipv4() -> String {
 fn ipv6() -> String {
     many(8, ":", || chars(HEX, 4))
 }
-fn semver() -> String {
-    many(3, ".", || n(0, 9).to_string())
+fn domain_word() -> String {
+    fill("{{word.adjective}}-{{word.noun}}").to_lowercase()
 }
-fn phone() -> String {
-    format!("({}{}) {}{}-{}", n(2, 9), chars(DIGITS, 2), n(2, 9), chars(DIGITS, 2), chars(DIGITS, 4))
-}
-fn street() -> String {
-    format!("{} {}", pick(LAST), pick("Avenue|Circle|Court|Drive|Lane|Parkway|Place|Road|Street|Terrace|Way"))
-}
-fn decimal(limit: f64) -> String {
-    let v = rand::rng().random_range(-limit..limit);
-    bruno_lang::js::number_to_string((v * 1e4).round() / 1e4)
-}
-fn iban() -> String {
-    let (bank, account) = (chars(DIGITS, 8), chars(DIGITS, 10));
-    let digits = format!("{bank}{account}131400");
-    let rest = digits.bytes().fold(0u64, |r, d| (r * 10 + u64::from(d - b'0')) % 97);
-    format!("DE{:02}{bank}{account}", 98 - rest)
+
+fn flickr(category: &str) -> String {
+    format!("https://loremflickr.com/{}/{}{category}?lock={}", n(1, 3999), n(1, 3999), n(0, (1 << 53) - 1))
 }
 fn image() -> String {
-    format!("https://picsum.photos/seed/{}/{}/{}", chars(ALNUM, 8), n(1, 4000), n(1, 4000))
+    match coin() {
+        true => flickr(""),
+        false => format!("https://picsum.photos/seed/{}/{}/{}", chars(ALNUM, n(5, 10)), n(1, 3999), n(1, 3999)),
+    }
 }
-fn category(name: &str) -> String {
-    format!("https://loremflickr.com/{}/{}/{name}?lock={}", n(1, 4000), n(1, 4000), n(1, 9_999_999_999))
+fn avatar() -> String {
+    fill(match coin() {
+        true => "https://cdn.jsdelivr.net/gh/faker-js/assets-person-portrait/{{female/male}}/512/{{0-99}}.jpg",
+        false => "https://avatars.githubusercontent.com/u/{{0-100000000}}",
+    })
 }
-fn words() -> String {
-    many(3, " ", || pick(LOREM))
+fn data_uri() -> String {
+    let (w, h) = (n(1, 3999) as f64, n(1, 3999) as f64);
+    let color = chars(HEX, 6);
+    let text = format!(
+        r#"<text x="{}" y="{}" font-size="20" alignment-baseline="middle" text-anchor="middle" fill="white">{w}x{h}</text>"#,
+        w / 2.0,
+        h / 2.0
+    );
+    let svg = format!(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" version="1.1" baseProfile="full" width="{w}" height="{h}"><rect width="100%" height="100%" fill="#{color}"/>{text}</svg>"##
+    );
+    match coin() {
+        true => format!("data:image/svg+xml;charset=UTF-8,{}", encode_component(&svg)),
+        false => format!("data:image/svg+xml;base64,{}", B64.encode(svg)),
+    }
+}
+
+fn iban() -> String {
+    let format = word("finance.iban");
+    let mut parts = format.split(' ');
+    let (country, mut account) = (parts.next().unwrap_or_default(), String::new());
+    for (kind, len) in parts.map(|part| part.split_at(1)) {
+        let mut left = len.parse().unwrap_or(0);
+        while left > 0 {
+            let next = match kind {
+                "a" => chars(UPPER, 1),
+                "c" if n(1, 5) == 5 => chars(UPPER, 1),
+                "n" if left > 2 && n(1, 10) < 4 => fill("{{0/00}}{{1-9}}"),
+                _ => chars(DIGITS, 1),
+            };
+            left -= next.len();
+            account += &next;
+        }
+    }
+    let digits = format!("{account}{country}00");
+    let rest =
+        digits.chars().filter_map(|c| c.to_digit(36)).fold(0, |r, d| (r * if d > 9 { 100 } else { 10 } + d) % 97);
+    format!("{country}{:02}{account}", 98 - rest)
+}
+fn bic() -> String {
+    let branch = match n(0, 3) {
+        0 => "XXX".to_string(),
+        1 => chars(UPPER_ALNUM, 3),
+        _ => String::new(),
+    };
+    format!("{}{}{}{branch}", chars(UPPER, 4), word("finance.bic_country"), chars(UPPER_ALNUM, 2))
+}
+fn bitcoin() -> String {
+    const MIXED: &str = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+    const LOWER: &str = "023456789acdefghjklmnpqrstuvwxyz";
+    match n(0, 3) {
+        0 => format!("1{}", chars(MIXED, n(25, 33))),
+        1 => format!("3{}", chars(MIXED, n(25, 33))),
+        2 => format!("bc1{}", chars(LOWER, 39)),
+        _ => format!("bc1p{}", chars(LOWER, 58)),
+    }
+}
+fn price() -> String {
+    let drawn = n(100, 100_000);
+    let last = match n(0, 9) {
+        0..=4 => 9,
+        5..=7 => 5,
+        8 => 0,
+        _ => n(0, 9),
+    };
+    let cents = Some(drawn / 10 * 10 + last).filter(|cents| *cents <= 100_000).unwrap_or(drawn);
+    format!("{}.{:02}", cents / 100, cents % 100)
+}
+fn file(extensions: &str) -> String {
+    let words = many(n(1, 3), "_", || word("word.sample"));
+    format!("{}.{}", words.to_lowercase().replace('-', "_"), word(extensions))
+}
+
+fn lorem(count: u64, sep: &str) -> String {
+    many(count, sep, || word("lorem.word"))
 }
 fn sentence() -> String {
-    capital(&many(n(3, 10), " ", || pick(LOREM))) + "."
-}
-fn paragraph() -> String {
-    many(3, " ", sentence)
-}
-fn file(ext: String) -> String {
-    format!("{}.{ext}", slugged(&words()))
-}
-fn days(from: i64, to: i64) -> String {
-    time::iso(time::now_ms() + rand::rng().random_range(from * 86_400_000..to * 86_400_000))
-}
-fn company() -> String {
-    match n(0, 2) {
-        0 => format!("{} - {}", pick(LAST), pick(LAST)),
-        1 => format!("{}, {} and {}", pick(LAST), pick(LAST), pick(LAST)),
-        _ => format!("{} {}", pick(LAST), pick("Inc|LLC|Group|and Sons")),
+    let mut words = lorem(n(3, 10), " ");
+    if let Some(first) = words.get_mut(..1) {
+        first.make_ascii_uppercase();
     }
+    words + "."
+}
+fn sentences(from: u64, to: u64, sep: &str) -> String {
+    many(n(from, to), sep, sentence)
+}
+fn paragraphs() -> String {
+    many(3, "\n", || sentences(3, 3, " "))
+}
+/// A time between two numbers of seconds from now.
+fn around(from: i64, to: i64) -> String {
+    time::iso(time::now_ms() + rand::rng().random_range(from * 1000..=to * 1000))
 }
 
 pub fn uuid() -> String {
@@ -153,120 +223,164 @@ pub fn generate(name: &str) -> Option<String> {
         "isoTimestamp" => time::iso(time::now_ms()),
         "randomNanoId" => nanoid(21),
         "randomAlphaNumeric" => chars(ALNUM, 1),
-        "randomBoolean" => pick("true|false"),
+        "randomBoolean" => coin().to_string(),
         "randomInt" => n(0, 1000).to_string(),
-        "randomColor" => pick(COLOR),
+        "randomColor" => word("color.human"),
         "randomHexColor" => format!("#{}", chars(HEX, 6)),
-        "randomAbbreviation" => pick(ABBR),
-        "randomIP" => if n(0, 1) == 0 { ipv4() } else { ipv6() },
+        "randomAbbreviation" => word("hacker.abbreviation"),
+        "randomIP" => {
+            if coin() {
+                ipv4()
+            } else {
+                ipv6()
+            }
+        }
         "randomIPV4" => ipv4(),
         "randomIPV6" => ipv6(),
-        "randomMACAddress" => many(6, ":", || chars(HEX, 2)),
+        "randomMACAddress" => many(6, ":", || format!("{:02x}", n(0, 255))),
         "randomPassword" => chars(&format!("{ALNUM}_"), 15),
-        "randomLocale" | "randomCountryCode" => pick(CODE),
-        "randomUserAgent" => format!("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{}.0.0.0 Safari/537.36", n(100, 140)),
-        "randomProtocol" => pick("http|https"),
-        "randomSemver" => semver(),
-        "randomFirstName" => pick(FIRST),
-        "randomLastName" => pick(LAST),
-        "randomFullName" => format!("{} {}", pick(FIRST), pick(LAST)),
-        "randomNamePrefix" => pick("Mr.|Mrs.|Ms.|Miss|Dr."),
-        "randomNameSuffix" => pick("Jr.|Sr.|I|II|III|IV|V|MD|DDS|PhD|DVM"),
-        "randomJobArea" => pick(JOB_AREA),
-        "randomJobDescriptor" => pick(JOB_DESC),
-        "randomJobTitle" => format!("{} {} {}", pick(JOB_DESC), pick(JOB_AREA), pick(JOB_TYPE)),
-        "randomJobType" => pick(JOB_TYPE),
-        "randomPhoneNumber" => phone(),
-        "randomPhoneNumberExt" => format!("{} x{}", phone(), chars(DIGITS, 3)),
-        "randomCity" => pick(CITY),
-        "randomStreetName" => street(),
-        "randomStreetAddress" => format!("{} {}", n(100, 99999), street()),
-        "randomCountry" => pick(COUNTRY),
-        "randomLatitude" => decimal(90.0),
-        "randomLongitude" => decimal(180.0),
-        "randomAvatarImage" => format!("https://avatars.githubusercontent.com/u/{}", n(1, 99_999_999)),
+        "randomLocale" | "randomCountryCode" => word("location.country_code"),
+        "randomUserAgent" => word("internet.user_agent_pattern"),
+        "randomProtocol" => fill("{{http/https}}"),
+        "randomSemver" => word("system.semver"),
+        "randomFirstName" => word("person.first_name.generic"),
+        "randomLastName" => last_name(),
+        "randomFullName" => full_name(),
+        "randomNamePrefix" => word("person.prefix.generic"),
+        "randomNameSuffix" => word("person.suffix"),
+        "randomJobArea" => word("person.job_area"),
+        "randomJobDescriptor" => word("person.job_descriptor"),
+        "randomJobTitle" => fill("{{person.job_descriptor}} {{person.job_area}} {{person.job_type}}"),
+        "randomJobType" => word("person.job_type"),
+        "randomPhoneNumber" => word("phone_number.national"),
+        "randomPhoneNumberExt" => format!("{} x{}", word("phone_number.national"), chars(DIGITS, 3)),
+        "randomCity" => word("location.city_pattern"),
+        "randomStreetName" => word("location.street_pattern"),
+        "randomStreetAddress" => fill("{{location.building_number}} {{location.street_pattern}}"),
+        "randomCountry" => word("location.country"),
+        "randomLatitude" => degrees(90),
+        "randomLongitude" => degrees(180),
+        "randomAvatarImage" => avatar(),
         "randomImageUrl" => image(),
-        "randomAbstractImage" => category("abstract"),
-        "randomAnimalsImage" => category("animals"),
-        "randomBusinessImage" => category("business"),
-        "randomCatsImage" => category("cats"),
-        "randomCityImage" => category("city"),
-        "randomFoodImage" => category("food"),
-        "randomNightlifeImage" => category("nightlife"),
-        "randomFashionImage" => category("fashion"),
-        "randomPeopleImage" => category("people"),
-        "randomNatureImage" => category("nature"),
-        "randomSportsImage" => category("sports"),
-        "randomTransportImage" => category("transport"),
-        "randomImageDataUri" => {
-            let svg = format!("<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\" baseProfile=\"full\" width=\"{0}\" height=\"{1}\"><rect width=\"100%\" height=\"100%\" fill=\"#{2}\"/></svg>", n(1, 4000), n(1, 4000), chars(HEX, 6));
-            format!("data:image/svg+xml;charset=UTF-8,{}", crate::address::encode_component(&svg))
-        }
+        "randomAbstractImage" => flickr("/abstract"),
+        "randomAnimalsImage" => flickr("/animals"),
+        "randomBusinessImage" => flickr("/business"),
+        "randomCatsImage" => flickr("/cats"),
+        "randomCityImage" => flickr("/city"),
+        "randomFoodImage" => flickr("/food"),
+        "randomNightlifeImage" => flickr("/nightlife"),
+        "randomFashionImage" => flickr("/fashion"),
+        "randomPeopleImage" => flickr("/people"),
+        "randomNatureImage" => flickr("/nature"),
+        "randomSportsImage" => flickr("/sports"),
+        "randomTransportImage" => flickr("/transport"),
+        "randomImageDataUri" => data_uri(),
         "randomBankAccount" => chars(DIGITS, 8),
-        "randomBankAccountName" => format!("{} Account", pick("Checking|Savings|Money Market|Investment|Home Loan|Credit Card|Auto Loan|Personal Loan")),
+        "randomBankAccountName" => fill("{{finance.account_type}} Account"),
         "randomCreditCardMask" => {
             let iban = iban();
             let (head, tail) = (&iban[..4], &iban[iban.len() - 2..]);
             format!("{head}{}{tail}", "*".repeat(iban.len() - 6))
         }
-        "randomBankAccountBic" => format!("{}{}{}", chars(UPPER, 4), pick(CODE), chars(UPPER, 2)),
+        "randomBankAccountBic" => bic(),
         "randomBankAccountIban" => iban(),
-        "randomTransactionType" => pick("deposit|withdrawal|payment|invoice"),
-        "randomCurrencyCode" => column(CURRENCY, 0),
-        "randomCurrencyName" => column(CURRENCY, 1),
-        "randomCurrencySymbol" => column(CURRENCY, 2),
-        "randomBitcoin" => pick("1|3") + &chars("123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz", n(25, 33)),
-        "randomCompanyName" | "randomCompanySuffix" => company(),
-        "randomBs" => format!("{} {} {}", pick(BUZZ_VERB), pick(BUZZ_ADJ), pick(BUZZ_NOUN)),
-        "randomBsAdjective" => pick(BUZZ_ADJ),
-        "randomBsBuzz" => pick(BUZZ_VERB),
-        "randomBsNoun" => pick(BUZZ_NOUN),
-        "randomCatchPhrase" => format!("{} {} {}", pick(CATCH_ADJ), pick(CATCH_DESC), pick(CATCH_NOUN)),
-        "randomCatchPhraseAdjective" => pick(CATCH_ADJ),
-        "randomCatchPhraseDescriptor" => pick(CATCH_DESC),
-        "randomCatchPhraseNoun" => pick(CATCH_NOUN),
-        "randomDatabaseColumn" => pick("id|title|name|email|phone|token|group|category|password|comment|avatar|status|createdAt|updatedAt"),
-        "randomDatabaseType" => pick("int|varchar|text|date|datetime|tinyint|time|timestamp|smallint|bigint|decimal|float|double|real|enum|set|geometry|point"),
-        "randomDatabaseCollation" => pick("utf8_unicode_ci|utf8_general_ci|utf8_bin|ascii_bin|ascii_general_ci|cp1250_bin|cp1250_general_ci"),
-        "randomDatabaseEngine" => pick("InnoDB|MyISAM|MEMORY|CSV|BLACKHOLE|ARCHIVE"),
-        "randomDateFuture" => days(0, 365),
-        "randomDatePast" => days(-365, 0),
-        "randomDateRecent" => days(-1, 0),
-        "randomWeekday" => pick("Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday"),
-        "randomMonth" => pick("January|February|March|April|May|June|July|August|September|October|November|December"),
-        "randomDomainName" => format!("{}.{}", domain_word(), suffix()),
-        "randomDomainSuffix" => suffix(),
+        "randomTransactionType" => word("finance.transaction_type"),
+        "randomCurrencyCode" => word("finance.currency.code"),
+        "randomCurrencyName" => word("finance.currency.name"),
+        "randomCurrencySymbol" => word("finance.currency.symbol"),
+        "randomBitcoin" => bitcoin(),
+        "randomCompanyName" | "randomCompanySuffix" => word("company.name_pattern"),
+        "randomBs" => fill("{{company.buzz_verb}} {{company.buzz_adjective}} {{company.buzz_noun}}"),
+        "randomBsAdjective" => word("company.buzz_adjective"),
+        "randomBsBuzz" => word("company.buzz_verb"),
+        "randomBsNoun" => word("company.buzz_noun"),
+        "randomCatchPhrase" => fill("{{company.adjective}} {{company.descriptor}} {{company.noun}}"),
+        "randomCatchPhraseAdjective" => word("company.adjective"),
+        "randomCatchPhraseDescriptor" => word("company.descriptor"),
+        "randomCatchPhraseNoun" => word("company.noun"),
+        "randomDatabaseColumn" => word("database.column"),
+        "randomDatabaseType" => word("database.type"),
+        "randomDatabaseCollation" => word("database.collation"),
+        "randomDatabaseEngine" => word("database.engine"),
+        "randomDateFuture" => around(1, 365 * 86_400),
+        "randomDatePast" => around(-365 * 86_400, -1),
+        "randomDateRecent" => around(-86_400, -1),
+        "randomWeekday" => word("date.weekday.wide"),
+        "randomMonth" => word("date.month.wide"),
+        "randomDomainName" => domain_word() + &fill(".{{internet.domain_suffix}}"),
+        "randomDomainSuffix" => word("internet.domain_suffix"),
         "randomDomainWord" => domain_word(),
-        "randomEmail" => format!("{}@{}", user(), pick("gmail.com|yahoo.com|hotmail.com")),
-        "randomExampleEmail" => format!("{}@example.{}", user(), pick("com|net|org")),
+        "randomEmail" => user() + &fill("@{{internet.free_email}}"),
+        "randomExampleEmail" => user() + &fill("@{{internet.example_email}}"),
         "randomUserName" => user(),
-        "randomUrl" => format!("{}://{}.{}{}", pick("http|https"), domain_word(), suffix(), pick("/|")),
-        "randomFileName" | "randomCommonFileName" => file(column(EXT, 0)),
-        "randomFileType" | "randomCommonFileType" => column(EXT, 2),
-        "randomFileExt" | "randomCommonFileExt" => column(EXT, 0),
-        "randomFilePath" => format!("{}/{}", pick(DIR), file(column(EXT, 0))),
-        "randomDirectoryPath" => pick(DIR),
-        "randomMimeType" => column(EXT, 1),
-        "randomPrice" => format!("{}.{}{}", n(1, 999), n(0, 9), pick("9|5|0")),
-        "randomProduct" => pick(PRODUCT),
-        "randomProductAdjective" => pick(PADJ),
-        "randomProductMaterial" => pick(MATERIAL),
-        "randomProductName" => format!("{} {} {}", pick(PADJ), pick(MATERIAL), pick(PRODUCT)),
-        "randomDepartment" => pick(DEPT),
-        "randomNoun" | "randomWord" => pick(NOUN),
-        "randomVerb" => pick(VERB),
-        "randomIngverb" => pick(ING),
-        "randomAdjective" => pick(ADJ),
-        "randomPhrase" => format!("Try to {} the {} {}, maybe it will {} the {} {}!", pick(VERB), pick(ABBR), pick(NOUN), pick(VERB), pick(ADJ), pick(NOUN)),
-        "randomWords" | "randomLoremWords" => words(),
-        "randomLoremWord" => pick(LOREM),
+        "randomUrl" => format!(
+            "https://{}{}",
+            domain_word(),
+            fill(if coin() { ".{{internet.domain_suffix}}/" } else { ".{{internet.domain_suffix}}" })
+        ),
+        "randomFileName" => file("system.file_ext"),
+        "randomFileType" => word("system.file_type"),
+        "randomFileExt" => word("system.file_ext"),
+        "randomCommonFileName" => file("system.common_file_ext"),
+        "randomCommonFileType" => word("system.common_file_type"),
+        "randomCommonFileExt" => word("system.common_file_ext"),
+        "randomFilePath" => format!("{}/{}", word("system.directory_path"), file("system.file_ext")),
+        "randomDirectoryPath" => word("system.directory_path"),
+        "randomMimeType" => word("system.mime_type"),
+        "randomPrice" => price(),
+        "randomProduct" => word("commerce.product_name.product"),
+        "randomProductAdjective" => word("commerce.product_name.adjective"),
+        "randomProductMaterial" => word("commerce.product_name.material"),
+        "randomProductName" => fill(
+            "{{commerce.product_name.adjective}} {{commerce.product_name.material}} {{commerce.product_name.product}}",
+        ),
+        "randomDepartment" => word("commerce.department"),
+        "randomNoun" | "randomWord" => word("hacker.noun"),
+        "randomVerb" => word("hacker.verb"),
+        "randomIngverb" => word("hacker.ingverb"),
+        "randomAdjective" => word("hacker.adjective"),
+        "randomPhrase" => word("hacker.phrase"),
+        "randomWords" | "randomLoremWords" => lorem(3, " "),
+        "randomLoremWord" => word("lorem.word"),
         "randomLoremSentence" => sentence(),
-        "randomLoremSentences" => many(n(2, 6), " ", sentence),
-        "randomLoremParagraph" => paragraph(),
-        "randomLoremParagraphs" => many(3, "\n", paragraph),
-        "randomLoremText" => many(n(1, 3), " ", paragraph),
-        "randomLoremSlug" => words().replace(' ', "-"),
-        "randomLoremLines" => many(n(1, 5), "\n", sentence),
+        "randomLoremSentences" => sentences(2, 6, " "),
+        "randomLoremParagraph" => sentences(3, 3, " "),
+        "randomLoremParagraphs" => paragraphs(),
+        "randomLoremText" => match n(0, 4) {
+            0 => sentence(),
+            1 => sentences(2, 6, " "),
+            2 => sentences(3, 3, " "),
+            3 => paragraphs(),
+            _ => sentences(1, 5, "\n"),
+        },
+        "randomLoremSlug" => lorem(3, "-"),
+        "randomLoremLines" => sentences(1, 5, "\n"),
         _ => return None,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn values_are_complete() {
+        let names = regex::Regex::new(r#""(random\w+)""#).unwrap();
+        for name in names.captures_iter(include_str!("mock.rs")).flat_map(|c| [c.extract::<1>().1[0]; 200]) {
+            let value = generate(name).unwrap_or_else(|| panic!("{name} is unknown"));
+            assert!(!value.is_empty() && !value.contains("{{") && !value.contains("}}"), "{name}: {value}");
+        }
+    }
+
+    #[test]
+    fn ibans_have_the_right_check_digits() {
+        for _ in 0..1000 {
+            let iban = iban();
+            let digits = (iban[4..].to_string() + &iban[..4])
+                .chars()
+                .map(|c| c.to_digit(36).unwrap().to_string())
+                .collect::<String>();
+            assert_eq!(digits.chars().fold(0, |rest, c| (rest * 10 + c.to_digit(10).unwrap()) % 97), 1, "{iban}");
+        }
+    }
 }

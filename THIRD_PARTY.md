@@ -9,10 +9,12 @@ endorsed by the Bruno project, and "Bruno" is that project's name.
 | --- | --- | --- |
 | The six grammars of the `.bru` language, from Bruno | `crates/bruno-lang/src/grammars.rs` | MIT, in [LICENSE](LICENSE) |
 | Bruno's own test files, as inputs of the recorded cases | `rust/bruno-lang-port/cases.jsonl` | MIT, in [LICENSE](LICENSE) |
+| Word lists and patterns of random values, from Faker | `crates/bruno-core/src/words.rs` | MIT, see @faker-js/faker below |
 | JavaScript libraries that scripts can `require`: ajv, ajv-formats, atob, btoa, buffer, chai, chai-string, crypto-js, moment, tv4 and what they depend on | `crates/bruno-engine/js/libs/` | [libs.licenses.txt](crates/bruno-engine/js/libs.licenses.txt) |
 | File extensions and their content types, from mime-db and mime-types | `crates/bruno-engine/js/mime.types` | [libs.licenses.txt](crates/bruno-engine/js/libs.licenses.txt) |
 
-`tools/bundle-libs.mjs` makes the last two and their licence file.
+`tools/bundle-words.mjs` makes the word lists, and `tools/bundle-libs.mjs` the last two and their
+licence file.
 
 The program itself also contains the Rust crates in `Cargo.lock`, each under its own licence. One of
 them is data: the certificates of Mozilla's trusted authorities, from
@@ -40,7 +42,7 @@ source closely.
 | jsonwebtoken 9.0.3 | `jwt.rs` | MIT, Copyright (c) 2015 Auth0, Inc. |
 | quickjs-emscripten 0.32.0 | `script.rs` | MIT, copyright (c) 2019-2024 Jake Teton-Landis |
 | lodash 4.18.1 (`get`, `merge`) | `js.rs` | MIT, Copyright OpenJS Foundation and other contributors; based on Underscore.js, copyright Jeremy Ashkenas, DocumentCloud and Investigative Reporters & Editors |
-| @faker-js/faker 9.9.0 (names, formats and many of the words of random values) | `mock.rs` | MIT, Faker - Copyright (c) 2022-2025, voluntary contributions made by many individuals; faker.js - Copyright (c) 2011-2020 Marak Squires |
+| @faker-js/faker 9.9.0 (random values) | `mock.rs`, `words.rs` | MIT, Faker - Copyright (c) 2022-2025, voluntary contributions made by many individuals; faker.js - Copyright (c) 2011-2020 Marak Squires |
 | decomment 0.9.5 | `decomment.rs` | MIT, Copyright (c) Vitaly Tomilov |
 | esprima 4.0.1 | `tokens.rs` | BSD-2-Clause, Copyright JS Foundation and other contributors, https://js.foundation/ |
 | yargs 17.7.2 | `args.rs` | MIT, Copyright 2010 James Halliday; Modified work Copyright 2014 Contributors |

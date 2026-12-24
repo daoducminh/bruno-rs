@@ -15,19 +15,19 @@ to the bytes it prints, writes and sends. Bruno itself is only a reference.
 | What the engine only computes: YAML and OpenCollection files, JSON, variables, queries, `console.log`, cookies, signatures, tokens | `packages/bruno-{common,filestore,query,requests,js}` and the packages they use | done | `bruno-core-port`: 6,151 cases, gate passed |
 | Script runtime | `packages/bruno-js` (QuickJS sandbox) | done | `app-cases` |
 | HTTP client, proxies, TLS, authentication | `packages/bruno-cli/src/runner`, `packages/bruno-requests`, axios | done | `app-cases`; TLS in `crates/bruno-cli/tests/cli.rs` |
-| `bru run`: options, order, variables, reports | `packages/bruno-cli` | done | `app-cases`: 339 cases |
+| `bru run`: options, order, variables, reports | `packages/bruno-cli` | done | `app-cases`: 340 cases |
 
 The port crates only hand each call to `crates/bruno-lang` and `crates/bruno-core`, so what is
 checked is the code of the program. There is no front door: the program never calls the original.
 
 ## Open
 
-`rust-anything obligations . --check` lists 343 parts without a recorded case. Only a person can waive
+`rust-anything obligations . --check` lists 345 parts without a recorded case. Only a person can waive
 them, after reading them, and nobody has yet.
 
 | Parts | Where | What they are |
 | --- | --- | --- |
-| 222 | Files of this repository: 181 in `crates/bruno-engine/js/libs`, 29 in `prelude.js`, 12 in `parity`, `tools` and the port crates | Not the original. rust-anything counts every JavaScript file it finds |
+| 224 | Files of this repository: 181 in `crates/bruno-engine/js/libs`, 29 in `prelude.js`, 14 in `parity`, `tools` and the port crates | Not the original. rust-anything counts every JavaScript file it finds |
 | 27 | `bru import` and `bru docs generate`: 2 commands and 25 options | Out of scope |
 | 37 | Options of `bru run`, and `-h` | Recorded cases use each of them except `-h` and `--reporter-html`, whose text and report are this project's own. rust-anything links none of them, because it cannot read `libs/ajv.js` |
 | 46 | Functions of `packages/bruno-lang` | The recorded calls ran 95% of the lines of that package. They enter through `parity/adapters/lang.ts`, which is why rust-anything does not link them |

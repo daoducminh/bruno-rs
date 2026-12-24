@@ -114,3 +114,12 @@ counts colours where Node.js only says yes or no.
 Decision: `style.rs` has both rules, and `inspect.rs` the colours of `util.inspect`.
 Consequences: The same output on a terminal, in a CI job and with `FORCE_COLOR`. `NO_COLOR` alone does
 not switch all colours off on a terminal, as in the original. `FORCE_COLOR=0` does.
+
+## ADR-014: Keep Faker's words as Rust strings
+Status: proposed (2026-12-24), built this way
+Context: Many names like `{{$randomCity}}` choose from Faker's lists. rust-anything 6.3.0 refuses
+a file read with `include_str!` when three of its values are also in a recording, even if they come
+from the original's source, as `password` and `yesterday` do. For strings in the code it looks up
+first whether the original has them.
+Decision: `tools/bundle-words.mjs` writes the lists as strings into `words.rs`.
+Consequences: The gate reads every word. `words.rs` is not edited by hand.

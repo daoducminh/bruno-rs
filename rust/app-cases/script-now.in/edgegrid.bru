@@ -1,0 +1,28 @@
+meta {
+  name: edgegrid
+  type: http
+  seq: 7
+}
+
+get {
+  url: http://localhost:18099/echo?q=1
+  body: none
+  auth: akamai-edgegrid
+}
+
+auth:akamai-edgegrid {
+  accessToken: akab-a
+  clientToken: akab-c
+  clientSecret: c2VjcmV0
+  nonce: 
+  timestamp: 
+  baseURL: http://localhost:18099
+  headersToSign: x-one,x-two
+  maxBodySize: 131072
+}
+
+script:post-response {
+  const CryptoJS = require("crypto-js"), near = (ms) => Math.abs(ms - Date.now()) < 30000, header = (name) => res.getBody().headers.find((line) => line.toLowerCase().startsWith(name + ": ")).slice(name.length + 2); const [, start, date, nonce, signature] = header("authorization").match(/^(EG1-HMAC-SHA256 client_token=akab-c;access_token=akab-a;)timestamp=([^;]+);nonce=([^;]+);signature=(.+)$/), { HmacSHA256, enc: { Base64 } } = CryptoJS;
+  const signed = ["GET", "http", "localhost:18099", "/echo?q=1", "", "", start + "timestamp=" + date + ";nonce=" + nonce + ";"].join("\t");
+  console.log(near(Date.parse(date.replace(/(....)(..)(..T.+)\+0000/, "$1-$2-$3Z"))), new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$").test(nonce), signature === HmacSHA256(signed, HmacSHA256(date, "c2VjcmV0").toString(Base64)).toString(Base64));
+}

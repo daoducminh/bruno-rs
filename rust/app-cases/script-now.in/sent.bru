@@ -1,0 +1,24 @@
+meta {
+  name: sent
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: json
+  auth: none
+}
+
+headers {
+  x-id: {{$guid}}
+}
+
+body:json {
+  { "text": "{{$randomLoremParagraphs}}", "agent": "{{$randomUserAgent}}", "id": "{{$guid}}", "n": {{$randomInt}}, "b": {{$randomBoolean}} }
+}
+
+script:post-response {
+  const { text, agent, id, n, b } = JSON.parse(res.getBody().body), form = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"); const CryptoJS = require("crypto-js"), near = (ms) => Math.abs(ms - Date.now()) < 30000, header = (name) => res.getBody().headers.find((line) => line.toLowerCase().startsWith(name + ": ")).slice(name.length + 2);
+  console.log(text.split("\n").length, agent.length > 10, form.test(id), form.test(header("x-id")), id !== header("x-id"), typeof n, typeof b);
+}
