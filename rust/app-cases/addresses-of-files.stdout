@@ -1,0 +1,21 @@
+1-file (Protocol "file:" not supported. Expected "http:")
+2-redirected (Protocol "file:" not supported. Expected "http:")
+3-ftp (Unsupported protocol ftp:)
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✗ FAIL    │
+├───────────────┼──────────────┤
+│ Requests      │ 3 (3 Failed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

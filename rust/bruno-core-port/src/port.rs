@@ -106,17 +106,17 @@ pub async fn sign_aws(
     config: Value,
     method: String,
     url: String,
-    headers: Vec<Value>,
+    headers: Value,
     body: String,
-) -> Result<Vec<Value>, String> {
-    let pair = |p: &Value| (text(&p[0]).to_string(), text(&p[1]).to_string());
-    let mut all: Vec<_> = headers.iter().map(pair).collect();
+) -> Result<Value, String> {
+    let given = headers.as_object().into_iter().flatten();
+    let mut all: Vec<_> = given.map(|(k, v)| (k.clone(), text(v).to_string())).collect();
     let signed = auth::aws(&config, &method, &url, &all, body.as_bytes(), NOW)?;
     all.retain(|(k, _)| !signed.iter().any(|(s, _)| s.eq_ignore_ascii_case(k)));
     all.extend(signed);
     let mut all: Vec<_> = all.iter().map(|(k, v)| (k.to_lowercase(), js::trim(v))).collect();
     all.sort();
-    Ok(all.iter().map(|(k, v)| json!([k, v])).collect())
+    Ok(all.into_iter().map(|(k, v)| (k, v.into())).collect::<Map<_, _>>().into())
 }
 pub fn sign_token(payload: Value, secret: Value, options: Value) -> Result<String, String> {
     jwt::sign(given(&payload), given(&secret), &options, seconds())

@@ -1,0 +1,15 @@
+meta {
+  name: 1-test
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://test:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  try { console.log(bru.cookies.all()); } catch (e) { console.log(e.name, e.message); } console.log(await bru.cookies.jar().setCookie("http://test/", "a", "b"));
+}

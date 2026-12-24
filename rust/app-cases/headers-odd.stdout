@@ -5,21 +5,26 @@ parseBruRequest error Error: Line 14, col 7:
   15 | }
 Expected ":"
 1-letters (200 OK) - 0 ms
-{"method":"POST","url":"/echo","headers":["Accept: application/json, text/plain, */*","Content-Type: text/plain","User-Agent: bruno-runtime/1.16.0","a: é","b: ","c: xy","d: a\tb","e: ab","f: ab","Set: g","Content-Length: 3","Accept-Encoding: gzip, compress, deflate, br","Host: localhost:48099","Connection: keep-alive"],"body":"abc"}
+{"method":"POST","url":"/echo","headers":["Accept: application/json, text/plain, */*","Content-Type: text/plain","User-Agent: bruno-runtime/1.16.0","a: é","b: ","c: xy","d: a\tb","e: ab","f: ab","Set: g","Content-Length: 3","Accept-Encoding: gzip, compress, deflate, br","Host: localhost:18099","Connection: keep-alive"],"body":"abc"}
 2-chunked (200 OK) - 0 ms
-{"method":"POST","url":"/echo","headers":["Accept: application/json, text/plain, */*","Content-Type: text/plain","User-Agent: bruno-runtime/1.16.0","Transfer-Encoding: chunked","Content-Length: 3","Accept-Encoding: gzip, compress, deflate, br","Host: localhost:48099","Connection: keep-alive"],"body":"abc"}
+{"method":"POST","url":"/echo","headers":["Accept: application/json, text/plain, */*","Content-Type: text/plain","User-Agent: bruno-runtime/1.16.0","Transfer-Encoding: chunked","Content-Length: 3","Accept-Encoding: gzip, compress, deflate, br","Host: localhost:18099","Connection: keep-alive"],"body":"abc"}
 3-both (200 OK) - 0 ms
-{"method":"POST","url":"/echo","headers":["Accept: application/json, text/plain, */*","Content-Type: text/plain","User-Agent: bruno-runtime/1.16.0","Transfer-Encoding: gzip, chunked","Content-Length: 3","Accept-Encoding: gzip, compress, deflate, br","Host: localhost:48099","Connection: keep-alive"],"body":"abc"}
+{"method":"POST","url":"/echo","headers":["Accept: application/json, text/plain, */*","Content-Type: text/plain","User-Agent: bruno-runtime/1.16.0","Transfer-Encoding: gzip, chunked","Content-Length: 3","Accept-Encoding: gzip, compress, deflate, br","Host: localhost:18099","Connection: keep-alive"],"body":"abc"}
 4-trailer (Trailers are invalid with this transfer encoding)
 6-lists (200 OK) - 0 ms
-{"method":"POST","url":"/echo","headers":["Accept: application/json, text/plain, */*","Content-Type: text/plain","User-Agent: bruno-runtime/1.16.0","e: 1","e: 2","e: null","e: x,y","Cookie: a=1; b=2","n: 5","o: [object Object]","l: a b","Content-Length: 3","Accept-Encoding: gzip, compress, deflate, br","Host: localhost:48099","Connection: keep-alive"],"body":"abc"}
+{"method":"POST","url":"/echo","headers":["Accept: application/json, text/plain, */*","Content-Type: text/plain","User-Agent: bruno-runtime/1.16.0","e: 1","e: 2","e: null","e: x,y","Cookie: a=1; b=2","n: 5","o: [object Object]","l: a b","Content-Length: 3","Accept-Encoding: gzip, compress, deflate, br","Host: localhost:18099","Connection: keep-alive"],"body":"abc"}
 7-unsized (200 OK) - 0 ms
-{"method":"POST","url":"/echo","headers":["Accept: application/json, text/plain, */*","Content-Type: text/plain","User-Agent: bruno-runtime/1.16.0","Accept-Encoding: gzip, compress, deflate, br","Host: localhost:48099","Connection: keep-alive","Transfer-Encoding: chunked"],"body":"abc"}
+{"method":"POST","url":"/echo","headers":["Accept: application/json, text/plain, */*","Content-Type: text/plain","User-Agent: bruno-runtime/1.16.0","Accept-Encoding: gzip, compress, deflate, br","Host: localhost:18099","Connection: keep-alive","Transfer-Encoding: chunked"],"body":"abc"}
 8-removed (200 OK) - 0 ms
-{"method":"POST","url":"/echo","headers":["Content-Type: text/plain","User-Agent: bruno-runtime/1.16.0","Accept-Encoding: gzip, compress, deflate, br","Host: localhost:48099","Connection: keep-alive","Transfer-Encoding: chunked"],"body":"abc"}
+{"method":"POST","url":"/echo","headers":["Content-Type: text/plain","User-Agent: bruno-runtime/1.16.0","Accept-Encoding: gzip, compress, deflate, br","Host: localhost:18099","Connection: keep-alive","Transfer-Encoding: chunked"],"body":"abc"}
 9-encoding (200 OK) - 0 ms
-{"method":"POST","url":"/echo","headers":["Accept: application/json, text/plain, */*","Content-Type: text/plain","User-Agent: bruno-runtime/1.16.0","Host: localhost:48099","Content-Length: 3","Connection: keep-alive"],"body":"abc"}
+{"method":"POST","url":"/echo","headers":["Accept: application/json, text/plain, */*","Content-Type: text/plain","User-Agent: bruno-runtime/1.16.0","Host: localhost:18099","Content-Length: 3","Connection: keep-alive"],"body":"abc"}
 10-host (The "options.headers.host" property must be of type string. Received an instance of Array)
+{ 'content-type': 'text/plain', 'X-N': null } [ 'content-type', 'X-U', 'X-N' ]
+11-undefined (200 OK) - 0 ms
+{"method":"POST","url":"/echo","headers":["Accept: application/json, text/plain, */*","Content-Type: text/plain","User-Agent: bruno-runtime/1.16.0","Content-Length: 3","Accept-Encoding: gzip, compress, deflate, br","Host: localhost:18099","Connection: keep-alive"],"body":"abc"}
+12-colon (200 OK) - 0 ms
+{"method":"POST","url":"/echo","headers":["Accept: application/json, text/plain, */*","Content-Type: text/plain","User-Agent: bruno-runtime/1.16.0","X-B: 1","x-new: 5","Content-Length: 3","Accept-Encoding: gzip, compress, deflate, br","Host: localhost:18099","Connection: keep-alive"],"body":"abc"}
 
 📊 Execution Summary
 ┌───────────────┬────────────────────────────────────┐
@@ -27,7 +32,7 @@ Expected ":"
 ├───────────────┼────────────────────────────────────┤
 │ Status        │               ✗ FAIL               │
 ├───────────────┼────────────────────────────────────┤
-│ Requests      │ 10 (7 Passed, 2 Failed, 1 Skipped) │
+│ Requests      │ 12 (9 Passed, 2 Failed, 1 Skipped) │
 ├───────────────┼────────────────────────────────────┤
 │ Tests         │                0/0                 │
 ├───────────────┼────────────────────────────────────┤

@@ -5,15 +5,15 @@
 5 200 ["GET","/echo?a%5B%5D=1&a%5B%5D=2&b%5Bc%5D%5B0%5D=3&b%5Bc%5D%5B1%5D%5Be%5D=true&b%5Bf%7B%7D%5D%5Bg%5D=1&h%7B%7D=%5B1%5D&i%5B%5D=1&i%5B%5D=2&j%22=%C3%A9",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
 6 200 ["GET","/echo?a&q=a'b+%C3%A9",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
 7 200 ["GET","/echo?q=1",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
-8 TypeError ERR_BAD_REQUEST target must be an object  code,config,message,name,stack
-9 TypeError ERR_BAD_REQUEST target must be an object  code,config,message,name,stack
+8 TypeError ERR_BAD_REQUEST target must be an object  code,config,message,name,stack {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0"}
+9 TypeError ERR_BAD_REQUEST target must be an object  code,config,message,name,stack {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0"}
 10 200 ["GET","/echo?x=%27&y=%22&a=..",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
 11 200 ["GET","/echo/x",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
 12 200 ["GET","/echo",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
 13 200 ["GET","/echo?q=1/x",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
-14 200 ["GET","/echo/http://localhost:48099/other",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
-15 TypeError ERR_INVALID_URL Invalid URL  code,input,message,name,stack
-16 AxiosError ERR_BAD_REQUEST Unsupported protocol mailto:  code,config,message,name,stack
+14 200 ["GET","/echo/http://localhost:18099/other",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+15 TypeError ERR_INVALID_URL Invalid URL  code,input,message,name,stack null
+16 AxiosError ERR_BAD_REQUEST Unsupported protocol mailto:  code,config,message,name,stack {"Accept":"application/json, text/plain, */*"}
 a (200 OK) - 0 ms
 
 📊 Execution Summary

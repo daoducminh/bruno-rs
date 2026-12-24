@@ -445,7 +445,8 @@ pub fn run(args: &Args) -> Result<i32, Stop> {
         }
         let text = match kind {
             "json" => report::json_report(&summary, &results),
-            "junit" => report::junit_report(&results, &hostname::get().unwrap_or_default().to_string_lossy()),
+            "junit" => report::junit_report(&results, &hostname::get().unwrap_or_default().to_string_lossy())
+                .or_else(|why| stop(1, why, ""))?,
             _ => report::html_report(&summary, &results, &started, &finished, environment.as_deref()),
         };
         std::fs::write(&path, text).map_err(|e| general(files::node_io_error(&e, "open", Path::new(&path))))?;

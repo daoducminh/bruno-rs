@@ -1,0 +1,23 @@
+meta {
+  name: 12-colon
+  type: http
+  seq: 12
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: text
+  auth: none
+}
+
+script:pre-request {
+  req.deleteHeader("X-New: 5"); req.deleteHeader("x-b: 6"); req.setHeader("X-B", "1"); req.deleteHeader("User-Agent: 6");
+}
+
+body:text {
+  abc
+}
+
+script:post-response {
+  console.log(JSON.stringify(res.getBody()));
+}

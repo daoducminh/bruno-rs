@@ -1,0 +1,23 @@
+meta {
+  name: 11-undefined
+  type: http
+  seq: 11
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: text
+  auth: none
+}
+
+script:pre-request {
+  req.setHeader("X-U", undefined); req.setHeader("X-N", null); console.log(req.getHeaders(), Object.keys(req.getHeaders()));
+}
+
+body:text {
+  abc
+}
+
+script:post-response {
+  console.log(JSON.stringify(res.getBody()));
+}

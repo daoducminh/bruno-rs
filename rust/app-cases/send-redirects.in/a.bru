@@ -5,7 +5,7 @@ meta {
 }
 
 get {
-  url: http://localhost:48099/echo
+  url: http://localhost:18099/echo
   body: none
   auth: none
 }
@@ -13,45 +13,45 @@ get {
 script:pre-request {
   const list = {
    "1": {
-    "url": "http://localhost:48099/reply?status=302&h=Location%3A%20http%3A%2F%2Flocalhost%3A48099%2Freply%3Fstatus%3D301%26h%3DLocation%253A%2520http%253A%252F%252Flocalhost%253A48099%252Fecho",
+    "url": "http://localhost:18099/reply?status=302&h=Location%3A%20http%3A%2F%2Flocalhost%3A18099%2Freply%3Fstatus%3D301%26h%3DLocation%253A%2520http%253A%252F%252Flocalhost%253A18099%252Fecho",
     "maxRedirects": 0
    },
    "2": {
-    "url": "http://localhost:48099/reply?status=302&h=Location%3A%20http%3A%2F%2Flocalhost%3A48099%2Freply%3Fstatus%3D301%26h%3DLocation%253A%2520http%253A%252F%252Flocalhost%253A48099%252Fecho",
+    "url": "http://localhost:18099/reply?status=302&h=Location%3A%20http%3A%2F%2Flocalhost%3A18099%2Freply%3Fstatus%3D301%26h%3DLocation%253A%2520http%253A%252F%252Flocalhost%253A18099%252Fecho",
     "maxRedirects": 1
    },
    "3": {
-    "url": "http://localhost:48099/reply?status=302&h=Location%3A%20http%3A%2F%2Flocalhost%3A48099%2Freply%3Fstatus%3D301%26h%3DLocation%253A%2520http%253A%252F%252Flocalhost%253A48099%252Fecho",
+    "url": "http://localhost:18099/reply?status=302&h=Location%3A%20http%3A%2F%2Flocalhost%3A18099%2Freply%3Fstatus%3D301%26h%3DLocation%253A%2520http%253A%252F%252Flocalhost%253A18099%252Fecho",
     "maxRedirects": 2
    },
    "4": {
-    "url": "http://localhost:48099/reply?status=302&h=Location%3A%20http%3A%2F%2Flocalhost%3A48099%2Freply%3Fstatus%3D301%26h%3DLocation%253A%2520http%253A%252F%252Flocalhost%253A48099%252Fecho",
+    "url": "http://localhost:18099/reply?status=302&h=Location%3A%20http%3A%2F%2Flocalhost%3A18099%2Freply%3Fstatus%3D301%26h%3DLocation%253A%2520http%253A%252F%252Flocalhost%253A18099%252Fecho",
     "maxRedirects": "1"
    },
    "5": {
-    "url": "http://localhost:48099/reply?status=302&h=Location%3A%20http%3A%2F%2Flocalhost%3A48099%2Freply%3Fstatus%3D301%26h%3DLocation%253A%2520http%253A%252F%252Flocalhost%253A48099%252Fecho",
+    "url": "http://localhost:18099/reply?status=302&h=Location%3A%20http%3A%2F%2Flocalhost%3A18099%2Freply%3Fstatus%3D301%26h%3DLocation%253A%2520http%253A%252F%252Flocalhost%253A18099%252Fecho",
     "maxRedirects": "0"
    },
    "6": {
-    "url": "http://localhost:48099/reply?status=302&h=Location%3A%20http%3A%2F%2Flocalhost%3A48099%2Freply%3Fstatus%3D301%26h%3DLocation%253A%2520http%253A%252F%252Flocalhost%253A48099%252Fecho",
+    "url": "http://localhost:18099/reply?status=302&h=Location%3A%20http%3A%2F%2Flocalhost%3A18099%2Freply%3Fstatus%3D301%26h%3DLocation%253A%2520http%253A%252F%252Flocalhost%253A18099%252Fecho",
     "maxRedirects": -1
    },
    "7": {
-    "url": "http://localhost:48099/reply?status=302&h=Location%3A%20http%3A%2F%2Flocalhost%3A48099%2Freply%3Fstatus%3D301%26h%3DLocation%253A%2520http%253A%252F%252Flocalhost%253A48099%252Fecho",
+    "url": "http://localhost:18099/reply?status=302&h=Location%3A%20http%3A%2F%2Flocalhost%3A18099%2Freply%3Fstatus%3D301%26h%3DLocation%253A%2520http%253A%252F%252Flocalhost%253A18099%252Fecho",
     "maxRedirects": null
    },
    "8": {
-    "url": "http://localhost:48099/reply?status=302&h=Location%3A%20http%3A%2F%2Flocalhost%3A48099%2Freply%3Fstatus%3D301%26h%3DLocation%253A%2520http%253A%252F%252Flocalhost%253A48099%252Fecho",
+    "url": "http://localhost:18099/reply?status=302&h=Location%3A%20http%3A%2F%2Flocalhost%3A18099%2Freply%3Fstatus%3D301%26h%3DLocation%253A%2520http%253A%252F%252Flocalhost%253A18099%252Fecho",
     "maxRedirects": 1.5
    }
   };
     for (const [name, one] of Object.entries(list)) {
       try {
-        const { status, data, headers, config } = await bru.sendRequest(typeof one === 'string' ? one : { url: 'http://localhost:48099/echo', ...one });
+        const { status, data, headers, config } = await bru.sendRequest(typeof one === 'string' ? one : { url: 'http://localhost:18099/echo', ...one });
         const got = data?.method && [data.method, data.url, data.headers.filter((h) => !/^(accept-encoding|connection|host: localhost)/i.test(h)), data.body];
         console.log(name, status, JSON.stringify(got ?? data), JSON.stringify(config.headers));
       } catch (e) {
-        console.log(name, e.name, e.code ?? '', e.message, e.status ?? '', Object.keys(e).sort().join());
+        console.log(name, e.name, e.code ?? '', e.message, e.status ?? '', Object.keys(e).sort().join(), JSON.stringify(e.config?.headers));
       }
     }
 }

@@ -5,7 +5,7 @@ meta {
 }
 
 get {
-  url: http://localhost:48099/echo
+  url: http://localhost:18099/echo
   body: none
   auth: none
 }
@@ -163,7 +163,7 @@ script:pre-request {
     }
    },
    "21": {
-    "url": "http://localhost:48099/reply?status=307&h=Location%3A%20%2Fecho",
+    "url": "http://localhost:18099/reply?status=307&h=Location%3A%20%2Fecho",
     "method": "POST",
     "data": {
      "a": 1
@@ -177,7 +177,7 @@ script:pre-request {
     }
    },
    "22": {
-    "url": "http://localhost:48099/reply?status=307&h=Location%3A%20%2Fecho",
+    "url": "http://localhost:18099/reply?status=307&h=Location%3A%20%2Fecho",
     "method": "PUT",
     "data": "x",
     "headers": {
@@ -185,7 +185,7 @@ script:pre-request {
     }
    },
    "23": {
-    "url": "http://localhost:48099/reply?status=303&h=Location%3A%20%2Fecho",
+    "url": "http://localhost:18099/reply?status=303&h=Location%3A%20%2Fecho",
     "method": "POST",
     "data": {
      "a": 1
@@ -199,7 +199,7 @@ script:pre-request {
     }
    },
    "24": {
-    "url": "http://localhost:48099/reply?status=303&h=Location%3A%20%2Fecho",
+    "url": "http://localhost:18099/reply?status=303&h=Location%3A%20%2Fecho",
     "method": "PUT",
     "data": "x",
     "headers": {
@@ -209,11 +209,11 @@ script:pre-request {
   };
     for (const [name, one] of Object.entries(list)) {
       try {
-        const { status, data, headers, config } = await bru.sendRequest(typeof one === 'string' ? one : { url: 'http://localhost:48099/echo', ...one });
+        const { status, data, headers, config } = await bru.sendRequest(typeof one === 'string' ? one : { url: 'http://localhost:18099/echo', ...one });
         const got = data?.method && [data.method, data.url, data.headers.filter((h) => !/^(accept-encoding|connection|host: localhost)/i.test(h)), data.body];
         console.log(name, status, JSON.stringify(got ?? data), JSON.stringify(config.headers));
       } catch (e) {
-        console.log(name, e.name, e.code ?? '', e.message, e.status ?? '', Object.keys(e).sort().join());
+        console.log(name, e.name, e.code ?? '', e.message, e.status ?? '', Object.keys(e).sort().join(), JSON.stringify(e.config?.headers));
       }
     }
 }

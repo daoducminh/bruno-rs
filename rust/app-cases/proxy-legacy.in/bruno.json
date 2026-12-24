@@ -6,7 +6,7 @@
     "enabled": true,
     "protocol": "http",
     "hostname": "localhost",
-    "port": 48099,
+    "port": 18099,
     "auth": {
       "enabled": true,
       "username": "u",

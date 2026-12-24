@@ -26,12 +26,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/echo",
+        "url": "http://localhost:18099/echo",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }
@@ -51,7 +51,7 @@
             "Accept: application/json, text/plain, */*",
             "User-Agent: bruno-runtime/1.16.0",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": ""
@@ -79,12 +79,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/echo",
+        "url": "http://localhost:18099/echo",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }
@@ -104,7 +104,7 @@
             "Accept: application/json, text/plain, */*",
             "User-Agent: bruno-runtime/1.16.0",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": ""
@@ -132,13 +132,13 @@
       },
       "request": {
         "method": "POST",
-        "url": "http://localhost:48099/echo",
+        "url": "http://localhost:18099/echo",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Content-Length": "17",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": "text/plain"
         },
@@ -164,7 +164,7 @@
             "User-Agent: bruno-runtime/1.16.0",
             "Content-Length: 17",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": "{\"0\":104,\"1\":105}"
@@ -192,13 +192,13 @@
       },
       "request": {
         "method": "POST",
-        "url": "http://localhost:48099/echo",
+        "url": "http://localhost:18099/echo",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Content-Length": "22",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": "application/json"
         },
@@ -221,7 +221,7 @@
             "User-Agent: bruno-runtime/1.16.0",
             "Content-Length: 22",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": "{\"x\":\"text\",\"y\":[\"5\"]}"
@@ -249,12 +249,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/reply?status=302&h=Location%3A%20%2Fecho",
+        "url": "http://localhost:18099/reply?status=302&h=Location%3A%20%2Fecho",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }

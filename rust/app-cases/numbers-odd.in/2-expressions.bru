@@ -1,0 +1,28 @@
+meta {
+  name: 2-expressions
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:18099/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22a%22%3A1%7D
+  body: none
+  auth: none
+}
+
+vars:post-response {
+  n: res.body.none / res.body.a
+  i: 1 / 0
+  m: n + 1
+}
+
+script:post-response {
+  console.log(['n', 'i', 'm'].map((k) => String(bru.getVar(k))).join());
+}
+
+assert {
+  bru.getVar("n"): isNull
+  0 / 0: isNumber
+  1 / 0: gt 5
+  -0: eq 0
+}

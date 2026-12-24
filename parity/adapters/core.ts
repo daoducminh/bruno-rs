@@ -59,7 +59,7 @@ const pinned = <T>(run: () => T): T => {
   });
 };
 
-const unused = ['uid', 'grpc', 'protobuf'];
+const unused = ['uid', 'protobuf'];
 const clean = (v: any): any => {
   if (Array.isArray(v)) return v.map(clean);
   if (!v || typeof v !== 'object') return v;
@@ -137,14 +137,14 @@ export async function signEdgeGrid(config: any, request: any): Promise<string> {
     return (await sign(structuredClone(request))).headers.Authorization;
   });
 }
-/** All headers after signing, sorted. */
-export async function signAws(config: any, method: string, url: string, headers: any[], body: string): Promise<any[]> {
+/** All headers after signing, sorted by name. */
+export async function signAws(config: any, method: string, url: string, headers: any, body: string): Promise<any> {
   return pinned(async () => {
     const { service, region, ...credentials } = config;
-    const request: any = { url, method, data: body, headers: new AxiosHeaders(Object.fromEntries(headers)), transformRequest: [(d: any) => d] };
+    const request: any = { url, method, data: body, headers: new AxiosHeaders(headers), transformRequest: [(d: any) => d] };
     await aws4Interceptor({ options: { region, service }, credentials })(request);
     const all = Object.entries(request.headers.toJSON()).map(([k, v]) => [k.toLowerCase(), String(v).trim()]);
-    return all.sort(([a], [b]) => (a < b ? -1 : 1));
+    return Object.fromEntries(all.sort(([a], [b]) => (a < b ? -1 : 1)));
   });
 }
 export function signToken(payload: any, secret: any, options: any): string {

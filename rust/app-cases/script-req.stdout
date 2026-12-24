@@ -1,5 +1,5 @@
-getUrl http://localhost:48099/echo/:id?a=1&b=x y
-getHost localhost:48099
+getUrl http://localhost:18099/echo/:id?a=1&b=x y
+getHost localhost:18099
 getPath /echo/5
 getQueryString a=1&b=x%20y
 getMethod POST
@@ -12,7 +12,7 @@ getName read
 getPathParams [ { name: 'id', value: '5', type: 'path' } ]
 getTags [ 't1', 't2' ]
 null null null {"a": 1} object
-http://localhost:48099/echo/:id?a=1&b=x y POST { 'X-One': '1', 'content-type': 'application/json' } { a: 1 } null read [ 't1', 't2' ] [ { name: 'id', value: '5', type: 'path' } ]
+http://localhost:18099/echo/:id?a=1&b=x y POST { 'X-One': '1', 'content-type': 'application/json' } { a: 1 } null read [ 't1', 't2' ] [ { name: 'id', value: '5', type: 'path' } ]
 read (200 OK) - 0 ms
 change (200 OK) - 0 ms
 change-fields (200 OK) - 0 ms

@@ -14,10 +14,10 @@
 14 200 ["GET","/echo",["User-Agent: axios/1.21.0"],""] {"User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
 15 200 ["GET","/echo",["a: 4","User-Agent: axios/1.21.0"],""] {"a":"4","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
 16 200 ["GET","/echo",["User-Agent: axios/1.21.0"],""] {"User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
-17 TypeError  Object iterator must return a key-value pair  message,name,stack
+17 TypeError  Object iterator must return a key-value pair  message,name,stack null
 18 200 ["GET","/echo",["Host: x","User-Agent: axios/1.21.0"],""] {"Host":"x","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
-19 TypeError ERR_INVALID_HTTP_TOKEN Header name must be a valid HTTP token ["bad name"]  code,message,name,stack
-20 TypeError ERR_INVALID_ARG_TYPE The "options.headers.host" property must be of type string. Received an instance of Array  code,message,name,stack
+19 TypeError ERR_INVALID_HTTP_TOKEN Header name must be a valid HTTP token ["bad name"]  code,message,name,stack null
+20 TypeError ERR_INVALID_ARG_TYPE The "options.headers.host" property must be of type string. Received an instance of Array  code,message,name,stack null
 21 200 ["GET","/echo",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","Host":"","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
 22 200 ["GET","/echo",["Accept: application/json, text/plain, */*","Cookie: a=1; b=2","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","Cookie":"a=1, b=2","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
 a (200 OK) - 0 ms

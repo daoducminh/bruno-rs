@@ -14,7 +14,7 @@ use crate::cookies::Jar;
 use crate::error_format::{self, Kind};
 use crate::files::{node_io_error, resolve};
 use crate::http::{Identity, Proxy, Transport, Unusable};
-use crate::interpolate::{interpolate, interpolate_value, prompt_variables, Vars};
+use crate::interpolate::{interpolate, interpolate_value, odd_number, prompt_variables, Vars};
 use crate::persist::{self, EnvFile};
 use crate::prepare::{fill_variables, prepare, Scopes};
 use crate::request::{as_binary, content_type, header_name};
@@ -213,7 +213,12 @@ impl Runner {
         if let Some(changed) = state.get("req") {
             *request = changed.clone();
         }
-        request["collectionVariables"] = state["collection"].clone();
+        let mut collection = state["collection"].clone();
+        if js::get(state, "dirty.collection").is_some_and(js::truthy) {
+            // The place for the name of an environment. It is saved, but no later script sees it.
+            collection.as_object_mut().map(|vars| vars.shift_remove("__name__"));
+        }
+        request["collectionVariables"] = collection;
         if let (Some(old), Some(new)) = (response, state.get("res")) {
             *old = new.clone();
         }
@@ -346,7 +351,8 @@ impl Runner {
         };
         let bypass =
             js::get(if own { raw } else { &filled }, if is_old { "bypassProxy" } else { "config.bypassProxy" });
-        (Some(Proxy { uri, bypass: bypass.filter(|v| js::truthy(v)).map(js::to_string).unwrap_or_default() }), false)
+        let bypass = bypass.filter(|v| js::truthy(v)).map(js::to_string).unwrap_or_default();
+        (Some(Proxy { uri, bypass, login: None }), false)
     }
 
     fn prompts(&self, request: &Value) -> Vec<String> {
@@ -567,6 +573,17 @@ impl Runner {
                 }
             }
         }
+        // As at the end of a script.
+        let runtime = &mut self.scopes.runtime;
+        if !runtime.values().filter_map(odd_number).any(|n| n.ends_with('n')) {
+            for v in runtime.values_mut() {
+                match odd_number(v) {
+                    Some(_) => *v = Value::Null,
+                    None if v.as_f64() == Some(0.0) => *v = 0.into(),
+                    None => {}
+                }
+            }
+        }
         Ok(())
     }
 
@@ -603,11 +620,14 @@ impl Runner {
         }
         let rows = encode_body(request)?;
         let setting = |k: &str| js::get(request, &format!("settings.{k}")).filter(|v| !v.is_null());
-        let limit =
-            setting("maxRedirects").or(request.get("maxRedirects")).and_then(Value::as_f64).filter(|n| *n >= 0.0);
+        let limit = setting("maxRedirects").or(request.get("maxRedirects"));
+        let limit = match limit.and_then(odd_number) {
+            Some("NaN" | "Infinity") => Some(f64::INFINITY),
+            _ => limit.and_then(Value::as_f64),
+        };
         let redirects = Redirects {
             follow: setting("followRedirects").is_none_or(js::truthy),
-            limit: limit.map_or(5, |n| n.ceil() as u64),
+            limit: limit.filter(|n| *n >= 0.0).map_or(5, |n| n.ceil() as u64),
             forward_auth: setting("forwardAuthorizationHeader").is_none_or(js::truthy),
         };
         let limit = setting("timeout").filter(|t| t.as_f64().is_some_and(|t| t > 0.0)).or(request.get("timeout"));
@@ -649,6 +669,7 @@ impl Runner {
             aws,
             digest,
             edgegrid,
+            is_form: rows.is_some(),
             broken: None,
         };
         let outcome = match &rows {
@@ -848,6 +869,7 @@ fn post_form(transport: &Transport, url: &str, headers: Map<String, Value>, body
     let transport = transport.starting_at(url).map_err(|e| e.to_string())?;
     let reply = request.send(&transport).map_err(|e| e.message)?;
     match reply.status {
+        _ if reply.broken.is_some() => Err(reply.broken.map(|e| e.message).unwrap_or_default()),
         200..=299 => Ok(reply.body),
         status => Err(format!("Request failed with status code {status}")),
     }

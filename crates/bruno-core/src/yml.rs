@@ -504,6 +504,44 @@ fn item_type(v: &Value) -> Read<Option<&Value>> {
     Ok(v.get("type"))
 }
 
+fn numbered(title: Option<&Value>, i: usize) -> Value {
+    either(title, format!("message {}", i + 1).into())
+}
+
+fn grpc_messages(messages: Option<&Value>) -> Read {
+    let named = |(i, v): (usize, &Value)| match v {
+        Value::Null => Err("Cannot destructure property 'title' of 'object null' as it is null.".into()),
+        v => Ok(json!({"name": numbered(v.get("title"), i), "content": text(v.get("message"), "")})),
+    };
+    match messages {
+        Some(Value::Array(all)) => all.iter().enumerate().map(named).collect(),
+        Some(Value::String(one)) if !js::trim(one).is_empty() => Ok(json!([{"name": "", "content": one}])),
+        _ => Ok(json!([])),
+    }
+}
+
+fn socket_messages(messages: Option<&Value>) -> Read {
+    let kind = |v: &Value| either(v.get("type"), "text".into());
+    let named = |(i, v): (usize, &Value)| {
+        let message = |name: &str| v.get("message").and_then(|m| m.get(name));
+        Ok(json!({
+            "name": numbered(field(v, "title")?, i),
+            "type": either(message("type"), "text".into()),
+            "content": text(message("data"), ""),
+            "selected": either(v.get("selected"), false.into()),
+        }))
+    };
+    match messages {
+        Some(Value::Array(all)) => all.iter().enumerate().map(named).collect(),
+        Some(one) => {
+            let content = text(one.get("data"), "");
+            let is_blank = js::trim(content.as_str().unwrap_or_default()).is_empty();
+            Ok(if is_blank { json!([]) } else { json!([{"name": "", "type": kind(one), "content": content}]) })
+        }
+        None => Ok(json!([])),
+    }
+}
+
 fn read_item(source: &str) -> Read {
     let mut v = parse(source)?;
     move_auth(&mut v)?;
@@ -569,8 +607,8 @@ fn read_item(source: &str) -> Read {
             });
             b
         }
-        "grpc" => json!({"mode": "grpc"}),
-        _ => json!({"mode": "ws"}),
+        "grpc" => json!({"mode": "grpc", "grpc": grpc_messages(part.get("message"))?}),
+        _ => json!({"mode": "ws", "ws": socket_messages(part.get("message"))?}),
     };
     request["script"] = if section == "grpc" {
         json!({"beforeCallStart": null, "beforeMessageSend": null, "afterMessageReceive": null, "afterCallEnd": null})

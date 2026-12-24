@@ -7,7 +7,7 @@
     "config": {
       "protocol": "http",
       "hostname": "localhost",
-      "port": 48099,
+      "port": 18099,
       "bypassProxy": ""
     }
   }

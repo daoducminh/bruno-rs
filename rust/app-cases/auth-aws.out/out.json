@@ -26,11 +26,11 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/echo/a b?z=1&a=2&a=1",
+        "url": "http://localhost:18099/echo/a b?z=1&a=2&a=1",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "X-Amz-Security-Token": "SESSION",
           "X-Amz-Date": "[..]",
           "Authorization": "AWS4-HMAC-SHA256 Credential=AKID/19700101/eu-west-1/execute-api/aws4_request, SignedHeaders=accept;host;x-amz-date;x-amz-security-token, Signature=[..]",
@@ -52,7 +52,7 @@
           "headers": [
             "Accept: application/json, text/plain, */*",
             "User-Agent: bruno-runtime/1.16.0",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "X-Amz-Security-Token: SESSION",
             "X-Amz-Date: [..]",
             "Authorization: AWS4-HMAC-SHA256 Credential=AKID/19700101/eu-west-1/execute-api/aws4_request, SignedHeaders=accept;host;x-amz-date;x-amz-security-token, Signature=[..]",
@@ -84,11 +84,11 @@
       },
       "request": {
         "method": "POST",
-        "url": "http://localhost:48099/echo",
+        "url": "http://localhost:18099/echo",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Content-Length": "10",
           "X-Amz-Date": "[..]",
           "Authorization": "AWS4-HMAC-SHA256 Credential=AKID/19700101/eu-west-1/execute-api/aws4_request, SignedHeaders=accept;content-length;content-type;host;x-amz-date, Signature=[..]",
@@ -113,7 +113,7 @@
             "Accept: application/json, text/plain, */*",
             "Content-Type: application/json",
             "User-Agent: bruno-runtime/1.16.0",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Content-Length: 10",
             "X-Amz-Date: [..]",
             "Authorization: AWS4-HMAC-SHA256 Credential=AKID/19700101/eu-west-1/execute-api/aws4_request, SignedHeaders=accept;content-length;content-type;host;x-amz-date, Signature=[..]",
@@ -145,11 +145,11 @@
       },
       "request": {
         "method": "PUT",
-        "url": "http://localhost:48099/echo/a//b/%2F",
+        "url": "http://localhost:18099/echo/a//b/%2F",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Content-Length": "1",
           "X-Amz-Content-Sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
           "X-Amz-Date": "[..]",
@@ -175,7 +175,7 @@
             "Accept: application/json, text/plain, */*",
             "Content-Type: text/plain",
             "User-Agent: bruno-runtime/1.16.0",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Content-Length: 1",
             "X-Amz-Content-Sha256: 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
             "X-Amz-Date: [..]",
@@ -208,12 +208,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/echo",
+        "url": "http://localhost:18099/echo",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive"
         }
       },
@@ -232,7 +232,7 @@
             "Accept: application/json, text/plain, */*",
             "User-Agent: bruno-runtime/1.16.0",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": ""
@@ -260,11 +260,11 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/echo",
+        "url": "http://localhost:18099/echo",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "X-Amz-Date": "[..]",
           "Authorization": "AWS4-HMAC-SHA256 Credential=AKIDPROFILE/19700101/eu-west-1/execute-api/aws4_request, SignedHeaders=accept;host;x-amz-date, Signature=[..]",
           "Accept-Encoding": "gzip, compress, deflate, br",
@@ -285,7 +285,7 @@
           "headers": [
             "Accept: application/json, text/plain, */*",
             "User-Agent: bruno-runtime/1.16.0",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "X-Amz-Date: [..]",
             "Authorization: AWS4-HMAC-SHA256 Credential=AKIDPROFILE/19700101/eu-west-1/execute-api/aws4_request, SignedHeaders=accept;host;x-amz-date, Signature=[..]",
             "Accept-Encoding: gzip, compress, deflate, br",
@@ -316,11 +316,11 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/echo",
+        "url": "http://localhost:18099/echo",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "X-Amz-Security-Token": "TOKEN",
           "X-Amz-Date": "[..]",
           "Authorization": "AWS4-HMAC-SHA256 Credential=AKIDSESSION/19700101/eu-west-1/execute-api/aws4_request, SignedHeaders=accept;host;x-amz-date;x-amz-security-token, Signature=[..]",
@@ -342,7 +342,7 @@
           "headers": [
             "Accept: application/json, text/plain, */*",
             "User-Agent: bruno-runtime/1.16.0",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "X-Amz-Security-Token: TOKEN",
             "X-Amz-Date: [..]",
             "Authorization: AWS4-HMAC-SHA256 Credential=AKIDSESSION/19700101/eu-west-1/execute-api/aws4_request, SignedHeaders=accept;host;x-amz-date;x-amz-security-token, Signature=[..]",
@@ -374,11 +374,11 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/echo",
+        "url": "http://localhost:18099/echo",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "X-Amz-Security-Token": "{{session}}",
           "X-Amz-Date": "[..]",
           "Authorization": "AWS4-HMAC-SHA256 Credential=AKID/19700101/eu-west-1/execute-api/aws4_request, SignedHeaders=accept;host;x-amz-date;x-amz-security-token, Signature=[..]",
@@ -400,7 +400,7 @@
           "headers": [
             "Accept: application/json, text/plain, */*",
             "User-Agent: bruno-runtime/1.16.0",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "X-Amz-Security-Token: {{session}}",
             "X-Amz-Date: [..]",
             "Authorization: AWS4-HMAC-SHA256 Credential=AKID/19700101/eu-west-1/execute-api/aws4_request, SignedHeaders=accept;host;x-amz-date;x-amz-security-token, Signature=[..]",
@@ -432,12 +432,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/echo",
+        "url": "http://localhost:18099/echo",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive"
         }
       },
@@ -456,7 +456,7 @@
             "Accept: application/json, text/plain, */*",
             "User-Agent: bruno-runtime/1.16.0",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": ""

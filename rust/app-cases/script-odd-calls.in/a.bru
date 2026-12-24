@@ -1,0 +1,24 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/reply?h=X-A%3A%201
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  bru.setVar('q', 'a"b'); bru.setVar('l', [1, 2]); try { console.log("bru.interpolate({ a: \"{{q}}\" })", JSON.stringify(await bru.interpolate({ a: "{{q}}" }), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("bru.interpolate({ a: \"{{q}}\" })", e?.name, e?.message ?? e); }
+  try { console.log("bru.interpolate({ a: \"{{l}}\" })", JSON.stringify(await bru.interpolate({ a: "{{l}}" }), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("bru.interpolate({ a: \"{{l}}\" })", e?.name, e?.message ?? e); }
+  try { console.log("bru.interpolate([\"{{l}}\", \"{{q}}\"])", JSON.stringify(await bru.interpolate(["{{l}}", "{{q}}"]), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("bru.interpolate([\"{{l}}\", \"{{q}}\"])", e?.name, e?.message ?? e); }
+  try { console.log("bru.getGlobalEnvName()", JSON.stringify(await bru.getGlobalEnvName(), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("bru.getGlobalEnvName()", e?.name, e?.message ?? e); }
+}
+
+script:post-response {
+  try { console.log("res.headerList.remove((h) => h.key === \"none\")", JSON.stringify(await res.headerList.remove((h) => h.key === "none"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("res.headerList.remove((h) => h.key === \"none\")", e?.name, e?.message ?? e); }
+  try { console.log("res.headerList.remove((h) => h.key === \"x-a\")", JSON.stringify(await res.headerList.remove((h) => h.key === "x-a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("res.headerList.remove((h) => h.key === \"x-a\")", e?.name, e?.message ?? e); }
+  try { console.log("res.headerList.remove(\"none\")", JSON.stringify(await res.headerList.remove("none"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("res.headerList.remove(\"none\")", e?.name, e?.message ?? e); } res.setBody({ a: 1 }); console.log(res('a'), res.body, res.getBody());
+}

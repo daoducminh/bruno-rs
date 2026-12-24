@@ -331,7 +331,7 @@
         },
         {
           "name": "headers",
-          "ts_type": "any[]",
+          "ts_type": "any",
           "optional": false,
           "rest": false
         },
@@ -342,7 +342,7 @@
           "rest": false
         }
       ],
-      "returns": "Promise<any[]>",
+      "returns": "Promise<any>",
       "is_async": true,
       "is_generator": false,
       "type_params": [],

@@ -3,7 +3,7 @@
 // server (`cargo run --example parity-server`).
 import zlib from 'node:zlib';
 
-const HOST = 'http://localhost:48099';
+const HOST = 'http://localhost:18099';
 const cases = [];
 const out = ['--reporter-json', 'out.json', '--reporter-junit', 'out.xml'];
 
@@ -194,11 +194,11 @@ requests('url', {
   path: { url: `${HOST}/echo/:id/x/:id/:other?q=:id`, blocks: [['params:path', 'id: a b/{{v}}\nother: é'], ['vars:pre-request', 'v: 5']] },
   odata: { url: `${HOST}/echo/Things(:id)/Other(k=':k')`, blocks: [['params:path', 'id: 5\nk: v']] },
   fragment: { url: `${HOST}/echo?a=1#part` },
-  bare: { url: 'localhost:48099/echo' },
+  bare: { url: 'localhost:18099/echo' },
   unknown: { url: `${HOST}/echo/{{missing}}` },
   invalid: { url: 'http://' },
   scheme: { url: 'ftp://localhost/x' },
-  credentials: { url: 'http://user:pa%20ss@localhost:48099/echo' },
+  credentials: { url: 'http://user:pa%20ss@localhost:18099/echo' },
   unicode: { url: `${HOST}/écho/日本?x=😀` }
 });
 const typed = (type, body, block, more = []) => ({ method: 'post', body, blocks: [['headers', `Content-Type: ${type}`], ...(block ? [block] : []), ...more] });
@@ -237,9 +237,9 @@ requests('body-upload-types', {
   a: { method: 'post', body: 'multipartForm', blocks: [['body:multipart-form', [...uploads.map((n, i) => `f${i}: @file(up/${n})`), 't: text @contentType(text/x-own)', 'u: @file(up/a.json) @contentType(application/x-own)'].join('\n')]] }
 }, { files: Object.fromEntries(uploads.map((n) => [`up/${n}`, 'x'])) });
 requests('url-path-params', Object.fromEntries([
-  ['plain', 'localhost:48099/echo/:id/x', 'id: 5'], ['missing', `${HOST}/echo/:id/:other/`, 'id: 5'], ['empty', `${HOST}/echo/:id/x`, 'id: '], ['encoded', `${HOST}/echo/:id?q=:id`, 'id: a b/c?d&é'], ['variable', `${HOST}/echo/:id`, 'id: {{v}}'], ['twice', `${HOST}/echo/:id//:id/`, 'id: 1'],
+  ['plain', 'localhost:18099/echo/:id/x', 'id: 5'], ['missing', `${HOST}/echo/:id/:other/`, 'id: 5'], ['empty', `${HOST}/echo/:id/x`, 'id: '], ['encoded', `${HOST}/echo/:id?q=:id`, 'id: a b/c?d&é'], ['variable', `${HOST}/echo/:id`, 'id: {{v}}'], ['twice', `${HOST}/echo/:id//:id/`, 'id: 1'],
   ['odata-key', `${HOST}/echo/Items(:id)`, 'id: 7'], ['odata-quoted', `${HOST}/echo/Items(':id')/Name`, 'id: seven'], ['odata-many', `${HOST}/echo/Items(A=:a,B=:b)/f(x=:a)`, 'a: 1\nb: 2'], ['odata-missing', `${HOST}/echo/Items(:none)`, 'id: 7'], ['disabled', `${HOST}/echo/:id`, '~id: 5'],
-  ['no-host', 'http://', 'id: 5'], ['broken', 'http://a b/:id', 'id: 5'], ['fragment', `${HOST}/echo/:id#frag`, 'id: 5'], ['root', HOST.replace('http://', ''), 'id: 5'], ['duplicate', `${HOST}/echo/:id`, 'id: first\nid: second'], ['upper', `HTTP://LOCALHOST:48099/echo/:id`, 'id: 5'], ['long', `${HOST}/echo/:id.json/:idx`, 'id: 5\nidx: 6']
+  ['no-host', 'http://', 'id: 5'], ['broken', 'http://a b/:id', 'id: 5'], ['fragment', `${HOST}/echo/:id#frag`, 'id: 5'], ['root', HOST.replace('http://', ''), 'id: 5'], ['duplicate', `${HOST}/echo/:id`, 'id: first\nid: second'], ['upper', `HTTP://LOCALHOST:18099/echo/:id`, 'id: 5'], ['long', `${HOST}/echo/:id.json/:idx`, 'id: 5\nidx: 6']
 ].map(([name, url, params]) => [name, { url, blocks: [['params:path', params], ['vars:pre-request', 'v: from var']] }])));
 requests('vars-post-errors', {
   names: { url: json({ a: { b: 1 } }), blocks: [['vars:post-response', 'good: res.body.a.b\nbad name: 1\nthrows: nope.x\nsyntax: res.body.\nworse{: 2\nmissing: res.body.x\ndeep: res.body.x.y'], tests('console.log(bru.getAllVars())')] },
@@ -301,8 +301,8 @@ requests('redirects', {
   limited: { url: reply({ status: 302, headers: { Location: reply({ status: 302, headers: { Location: '/echo' } }) } }), blocks: [['settings', 'maxRedirects: 1']] },
   zero: { url: reply({ status: 302, headers: { Location: '/echo' } }), blocks: [['settings', 'maxRedirects: 0']] },
   script: { url: reply({ status: 302, headers: { Location: '/echo' } }), blocks: [script('req.setMaxRedirects(0)')] },
-  'other-host': { url: reply({ status: 302, headers: { Location: 'http://127.0.0.1:48099/echo' } }), blocks: [['headers', 'Authorization: Bearer t\nCookie: own=1\nX-Kept: 1']] },
-  forwarded: { url: reply({ status: 302, headers: { Location: 'http://127.0.0.1:48099/echo' } }), blocks: [['headers', 'Authorization: Bearer t'], ['settings', 'forwardAuthorizationHeader: true']] },
+  'other-host': { url: reply({ status: 302, headers: { Location: 'http://127.0.0.1:18099/echo' } }), blocks: [['headers', 'Authorization: Bearer t\nCookie: own=1\nX-Kept: 1']] },
+  forwarded: { url: reply({ status: 302, headers: { Location: 'http://127.0.0.1:18099/echo' } }), blocks: [['headers', 'Authorization: Bearer t'], ['settings', 'forwardAuthorizationHeader: true']] },
   nowhere: { url: reply({ status: 302, body: 'no location' }) },
   relative: { url: reply({ status: 301, headers: { Location: 'echo/é?x=a b' } }) }
 });
@@ -310,7 +310,7 @@ requests('cookies', {
   '1-set': { url: reply({ headers: { 'Set-Cookie': ['a=1; Path=/', 'b=two; Path=/echo; HttpOnly', 'c=3; Path=/other', 'd=4; Domain=example.com', 'e=5; Max-Age=0', 'f=6; Secure', 'g=7; Expires=Wed, 21 Oct 2015 07:28:00 GMT', 'h=x=y'] } }) },
   '2-sent': {}, '3-merged': { blocks: [['headers', 'Cookie: a=own; z=26']] },
   '4-again': { url: reply({ headers: { 'Set-Cookie': 'a=9; Path=/' } }) }, '5-sent': {},
-  '6-redirect': { url: reply({ status: 302, headers: { Location: '/echo', 'Set-Cookie': 'r=1; Path=/' } }) }, '7-host': { url: 'http://127.0.0.1:48099/echo' }
+  '6-redirect': { url: reply({ status: 302, headers: { Location: '/echo', 'Set-Cookie': 'r=1; Path=/' } }) }, '7-host': { url: 'http://127.0.0.1:18099/echo' }
 });
 requests('cookies-off', { '1-set': { url: reply({ headers: { 'Set-Cookie': 'a=1; Path=/' } }) }, '2-sent': {} }, { args: ['run', '--disable-cookies'] });
 
@@ -358,13 +358,13 @@ requests('auth-aws', {
   files: { '.aws/credentials': '[parity]\naws_access_key_id = AKIDPROFILE\naws_secret_access_key = MADEUP\n\n# with a session\n[session]\naws_access_key_id=AKIDSESSION\naws_secret_access_key=MADEUP2\naws_session_token=TOKEN\n[half]\naws_access_key_id = AKIDHALF\n', '.aws/config': '[profile other]\nregion = eu-west-1\n' },
   env: { HOME: '.' }
 });
-const other = (more = {}) => reply({ status: 307, headers: { Location: 'http://127.0.0.1:48099/echo', ...more } });
+const other = (more = {}) => reply({ status: 307, headers: { Location: 'http://127.0.0.1:18099/echo', ...more } });
 requests('redirects-other-host', {
   kept: { url: other(), blocks: [['headers', 'Authorization: Bearer t\nProxy-Authorization: Basic x\nX-Amz-Mine: 1']] },
   dropped: { url: other(), blocks: [['headers', 'Authorization: Bearer t\nProxy-Authorization: Basic x'], ['settings', 'forwardAuthorizationHeader: false']] },
   'dropped-same-host': { url: reply({ status: 307, headers: { Location: '/echo' } }), blocks: [['headers', 'Authorization: Bearer t'], ['settings', 'forwardAuthorizationHeader: false']] },
   'dropped-basic': { auth: 'basic', url: other(), blocks: [['auth:basic', 'username: u\npassword: p'], ['settings', 'forwardAuthorizationHeader: false']] },
-  'user-in-url': { url: other().replace('http://', 'http://user:p%40ss@') }, 'user-in-location': { url: reply({ status: 302, headers: { Location: 'http://user:pw@127.0.0.1:48099/echo' } }) },
+  'user-in-url': { url: other().replace('http://', 'http://user:p%40ss@') }, 'user-in-location': { url: reply({ status: 302, headers: { Location: 'http://user:pw@127.0.0.1:18099/echo' } }) },
   aws: { auth: 'awsv4', url: other(), blocks: [['auth:awsv4', aws.replace('{{session}}', 'S')]] },
   'aws-same-host': { auth: 'awsv4', url: reply({ status: 302, headers: { Location: '/echo?z=1' } }), blocks: [['auth:awsv4', aws.replace('{{session}}', 'S')]] },
   digest: { auth: 'digest', url: reply({ status: 302, headers: { Location: '/digest' } }), blocks: [['auth:digest', 'username: user\npassword: pass']] },
@@ -374,10 +374,10 @@ requests('redirects-other-host', {
   '1-cookie': { url: reply({ status: 302, headers: { Location: '/echo', 'Set-Cookie': 'here=1; Path=/' } }) }, '2-cookie-carried': { url: other() }, '3-cookie-own': { url: other(), blocks: [['headers', 'Cookie: own=1']] },
   'auth-in-url': { url: reply({ status: 302, headers: { Location: '/echo' } }).replace('http://', 'http://user:pw@'), blocks: [['headers', 'Authorization: Bearer mine']] },
   ntlm: { auth: 'ntlm', url: `${HOST}/ntlm?to=${encodeURIComponent('/ntlm?second=1')}`, blocks: [['auth:ntlm', 'username: user\npassword: pass\ndomain: PARITY']] },
-  'ntlm-other-host': { auth: 'ntlm', url: `${HOST}/ntlm?to=${encodeURIComponent('http://127.0.0.1:48099/ntlm?second=1')}`, blocks: [['auth:ntlm', 'username: user\npassword: pass\ndomain: PARITY']] },
-  'ntlm-not-forwarded': { auth: 'ntlm', url: `${HOST}/ntlm?to=${encodeURIComponent('http://127.0.0.1:48099/ntlm?second=1')}`, blocks: [['auth:ntlm', 'username: user\npassword: pass\ndomain: PARITY'], ['settings', 'forwardAuthorizationHeader: false']] },
+  'ntlm-other-host': { auth: 'ntlm', url: `${HOST}/ntlm?to=${encodeURIComponent('http://127.0.0.1:18099/ntlm?second=1')}`, blocks: [['auth:ntlm', 'username: user\npassword: pass\ndomain: PARITY']] },
+  'ntlm-not-forwarded': { auth: 'ntlm', url: `${HOST}/ntlm?to=${encodeURIComponent('http://127.0.0.1:18099/ntlm?second=1')}`, blocks: [['auth:ntlm', 'username: user\npassword: pass\ndomain: PARITY'], ['settings', 'forwardAuthorizationHeader: false']] },
   'ntlm-later': { auth: 'ntlm', url: reply({ status: 302, headers: { Location: '/ntlm' } }), blocks: [['auth:ntlm', 'username: user\npassword: pass\ndomain: PARITY']] },
-  scheme: { url: reply({ status: 302, headers: { Location: 'ftp://127.0.0.1/x' } }) }, broken: { url: reply({ status: 302, headers: { Location: 'http://' } }) }, 'no-slash': { url: reply({ status: 302, headers: { Location: '//127.0.0.1:48099/echo' } }) },
+  scheme: { url: reply({ status: 302, headers: { Location: 'ftp://127.0.0.1/x' } }) }, broken: { url: reply({ status: 302, headers: { Location: 'http://' } }) }, 'no-slash': { url: reply({ status: 302, headers: { Location: '//127.0.0.1:18099/echo' } }) },
   negative: { url: reply({ status: 302, headers: { Location: '/echo' } }), blocks: [['settings', 'maxRedirects: -1']] }, 'text-limit': { url: reply({ status: 302, headers: { Location: '/echo' } }), blocks: [['settings', 'maxRedirects: many']] }
 }, { files: { 'up.bin': 'some bytes' } });
 const edge = (nonce) => `accessToken: akab-a\nclientToken: akab-c\nclientSecret: c2VjcmV0\n${nonce}baseURL: ${HOST}\nheadersToSign: x-one,x-two\nmaxBodySize: 131072`;
@@ -531,11 +531,12 @@ add('persist-env', saving('bru.setEnvVar("a", "changed"); bru.setEnvVar("new", 5
 add('persist-env-secret', saving('bru.setEnvVar("token", "do not save"); bru.setEnvVar("a", "x")'), ['run', '--env', 'Test']);
 add('persist-env-same', saving('bru.setEnvVar("a", "1")'), ['run', '--env', 'Test']);
 add('persist-env-override', saving('bru.setEnvVar("b", "y")'), ['run', '--env', 'Test', '--env-var', 'a=9']);
+add('persist-env-null', saving('bru.setEnvVar("a", null); bru.setEnvVar("keep", NaN); bru.setEnvVar("new", 1 / 0); bru.setEnvVar("none", undefined)'), ['run', '--env', 'Test']);
 add('persist-env-all', saving('bru.deleteAllEnvVars()'), ['run', '--env', 'Test']);
 add('persist-env-json', { 'e.json': JSON.stringify({ name: 'J', variables: [{ name: 'a', value: 'json', enabled: true, type: 'text', secret: false }] }, null, 2), 'a.bru': bru('a', { blocks: [after('bru.setEnvVar("a", "x"); bru.setEnvVar("b", "y")')] }) }, ['run', '--env-file', 'e.json']);
 add('persist-env-yml', { 'e.yml': 'name: Y\ncolor: red\nvariables:\n  - name: a\n    value: one\n  - name: off\n    value: two\n    disabled: true\n  - secret: true\n    name: token\n    description: from the vault\n  - name: count\n    value:\n      type: number\n      data: "3"\nexternalSecrets:\n  type: vault\n  variables:\n    - name: remote\n      path: a/b\n', 'a.bru': bru('a', { url: show(['a', 'off']), blocks: [after('bru.setEnvVar("a", "yes: no"); bru.setEnvVar("b", "multi\\nline"); bru.setEnvVar("n", 5)')] }) }, ['run', '--env-file', 'e.yml']);
 add('persist-collection', { 'collection.bru': `${block('meta', 'name: parity')}\n${block('vars:pre-request', 'a: 1\n~off: 2')}\n${block('docs', 'text')}`, 'a.bru': bru('a', { blocks: [after('bru.setCollectionVar("a", "changed"); bru.setCollectionVar("b", "new"); console.log(bru.getAllCollectionVars(), bru.hasCollectionVar("b"))')] }) });
-add('persist-collection-new', { 'a.bru': bru('a', { blocks: [after('bru.setCollectionVar("b", "new")')] }) });
+add('persist-collection-new', { 'a.bru': bru('a', { blocks: [after('bru.setCollectionVar("b", "new"); bru.setCollectionVar("c", null)')] }) });
 
 // ------------------------------------------------------------------ workspaces and global environments
 const workspace = {
@@ -793,7 +794,7 @@ const to = (location) => `${HOST}/reply?status=302&h=Location:%20${encodeURIComp
 requests('script-send-errors', {
   '1-status': { blocks: [refusing({ missing: `${HOST}/reply?status=404`, broken: { url: `${HOST}/reply?status=500`, method: 'POST', data: { a: 1 } }, unchanged: `${HOST}/reply?status=304` })] },
   '2-options': { blocks: [refusing({ slow: { url: `${HOST}/wait?ms=1500`, timeout: 100 }, odd: { url: `${HOST}/echo`, timeout: 'x' }, scheme: 'ftp://x/y', address: 'nonsense', space: 'http://a b/', none: { method: 'GET' } })] },
-  '3-network': { blocks: [refusing({ refused: 'http://localhost:1/x', unknown: 'http://parity.invalid/', plain: 'https://localhost:48099/', dropped: `${HOST}/drop`, garbled: `${HOST}/reply?body=x&h=Content-Encoding:%20gzip`, short: `${HOST}/reply?status=99` })] },
+  '3-network': { blocks: [refusing({ refused: 'http://localhost:1/x', unknown: 'http://parity.invalid/', plain: 'https://localhost:18099/', dropped: `${HOST}/drop`, garbled: `${HOST}/reply?body=x&h=Content-Encoding:%20gzip`, short: `${HOST}/reply?status=99` })] },
   '4-uncaught': { blocks: [sent('http://localhost:1/x')] },
   '5-uncaught-status': { blocks: [sent(`${HOST}/reply?status=404`)] },
 });
@@ -801,23 +802,23 @@ requests('script-send-redirects', {
   '1-limits': { blocks: [refusing({ loop: to('#x'), one: { url: to('/echo'), maxRedirects: 1 }, none: { url: to('/echo'), maxRedirects: 0 }, scheme: to('ftp://x/'), refused: to('http://localhost:1/'), address: to('http://a b/') })] },
   '2-headers': { blocks: [script(`const headers = { Authorization: 'Basic eDp5', Cookie: 'a=1', 'X-A': '1', 'Proxy-Authorization': 'p' };
 const go = async (url, more) => { try { const { data } = await bru.sendRequest({ url, headers: { ...headers, ...more }, ...(more?.config) }); console.log(data.method, data.url, data.headers.join('; ')); } catch (e) { console.log(e.name, e.message, e.code); } };
-for (const url of ${JSON.stringify(['/echo', 'echo?x', '//localhost:48099/z', `${HOST}/q`, 'http://127.0.0.1:48099/echo', 'http://LOCALHOST:48099/echo', 'mailto:x', '?a=b', HOST].map(to))}) await go(url);
-await go('${to('/echo')}', { Host: '127.0.0.1:48099' });
+for (const url of ${JSON.stringify(['/echo', 'echo?x', '//localhost:18099/z', `${HOST}/q`, 'http://127.0.0.1:18099/echo', 'http://LOCALHOST:18099/echo', 'mailto:x', '?a=b', HOST].map(to))}) await go(url);
+await go('${to('/echo')}', { Host: '127.0.0.1:18099' });
 await go('${to('/echo')}', { host: 'a b' });
-await go('${to(`${HOST}/echo`)}', { host: '127.0.0.1:48099' });`)] },
+await go('${to(`${HOST}/echo`)}', { host: '127.0.0.1:18099' });`)] },
   '3-body': { blocks: [script(`for (const method of ['POST', 'PUT', 'DELETE']) for (const status of [301, 303, 307]) { const { data } = await bru.sendRequest({ url: '${HOST}/reply?h=Location:%20/echo&status=' + status, method, data: { a: 1 }, auth: { username: 'u', password: 'p' } }); console.log(status, data.method, data.headers.join('; '), data.body); }`)] },
 });
-const proxy = (config, extra = {}) => ({ proxy: { inherit: false, config: { protocol: 'http', hostname: 'localhost', port: 48099, auth: { username: 'u', password: 'p w', disabled: true }, bypassProxy: '', ...config }, ...extra } });
+const proxy = (config, extra = {}) => ({ proxy: { inherit: false, config: { protocol: 'http', hostname: 'localhost', port: 18099, auth: { username: 'u', password: 'p w', disabled: true }, bypassProxy: '', ...config }, ...extra } });
 add('proxy-collection', { ...proxied, 'bruno.json': config(proxy({})) });
 add('proxy-collection-auth', { ...proxied, 'bruno.json': config(proxy({ auth: { username: 'u', password: 'p w' } })) });
 add('proxy-collection-bypass', { ...proxied, 'bruno.json': config(proxy({ bypassProxy: 'localhost,*.example.org' })) });
 add('proxy-collection-off', { 'local.bru': bru('local'), 'bruno.json': config(proxy({ port: 1 }, { disabled: true })) });
-add('proxy-legacy', { ...proxied, 'bruno.json': config({ proxy: { enabled: true, protocol: 'http', hostname: 'localhost', port: 48099, auth: { enabled: true, username: 'u', password: 'p' }, bypassProxy: '' } }) });
+add('proxy-legacy', { ...proxied, 'bruno.json': config({ proxy: { enabled: true, protocol: 'http', hostname: 'localhost', port: 18099, auth: { enabled: true, username: 'u', password: 'p' }, bypassProxy: '' } }) });
 add('proxy-noproxy-flag', { 'local.bru': bru('local'), 'bruno.json': config(proxy({ port: 1 })) }, ['run', '--noproxy']);
-add('proxy-environment', { ...proxied, 'bruno.json': config({ proxy: { inherit: true, config: {} } }) }, ['run'], { env: { http_proxy: 'http://localhost:48099', no_proxy: 'localhost' } });
-add('proxy-environment-user', proxied, ['run'], { env: { HTTP_PROXY: 'http://me:se%20cret@localhost:48099' } });
+add('proxy-environment', { ...proxied, 'bruno.json': config({ proxy: { inherit: true, config: {} } }) }, ['run'], { env: { http_proxy: 'http://localhost:18099', no_proxy: 'localhost' } });
+add('proxy-environment-user', proxied, ['run'], { env: { HTTP_PROXY: 'http://me:se%20cret@localhost:18099' } });
 const far = 'http://parity.invalid/x?y=1';
-const places = env('protocol: http\nhost: localhost\nport: 48099\nuser: me\nsecret: s:e c\nskip: parity.invalid');
+const places = env('protocol: http\nhost: localhost\nport: 18099\nuser: me\nsecret: s:e c\nskip: parity.invalid');
 const filled = { protocol: '{{protocol}}', hostname: '{{host}}', port: '{{port}}', auth: { username: '{{user}}', password: '{{secret}}' } };
 add('proxy-variables', { 'far.bru': bru('far', { url: far }), 'sent.bru': bru('sent', { blocks: [sent(far)] }), 'environments/E.bru': places, 'bruno.json': config(proxy(filled)) }, ['run', '--env', 'E']);
 add('proxy-variables-legacy', { 'far.bru': bru('far', { url: far }), 'environments/E.bru': places, 'bruno.json': config({ proxy: { enabled: true, ...filled, auth: { enabled: true, ...filled.auth } } }) }, ['run', '--env', 'E']);
@@ -829,7 +830,7 @@ for (const [name, gaps] of Object.entries({
 })) {
   add(`proxy-gaps-${name}`, { 'far.bru': bru('far', { url: far }), 'sent.bru': bru('sent', { blocks: [sent(far)] }), 'bruno.json': config(proxy({ auth: { disabled: true }, ...gaps })) });
 }
-add('proxy-tunnel-refused', { 'a.bru': bru('a', { url: 'https://example.com/' }) }, ['run'], { env: { https_proxy: 'http://localhost:48099' } });
+add('proxy-tunnel-refused', { 'a.bru': bru('a', { url: 'https://example.com/' }) }, ['run'], { env: { https_proxy: 'http://localhost:18099' } });
 
 // ------------------------------------------------------------------ OpenCollection files
 const yml = (name, body, at = 1) => `info:\n  name: ${name}\n  type: http\n  seq: ${at}\n\n${body}`;
@@ -911,7 +912,7 @@ add('examples-empty', { 'a.bru': example('example {\n}\n') });
       const got = data?.method && [data.method, data.url, data.headers.filter((h) => !/^(accept-encoding|connection|host: localhost)/i.test(h)), data.body];
       console.log(name, status, JSON.stringify(got ?? data), JSON.stringify(config.headers));
     } catch (e) {
-      console.log(name, e.name, e.code ?? '', e.message, e.status ?? '', Object.keys(e).sort().join());
+      console.log(name, e.name, e.code ?? '', e.message, e.status ?? '', Object.keys(e).sort().join(), JSON.stringify(e.config?.headers));
     }
   }`);
   const named = (list) => Object.fromEntries(list.map((one, i) => [i + 1, one]));
@@ -932,7 +933,7 @@ add('examples-empty', { 'a.bru': example('example {\n}\n') });
   ]))))] }) });
   const nested = { a: [1, 2], b: { c: [3, { d: null, e: true }], 'f{}': { g: 1 } }, 'h{}': [1], 'i[]': [1, [2]], 'j"\n': 'é' };
   add('send-bodies', { 'a.bru': bru('a', { blocks: [sending(named([
-    ...[nested, {}, [], [1, [2]], 'text', '', 5].map((data) => ({ data, headers: { 'Content-Type': 'multipart/form-data' } })),
+    ...[nested, { ...nested, 'i[]': [1, null, false, 1.50, 1e21], k: true }, {}, [], [1, [2]], 'text', '', 5].map((data) => ({ data, headers: { 'Content-Type': 'multipart/form-data' } })),
     ...[{ indexes: null }, { indexes: true }, { dots: true }, { metaTokens: false }, {}].map((formSerializer) => ({ data: nested, formSerializer, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })),
     { data: { a: 1 }, transformRequest: null }, { data: 'abc', transformRequest: [] }, { data: 'abc', maxBodyLength: 3 }, { data: 'abc', maxBodyLength: '2' }, { data: 'abc', maxBodyLength: null }, { method: 'A B' }, { method: 'custom', data: { a: 1 } }
   ].map((one) => ({ method: 'POST', ...one }))))] }) });
@@ -941,7 +942,7 @@ add('examples-empty', { 'a.bru': example('example {\n}\n') });
     { url: `${HOST}/echo?a#b`, params: { q: "a'b é" } }, { url: `${HOST}/echo?`, params: { q: 1 } }, { params: 'a=1' }, { params: 5 }, { url: `${HOST}/a/../echo?x='&y="`, params: { a: '..' } },
     { baseURL: `${HOST}/echo/`, url: '/x' }, { baseURL: `${HOST}/echo`, url: '' }, { baseURL: `${HOST}/echo?q=1`, url: 'x' }, { baseURL: `${HOST}/echo`, url: `${HOST}/other`, allowAbsoluteUrls: false }, { baseURL: `${HOST}/echo`, url: '//x' }, { baseURL: 'mailto:x', url: 'y' }
   ])) ] }) });
-  add('send-odd-addresses', { 'a.bru': bru('a', { blocks: [sending(named(['https:example.com/a', 'http:localhost:48099/echo', 'HTTP://LOCALHOST:48099/echo', 'http:\\\\localhost:48099\\echo', ' http://localhost:48099/echo ', 'http://', 'https://', 'localhost:48099/echo', '//localhost:48099/echo', '/echo', 'http://local host/echo', 'http://[::1/echo', 'http:x?token=abc&api_key=1#frag', 'ftp:x', 'foo-bar://x', '', 'http:é?ü=1']))] }) });
+  add('send-odd-addresses', { 'a.bru': bru('a', { blocks: [sending(named(['https:example.com/a', 'http:localhost:18099/echo', 'HTTP://LOCALHOST:18099/echo', 'http:\\\\localhost:18099\\echo', ' http://localhost:18099/echo ', 'http://', 'https://', 'localhost:18099/echo', '//localhost:18099/echo', '/echo', 'http://local host/echo', 'http://[::1/echo', 'http:x?token=abc&api_key=1#frag', 'ftp:x', 'foo-bar://x', '', 'http:é?ü=1']))] }) });
   add('send-answers', { 'a.bru': bru('a', { blocks: [sending(named([
     ...['arraybuffer', 'text', 'json', 'odd'].flatMap((responseType) => [{ url: json({ a: 1 }), responseType }, { url: reply({ status: 404, body: 'no' }), responseType }]),
     ...['utf8', 'UTF-8', 'latin1', 'ascii', 'hex', 'base64', 'base64url', 'utf16le', 'odd'].map((responseEncoding) => ({ url: reply({ b64: Buffer.from('\ufeff\ufeff{"a":"é€"}').toString('base64') }), responseEncoding })),
@@ -949,10 +950,41 @@ add('examples-empty', { 'a.bru': example('example {\n}\n') });
     { url: reply({ body: '12345' }), maxContentLength: 5 }, { url: reply({ status: 404, body: '123456' }), maxContentLength: '5' }, { url: reply({ body: '' }), maxContentLength: 0 }, { url: reply({ status: 404, body: 'x' }), validateStatus: null },
     { url: packed('gzip', zlib.gzipSync('{"a":1}')) }, { url: packed('x-odd', Buffer.from('abc')), decompress: false }, { url: `${HOST}/wait?ms=600`, timeout: 100, timeoutErrorMessage: 'slow' }, { url: `${HOST}/wait?ms=600`, timeout: '100', transitional: { clarifyTimeoutError: true } }
   ])) ] }) });
-  const proxied = { host: 'localhost', port: 48099 };
+  /** An address that answers with these very bytes and hangs up. */
+  const raw = (text) => `${HOST}/raw?b64=${encodeURIComponent(Buffer.from(text, 'latin1').toString('base64'))}`;
+  const ok = (lines, body = 'hi', length = body.length) => `HTTP/1.1 200 OK\r\n${lines}Content-Length: ${length}\r\n\r\n${body}`;
+  const chunked = (body, encoding = 'chunked', lines = '') => `HTTP/1.1 200 OK\r\n${lines}Transfer-Encoding: ${encoding}\r\n\r\n${body}`;
+  const chunk = '2\r\nhi\r\n0\r\n\r\n';
+  const both = [chunked(chunk, 'chunked', 'Content-Length: 1\r\n'), chunked('hi', 'gzip', 'Content-Length: 1\r\n'), chunked(chunk, 'chunked\r\nContent-Length: 1')];
+  const answers = [
+    ...['HTTP/1.1 200', 'HTTP/1.1 200 ', 'HTTP/1.1 200 Tout é b\x01en', 'HTTP/1.0 200 OK', 'HTTP/0.9 200 OK', 'HTTP/2.0 200 OK', 'RTSP/1.0 200 OK', 'HTTP/1.1 099 Low', 'HTTP/1.1 999 High', '\r\n\nHTTP/1.1 200 OK'].map((line) => `${line}\r\n\r\nhi`),
+    ...['HTTP/2 200 OK', 'HTTP/1.3 200 OK', 'HTTP/x.1 200', 'HTTP/1.x 200', 'HTTP/1.1  200 OK', 'HTTP/1.1\t200 OK', 'HTTP/1.1 20 OK', 'HTTP/1.1 2000 OK', 'http/1.1 200 OK', 'hello', 'HTTP/1.1 200 OK\r\n X: 1', 'HTTP/1.1 200 OK\rX: 1', 'HTTP/1.1 200 OK\nX: 1'].map((line) => `${line}\r\n\r\nhi`),
+    '', 'HTTP/1.1 200 OK', 'HTTP/1.1 200 OK\r\nX: 1\r\n', 'HTTP/1.1 200 OK\r\nX: 1\r\n\n',
+    ...['X: a\tb\t \r\n', 'X:a\r\nX:\r\nx: \t\r\n', 'X: é ÿ\r\n', '__proto__: a\r\nconstructor: b\r\nhas: c, \r\n', 'Set-Cookie: a \r\nset-cookie: b\r\nAge: 1\r\nage: 2\r\nCookie: a\r\ncookie: b\r\n', "x!#$%&'*+-.^_`|~9: 1\r\n", 'Connection: upgrade\r\nUpgrade: x\r\n'].map((lines) => ok(lines)),
+    ...['X: a\x01b\r\n', 'X: a\x7fb\r\n', 'X Y: a\r\n', 'X : a\r\n', 'Connection : a\r\n', ': a\r\n', 'nope\r\n', 'Xé: a\r\n', 'X: a\r\n b\r\n', 'X:\r\n b\r\n', 'X:\n', 'X: a\n', 'X: a\rb\r\n', 'X:\rb\r\n', 'Content-Length: 2\r\n', `X: ${'a'.repeat(17000)}\r\n`].map((lines) => ok(lines)),
+    ...['x', '-1', '+2', '2 2', '', '2 \t', '99999999999999999999999', '2\x01'].map((length) => ok('', 'hi', length)),
+    ...[chunk, '2;a;b=c;d="e\\"f"\r\nhi\r\n0\r\nX: 1\r\n\r\n', '02\r\nhi\r\nA\r\n0123456789\r\n0\r\n\r\n', '2 \r\nhi', 'zz\r\nhi', '2\nhi', '2\r\nhi!', '2\r\nhi\n', '2\r\nhi\r!', '10000000000000000\r\nhi', '2; a\r\nhi', '2;a b\r\nhi', '2;a="b"c\r\nhi', '2;a="\x01"\r\nhi', '2;a=é\r\nhi', '2;a\nhi', '2\r\nhi\r\n0\r\nX\r\n\r\n'].map((body) => chunked(body)),
+    ...['Chunked \t', 'gzip, chunked', 'chunked\r\nTransfer-Encoding: chunked'].map((encoding) => chunked(chunk, encoding)), ...['chunked, gzip', 'chunkedx', 'identity', ''].map((encoding) => chunked('hi', encoding)), ...both,
+    ok('', 'hi', 5), chunked('5\r\nhi'), chunked('2\r\nhi\r\n'), ok('Content-Encoding: gzip\r\n', 'hi', 5), ok('') + '\r\n\n', ok('') + ' there', ok('Connection: x, close\r\n') + ' there', ok('') + ok(''), ok('') + ok('') + '!', 'HTTP/1.0 200 OK\r\nContent-Length: 2\r\n\r\nhi!',
+    ...['HTTP/1.1 100 Continue', 'HTTP/1.1 103 Hints\r\nLink: x', 'HTTP/1.0 100 Continue', 'HTTP/1.1 101 Switching'].map((lines) => `${lines}\r\n\r\n${ok('')}`), 'HTTP/1.1 204 No\r\nContent-Length: 2\r\n\r\nhi', 'HTTP/1.1 304 No\r\n\r\n'
+  ];
+  const reading = (list, call) => script(`const list = ${JSON.stringify(list.map(raw))};
+  for (const [i, url] of list.entries()) {
+    try {
+      const { status, statusText, data, headers } = await ${call}(url);
+      console.log(i + 1, status, JSON.stringify([statusText, data, headers]));
+    } catch (e) {
+      console.log(i + 1, e.code, e.message, e.status);
+    }
+  }`);
+  // (A `101` with `Upgrade` makes the original stop without a word.)
+  add('replies-malformed', { 'a.bru': bru('a', { blocks: [reading(answers, 'bru.sendRequest')] }), 'b.bru': bru('b', { blocks: [reading([ok(''), ...both, ok('', 'hi', 5), ok('X Y: 1\r\n')], "require('axios').get")] }) });
+  add('replies-malformed-requests', Object.fromEntries([ok('X: a\tb \r\n'), ok('X: a\x01\r\n'), ok('', 'hi', 5), chunked('5\r\nhi'), ok('Content-Encoding: gzip\r\n', 'hi', 5), ok('') + ' there', both[0], `HTTP/1.1 100 Continue\r\n\r\n${ok('')}`, ''].map((text, i) => [`${i}.bru`, bru(`r${i}`, { url: raw(text), blocks: [after('console.log(res.getStatus(), JSON.stringify([res.getBody(), res.getHeaders()]));')] })])));
+  const proxied = { host: 'localhost', port: 18099 };
   add('send-through-proxy', { 'a.bru': bru('a', { blocks: [sending(named([
-    { proxy: proxied, params: { a: 1 }, headers: { Host: 'mine' } }, { url: 'http://u:p@nowhere.example:81/a?b=1#c', proxy: { hostname: 'localhost', port: '48099', protocol: 'http:', auth: 'a:b' } }, { url: onward(302, 'http://other.example/x'), proxy: { ...proxied, username: 'ü', password: 'a:b' } },
-    { proxy: { ...proxied, auth: {} } }, { proxy: { ...proxied, auth: { username: 'u' } }, auth: { username: 5, password: 'y' } }, { url: 'https://secure.example/x', proxy: proxied }, { proxy: { host: 'localhost', port: 1 } }, { proxy: false }
+    { proxy: proxied, params: { a: 1 }, headers: { Host: 'mine' } }, { url: 'http://u:p@nowhere.example:81/a?b=1#c', proxy: { hostname: 'localhost', port: '18099', protocol: 'http:', auth: 'a:b' } }, { url: onward(302, 'http://other.example/x'), proxy: { ...proxied, username: 'ü', password: 'a:b' } },
+    { proxy: { ...proxied, auth: {} } }, { proxy: { ...proxied, auth: { username: 'u' } }, auth: { username: 5, password: 'y' } }, { url: 'https://secure.example/x', proxy: proxied }, { proxy: { host: 'localhost', port: 1 } }, { proxy: false },
+    ...['http://a.example/x', 'https://a.example/x'].flatMap((url) => [{ auth: 'abc' }, { auth: ':' }, { auth: 5 }, { port: 99999 }, { port: 'x' }, { protocol: 'socks5' }, { protocol: 5 }, { host: 'a b' }].map((more) => ({ url, proxy: { ...proxied, ...more } })))
   ])) ] }) });
   add('send-redirects', { 'a.bru': bru('a', { blocks: [sending(named([0, 1, 2, '1', '0', -1, null, 1.5].map((maxRedirects) => ({ url: onward(302, onward(301, `${HOST}/echo`)), maxRedirects }))))] }) });
   const seen = after('console.log(JSON.stringify(res.getBody()));');
@@ -960,7 +992,8 @@ add('examples-empty', { 'a.bru': example('example {\n}\n') });
   requests('headers-odd', sentWith({
     letters: [['headers', 'a: é\nb: 日本\nc: x日y\nd: a\tb\ne: a\u0001b\nf: a\u007fb\nset: g']], chunked: [['headers', 'Transfer-Encoding: chunked']], both: [['headers', 'Transfer-Encoding: gzip, chunked\nContent-Length: 3']], trailer: [['headers', 'Trailer: X']], name: [['headers', 'bad name: x']],
     lists: [script('req.setHeader("e", ["1", "日2", null, ["x", "y"]]); req.setHeader("Cookie", ["a=1", "b=2"]); req.setHeader("n", 5); req.setHeader("f", false); req.setHeader("o", { a: 1 }); req.setHeader("l", "a\\r\\n b ")')],
-    unsized: [script('req.setHeader("Content-Length", null)')], removed: [script('req.deleteHeader("Content-Length"); req.deleteHeader("Accept")')], encoding: [script('req.setHeader("Accept-Encoding", false); req.setHeader("Host", "")')], host: [script('req.setHeader("Host", ["a", "b"])')]
+    unsized: [script('req.setHeader("Content-Length", null)')], removed: [script('req.deleteHeader("Content-Length"); req.deleteHeader("Accept")')], encoding: [script('req.setHeader("Accept-Encoding", false); req.setHeader("Host", "")')], host: [script('req.setHeader("Host", ["a", "b"])')],
+    undefined: [script('req.setHeader("X-U", undefined); req.setHeader("X-N", null); console.log(req.getHeaders(), Object.keys(req.getHeaders()));')], colon: [script('req.deleteHeader("X-New: 5"); req.deleteHeader("x-b: 6"); req.setHeader("X-B", "1"); req.deleteHeader("User-Agent: 6");')]
   }));
   const user = ['auth:digest', 'username: user\npassword: pass'];
   const challenged = (value) => ({ auth: 'digest', url: `${HOST}/digest?challenge=${encodeURIComponent(value)}`, blocks: [user, seen] });
@@ -973,9 +1006,65 @@ add('examples-empty', { 'a.bru': example('example {\n}\n') });
   const trying = (calls) => calls.map((call) => `try { console.log(${JSON.stringify(call)}, JSON.stringify(await ${call}, (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log(${JSON.stringify(call)}, e?.name, e?.message ?? e); }`).join('\n');
   requests('cookies-odd-addresses', {
     '1-jar': { blocks: [script(['nope', 'http://ex mple.com/', 'file:///x', 'http://a.com/%zz', '//a.com', ' http://a.com/ '].map((u) => `{ const U = ${JSON.stringify(u)}; const jar = bru.cookies.jar(); console.log(U);\n${trying(jarCalls.map((c) => `jar.${c}`))} }`).join('\n'))] },
-    '2-own': { url: 'localhost:48099/echo', blocks: [script(trying(ownCalls.map((c) => `bru.cookies.${c}`)))] }, '3-own': { url: '{{none}}/echo', blocks: [script(trying(ownCalls.map((c) => `bru.cookies.${c}`)))] }
+    '2-own': { url: 'localhost:18099/echo', blocks: [script(trying(ownCalls.map((c) => `bru.cookies.${c}`)))] }, '3-own': { url: '{{none}}/echo', blocks: [script(trying(ownCalls.map((c) => `bru.cookies.${c}`)))] }
   });
-  requests('oauth2-odd-addresses', Object.fromEntries(['https:example.com/token', 'http:localhost:48099/token', 'http:u:p@h/x?token=1', 'mailto:x', 'nope', 'http://h h/'].map((address, i) => [`${i + 1}`, { auth: 'oauth2', blocks: [['auth:oauth2', `grant_type: client_credentials\naccess_token_url: ${address}\nclient_id: a\nclient_secret: b\nscope: \ncredentials_placement: body\ncredentials_id: credentials\ntoken_placement: header\ntoken_header_prefix: Bearer\nauto_fetch_token: true\nauto_refresh_token: false`]] }])));
+  requests('oauth2-odd-addresses', Object.fromEntries(['https:example.com/token', 'http:localhost:18099/token', 'http:u:p@h/x?token=1', 'mailto:x', 'nope', 'http://h h/'].map((address, i) => [`${i + 1}`, { auth: 'oauth2', blocks: [['auth:oauth2', `grant_type: client_credentials\naccess_token_url: ${address}\nclient_id: a\nclient_secret: b\nscope: \ncredentials_placement: body\ncredentials_id: credentials\ntoken_placement: header\ntoken_header_prefix: Bearer\nauto_fetch_token: true\nauto_refresh_token: false`]] }])));
+  // A negative zero is not the zero that `eql` expects.
+  add('negative-zero', { 'a.bru': bru('a', { method: 'post', url: reply({ body: '{"a":-0,"b":-0.0e+10,"c":[-0.0,-1e-400,0]}' }), body: 'json', blocks: [
+    ['body:json', '{"x": -0.0e+10, "y": -0, "z": [-0.0, 1e400]}'],
+    ['vars:post-response', 'first: res.body.a\nall: res.body'],
+    ['assert', 'res.body.a: eq 0\nres.body.b: eq -0\nres.body.c: contains 0\nres.body.c[0]: neq 0\nres.body.a: isNumber\nres.body.a: in 0,1'],
+    after(`const isNegative = (name, x) => console.log(name, Object.is(x, -0));
+for (const [name, value] of Object.entries({ body: res.body.b, query: res('b'), item: res('c')[0], getBody: res.getBody().b, request: req.getBody().x, first: bru.getVar('first'), all: bru.getVar('all').a })) isNegative(name, value);
+bru.setVar('set', -0); isNegative('set', bru.getVar('set')); console.log(res.body, JSON.stringify(res.body), String(res.body.a));`),
+    tests(`test('eql', () => expect(res.getBody().a).to.eql(0)); test('deep', () => expect(res.body).to.eql({ a: 0, b: 0, c: [0, 0, 0] })); test('equal', () => expect(res.body.a).to.equal(0)); test('jsonBody', () => expect(res).to.have.jsonBody('a', 0));`)
+  ] }) });
+  const dates = ['2031-01-02', '2031-01-02T03:04Z', '2031-01-02T24:00:00Z', '2031-01-02T03:04:05.678901+02:00', 'Mon, 14 Nov 2033 22:13:20 GMT', '2031-W01-1', '2031-001T00:00Z', '20310102', '2031-13-01', '', 0, null, 1900000000000, [2031, 1, 2], { year: 2031 }];
+  add('cookies-dates', { 'a.bru': bru('a', { blocks: [script(`const jar = bru.cookies.jar();
+for (const [i, expires] of ${JSON.stringify(dates)}.entries()) {
+  await jar.setCookie('http://a.com/', { key: 'k' + i, value: 'v', expires });
+  const { expires: kept } = (await jar.getCookie('http://a.com/', 'k' + i)) ?? {};
+  console.log(JSON.stringify(expires), typeof kept, typeof kept === 'string' ? kept.replaceAll(':', '.') : JSON.stringify(kept));
+}`)] }) });
+  // Text ends at its first NUL on the way into and out of the script engine.
+  requests('text-with-nul', {
+    '1-answer': { url: json({ a: 'x\0y', 'k\0l': ['\0', '\\\0z', 'q"\0"', '\\u0000'] }), blocks: [
+      ['vars:post-response', 'whole: res.body\npart: res("a")'], ['assert', 'res.body.a: eq x\nres.getBody().a: eq x'],
+      after(`console.log(JSON.stringify([res.body, res.getBody(), res('a'), res('..a[?]', (x) => x.length < 2), bru.getAllVars()])); res.setBody({ a: 'x\\0y' }); console.log(JSON.stringify([res.getBody(), res.getSize()]));`)
+    ] },
+    '2-request': { method: 'post', body: 'json', blocks: [['body:json', '{"a":"x\\u0000y"}'], script(`console.log('a\\0b', { a: 'a\\0b' }, ['\\0'], /\\0/); bru.setVar('s', 'a\\0b'); bru.setVar('o', { a: 'a\\0b' }); console.log(JSON.stringify([bru.getVar('s'), bru.getVar('o'), bru.interpolate('{{o}}|{{s}}'), req.getBody()]), req.getBody({ raw: true }));
+req.setBody({ a: 'x\\0y', o: '{{o}}' }); req.setHeader('X-A', 'a\\0b'); const { data } = await bru.sendRequest({ url: '${HOST}/echo', method: 'POST', data: { a: 'x\\0y' } }); console.log(JSON.stringify([req.getBody(), req.getHeader('X-A'), data.body]));`), seen] },
+    '3-binary': { url: reply({ b64: Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 0, 0, 0, 13, 0x49, 0xff]).toString('base64'), headers: { 'Content-Type': 'image/png' } }), blocks: [after('console.log(JSON.stringify([res.body, res.body.length, res.getSize()]));')] }
+  });
+  const onwards = (left) => (left ? onward(302, onwards(left - 1)) : `${HOST}/echo`);
+  requests('numbers-odd', {
+    '1-variables': { method: 'post', body: 'text', blocks: [
+      ['body:text', '{{nan}} {{inf}} {{zero}}'], script("bru.setVar('nan', parseInt('x')); bru.setVar('inf', 1 / 0); bru.setVar('zero', -0); console.log(bru.interpolate('{{nan}} {{inf}} {{zero}}'), Object.values(bru.getAllVars()).map(String).join());"),
+      after("console.log(res.body.body, String(bru.getVar('nan')), Object.is(bru.getVar('zero'), -0)); res.setBody(NaN); console.log(String(res.getBody()));"), tests("test('nan', () => expect(res.getBody()).to.be.NaN);")
+    ] },
+    '2-expressions': { url: json({ a: 1 }), blocks: [['vars:post-response', 'n: res.body.none / res.body.a\ni: 1 / 0\nm: n + 1'], after("console.log(['n', 'i', 'm'].map((k) => String(bru.getVar(k))).join());"), ['assert', 'bru.getVar("n"): isNull\n0 / 0: isNumber\n1 / 0: gt 5\n-0: eq 0']] },
+    '3-request': { method: 'post', body: 'json', blocks: [['body:json', '{}'], script("req.setBody(Infinity); req.setHeader('X-N', NaN); console.log(String(req.getBody()), String(req.getHeader('X-N')));"), seen] },
+    '4-redirects': { url: onwards(7), blocks: [script('req.setMaxRedirects(Infinity);'), seen] }
+  });
+  // A script sees the fields that have the expected type. The others are kept, and count.
+  const fields = ['value: 5', 'value: 0', 'value: ""', 'value: null', 'value: { a: 1 }', 'value: ["a", 1]', 'value: "a;b"', 'secure: 1', 'httpOnly: "x"', 'hostOnly: true', 'pathIsDefault: false', 'extensions: ["a=b"]', 'extensions: "x"', 'sameSite: "Lax"', 'sameSite: 5',
+    'maxAge: 1.5', 'maxAge: "5"', 'maxAge: 0', 'domain: ".example.com"', 'domain: "Example.COM"', 'domain: "example.com"', 'domain: "com"', 'domain: null', 'path: "a"', 'path: "/a"', 'path: "/x"', 'path: 5', 'key: 5', 'key: ""', 'key: "", name: "n"'];
+  requests('cookies-fields', {
+    '1-jar': { blocks: [script(`const jar = bru.cookies.jar(); const url = 'https://www.example.com/a/b/c';
+${fields.map((field) => `try { await jar.setCookie(url, { key: 'k', value: 'v', ${field} }); } catch (e) { console.log(e.name, e.message); }
+console.log(${JSON.stringify(field)}, JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();`).join('\n')}`)] },
+    '2-sent': { blocks: [script(`const jar = bru.cookies.jar(); const url = '${HOST}/echo'; for (const [i, value] of [5, 0, null, { a: 1 }, [1, 2], true].entries()) await jar.setCookie(url, { key: 'k' + i, value });
+await jar.setCookie(url, 'p', 5); await jar.setCookie(url, { key: 'd', value: 'x', domain: '.localhost' }); await bru.cookies.add({ key: 'own', value: 7 });
+console.log(JSON.stringify(bru.cookies.all()), bru.cookies.toString(), JSON.stringify(bru.cookies.toObject()), bru.cookies.has('k0', 5), bru.cookies.has('k0', '5'));`), seen] }
+  });
+  requests('script-odd-calls', { a: { url: reply({ headers: { 'X-A': '1' } }), blocks: [
+    script(`bru.setVar('q', 'a"b'); bru.setVar('l', [1, 2]); ${trying(['bru.interpolate({ a: "{{q}}" })', 'bru.interpolate({ a: "{{l}}" })', 'bru.interpolate(["{{l}}", "{{q}}"])', 'bru.getGlobalEnvName()'])}`),
+    after(`${trying(['res.headerList.remove((h) => h.key === "none")', 'res.headerList.remove((h) => h.key === "x-a")', 'res.headerList.remove("none")'])} res.setBody({ a: 1 }); console.log(res('a'), res.body, res.getBody());`)
+  ] } });
+  requests('servers-with-special-names', {
+    '1-test': { url: 'http://test:18099/echo', blocks: [script('try { console.log(bru.cookies.all()); } catch (e) { console.log(e.name, e.message); } console.log(await bru.cookies.jar().setCookie("http://test/", "a", "b"));')] }, '2-example': { url: 'https://EXAMPLE/x' }, '3-below': { url: `${HOST}/echo`, blocks: [script('console.log(await bru.cookies.jar().getCookies("http://a.test/"));')] }
+  });
+  requests('addresses-of-files', { '1-file': { url: 'file:///etc/hostname' }, '2-redirected': { url: to('file:///etc/hostname') }, '3-ftp': { url: 'ftp://localhost/x' } });
 }
 
 for (const c of cases) process.stdout.write(`${JSON.stringify(c)}\n`);

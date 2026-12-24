@@ -361,7 +361,7 @@ fn aws_host(host: &str) -> (Option<String>, Option<String>) {
     }
 }
 
-/// Answers a digest challenge. `log` receives what Bruno prints while it works.
+/// Answers a digest challenge; to any other there is no answer. `log` receives what Bruno prints while it works.
 pub fn digest(
     config: &Value,
     method: &str,
@@ -370,6 +370,10 @@ pub fn digest(
     cnonce: Option<&str>,
     log: &mut dyn FnMut(String),
 ) -> Result<Option<String>, String> {
+    if !js::trim(challenge).to_lowercase().starts_with("digest") {
+        return Ok(None);
+    }
+    log(format!("Processing Digest Authentication Challenge\n{challenge}"));
     let mut fields = Map::new();
     for pair in challenge.split(',') {
         let at = pair.find('=');
@@ -407,15 +411,23 @@ pub fn digest(
         log("No QOP specified, using simple digest".into());
         md5(format!("{ha1}:{nonce}:{ha2}"))
     };
-    let mut out =
-        format!(r#"Digest username="{user}", realm="{realm}", nonce="{nonce}", uri="{uri}", response="{response}""#);
+    let quoted = |name: &str, value: &str| format!("{name}=\"{value}\"");
+    let mut parts = vec![
+        quoted("username", &user),
+        quoted("realm", &realm),
+        quoted("nonce", &nonce),
+        quoted("uri", &uri),
+        quoted("response", &response),
+    ];
     if qop {
-        out += &format!(r#", qop=auth, algorithm=MD5, nc=00000001, cnonce="{cnonce}""#);
+        parts.extend(["qop=auth", "algorithm=MD5", "nc=00000001"].map(String::from));
+        parts.push(quoted("cnonce", &cnonce));
     }
     let opaque = field(&fields, "opaque");
     if !opaque.is_empty() {
-        out += &format!(r#", opaque="{opaque}""#);
+        parts.push(quoted("opaque", &opaque));
     }
+    let out = format!("Digest {}", parts.join(", "));
     log(format!("Authorization: {out}"));
     Ok(Some(out))
 }

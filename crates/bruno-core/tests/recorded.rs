@@ -40,7 +40,7 @@ fn call(name: &str, args: Vec<Value>) -> Result<Value, String> {
         "signOAuth1" => port::sign_o_auth1(value(0)),
         "signDigest" => now(port::sign_digest(text(0), text(1), value(2), text(3))).map(Value::from),
         "signEdgeGrid" => now(port::sign_edge_grid(value(0), value(1))).map(Value::from),
-        "signAws" => now(port::sign_aws(value(0), text(1), text(2), list(3), text(4))).map(Value::from),
+        "signAws" => now(port::sign_aws(value(0), text(1), text(2), value(3), text(4))),
         "signToken" => port::sign_token(value(0), value(1), value(2)).map(Value::from),
         "verifyToken" => port::verify_token(value(0), value(1), value(2)),
         "decodeToken" => port::decode_token(value(0), value(1)),

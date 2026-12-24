@@ -1,0 +1,44 @@
+a (200 OK) - 0 ms
+body true
+query true
+item true
+getBody true
+request true
+first false
+all false
+set true
+{ a: 0, b: 0, c: [ 0, 0, 0 ] } {"a":0,"b":0,"c":[0,0,0]} 0
+Tests
+   ✕ eql
+      expected -0 to deeply equal +0
+   ✕ deep
+      expected { a: -0, b: -0, c: [ -0, -0, +0 ] } to deeply equal { a: +0, b: +0, c: [ +0, +0, +0 ] }
+   ✕ jsonBody
+      expected body to have nested property 'a' equal to given value
+   ✓ equal
+Assertions
+   ✓ res.body.a: eq 0
+   ✓ res.body.b: eq -0
+   ✓ res.body.c: contains 0
+   ✕ res.body.c[0]: neq 0
+      expected -0 to not equal +0
+   ✓ res.body.a: isNumber
+   ✓ res.body.a: in 0,1
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✗ FAIL    │
+├───────────────┼──────────────┤
+│ Requests      │ 1 (1 Failed) │
+├───────────────┼──────────────┤
+│ Tests         │     1/4      │
+├───────────────┼──────────────┤
+│ Assertions    │     5/6      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

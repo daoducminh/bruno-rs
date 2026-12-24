@@ -128,7 +128,7 @@ axios.get() ! {"message":"Invalid URL","code":"ERR_INVALID_URL"} [object Object]
 axios.get("nope") ! {"message":"Invalid URL","code":"ERR_INVALID_URL"} [object Object] false false message,code [object Object]
 axios(5) ! {"message":"Invalid URL","code":"ERR_INVALID_URL"} [object Object] false false message,code [object Object]
 axios("ftp://a.example").catch((e) => [e.message, e.code]) => ["Unsupported protocol ftp:","ERR_BAD_REQUEST"]
-axios.get("http://localhost:48099/echo", { timeout: "x" }).catch((e) => [e.message, e.code]) => ["error trying to parse `config.timeout` to int","ERR_BAD_OPTION_VALUE"]
+axios.get("http://localhost:18099/echo", { timeout: "x" }).catch((e) => [e.message, e.code]) => ["error trying to parse `config.timeout` to int","ERR_BAD_OPTION_VALUE"]
 6-sending (200 OK) - 0 ms
 7-response (200 OK) - 0 ms
 res() ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')

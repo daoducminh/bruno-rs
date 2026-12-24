@@ -6,7 +6,7 @@
     "inherit": false,
     "config": {
       "protocol": "http",
-      "port": 48099,
+      "port": 18099,
       "auth": {
         "disabled": true
       },

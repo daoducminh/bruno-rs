@@ -1,0 +1,27 @@
+meta {
+  name: 1-variables
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: text
+  auth: none
+}
+
+body:text {
+  {{nan}} {{inf}} {{zero}}
+}
+
+script:pre-request {
+  bru.setVar('nan', parseInt('x')); bru.setVar('inf', 1 / 0); bru.setVar('zero', -0); console.log(bru.interpolate('{{nan}} {{inf}} {{zero}}'), Object.values(bru.getAllVars()).map(String).join());
+}
+
+script:post-response {
+  console.log(res.body.body, String(bru.getVar('nan')), Object.is(bru.getVar('zero'), -0)); res.setBody(NaN); console.log(String(res.getBody()));
+}
+
+tests {
+  test('nan', () => expect(res.getBody()).to.be.NaN);
+}

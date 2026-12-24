@@ -1,8 +1,8 @@
 //! A small HTTP/1.1 client that puts exactly the bytes Bruno does on the wire.
 
 use std::fmt;
-use std::io::{self, BufRead, BufReader, Read, Write};
-use std::net::{TcpStream, ToSocketAddrs};
+use std::io::{self, BufReader, Read, Write};
+use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
@@ -13,6 +13,7 @@ use serde_json::{Map, Value};
 use url::{Host, Url};
 
 use crate::address::{host_with_port, path_and_query};
+use crate::reply;
 use crate::tls::{self, ReadWrite as Stream};
 
 #[derive(Debug, Clone)]
@@ -51,6 +52,8 @@ pub struct Proxy {
     pub uri: String,
     /// Hosts that are reached directly.
     pub bypass: String,
+    /// `user:password`, if they are not in the address.
+    pub login: Option<String>,
 }
 
 /// A client certificate, as PEM files or as one pfx file.
@@ -109,10 +112,15 @@ pub struct Call {
     pub headers: Headers,
     pub body: Option<Vec<u8>>,
     pub timeout: Option<Duration>,
+    /// The body is the text of a form. Node.js sends it together with the headers, all of it as UTF-8.
+    pub is_form: bool,
     /// Leaves out the `Connection` header.
     pub omit_connection: bool,
     /// Leaves a compressed reply as it is.
     pub compressed: bool,
+    /// Refuses replies with both a `Content-Length` and a `Transfer-Encoding`, as Node.js does unless Bruno tells it
+    /// otherwise.
+    pub is_strict: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -123,6 +131,8 @@ pub struct Reply {
     /// Lowercase names; `set-cookie` is always a list.
     pub headers: Map<String, Value>,
     pub body: Vec<u8>,
+    /// Why the body cannot be unpacked.
+    pub broken: Option<Error>,
     /// The path and query that were asked for.
     pub target: String,
 }
@@ -165,7 +175,7 @@ impl Write for Refusal {
 pub struct Connection {
     stream: BufReader<Box<dyn Stream>>,
     socket: TcpStream,
-    deadline: Option<(Instant, Duration)>,
+    deadline: Deadline,
     /// Requests to a plain HTTP proxy name the whole URL.
     absolute: bool,
     proxy_auth: Option<String>,
@@ -287,7 +297,8 @@ impl Transport {
                 proxy_auth: None,
             });
         }
-        let auth = credentials(&proxy);
+        let login = self.proxy.as_ref().and_then(|p| p.login.as_deref());
+        let auth = login.map(basic).or_else(|| credentials(&proxy));
         let mut stream: Box<dyn Stream> =
             if proxy.scheme() == "https" { tls::wrap(self, &proxy_host, Box::new(socket))? } else { Box::new(socket) };
         if secure {
@@ -340,10 +351,10 @@ impl Transport {
 }
 
 /// The `Proxy-Authorization` value for a proxy address with a user.
-pub fn credentials(proxy: &Url) -> Option<String> {
+fn credentials(proxy: &Url) -> Option<String> {
     let decode = crate::address::decode_component;
     let pair = format!("{}:{}", decode(proxy.username()), decode(proxy.password().unwrap_or_default()));
-    (!proxy.username().is_empty() || proxy.password().is_some()).then(|| format!("Basic {}", B64.encode(pair)))
+    (!proxy.username().is_empty() || proxy.password().is_some()).then(|| basic(&pair))
 }
 
 /// Adds one more header line to those that were read before.
@@ -394,7 +405,7 @@ fn has(headers: &Headers, name: &str) -> bool {
 fn complete(call: &Call, url: &Url, proxied: bool, proxy_auth: Option<&str>) -> Headers {
     let mut headers = call.headers.clone();
     match headers.iter_mut().find(|(k, _)| k.eq_ignore_ascii_case("host")) {
-        Some((_, host)) if host.is_empty() => *host = host_with_port(url),
+        Some((_, host)) if host.is_empty() => *host = host_with_port(call.via.as_ref().unwrap_or(url)),
         Some(_) => {}
         None => headers.push(("Host".into(), host_with_port(url))),
     }
@@ -468,8 +479,11 @@ fn clone_socket(s: &TcpStream) -> Result<TcpStream, Error> {
     s.try_clone().map_err(|e| Error::new(e.to_string()))
 }
 
-fn dial(host: Option<Host>, name: &str, port: u16, deadline: Option<(Instant, Duration)>) -> Result<TcpStream, Error> {
-    let addresses: Vec<_> = match host {
+type Deadline = Option<(Instant, Duration)>;
+
+fn dial(host: Option<Host>, name: &str, port: u16, deadline: Deadline) -> Result<TcpStream, Error> {
+    let unknown = || Error::coded("ENOTFOUND", format!("getaddrinfo ENOTFOUND {name}"));
+    let found: Vec<SocketAddr> = match host {
         Some(Host::Ipv4(ip)) => vec![(ip, port).into()],
         Some(Host::Ipv6(ip)) => vec![(ip, port).into()],
         // Resolvers may not know subdomains of localhost, which always mean this machine.
@@ -478,51 +492,83 @@ fn dial(host: Option<Host>, name: &str, port: u16, deadline: Option<(Instant, Du
         {
             vec![([127, 0, 0, 1], port).into()]
         }
-        _ => (name, port)
-            .to_socket_addrs()
-            .map_err(|_| Error::coded("ENOTFOUND", format!("getaddrinfo ENOTFOUND {name}")))?
-            .collect(),
+        _ => (name, port).to_socket_addrs().map_err(|_| unknown())?.collect(),
     };
-    let mut first = None;
-    for address in addresses {
-        let limit = deadline.map_or(Duration::from_secs(120), |(at, _)| {
-            at.saturating_duration_since(Instant::now()).max(Duration::from_millis(1))
-        });
-        match TcpStream::connect_timeout(&address, limit) {
-            Ok(s) => {
-                let _ = s.set_nodelay(true);
-                let _ = s.set_read_timeout(deadline.map(|_| limit));
-                return Ok(s);
-            }
-            Err(e) => {
-                let error = match e.kind() {
-                    io::ErrorKind::ConnectionRefused => {
-                        Error::coded("ECONNREFUSED", format!("connect ECONNREFUSED {address}"))
-                    }
-                    io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock => match deadline {
-                        Some((_, t)) => timeout_error(t),
-                        None => Error::coded("ETIMEDOUT", format!("connect ETIMEDOUT {address}")),
-                    },
-                    io::ErrorKind::NetworkUnreachable => {
-                        Error::coded("ENETUNREACH", format!("connect ENETUNREACH {address}"))
-                    }
-                    io::ErrorKind::HostUnreachable => {
-                        Error::coded("EHOSTUNREACH", format!("connect EHOSTUNREACH {address}"))
-                    }
-                    _ => Error::new(format!("connect {e} {address}")),
-                };
-                first.get_or_insert(error);
-            }
+    reach(found, deadline)?.ok_or_else(unknown)
+}
+
+/// How long Node.js waits for one of several addresses before it tries the next.
+const ATTEMPT: Duration = Duration::from_millis(250);
+
+/// Connects to the first address that answers. Without any address there is nothing to connect to.
+fn reach(found: Vec<SocketAddr>, deadline: Deadline) -> Result<Option<TcpStream>, Error> {
+    // Each address once, and the kinds of addresses in turn.
+    let mut once: Vec<SocketAddr> = Vec::new();
+    for address in found {
+        if !once.contains(&address) {
+            once.push(address);
         }
     }
-    Err(first.unwrap_or_else(|| Error::coded("ENOTFOUND", format!("getaddrinfo ENOTFOUND {name}"))))
+    let first = once.first().map(SocketAddr::is_ipv6);
+    let (same, other): (Vec<_>, Vec<_>) = once.iter().partition(|a| Some(a.is_ipv6()) == first);
+    let addresses: Vec<_> = (0..once.len()).flat_map(|i| [same.get(i), other.get(i)]).flatten().collect();
+    let mut errors = Vec::new();
+    for (i, address) in addresses.iter().enumerate() {
+        let left = deadline.map_or(Duration::from_secs(120), |(at, _)| {
+            at.saturating_duration_since(Instant::now()).max(Duration::from_millis(1))
+        });
+        let is_last = i + 1 == addresses.len();
+        match TcpStream::connect_timeout(address, if is_last { left } else { left.min(ATTEMPT) }) {
+            Ok(s) => {
+                let _ = s.set_nodelay(true);
+                let _ = s.set_read_timeout(deadline.map(|_| left));
+                return Ok(Some(s));
+            }
+            Err(e) => match deadline {
+                Some((at, t)) if Instant::now() >= at => return Err(timeout_error(t)),
+                _ => errors.push(connect_error(&e, address)),
+            },
+        }
+    }
+    match errors.len() {
+        0 => Ok(None),
+        1 => Err(errors.remove(0)),
+        _ => {
+            let message = errors.iter().map(|e| e.message.as_str()).collect::<Vec<_>>().join("; ");
+            Err(Error { name: "AggregateError", message, code: errors[0].code })
+        }
+    }
+}
+
+fn connect_error(e: &io::Error, address: &SocketAddr) -> Error {
+    const NO_FAMILY: i32 = if cfg!(target_os = "linux") {
+        97
+    } else if cfg!(windows) {
+        10047
+    } else {
+        47
+    };
+    let place = format!("{}:{}", address.ip(), address.port());
+    let local = if address.is_ipv6() { ":::0" } else { "0.0.0.0:0" };
+    // What the system knows at once is reported with the local end.
+    let (code, local) = match e.kind() {
+        io::ErrorKind::ConnectionRefused => ("ECONNREFUSED", None),
+        io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock => ("ETIMEDOUT", None),
+        io::ErrorKind::HostUnreachable => ("EHOSTUNREACH", None),
+        io::ErrorKind::NetworkUnreachable => ("ENETUNREACH", Some(local)),
+        io::ErrorKind::PermissionDenied => ("EACCES", Some(local)),
+        _ if e.raw_os_error() == Some(NO_FAMILY) => ("EAFNOSUPPORT", Some("undefined:undefined")),
+        _ => return Error::new(format!("connect {e} {place}")),
+    };
+    let local = local.map_or(String::new(), |local| format!(" - Local ({local})"));
+    Error::coded(code, format!("connect {code} {place}{local}"))
 }
 
 fn timeout_error(t: Duration) -> Error {
     Error::coded("ECONNABORTED", format!("timeout of {}ms exceeded", t.as_millis()))
 }
 
-fn io_error(e: &io::Error, deadline: Option<(Instant, Duration)>) -> Error {
+fn io_error(e: &io::Error, deadline: Deadline) -> Error {
     if let Some(e) = e.get_ref().and_then(|e| e.downcast_ref::<Error>()) {
         return e.clone();
     }
@@ -618,10 +664,14 @@ impl Connection {
     fn exchange(&mut self, method: &str, call: &Call, url: &Url, headers: &Headers) -> Result<Reply, Error> {
         let target = target(call, url, self.absolute);
         let mut head = format!("{method} {target} HTTP/1.1\r\n").into_bytes();
+        // Otherwise the bytes of a header are Latin-1.
+        let is_utf8 = call.is_form && call.body.as_ref().is_some_and(|b| !b.is_empty()) && !is_chunked(headers);
         for (name, value) in headers {
             head.extend(name.bytes().chain(*b": "));
-            // Header bytes are Latin-1.
-            head.extend(value.chars().map(|c| c as u8));
+            match is_utf8 {
+                true => head.extend(value.bytes()),
+                false => head.extend(value.chars().map(|c| c as u8)),
+            }
             head.extend(b"\r\n");
         }
         head.extend(b"\r\n");
@@ -633,7 +683,7 @@ impl Connection {
         }
         let deadline = self.deadline;
         let fail = |e: io::Error| io_error(&e, deadline);
-        self.arm()?;
+        arm(&self.socket, deadline)?;
         let stream = self.stream.get_mut();
         stream.write_all(&head).map_err(fail)?;
         // A server may answer and close before it has read everything.
@@ -643,199 +693,31 @@ impl Connection {
             }
         }
         let _ = stream.flush();
-        let mut reply = self.read_reply(method, call.compressed).map_err(fail)?;
-        reply.target = target;
-        Ok(reply)
-    }
-
-    fn arm(&mut self) -> Result<(), Error> {
-        if let Some((at, total)) = self.deadline {
-            let left = at
-                .checked_duration_since(Instant::now())
-                .filter(|d| !d.is_zero())
-                .ok_or_else(|| timeout_error(total))?;
-            let _ = self.socket.set_read_timeout(Some(left));
-            let _ = self.socket.set_write_timeout(Some(left));
-        }
-        Ok(())
-    }
-
-    fn line(&mut self) -> io::Result<String> {
-        self.arm().map_err(|_| io::ErrorKind::TimedOut)?;
-        let mut line = Vec::new();
-        self.stream.read_until(b'\n', &mut line)?;
-        if line.pop() != Some(b'\n') {
-            return Err(io::ErrorKind::UnexpectedEof.into());
-        }
-        if line.last() == Some(&b'\r') {
-            line.pop();
-        }
-        // Header bytes are Latin-1.
-        Ok(line.into_iter().map(char::from).collect())
-    }
-
-    fn take(&mut self, mut left: usize, out: &mut Vec<u8>) -> io::Result<()> {
-        while left > 0 {
-            self.arm().map_err(|_| io::ErrorKind::TimedOut)?;
-            let available = self.stream.fill_buf()?;
-            if available.is_empty() {
-                return Err(io::ErrorKind::UnexpectedEof.into());
-            }
-            let n = available.len().min(left);
-            out.extend(&available[..n]);
-            self.stream.consume(n);
-            left -= n;
-        }
-        Ok(())
-    }
-
-    fn read_reply(&mut self, method: &str, compressed: bool) -> io::Result<Reply> {
-        let (status, reason, version, mut headers) = loop {
-            let line = self.line()?;
-            let bad = || io::Error::other(Error::coded("HPE_INVALID_CONSTANT", "Parse Error: Expected HTTP/"));
-            let rest = line.strip_prefix("HTTP/").ok_or_else(bad)?;
-            let (version, rest) = rest.split_once(' ').ok_or_else(bad)?;
-            let (code, reason) = rest.split_once(' ').unwrap_or((rest, ""));
-            let status = Some(code).filter(|c| c.len() == 3).and_then(|c| c.parse::<u16>().ok());
-            let status = status.ok_or_else(|| {
-                io::Error::other(Error::coded("HPE_INVALID_STATUS", "Parse Error: Invalid status code"))
-            })?;
-            let headers = self.read_headers()?;
-            // Interim replies such as 100 Continue are not the answer.
-            if status >= 200 || status == 101 {
-                break (status, reason.to_string(), version.to_string(), headers);
-            }
-        };
-        let mut body = Vec::new();
-        let text = |h: &Map<String, Value>, k: &str| h.get(k).and_then(Value::as_str).unwrap_or_default().to_string();
-        if method == "HEAD" || status == 204 || status == 304 || status == 101 {
-        } else if text(&headers, "transfer-encoding").to_lowercase().contains("chunked") {
-            loop {
-                let size = self.line()?;
-                let size =
-                    usize::from_str_radix(size.split(';').next().unwrap_or_default().trim(), 16).map_err(|_| {
-                        io::Error::other(Error::coded(
-                            "HPE_INVALID_CHUNK_SIZE",
-                            "Parse Error: Invalid character in chunk size",
-                        ))
-                    })?;
-                if size == 0 {
-                    while !self.line()?.is_empty() {}
-                    break;
-                }
-                self.take(size, &mut body)?;
-                self.line()?;
-            }
-        } else if let Ok(length) = text(&headers, "content-length").parse() {
-            self.take(length, &mut body)?;
-        } else {
-            loop {
-                self.arm().map_err(|_| io::ErrorKind::TimedOut)?;
-                match self.stream.fill_buf() {
-                    Ok([]) => break,
-                    Ok(b) => {
-                        let n = b.len();
-                        body.extend(b);
-                        self.stream.consume(n);
-                    }
-                    // Servers often close without saying goodbye first.
-                    Err(e) if e.kind() == io::ErrorKind::UnexpectedEof => break,
-                    Err(e) => return Err(e),
-                }
-            }
-        }
-        let encoding = text(&headers, "content-encoding").to_lowercase();
-        if !compressed && matches!(encoding.as_str(), "gzip" | "x-gzip" | "compress" | "x-compress" | "deflate" | "br")
-        {
-            headers.shift_remove("content-encoding");
-            if !body.is_empty() {
-                body = decode(&encoding, &body).map_err(|_| io::Error::other(UNREADABLE))?;
-            }
-        }
-        Ok(Reply { status, reason, version, headers, body, target: String::new() })
-    }
-
-    fn read_headers(&mut self) -> io::Result<Map<String, Value>> {
-        let mut out = Map::new();
-        loop {
-            let line = self.line()?;
-            if line.is_empty() {
-                return Ok(out);
-            }
-            let Some((name, value)) = line.split_once(':') else { continue };
-            collect(&mut out, name.to_lowercase(), value.trim_matches([' ', '\t']));
-        }
+        let Connection { stream, socket, .. } = self;
+        let arm = || arm(socket, deadline).map_err(io::Error::other);
+        let reply = reply::read(stream, &arm, method, call).map_err(fail)?;
+        Ok(Reply { target, ..reply })
     }
 }
 
-/// Unpacks a body.
-fn decode(encoding: &str, body: &[u8]) -> io::Result<Vec<u8>> {
-    match encoding {
-        "br" => unbrotli(body),
-        // Some servers send raw deflate data without the zlib wrapper.
-        "deflate" if body.first().is_some_and(|b| *b != 0x78) => unzip(&[&[0x78, 0x9c], body].concat()),
-        _ => unzip(body),
+/// Gives a socket the time that is left.
+fn arm(socket: &TcpStream, deadline: Deadline) -> Result<(), Error> {
+    if let Some((at, total)) = deadline {
+        let left =
+            at.checked_duration_since(Instant::now()).filter(|d| !d.is_zero()).ok_or_else(|| timeout_error(total))?;
+        let _ = socket.set_read_timeout(Some(left));
+        let _ = socket.set_write_timeout(Some(left));
     }
-}
-
-fn unbrotli(body: &[u8]) -> io::Result<Vec<u8>> {
-    use brotli_decompressor::{BrotliDecompressStream, BrotliResult, BrotliState, StandardAlloc};
-    let mut state = BrotliState::new(StandardAlloc::default(), StandardAlloc::default(), StandardAlloc::default());
-    let (mut left, mut read, mut total) = (body.len(), 0, 0);
-    let (mut out, mut buffer) = (Vec::new(), vec![0; 1 << 16]);
-    loop {
-        let (mut room, mut written) = (buffer.len(), 0);
-        let result = BrotliDecompressStream(
-            &mut left,
-            &mut read,
-            body,
-            &mut room,
-            &mut written,
-            &mut buffer,
-            &mut total,
-            &mut state,
-        );
-        out.extend_from_slice(&buffer[..written]);
-        match result {
-            BrotliResult::NeedsMoreOutput => {}
-            BrotliResult::ResultFailure => {
-                return Err(io::Error::new(io::ErrorKind::InvalidData, "Decompression failed"))
-            }
-            BrotliResult::ResultSuccess | BrotliResult::NeedsMoreInput => return Ok(out),
-        }
-    }
-}
-
-/// Unpacks gzip members or a zlib stream, as the content says.
-fn unzip(body: &[u8]) -> io::Result<Vec<u8>> {
-    let mut out = Vec::new();
-    if !body.starts_with(&[0x1f, 0x8b]) {
-        as_far_as_possible(flate2::read::ZlibDecoder::new(body).read_to_end(&mut out))?;
-        return Ok(out);
-    }
-    let mut rest = body;
-    // Zeros after a member are padding; anything else has to be another member.
-    while rest.first().is_some_and(|b| *b != 0) {
-        if rest.iter().zip([0x1f, 0x8b]).any(|(a, b)| *a != b) {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "incorrect header check"));
-        }
-        let mut member = flate2::bufread::GzDecoder::new(rest);
-        as_far_as_possible(member.read_to_end(&mut out))?;
-        rest = member.into_inner();
-    }
-    Ok(out)
-}
-
-/// Data that ends too early gives what came before.
-fn as_far_as_possible(read: io::Result<usize>) -> io::Result<()> {
-    match read {
-        Err(e) if e.kind() != io::ErrorKind::UnexpectedEof => Err(e),
-        _ => Ok(()),
-    }
+    Ok(())
 }
 
 /// The name axios gives itself when nobody chose another one.
 pub const AXIOS: &str = "axios/1.21.0";
+
+/// The header value for a `user:password`.
+pub fn basic(login: &str) -> String {
+    format!("Basic {}", B64.encode(login))
+}
 
 /// Node.js adds the header for a login after all others.
 pub fn basic_login(headers: &mut Headers, url: &Url, login: &str) {
@@ -843,7 +725,7 @@ pub fn basic_login(headers: &mut Headers, url: &Url, login: &str) {
     if !headers.iter().any(|(k, _)| k.eq_ignore_ascii_case("host")) {
         headers.push(("Host".into(), host_with_port(url)));
     }
-    headers.push(("Authorization".into(), format!("Basic {}", B64.encode(login))));
+    headers.push(("Authorization".into(), basic(login)));
 }
 
 /// What axios accepts unless it is told otherwise.
@@ -852,7 +734,7 @@ pub const ACCEPT: &str = "application/json, text/plain, */*";
 /// Headers with the value of each. `None` is one that nobody has set yet; null is one that must not be sent.
 pub type Slots = Vec<(String, Option<Value>)>;
 
-const OWN_NAMES: [&str; 11] = [
+pub const OWN_NAMES: [&str; 11] = [
     "clear",
     "concat",
     "constructor",
@@ -1004,5 +886,38 @@ pub fn reason(status: u16) -> &'static str {
         508 => "Loop Detected",
         511 => "Network Authentication Required",
         _ => "",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Expected values come from Node.js and axios.
+    #[test]
+    fn tries_every_address_of_a_name() {
+        let listen = || std::net::TcpListener::bind("127.0.0.1:0").expect("a free port");
+        let [open, one, two] = [listen(), listen(), listen()];
+        let [open_at, one_at, two_at] = [&open, &one, &two].map(|l| l.local_addr().expect("its address"));
+        drop((one, two));
+        assert!(matches!(reach(vec![one_at, open_at], None), Ok(Some(_))));
+        assert!(matches!(reach(vec![], None), Ok(None)));
+        let refused = |all: Vec<SocketAddr>| reach(all, None).expect_err("nobody listens");
+        let [first, second] = [one_at, two_at].map(|a| format!("connect ECONNREFUSED {a}"));
+        assert_eq!(refused(vec![one_at, one_at]).message, first);
+        let both = refused(vec![one_at, two_at]);
+        assert_eq!(both.message, format!("{first}; {second}"));
+        assert_eq!((both.name, both.code), ("AggregateError", Some("ECONNREFUSED")));
+    }
+
+    #[test]
+    fn unreachable_addresses_are_reported_like_in_node() {
+        let error = |kind: io::ErrorKind, address: &str| {
+            connect_error(&kind.into(), &address.parse().expect("an address")).message
+        };
+        let unreachable = io::ErrorKind::NetworkUnreachable;
+        assert_eq!(error(unreachable, "224.0.0.1:80"), "connect ENETUNREACH 224.0.0.1:80 - Local (0.0.0.0:0)");
+        assert_eq!(error(unreachable, "[2001:db8::1]:80"), "connect ENETUNREACH 2001:db8::1:80 - Local (:::0)");
+        assert_eq!(error(io::ErrorKind::TimedOut, "192.0.2.1:80"), "connect ETIMEDOUT 192.0.2.1:80");
     }
 }

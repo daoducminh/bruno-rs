@@ -1,0 +1,27 @@
+bru.interpolate({ a: "{{q}}" }) SyntaxError Expected ',' or '}' after property value in JSON at position 8 (line 1 column 9)
+bru.interpolate({ a: "{{l}}" }) {"a":"[1,2]"}
+bru.interpolate(["{{l}}", "{{q}}"]) SyntaxError Expected ',' or ']' after array element in JSON at position 12 (line 1 column 13)
+bru.getGlobalEnvName() null
+a (200 OK) - 0 ms
+res.headerList.remove((h) => h.key === "none") null
+res.headerList.remove((h) => h.key === "x-a") Error HeaderList is read-only (response headers cannot be modified)
+res.headerList.remove("none") Error HeaderList is read-only (response headers cannot be modified)
+null  { a: 1 }
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 1 (1 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

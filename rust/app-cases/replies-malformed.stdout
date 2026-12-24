@@ -1,0 +1,127 @@
+1 200 ["","hi",{}]
+2 200 ["","hi",{}]
+3 200 ["Tout é b\u0001en","hi",{}]
+4 200 ["OK","hi",{}]
+5 200 ["OK","hi",{}]
+6 200 ["OK","hi",{}]
+7 200 ["OK","hi",{}]
+8 ERR_BAD_RESPONSE Request failed with status code 99 99
+9 ERR_BAD_RESPONSE Request failed with status code 999 999
+10 200 ["OK","hi",{}]
+11 HPE_INVALID_VERSION Parse Error: Expected dot null
+12 HPE_INVALID_VERSION Parse Error: Invalid HTTP version null
+13 HPE_INVALID_VERSION Parse Error: Invalid major version null
+14 HPE_INVALID_VERSION Parse Error: Invalid minor version null
+15 HPE_INVALID_STATUS Parse Error: Invalid status code null
+16 HPE_INVALID_VERSION Parse Error: Expected space after version null
+17 HPE_INVALID_STATUS Parse Error: Invalid status code null
+18 HPE_INVALID_STATUS Parse Error: Invalid response status null
+19 HPE_INVALID_CONSTANT Parse Error: Expected HTTP/, RTSP/ or ICE/ null
+20 HPE_INVALID_CONSTANT Parse Error: Expected HTTP/, RTSP/ or ICE/ null
+21 HPE_UNEXPECTED_SPACE Parse Error: Unexpected space after start line null
+22 HPE_STRICT Parse Error: Expected LF after CR null
+23 HPE_CR_EXPECTED Parse Error: Missing expected CR after response line null
+24 ECONNRESET socket hang up null
+25 ECONNRESET socket hang up null
+26 ECONNRESET socket hang up null
+27 HPE_INVALID_HEADER_TOKEN Parse Error: Invalid header field char null
+28 200 ["OK","hi",{"x":"a\tb","content-length":"2"}]
+29 200 ["OK","hi",{"x":"a, ,","content-length":"2"}]
+30 200 ["OK","hi",{"x":"é ÿ","content-length":"2"}]
+31 200 ["OK","hi",{"Constructor":"b","Has":"c,","content-length":"2"}]
+32 200 ["OK","hi",{"set-cookie":"a, b","age":"1","cookie":"a; b","content-length":"2"}]
+33 200 ["OK","hi",{"x!#$%&'*+-.^_`|~9":"1","content-length":"2"}]
+34 200 ["OK","hi",{"connection":"upgrade","upgrade":"x","content-length":"2"}]
+35 HPE_INVALID_HEADER_TOKEN Parse Error: Invalid header value char null
+36 HPE_INVALID_HEADER_TOKEN Parse Error: Invalid header value char null
+37 HPE_INVALID_HEADER_TOKEN Parse Error: Invalid header token null
+38 HPE_INVALID_HEADER_TOKEN Parse Error: Invalid header token null
+39 HPE_INVALID_HEADER_TOKEN Parse Error: Invalid header field char null
+40 HPE_INVALID_HEADER_TOKEN Parse Error: Invalid header token null
+41 HPE_INVALID_HEADER_TOKEN Parse Error: Invalid header token null
+42 HPE_INVALID_HEADER_TOKEN Parse Error: Invalid header token null
+43 HPE_INVALID_HEADER_TOKEN Parse Error: Unexpected whitespace after header value null
+44 HPE_INVALID_HEADER_TOKEN Parse Error: Invalid header value char null
+45 HPE_INVALID_HEADER_TOKEN Parse Error: Invalid header value char null
+46 HPE_CR_EXPECTED Parse Error: Missing expected CR after header value null
+47 HPE_LF_EXPECTED Parse Error: Missing expected LF after header value null
+48 HPE_STRICT Parse Error: Expected LF after CR null
+49 HPE_UNEXPECTED_CONTENT_LENGTH Parse Error: Duplicate Content-Length null
+50 HPE_HEADER_OVERFLOW Parse Error: Header overflow null
+51 HPE_INVALID_CONTENT_LENGTH Parse Error: Invalid character in Content-Length null
+52 HPE_INVALID_CONTENT_LENGTH Parse Error: Invalid character in Content-Length null
+53 HPE_INVALID_CONTENT_LENGTH Parse Error: Invalid character in Content-Length null
+54 HPE_INVALID_CONTENT_LENGTH Parse Error: Invalid character in Content-Length null
+55 HPE_INVALID_CONTENT_LENGTH Parse Error: Empty Content-Length null
+56 200 ["OK","hi",{"content-length":"2"}]
+57 HPE_INVALID_CONTENT_LENGTH Parse Error: Content-Length overflow null
+58 HPE_INVALID_CONTENT_LENGTH Parse Error: Invalid character in Content-Length null
+59 200 ["OK","hi",{"transfer-encoding":"chunked"}]
+60 200 ["OK","hi",{"transfer-encoding":"chunked"}]
+61 200 ["OK","hi0123456789",{"transfer-encoding":"chunked"}]
+62 HPE_INVALID_CHUNK_SIZE Parse Error: Invalid character in chunk size null
+63 HPE_INVALID_CHUNK_SIZE Parse Error: Invalid character in chunk size null
+64 HPE_CR_EXPECTED Parse Error: Missing expected CR after chunk size null
+65 HPE_STRICT Parse Error: Expected LF after chunk data null
+66 HPE_CR_EXPECTED Parse Error: Missing expected CR after chunk data null
+67 HPE_STRICT Parse Error: Expected LF after chunk data null
+68 HPE_INVALID_CHUNK_SIZE Parse Error: Chunk size overflow null
+69 HPE_STRICT Parse Error: Invalid character in chunk extensions null
+70 HPE_STRICT Parse Error: Invalid character in chunk extensions name null
+71 HPE_STRICT Parse Error: Invalid character in chunk extensions quote value null
+72 HPE_STRICT Parse Error: Invalid character in chunk extensions quoted value null
+73 HPE_STRICT Parse Error: Invalid character in chunk extensions value null
+74 HPE_CR_EXPECTED Parse Error: Missing expected CR after chunk extension name null
+75 HPE_INVALID_HEADER_TOKEN Parse Error: Invalid header token null
+76 200 ["OK","hi",{"transfer-encoding":"Chunked"}]
+77 200 ["OK","hi",{"transfer-encoding":"gzip, chunked"}]
+78 200 ["OK","hi",{"transfer-encoding":"chunked, chunked"}]
+79 200 ["OK","hi",{"transfer-encoding":"chunked, gzip"}]
+80 200 ["OK","hi",{"transfer-encoding":"chunkedx"}]
+81 200 ["OK","hi",{"transfer-encoding":"identity"}]
+82 HPE_INVALID_TRANSFER_ENCODING Parse Error: Empty Transfer-Encoding null
+83 200 ["OK","hi",{"content-length":"1","transfer-encoding":"chunked"}]
+84 200 ["OK","hi",{"content-length":"1","transfer-encoding":"gzip"}]
+85 200 ["OK","hi",{"transfer-encoding":"chunked","content-length":"1"}]
+86 ERR_BAD_RESPONSE stream has been aborted 200
+87 ERR_BAD_RESPONSE stream has been aborted 200
+88 ERR_BAD_RESPONSE stream has been aborted 200
+89 [..] 200
+90 200 ["OK","hi",{"content-length":"2"}]
+91 HPE_INVALID_CONSTANT Parse Error: Expected HTTP/, RTSP/ or ICE/ null
+92 HPE_CLOSED_CONNECTION Parse Error: Data after `Connection: close` null
+93 200 ["OK","hi",{"content-length":"2"}]
+94 HPE_INVALID_CONSTANT Parse Error: Expected HTTP/, RTSP/ or ICE/ null
+95 HPE_CLOSED_CONNECTION Parse Error: Data after `Connection: close` null
+96 200 ["OK","hi",{"content-length":"2"}]
+97 200 ["OK","hi",{"content-length":"2"}]
+98 HPE_CLOSED_CONNECTION Parse Error: Data after `Connection: close` null
+99 ERR_BAD_RESPONSE Request failed with status code 101 101
+100 HPE_INVALID_CONSTANT Parse Error: Expected HTTP/, RTSP/ or ICE/ null
+101 ERR_BAD_RESPONSE Request failed with status code 304 304
+a (200 OK) - 0 ms
+1 200 [null,"hi",{"content-length":"2"}]
+2 HPE_INVALID_TRANSFER_ENCODING Parse Error: Transfer-Encoding can't be present with Content-Length null
+3 HPE_INVALID_TRANSFER_ENCODING Parse Error: Transfer-Encoding can't be present with Content-Length null
+4 HPE_INVALID_CONTENT_LENGTH Parse Error: Content-Length can't be present with Transfer-Encoding null
+5 ERR_BAD_RESPONSE stream has been aborted null
+6 HPE_INVALID_HEADER_TOKEN Parse Error: Invalid header token null
+b (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 2 (2 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="1-variables" file="1-variables.bru" errors="0" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="nan" status="pass" classname="1-variables" time=""/>
+  </testsuite>
+  <testsuite name="2-expressions" file="2-expressions.bru" errors="0" failures="0" skipped="0" tests="4" timestamp="" hostname="" time="">
+    <testcase name="bru.getVar(&quot;n&quot;) isNull" status="pass" classname="2-expressions" time=""/>
+    <testcase name="0 / 0 isNumber" status="pass" classname="2-expressions" time=""/>
+    <testcase name="1 / 0 gt 5" status="pass" classname="2-expressions" time=""/>
+    <testcase name="-0 eq 0" status="pass" classname="2-expressions" time=""/>
+  </testsuite>
+  <testsuite name="3-request" file="3-request.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="4-redirects" file="4-redirects.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+</testsuites>

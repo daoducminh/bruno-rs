@@ -7,7 +7,7 @@ info: # another
     seq: 2
 ? http
 :   method: POST
-    url: http://localhost:48099/echo
+    url: http://localhost:18099/echo
     body:
         type: text
         data: |2+

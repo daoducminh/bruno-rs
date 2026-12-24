@@ -9,28 +9,56 @@ use url::{Host, Url};
 use crate::regex;
 use crate::{
     address::{is_trustworthy, parsed},
+    interpolate::odd_number,
     time,
 };
 
 #[derive(Clone, Debug)]
 struct Cookie {
-    key: String,
-    value: String,
-    domain: String,
-    path: String,
-    host_only: bool,
-    secure: bool,
-    http_only: bool,
-    same_site: Option<String>,
+    /// Everything but the dates, as it was given. A script can give any kind of value.
+    fields: Map<String, Value>,
     expires: Option<i64>,
-    max_age: Option<i64>,
-    created: i64,
-    order: u64,
-    extensions: Vec<String>,
-    path_is_default: bool,
-    accessed: i64,
     /// What scripts see where an object had no date: `Infinity`, or `{}` for an invalid one.
     no_date: Option<Value>,
+    created: i64,
+    accessed: i64,
+    order: u64,
+}
+
+/// The fields that scripts see, in order, and whether a value is worth showing.
+type Shown = (&'static str, fn(&Value) -> bool);
+const SHOWN: [Shown; 14] = [
+    ("key", is_text),
+    ("value", is_text),
+    ("expires", |_| true),
+    ("maxAge", |v| v.is_number() || odd_number(v).is_some_and(|n| !n.ends_with('n'))),
+    ("domain", Value::is_string),
+    ("path", Value::is_string),
+    ("secure", |v| *v == Value::Bool(true)),
+    ("httpOnly", |v| *v == Value::Bool(true)),
+    ("extensions", Value::is_array),
+    ("hostOnly", Value::is_boolean),
+    ("pathIsDefault", Value::is_boolean),
+    ("creation", |_| true),
+    ("lastAccessed", |_| true),
+    ("sameSite", Value::is_string),
+];
+
+fn is_text(v: &Value) -> bool {
+    v.as_str().is_some_and(|s| !s.is_empty()) && odd_number(v).is_none()
+}
+
+fn is_given(v: &Value) -> bool {
+    js::truthy(v) && odd_number(v) != Some("NaN")
+}
+
+/// A value as it is sent.
+fn text_of(v: &Value) -> String {
+    match odd_number(v) {
+        _ if !is_given(v) => String::new(),
+        Some(number) => number.trim_end_matches('n').into(),
+        None => js::to_string(v),
+    }
 }
 
 #[derive(Default)]
@@ -104,26 +132,26 @@ fn registrable(host: &str) -> Option<String> {
     }
 }
 
+/// The host of an address as cookies know it.
+fn host_of(url: &Url) -> Option<String> {
+    url.host().map(|h: Host<&str>| match h {
+        Host::Ipv6(address) => address.to_string(),
+        other => other.to_string(),
+    })
+}
+
 impl Cookie {
-    fn new(key: &str, value: &str) -> Self {
-        Cookie {
-            key: key.into(),
-            value: value.into(),
-            domain: String::new(),
-            path: String::new(),
-            host_only: false,
-            secure: false,
-            http_only: false,
-            same_site: None,
-            expires: None,
-            max_age: None,
-            created: time::now_ms(),
-            order: 0,
-            extensions: Vec::new(),
-            path_is_default: false,
-            accessed: time::now_ms(),
-            no_date: None,
-        }
+    fn new(fields: Map<String, Value>) -> Self {
+        let now = time::now_ms();
+        Cookie { fields, expires: None, no_date: None, created: now, accessed: now, order: 0 }
+    }
+
+    fn text(&self, name: &str) -> &str {
+        self.fields.get(name).and_then(Value::as_str).unwrap_or_default()
+    }
+
+    fn is(&self, name: &str) -> bool {
+        self.fields.get(name).is_some_and(js::truthy)
     }
 
     fn parse(header: &str) -> Option<Self> {
@@ -134,111 +162,118 @@ impl Cookie {
         if header.trim().is_empty() || pair.trim().contains(char::is_control) {
             return None;
         }
-        let mut c = Cookie::new(key.trim(), value.trim());
+        let (mut fields, mut expires, mut extensions) = (Map::new(), None, Vec::new());
+        let mut set = |name: &str, value: Value| fields.insert(name.into(), value);
+        set("key", key.trim().into());
+        set("value", value.trim().into());
         for part in parts.map(str::trim).filter(|p| !p.is_empty()) {
             let (name, value) = part.split_once('=').map_or((part, ""), |(n, v)| (n.trim(), v.trim()));
             match name.to_lowercase().as_str() {
-                "expires" => c.expires = parse_date(value).or(c.expires),
-                "max-age" if !value.starts_with('+') => c.max_age = value.parse().ok().or(c.max_age),
-                "domain" if !value.is_empty() => c.domain = value.strip_prefix('.').unwrap_or(value).to_lowercase(),
-                "path" => c.path = if value.starts_with('/') { value.into() } else { String::new() },
-                "secure" => c.secure = true,
-                "httponly" => c.http_only = true,
+                "expires" => expires = parse_date(value).or(expires),
+                "max-age" => {
+                    if let Some(age) = value.parse::<i64>().ok().filter(|_| !value.starts_with('+')) {
+                        set("maxAge", age.into());
+                    }
+                }
+                "domain" if !value.is_empty() => {
+                    set("domain", value.strip_prefix('.').unwrap_or(value).to_lowercase().into());
+                }
+                "path" => {
+                    set("path", if value.starts_with('/') { value.into() } else { Value::Null });
+                }
+                "secure" => {
+                    set("secure", true.into());
+                }
+                "httponly" => {
+                    set("httpOnly", true.into());
+                }
                 "samesite" => {
                     let v = value.to_lowercase();
-                    c.same_site = matches!(v.as_str(), "strict" | "lax" | "none").then_some(v);
+                    let is_known = matches!(v.as_str(), "strict" | "lax" | "none");
+                    set("sameSite", if is_known { v.into() } else { Value::Null });
                 }
-                _ => c.extensions.push(part.into()),
+                _ => extensions.push(Value::from(part)),
             }
         }
-        Some(c)
+        if !extensions.is_empty() {
+            set("extensions", extensions.into());
+        }
+        Some(Cookie { expires, ..Cookie::new(fields) })
     }
 
-    fn from_json(v: &Value) -> Self {
-        let get = |k: &str| v.get(k).filter(|v| !v.is_null()).map(js::to_string);
-        let mut c = Cookie::new(&get("key").unwrap_or_default(), &get("value").unwrap_or_default());
-        c.domain = get("domain").unwrap_or_default().trim_start_matches('.').to_lowercase();
-        c.path = get("path").filter(|p| p.starts_with('/')).unwrap_or_default();
-        c.secure = v.get("secure").is_some_and(js::truthy);
-        c.http_only = v.get("httpOnly").is_some_and(js::truthy);
-        c.same_site = get("sameSite").map(|s| s.to_lowercase());
-        c.max_age = v.get("maxAge").and_then(Value::as_f64).map(|n| n as i64);
-        c.expires = v.get("expires").and_then(Value::as_f64).map(|n| n as i64);
-        let is_invalid = v.get("expires").is_some_and(Value::is_object);
-        c.no_date = c.expires.is_none().then(|| if is_invalid { json!({}) } else { "Infinity".into() });
-        c
+    /// A cookie from a script, whose date is a number, or an object when it makes no sense.
+    fn from_script(fields: Map<String, Value>) -> Self {
+        let date = fields.get("expires");
+        let expires = date.and_then(Value::as_f64).map(|n| n as i64);
+        let no_date = if date.is_some_and(Value::is_object) { json!({}) } else { "Infinity".into() };
+        Cookie { expires, no_date: Some(no_date), ..Cookie::new(fields) }
     }
 
     fn expiry(&self) -> Option<i64> {
-        match self.max_age {
-            Some(age) if age <= 0 => Some(i64::MIN),
+        match self.fields.get("maxAge").filter(|v| !v.is_null()) {
             // Every use of the cookie starts its lifetime again.
-            Some(age) => Some(self.accessed + age * 1000),
+            Some(age) => Some(match (age.as_f64().filter(|n| *n > 0.0), odd_number(age)) {
+                (Some(age), _) => self.accessed.saturating_add((age * 1000.0) as i64),
+                (_, Some("Infinity" | "NaN")) => i64::MAX,
+                _ => i64::MIN,
+            }),
             None => self.expires,
         }
     }
 
+    fn field(&self, name: &str) -> Option<Value> {
+        match name {
+            "expires" => self.expires.map(|at| time::iso(at).into()).or_else(|| self.no_date.clone()),
+            "creation" => Some(time::iso(self.created).into()),
+            "lastAccessed" => Some(time::iso(self.accessed).into()),
+            _ => self.fields.get(name).cloned(),
+        }
+    }
+
     fn to_json(&self) -> Value {
-        let mut out = Map::new();
-        out.insert("key".into(), self.key.clone().into());
-        out.insert("value".into(), self.value.clone().into());
-        if let Some(at) = self.expires {
-            out.insert("expires".into(), time::iso(at).into());
-        } else if let Some(shown) = &self.no_date {
-            out.insert("expires".into(), shown.clone());
-        }
-        if let Some(age) = self.max_age {
-            out.insert("maxAge".into(), age.into());
-        }
-        out.insert("domain".into(), self.domain.clone().into());
-        out.insert("path".into(), self.path.clone().into());
-        for (name, on) in [("secure", self.secure), ("httpOnly", self.http_only)] {
-            if on {
-                out.insert(name.into(), true.into());
-            }
-        }
-        if !self.extensions.is_empty() {
-            out.insert("extensions".into(), self.extensions.clone().into());
-        }
-        out.insert("hostOnly".into(), self.host_only.into());
-        if self.path_is_default {
-            out.insert("pathIsDefault".into(), true.into());
-        }
-        out.insert("creation".into(), time::iso(self.created).into());
-        out.insert("lastAccessed".into(), time::iso(self.accessed).into());
-        if let Some(s) = &self.same_site {
-            out.insert("sameSite".into(), s.clone().into());
-        }
-        out.into()
+        let shown = |(name, is_shown): &Shown| Some((name.to_string(), self.field(name).filter(is_shown)?));
+        Value::Object(SHOWN.iter().filter_map(shown).collect())
     }
 }
 
 impl Jar {
     fn store(&mut self, mut c: Cookie, url: &str) -> Result<(), String> {
         let u = parsed(url)?;
-        let Some(host) = u.host().map(|h: Host<&str>| h.to_string()) else { return Ok(()) };
-        if c.domain.is_empty() {
-            (c.domain, c.host_only) = (host, true);
-        } else if !domain_matches(&host, &c.domain) || (registrable(&c.domain).is_none() && !c.domain.contains(':')) {
-            return Ok(());
+        let Some(host) = host_of(&u) else { return Ok(()) };
+        let domain = c.fields.get("domain").filter(|d| js::truthy(d)).map(js::to_string);
+        if let Some(domain) = domain {
+            let name = js::trim(&domain);
+            let name = name.strip_prefix('.').unwrap_or(name).trim_matches(['[', ']']).to_lowercase();
+            if !domain_matches(&host, &name) || (registrable(&name).is_none() && !name.contains(':')) {
+                return Ok(());
+            }
+            if c.fields.get("hostOnly").is_none_or(Value::is_null) {
+                c.fields.insert("hostOnly".into(), false.into());
+            }
+        } else {
+            c.fields.insert("domain".into(), host.into());
+            c.fields.insert("hostOnly".into(), true.into());
         }
-        if c.path.is_empty() {
-            (c.path, c.path_is_default) = (default_path(&u), true);
+        if !c.text("path").starts_with('/') {
+            c.fields.insert("path".into(), default_path(&u).into());
+            c.fields.insert("pathIsDefault".into(), true.into());
         }
-        let secure_prefix = c.key.starts_with("__Secure-") && !c.secure;
-        let host_prefix = c.key.starts_with("__Host-") && !(c.secure && c.host_only && c.path == "/");
+        let secure_prefix = c.text("key").starts_with("__Secure-") && !c.is("secure");
+        let host_prefix =
+            c.text("key").starts_with("__Host-") && !(c.is("secure") && c.is("hostOnly") && c.text("path") == "/");
         if secure_prefix || host_prefix {
             return Ok(());
         }
         self.counter += 1;
         c.order = self.counter;
-        match self.cookies.iter_mut().find(|o| o.key == c.key && o.domain == c.domain && o.path == c.path) {
+        let is_same = |o: &&mut Cookie| ["key", "domain", "path"].iter().all(|name| o.text(name) == c.text(name));
+        match self.cookies.iter_mut().find(is_same) {
             Some(old) => {
                 (c.created, c.order) = (old.created, old.order);
                 *old = c;
             }
             None => {
-                let place = (c.domain.clone(), c.path.clone());
+                let place = (c.text("domain").to_string(), c.text("path").to_string());
                 if !self.places.contains(&place) {
                     self.places.push(place);
                 }
@@ -255,33 +290,54 @@ impl Jar {
     fn matching(&mut self, url: &str) -> Result<Vec<Cookie>, String> {
         let u = parsed(url)?;
         let secure = is_trustworthy(&u);
-        let host = u.host().map_or(String::new(), |h| h.to_string());
+        let host = host_of(&u).unwrap_or_default();
+        if matches!(host.as_str(), "local" | "example" | "test") {
+            // The original does not reach servers with these names, unless cookies are off.
+            return Err(format!(
+                "Cookie has domain set to the public suffix \"{host}\" which is a special use domain. To allow this, \
+                 configure your CookieJar with {{allowSpecialUseDomain: true, rejectPublicSuffixes: false}}."
+            ));
+        }
         let now = time::now_ms();
         self.cookies.retain(|c| c.expiry().is_none_or(|at| at > now));
         let mut found: Vec<Cookie> = self
             .cookies
             .iter_mut()
-            .filter(|c| if c.host_only { c.domain == host } else { domain_matches(&host, &c.domain) })
-            .filter(|c| path_matches(u.path(), &c.path) && (!c.secure || secure))
+            .filter(|c| {
+                let domain = c.text("domain");
+                if c.is("hostOnly") {
+                    domain == host
+                } else {
+                    domain_matches(&host, domain)
+                }
+            })
+            .filter(|c| path_matches(u.path(), c.text("path")) && (!c.is("secure") || secure))
             .map(|c| {
                 c.accessed = now;
                 c.clone()
             })
             .collect();
         // The way the original's store is laid out: short domains first, then paths and names as they came.
-        let place = |c: &Cookie| self.places.iter().position(|(d, p)| *d == c.domain && *p == c.path);
-        found.sort_by_key(|c| (c.domain.len(), place(c), js::array_index_key(&c.key).unwrap_or(u32::MAX), c.order));
+        let place = |c: &Cookie| self.places.iter().position(|(d, p)| d == c.text("domain") && p == c.text("path"));
+        let number = |c: &Cookie| js::array_index_key(c.text("key")).unwrap_or(u32::MAX);
+        found.sort_by_key(|c| (c.text("domain").len(), place(c), number(c), c.order));
         Ok(found)
     }
 
+    /// The cookies as `bru.cookies` lists them, with the values as they were given.
     pub fn list(&mut self, url: &str) -> Result<Value, String> {
-        Ok(self.matching(url)?.iter().map(Cookie::to_json).collect())
+        let shown = |c: Cookie| -> Value {
+            let names = ["key", "value", "domain", "path", "secure", "httpOnly", "expires"].into_iter();
+            let fields = names.filter_map(|name| Some((name.to_string(), c.field(name).filter(|v| !v.is_null())?)));
+            Value::Object(fields.collect())
+        };
+        Ok(self.matching(url)?.into_iter().map(shown).collect())
     }
 
     /// The cookies as the script-facing jar returns them: the longest path first, then the oldest.
     fn sorted(&mut self, url: &str) -> Result<Vec<Cookie>, String> {
         let mut found = self.matching(url)?;
-        found.sort_by_key(|c| (Reverse(c.path.len()), c.created, c.order));
+        found.sort_by_key(|c| (Reverse(c.text("path").len()), c.created, c.order));
         Ok(found)
     }
 
@@ -290,15 +346,22 @@ impl Jar {
         let mut cookies = self.matching(url)?;
         // Here a date in the past counts even when `Max-Age` says something else.
         cookies.retain(|c| c.expires.is_none_or(|at| at > time::now_ms()));
-        let text = |c: &Cookie| if c.key.is_empty() { c.value.clone() } else { format!("{}={}", c.key, c.value) };
+        let text = |c: &Cookie| {
+            let value = c.fields.get("value").map_or(String::new(), text_of);
+            if c.is("key") {
+                format!("{}={value}", c.text("key"))
+            } else {
+                value
+            }
+        };
         Ok(cookies.iter().map(text).collect::<Vec<_>>().join("; "))
     }
 
     /// Runs one operation of the script-facing jar.
     pub fn call(&mut self, op: &str, url: &str, arg: &Value) -> Result<Value, String> {
         let need_url = if url.is_empty() { Err("URL is required".to_string()) } else { Ok(()) };
-        let is_named = |c: &Cookie| arg.as_str() == Some(&c.key);
-        if matches!(op, "getCookie" | "hasCookie" | "deleteCookie") && (url.is_empty() || !js::truthy(arg)) {
+        let is_named = |c: &Cookie| arg.as_str() == Some(c.text("key"));
+        if matches!(op, "getCookie" | "hasCookie" | "deleteCookie") && (url.is_empty() || !is_given(arg)) {
             return Err("URL and cookie name are required".into());
         }
         match op {
@@ -311,7 +374,8 @@ impl Jar {
             "setCookies" => {
                 need_url?;
                 let list = arg.as_array().ok_or("setCookies expects an array of cookie objects")?;
-                list.iter().try_for_each(|c| self.set(url, c, true))?;
+                let none = json!({});
+                list.iter().try_for_each(|c| self.set(url, if c.is_object() { c } else { &none }, true))?;
                 Ok(Value::Null)
             }
             "setCookie" => {
@@ -321,7 +385,7 @@ impl Jar {
             }
             "setCookiePair" => {
                 need_url?;
-                match arg.get(0) {
+                match arg.get(0).filter(|v| odd_number(v).is_none()) {
                     Some(Value::String(key)) if !key.is_empty() => {
                         self.set(url, &json!({"key": key, "value": arg.get(1)}), false)?
                     }
@@ -344,7 +408,7 @@ impl Jar {
             "deleteCookie" => {
                 let found: Vec<_> = self.sorted(url)?.into_iter().filter(is_named).collect();
                 let path = Url::parse(url).map_or(String::new(), |u| u.path().to_string());
-                if let Some(c) = found.iter().find(|c| c.path == path).or(found.first()) {
+                if let Some(c) = found.iter().find(|c| c.text("path") == path).or(found.first()) {
                     self.cookies.retain(|o| o.order != c.order);
                 }
                 Ok(Value::Null)
@@ -355,16 +419,20 @@ impl Jar {
 
     /// `shown`: whether scripts see something where the cookie has no date.
     fn set(&mut self, url: &str, cookie: &Value, shown: bool) -> Result<(), String> {
-        let mut fields = cookie.as_object().cloned().ok_or("Invalid arguments passed to setCookie")?;
-        if !fields.get("key").is_some_and(js::truthy) {
-            let name = fields.get("name").filter(|n| js::truthy(n)).cloned();
-            fields.insert("key".into(), name.ok_or("cookieObject.key (name) is required")?);
-        }
-        let host = parsed(url)?.host().map(|h| h.to_string());
-        if !js::to_string(&fields["key"]).starts_with("__Host-") {
+        let mut fields = match cookie {
+            Value::Object(fields) => fields.clone(),
+            Value::Array(_) => Map::new(),
+            _ => return Err("Invalid arguments passed to setCookie".into()),
+        };
+        let name = |field: &str| fields.get(field).filter(|v| is_given(v));
+        let key = name("key").or_else(|| name("name")).cloned().ok_or("cookieObject.key (name) is required")?;
+        fields.insert("key".into(), key.clone());
+        let key = key.as_str().filter(|_| odd_number(&key).is_none()).ok_or("e.startsWith is not a function")?;
+        if !key.starts_with("__Host-") {
+            let host = parsed(url)?.host().map(|h| h.to_string());
             fields.entry("domain").or_insert(json!(host));
         }
-        let mut cookie = Cookie::from_json(&Value::Object(fields));
+        let mut cookie = Cookie::from_script(fields);
         cookie.no_date = cookie.no_date.filter(|_| shown);
         self.store(cookie, url)
     }

@@ -153,9 +153,17 @@ fn answer(op: &str, args: &[Value], cwd: &Path, cookies: &RefCell<Jar>) -> Resul
             let (host, path, query) = crate::address::split_for_script(text(0)).ok_or("URL is empty")?;
             json!({"host": host, "pathname": path, "queryString": query})
         }
+        "parseJson" => bruno_lang::json::parse(text(0))?,
         "date" => date::parse(text(0)).into(),
         "cookies" => cookies.borrow_mut().list(text(0))?,
-        "jar" => cookies.borrow_mut().call(text(0), text(1), args.get(2).unwrap_or(&Value::Null))?,
+        "jar" => {
+            let (op, url, arg) = (text(0), args.get(1).filter(|u| js::truthy(u)), args.get(2).unwrap_or(&Value::Null));
+            let is_read = matches!(op, "getCookies" | "deleteCookies") || (op.ends_with("Cookie") && js::truthy(arg));
+            if is_read && op != "setCookie" && url.is_some_and(|u| !u.is_string()) {
+                return Err("`url` argument is not a string or URL.".into());
+            }
+            cookies.borrow_mut().call(op, &url.map_or(String::new(), js::to_string), arg)?
+        }
         "randomBytes" => {
             let mut b = vec![0u8; args.first().and_then(Value::as_u64).unwrap_or(0) as usize];
             rand::fill(&mut b[..]);
@@ -183,8 +191,9 @@ fn answer(op: &str, args: &[Value], cwd: &Path, cookies: &RefCell<Jar>) -> Resul
     })
 }
 
+/// A value on its way into the engine, with a negative zero as it is.
 fn json_text(v: &Value) -> String {
-    js::json_stringify(v, 0)
+    serde_json::to_string(v).unwrap_or_default()
 }
 
 /// Reads what the engine wrote; nothing stands for `undefined`.
@@ -199,8 +208,12 @@ fn parse_args(json: &str) -> Vec<Value> {
     }
 }
 
-fn failure(message: &str) -> String {
-    let name = if message == "Invalid URL" { "TypeError" } else { "Error" };
+fn failure(op: &str, message: &str) -> String {
+    let name = match message {
+        _ if op == "parseJson" => "SyntaxError",
+        "Invalid URL" | "e.startsWith is not a function" => "TypeError",
+        _ => "Error",
+    };
     format!("!{}", json_text(&json!({"name": name, "message": message})))
 }
 
@@ -223,7 +236,7 @@ fn install(ctx: &Ctx, cwd: &Path, cookies: &Rc<RefCell<Jar>>, started: &Started)
             Ok(v) => format!("={}", json_text(&v)),
             // These errors have no name of their own.
             Err(e) if op == "jwt" => format!("!{}", json_text(&e.into())),
-            Err(e) => failure(&e),
+            Err(e) => failure(&op, &e),
         }
     })?;
     globals.set("__host", host)?;
@@ -270,6 +283,13 @@ fn call<'js, A: rquickjs::function::IntoArgs<'js>>(ctx: &Ctx<'js>, name: &str, a
     ctx.globals().get::<_, Function>(name)?.call(args)
 }
 
+/// Makes `bru`, `req` and `res` for the code that follows.
+fn prepare(ctx: &Ctx, state: &Value, mode: &str) -> rquickjs::Result<()> {
+    let state = json_text(state);
+    let any_odd = state.contains("-0.0") || state.contains(r"\u0000");
+    ctx.globals().get::<_, Function>("__prepare")?.call((state, mode, any_odd))
+}
+
 /// Turns the pending exception into plain data.
 fn thrown(ctx: &Ctx) -> Value {
     let error: JsValue = ctx.catch();
@@ -313,11 +333,7 @@ fn run_inner(code: &str, file: &str, state: &Value, host: Host) -> Result<Outcom
     let mut early = None;
     context.with(|ctx| -> Result<(), String> {
         install(&ctx, &host.cwd, &host.cookies, &started).catch(&ctx).map_err(|e| e.to_string())?;
-        ctx.globals()
-            .get::<_, Function>("__prepare")
-            .and_then(|f| f.call::<_, ()>((json_text(state), "script")))
-            .catch(&ctx)
-            .map_err(|e| e.to_string())?;
+        prepare(&ctx, state, "script").catch(&ctx).map_err(|e| e.to_string())?;
         match eval::<JsValue>(&ctx, &wrapped, file) {
             Ok(promise) => ctx
                 .globals()
@@ -428,6 +444,8 @@ impl Tagged {
         match js::get_str(&self.0, "kind") {
             Some("json") => self.0.get("value").cloned(),
             Some("undefined") => None,
+            Some("number") if self.0["value"] == "-0" => Some((-0.0).into()),
+            Some("number" | "bigint") => Some(format!("\0{}", js::to_string(&self.0["value"])).into()),
             _ => Some(Value::Null),
         }
     }
@@ -452,8 +470,7 @@ impl Evaluator {
         let context = Context::full(&self.runtime).map_err(|e| e.to_string())?;
         context.with(|ctx| {
             install(&ctx, &self.cwd, &self.cookies, &Rc::default()).catch(&ctx).map_err(|e| e.to_string())?;
-            let prepare: Function = ctx.globals().get("__prepare").map_err(|e| e.to_string())?;
-            prepare.call::<_, ()>((json_text(state), "expression")).catch(&ctx).map_err(|e| e.to_string())?;
+            prepare(&ctx, state, "expression").catch(&ctx).map_err(|e| e.to_string())?;
             // A failed expression has its error as its value.
             let v = eval::<JsValue>(&ctx, js::trim(code), "eval.js").unwrap_or_else(|_| ctx.catch());
             if v.is_promise() {

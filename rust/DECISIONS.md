@@ -71,7 +71,8 @@ Consequences: Building and testing need Rust only.
 Status: proposed (2026-12-23), built this way
 Context: What a request looks like on the wire is as much of the behaviour as what is printed.
 Decision: The recorded requests go to `tests/support/server.rs`, which always answers the same way
-and shows what it received. It listens on 127.0.0.1:48099, an address that is part of the recordings.
+and shows what it received. It listens on 127.0.0.1:18099, an address that is part of the
+recordings and that systems do not hand out for outgoing connections.
 Consequences: No test needs the internet. TLS is not recorded, because certificates expire. A
 separate test covers it.
 
@@ -92,4 +93,6 @@ Decision: `crates/bruno-core` holds the files, variables, logs, cookies, signatu
 `bruno-core-port` hands the recorded calls to it. It needs no network, terminal or script engine.
 Dates in text, for which the engine used to ask QuickJS, are read by a port of V8's parser.
 Consequences: The gate says something about the code that was recorded. The rest of the engine is
-checked by whole runs of the program only.
+checked by whole runs of the program only. The gate names two recorded texts that the port spells out
+and the original's files do not: the content type of forms and the start of an AWS signature. Both
+come from the npm package `aws4`, which rust-anything does not read.

@@ -1,0 +1,15 @@
+meta {
+  name: 3-binary
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://localhost:18099/reply?h=Content-Type%3A%20image%2Fpng&b64=iVBORw0KGgoAAAANSf8%3D
+  body: none
+  auth: none
+}
+
+script:post-response {
+  console.log(JSON.stringify([res.body, res.body.length, res.getSize()]));
+}

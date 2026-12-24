@@ -11,6 +11,7 @@ use serde_json::{json, Map, Value};
 use url::Url;
 
 use crate::address::{decode_component, same_origin, Nesting};
+use crate::axios::header_lines;
 use crate::cookies::Jar;
 use crate::files::{node_io_error, resolve};
 use crate::http::{self, lines, outgoing_headers, Call, Headers, Reply, Slots, Transport};
@@ -59,6 +60,8 @@ pub struct Sender<'a> {
     pub aws: Option<Value>,
     pub digest: Option<Value>,
     pub edgegrid: Option<Value>,
+    /// The body is a form.
+    pub is_form: bool,
     /// Why the body cannot be read to its end.
     pub broken: Option<Broken>,
 }
@@ -193,6 +196,13 @@ impl Sender<'_> {
         let mut address = js::get_str(request, "url").unwrap_or_default().to_string();
         let mut headers = request.get("headers").and_then(Value::as_object).cloned().unwrap_or_default();
         headers.retain(|k, _| !self.deleted.iter().any(|d| d.eq_ignore_ascii_case(k)));
+        // axios reads a name with a colon as a whole header, and sets it instead.
+        for (name, value) in self.omit.iter().chain(&self.deleted).flat_map(|name| header_lines(&name.to_lowercase())) {
+            let is_default = defaults().iter().any(|(k, v)| v.is_some() && k.eq_ignore_ascii_case(&name));
+            if !is_default && header_name(&headers, &name).is_none() {
+                headers.insert(name, value);
+            }
+        }
         let gone = |name: &str| {
             let explicit =
                 header_name(&headers, name).is_some_and(|k| !headers[k].is_null() && headers[k] != Value::Bool(false));
@@ -282,6 +292,7 @@ impl Sender<'_> {
                 headers: out,
                 body: body.clone(),
                 timeout: self.timeout,
+                is_form: self.is_form,
                 omit_connection,
                 ..Call::default()
             };
@@ -308,6 +319,9 @@ impl Sender<'_> {
                     let name = header_name(&headers, "authorization").cloned();
                     headers.insert(name.unwrap_or_else(|| "Authorization".into()), answer.into());
                     continue;
+                }
+                if reply.broken.is_some() {
+                    return Err(Failure { message: http::UNREADABLE.into(), sent });
                 }
                 let millis = (spent.as_secs_f64() * 1000.0).round() as u64;
                 return Ok(Exchange { reply, sent, url, millis });
@@ -396,13 +410,11 @@ fn answer_digest(
     method: &str,
     url: &str,
 ) -> Result<Option<String>, String> {
-    let is_digest = |challenge: &&str| js::trim(challenge).to_lowercase().starts_with("digest");
-    let Some(challenge) = reply.header("www-authenticate").filter(is_digest) else { return Ok(None) };
+    let Some(challenge) = reply.header("www-authenticate") else { return Ok(None) };
     // A header counts in these two spellings only.
     if ["Authorization", "authorization"].iter().any(|name| headers.get(*name).is_some_and(js::truthy)) {
         return Ok(None);
     }
-    println!("Processing Digest Authentication Challenge\n{challenge}");
     auth::digest(config, method, url, challenge, None, &mut |line| println!("{line}"))
 }
 

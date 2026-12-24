@@ -1,0 +1,75 @@
+meta {
+  name: 1-jar
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const jar = bru.cookies.jar(); const url = 'https://www.example.com/a/b/c';
+  try { await jar.setCookie(url, { key: 'k', value: 'v', value: 5 }); } catch (e) { console.log(e.name, e.message); }
+  console.log("value: 5", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', value: 0 }); } catch (e) { console.log(e.name, e.message); }
+  console.log("value: 0", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', value: "" }); } catch (e) { console.log(e.name, e.message); }
+  console.log("value: \"\"", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', value: null }); } catch (e) { console.log(e.name, e.message); }
+  console.log("value: null", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', value: { a: 1 } }); } catch (e) { console.log(e.name, e.message); }
+  console.log("value: { a: 1 }", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', value: ["a", 1] }); } catch (e) { console.log(e.name, e.message); }
+  console.log("value: [\"a\", 1]", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', value: "a;b" }); } catch (e) { console.log(e.name, e.message); }
+  console.log("value: \"a;b\"", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', secure: 1 }); } catch (e) { console.log(e.name, e.message); }
+  console.log("secure: 1", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', httpOnly: "x" }); } catch (e) { console.log(e.name, e.message); }
+  console.log("httpOnly: \"x\"", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', hostOnly: true }); } catch (e) { console.log(e.name, e.message); }
+  console.log("hostOnly: true", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', pathIsDefault: false }); } catch (e) { console.log(e.name, e.message); }
+  console.log("pathIsDefault: false", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', extensions: ["a=b"] }); } catch (e) { console.log(e.name, e.message); }
+  console.log("extensions: [\"a=b\"]", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', extensions: "x" }); } catch (e) { console.log(e.name, e.message); }
+  console.log("extensions: \"x\"", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', sameSite: "Lax" }); } catch (e) { console.log(e.name, e.message); }
+  console.log("sameSite: \"Lax\"", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', sameSite: 5 }); } catch (e) { console.log(e.name, e.message); }
+  console.log("sameSite: 5", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', maxAge: 1.5 }); } catch (e) { console.log(e.name, e.message); }
+  console.log("maxAge: 1.5", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', maxAge: "5" }); } catch (e) { console.log(e.name, e.message); }
+  console.log("maxAge: \"5\"", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', maxAge: 0 }); } catch (e) { console.log(e.name, e.message); }
+  console.log("maxAge: 0", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', domain: ".example.com" }); } catch (e) { console.log(e.name, e.message); }
+  console.log("domain: \".example.com\"", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', domain: "Example.COM" }); } catch (e) { console.log(e.name, e.message); }
+  console.log("domain: \"Example.COM\"", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', domain: "example.com" }); } catch (e) { console.log(e.name, e.message); }
+  console.log("domain: \"example.com\"", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', domain: "com" }); } catch (e) { console.log(e.name, e.message); }
+  console.log("domain: \"com\"", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', domain: null }); } catch (e) { console.log(e.name, e.message); }
+  console.log("domain: null", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', path: "a" }); } catch (e) { console.log(e.name, e.message); }
+  console.log("path: \"a\"", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', path: "/a" }); } catch (e) { console.log(e.name, e.message); }
+  console.log("path: \"/a\"", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', path: "/x" }); } catch (e) { console.log(e.name, e.message); }
+  console.log("path: \"/x\"", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', path: 5 }); } catch (e) { console.log(e.name, e.message); }
+  console.log("path: 5", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', key: 5 }); } catch (e) { console.log(e.name, e.message); }
+  console.log("key: 5", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', key: "" }); } catch (e) { console.log(e.name, e.message); }
+  console.log("key: \"\"", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+  try { await jar.setCookie(url, { key: 'k', value: 'v', key: "", name: "n" }); } catch (e) { console.log(e.name, e.message); }
+  console.log("key: \"\", name: \"n\"", JSON.stringify((await jar.getCookies(url)).map(({ creation, lastAccessed, ...c }) => c))); await jar.clear();
+}

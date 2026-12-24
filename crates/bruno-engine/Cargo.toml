@@ -25,10 +25,11 @@ url.workspace = true
 x509-parser.workspace = true
 brotli-decompressor = "4"
 encoding_rs = "0.8"
-flate2 = "1"
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
 p12-keystore = "0.1"
 ring = "0.17"
 rquickjs = { version = "0.15", default-features = false, features = ["std"] }
 rustls-native-certs = "0.8"
+ruzstd = { version = "0.9", default-features = false, features = ["std", "hash"] }
 webpki = { package = "rustls-webpki", version = "0.103" }
 webpki-root-certs = "1"

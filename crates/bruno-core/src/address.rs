@@ -243,9 +243,12 @@ impl Nesting {
         pairs
     }
 
-    fn visit(&self, value: &Value, name: &str, top: bool, out: &mut Vec<(String, Value)>) {
+    /// Only the last part of a name loses the blanks around it.
+    fn visit(&self, value: &Value, key: &str, parent: Option<&str>, out: &mut Vec<(String, Value)>) {
         let flat = |all: &[Value]| !all.iter().any(|v| v.is_object() || v.is_array());
-        let bare = name.strip_suffix("[]").unwrap_or(name);
+        let bare = |name: &str| name.strip_suffix("[]").unwrap_or(name).to_string();
+        let under = |parent: &str, key: &str| self.child(parent, &bare(key));
+        let (name, top) = (js::trim(key), parent.is_none());
         match value {
             Value::Null => {}
             Value::Object(_) | Value::Array(_) if top && name.ends_with("{}") => {
@@ -254,26 +257,24 @@ impl Nesting {
             }
             Value::Array(all) if top && (flat(all) || name.ends_with("[]")) => {
                 let name = |i: usize| match self.indexes {
-                    Some(true) => self.child(bare, &i.to_string()),
-                    Some(false) => format!("{bare}[]"),
-                    None => bare.into(),
+                    Some(true) => self.child(&bare(name), &i.to_string()),
+                    Some(false) => bare(name) + "[]",
+                    None => bare(name),
                 };
                 let all = all.iter().enumerate().filter(|(_, v)| !v.is_null());
                 out.extend(all.map(|(i, v)| (name(i), v.clone())));
             }
-            Value::Object(_) | Value::Array(_) => self.children(value, Some(bare), out),
-            v => out.push((name.into(), v.clone())),
+            Value::Object(_) | Value::Array(_) => {
+                self.children(value, Some(&parent.map_or_else(|| bare(key), |p| under(p, key))), out);
+            }
+            v => out.push((parent.map_or_else(|| name.into(), |p| under(p, name)), v.clone())),
         }
     }
 
     fn children(&self, value: &Value, parent: Option<&str>, out: &mut Vec<(String, Value)>) {
-        let mut each = |key: &str, v: &Value| match parent {
-            Some(p) => self.visit(v, &self.child(p, key.strip_suffix("[]").unwrap_or(key)), false, out),
-            None => self.visit(v, key, true, out),
-        };
         match value {
-            Value::Object(fields) => fields.iter().for_each(|(k, v)| each(js::trim(k), v)),
-            Value::Array(all) => all.iter().enumerate().for_each(|(i, v)| each(&i.to_string(), v)),
+            Value::Object(fields) => fields.iter().for_each(|(k, v)| self.visit(v, k, parent, out)),
+            Value::Array(all) => all.iter().enumerate().for_each(|(i, v)| self.visit(v, &i.to_string(), parent, out)),
             _ => {}
         }
     }

@@ -26,15 +26,15 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/echo",
+        "url": "http://localhost:18099/echo",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null,
-          "Authorization": "Bearer token-1c94195b806108bc"
+          "Authorization": "Bearer token-f31d8d5ea7b1ff5a"
         }
       },
       "response": {
@@ -51,9 +51,9 @@
           "headers": [
             "Accept: application/json, text/plain, */*",
             "User-Agent: bruno-runtime/1.16.0",
-            "Authorization: Bearer token-1c94195b806108bc",
+            "Authorization: Bearer token-f31d8d5ea7b1ff5a",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": "",
@@ -66,7 +66,7 @@
               "User-Agent: axios/1.21.0",
               "Content-Length: 90",
               "Accept-Encoding: gzip, compress, deflate, br",
-              "Host: localhost:48099",
+              "Host: localhost:18099",
               "Connection: keep-alive"
             ],
             "body": "grant_type=client_credentials&scope=a%20b&client_id=id%7B%7Bx%7D%7D&client_secret=s%26cret"
@@ -95,15 +95,15 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/echo",
+        "url": "http://localhost:18099/echo",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null,
-          "Authorization": "Bearer token-1c94195b806108bc"
+          "Authorization": "Bearer token-f31d8d5ea7b1ff5a"
         }
       },
       "response": {
@@ -120,9 +120,9 @@
           "headers": [
             "Accept: application/json, text/plain, */*",
             "User-Agent: bruno-runtime/1.16.0",
-            "Authorization: Bearer token-1c94195b806108bc",
+            "Authorization: Bearer token-f31d8d5ea7b1ff5a",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": "",
@@ -135,7 +135,7 @@
               "User-Agent: axios/1.21.0",
               "Content-Length: 90",
               "Accept-Encoding: gzip, compress, deflate, br",
-              "Host: localhost:48099",
+              "Host: localhost:18099",
               "Connection: keep-alive"
             ],
             "body": "grant_type=client_credentials&scope=a%20b&client_id=id%7B%7Bx%7D%7D&client_secret=s%26cret"
@@ -164,12 +164,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/echo?t=i",
+        "url": "http://localhost:18099/echo?t=i",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }
@@ -189,7 +189,7 @@
             "Accept: application/json, text/plain, */*",
             "User-Agent: bruno-runtime/1.16.0",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": ""

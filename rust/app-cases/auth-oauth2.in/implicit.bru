@@ -5,14 +5,14 @@ meta {
 }
 
 get {
-  url: http://localhost:48099/echo
+  url: http://localhost:18099/echo
   body: none
   auth: oauth2
 }
 
 auth:oauth2 {
   grant_type: implicit
-  access_token_url: http://localhost:48099/token
+  access_token_url: http://localhost:18099/token
   refresh_token_url: 
   client_id: id{{x}}
   client_secret: s&cret
@@ -24,6 +24,6 @@ auth:oauth2 {
   auto_fetch_token: true
   auto_refresh_token: false
   callback_url: http://localhost/cb
-  authorization_url: http://localhost:48099/authorize
+  authorization_url: http://localhost:18099/authorize
   state:
 }

@@ -26,12 +26,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/echo?got={{got}}",
+        "url": "http://localhost:18099/echo?got={{got}}",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "X-Collection": "1",
           "X-Folder": "1",
@@ -57,7 +57,7 @@
             "X-Folder: 1",
             "Authorization: Bearer collection",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": ""
@@ -85,13 +85,13 @@
       },
       "request": {
         "method": "POST",
-        "url": "http://localhost:48099/echo/7?q=request&e=env",
+        "url": "http://localhost:18099/echo/7?q=request&e=env",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Content-Length": "16",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "X-Collection": "1",
           "X-A": "b",
@@ -120,7 +120,7 @@
             "Authorization: Basic dTpw",
             "Content-Length: 16",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": "{\"a\": \"request\"}"
@@ -146,7 +146,7 @@
         {
           "description": "ok",
           "status": "pass",
-          "uid": "[..]
+          "uid": "[..]"
         }
       ],
       "preRequestTestResults": [],

@@ -26,12 +26,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/reply?status=201&reason=Created",
+        "url": "http://localhost:18099/reply?status=201&reason=Created",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }
@@ -67,12 +67,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/reply?status=204&reason=No%20Content",
+        "url": "http://localhost:18099/reply?status=204&reason=No%20Content",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }
@@ -108,12 +108,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/reply?status=299",
+        "url": "http://localhost:18099/reply?status=299",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }
@@ -149,12 +149,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/reply?status=404&reason=Not%20Found&body=gone",
+        "url": "http://localhost:18099/reply?status=404&reason=Not%20Found&body=gone",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }
@@ -190,12 +190,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/reply?status=418&reason=",
+        "url": "http://localhost:18099/reply?status=418&reason=",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }
@@ -231,12 +231,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/reply?status=500&reason=Internal%20Server%20Error&h=Content-Type%3A%20application%2Fjson&body=%7B%22e%22%3A1%7D",
+        "url": "http://localhost:18099/reply?status=500&reason=Internal%20Server%20Error&h=Content-Type%3A%20application%2Fjson&body=%7B%22e%22%3A1%7D",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }
@@ -275,12 +275,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/reply?status=304&reason=Not%20Modified",
+        "url": "http://localhost:18099/reply?status=304&reason=Not%20Modified",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }

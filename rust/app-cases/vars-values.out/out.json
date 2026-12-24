@@ -26,12 +26,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/echo?a=<[sea]>",
+        "url": "http://localhost:18099/echo?a=<[sea]>",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }
@@ -51,7 +51,7 @@
             "Accept: application/json, text/plain, */*",
             "User-Agent: bruno-runtime/1.16.0",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": ""
@@ -79,12 +79,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/echo?a={{b}}",
+        "url": "http://localhost:18099/echo?a={{b}}",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }
@@ -104,7 +104,7 @@
             "Accept: application/json, text/plain, */*",
             "User-Agent: bruno-runtime/1.16.0",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": ""
@@ -132,13 +132,13 @@
       },
       "request": {
         "method": "POST",
-        "url": "http://localhost:48099/echo",
+        "url": "http://localhost:18099/echo",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Content-Length": "85",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": "text/plain"
         },
@@ -161,7 +161,7 @@
             "User-Agent: bruno-runtime/1.16.0",
             "Content-Length: 85",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": "{\"k\":\"v\",\"l\":[{\"m\":1},\"two\"]} v two 1 {{o.none}} 1.5 true null {{ o.k }} {{}} {{o k}}"
@@ -189,13 +189,13 @@
       },
       "request": {
         "method": "POST",
-        "url": "http://localhost:48099/echo",
+        "url": "http://localhost:18099/echo",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Content-Length": "75",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": "text/plain"
         },
@@ -218,7 +218,7 @@
             "User-Agent: bruno-runtime/1.16.0",
             "Content-Length: 75",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": "{{$randomNothing}} {{$notAThing}} from the environment {{process.env.NOPE}}"
@@ -246,12 +246,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22a%22%3A%7B%22b%22%3A%5B10%2C20%5D%7D%2C%22s%22%3A%22text%22%7D",
+        "url": "http://localhost:18099/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22a%22%3A%7B%22b%22%3A%5B10%2C20%5D%7D%2C%22s%22%3A%22text%22%7D",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }
@@ -296,12 +296,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/echo?last=20&stat=200&calc=3",
+        "url": "http://localhost:18099/echo?last=20&stat=200&calc=3",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }
@@ -321,7 +321,7 @@
             "Accept: application/json, text/plain, */*",
             "User-Agent: bruno-runtime/1.16.0",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": ""
@@ -349,7 +349,7 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/echo?x={{?Ask me}}",
+        "url": "http://localhost:18099/echo?x={{?Ask me}}",
         "headers": {
           "content-type": null
         }

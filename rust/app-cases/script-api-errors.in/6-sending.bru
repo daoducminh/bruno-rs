@@ -5,7 +5,7 @@ meta {
 }
 
 get {
-  url: http://localhost:48099/echo
+  url: http://localhost:18099/echo
   body: none
   auth: none
 }
@@ -26,5 +26,5 @@ script:pre-request {
   try { console.log("axios.get(\"nope\")", "=>", JSON.stringify(await (axios.get("nope")))); } catch (e) { line("axios.get(\"nope\")", e); }
   try { console.log("axios(5)", "=>", JSON.stringify(await (axios(5)))); } catch (e) { line("axios(5)", e); }
   try { console.log("axios(\"ftp://a.example\").catch((e) => [e.message, e.code])", "=>", JSON.stringify(await (axios("ftp://a.example").catch((e) => [e.message, e.code])))); } catch (e) { line("axios(\"ftp://a.example\").catch((e) => [e.message, e.code])", e); }
-  try { console.log("axios.get(\"http://localhost:48099/echo\", { timeout: \"x\" }).catch((e) => [e.message, e.code])", "=>", JSON.stringify(await (axios.get("http://localhost:48099/echo", { timeout: "x" }).catch((e) => [e.message, e.code])))); } catch (e) { line("axios.get(\"http://localhost:48099/echo\", { timeout: \"x\" }).catch((e) => [e.message, e.code])", e); }
+  try { console.log("axios.get(\"http://localhost:18099/echo\", { timeout: \"x\" }).catch((e) => [e.message, e.code])", "=>", JSON.stringify(await (axios.get("http://localhost:18099/echo", { timeout: "x" }).catch((e) => [e.message, e.code])))); } catch (e) { line("axios.get(\"http://localhost:18099/echo\", { timeout: \"x\" }).catch((e) => [e.message, e.code])", e); }
 }

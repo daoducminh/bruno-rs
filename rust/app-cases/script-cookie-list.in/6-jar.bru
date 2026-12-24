@@ -5,13 +5,13 @@ meta {
 }
 
 get {
-  url: http://localhost:48099/echo/deep
+  url: http://localhost:18099/echo/deep
   body: none
   auth: none
 }
 
 script:pre-request {
   const a = async (name, f) => { try { console.log(name, await f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
-  const jar = bru.cookies.jar(); await a("set", () => jar.setCookie("http://localhost:48099/echo/deep", "d", "1")); await a("get", async () => (await jar.getCookie("http://localhost:48099/echo/deep", "d"))?.value); await a("has", () => jar.hasCookie("http://localhost:48099/echo/deep", "d")); await a("callback", () => jar.getCookie("http://localhost:48099/echo/deep", "d", (e, c) => console.log("called", e, c?.value)));
-  await a("set callback", () => jar.setCookie("http://localhost:48099", "e", "5", (...x) => console.log("called", x))); await a("cookies callback", () => jar.getCookies("http://localhost:48099", (e, c) => console.log("called", e, c.map((x) => x.key)))); await a("delete all", () => jar.deleteCookies("http://localhost:48099")); await a("left", async () => (await jar.getCookies("http://localhost:48099")).length); await a("clear", () => jar.clear()); await a("clear callback", () => jar.clear((...x) => console.log("called", x))); await a("delete callback", () => jar.deleteCookies("http://localhost:48099", (...x) => console.log("called", x)));
+  const jar = bru.cookies.jar(); await a("set", () => jar.setCookie("http://localhost:18099/echo/deep", "d", "1")); await a("get", async () => (await jar.getCookie("http://localhost:18099/echo/deep", "d"))?.value); await a("has", () => jar.hasCookie("http://localhost:18099/echo/deep", "d")); await a("callback", () => jar.getCookie("http://localhost:18099/echo/deep", "d", (e, c) => console.log("called", e, c?.value)));
+  await a("set callback", () => jar.setCookie("http://localhost:18099", "e", "5", (...x) => console.log("called", x))); await a("cookies callback", () => jar.getCookies("http://localhost:18099", (e, c) => console.log("called", e, c.map((x) => x.key)))); await a("delete all", () => jar.deleteCookies("http://localhost:18099")); await a("left", async () => (await jar.getCookies("http://localhost:18099")).length); await a("clear", () => jar.clear()); await a("clear callback", () => jar.clear((...x) => console.log("called", x))); await a("delete callback", () => jar.deleteCookies("http://localhost:18099", (...x) => console.log("called", x)));
 }

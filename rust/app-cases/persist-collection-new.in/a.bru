@@ -5,11 +5,11 @@ meta {
 }
 
 get {
-  url: http://localhost:48099/echo
+  url: http://localhost:18099/echo
   body: none
   auth: none
 }
 
 script:post-response {
-  bru.setCollectionVar("b", "new")
+  bru.setCollectionVar("b", "new"); bru.setCollectionVar("c", null)
 }

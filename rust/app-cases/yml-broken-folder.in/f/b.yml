@@ -5,4 +5,4 @@ info:
 
 http:
   method: GET
-  url: http://localhost:48099/echo
+  url: http://localhost:18099/echo

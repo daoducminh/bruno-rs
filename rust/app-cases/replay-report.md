@@ -2,7 +2,7 @@
 
 Build: `target/debug/examples/parity-run target/release/bru`
 
-Passed: 254/254
+Passed: 265/265
 
 Fallback rate: not reported by this build
 

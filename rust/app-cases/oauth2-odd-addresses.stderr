@@ -1,5 +1,5 @@
 OAuth2 token fetch error: Invalid URL "https:example.com/token": missing "//" after protocol
-OAuth2 token fetch error: Invalid URL "http:localhost:48099/token": missing "//" after protocol
+OAuth2 token fetch error: Invalid URL "http:localhost:18099/token": missing "//" after protocol
 OAuth2 token fetch error: Invalid URL "http:[REDACTED ****]@h/x?token=[REDACTED ****]": missing "//" after protocol
 OAuth2 token fetch error: Unsupported protocol mailto:
 OAuth2 token fetch error: Invalid URL

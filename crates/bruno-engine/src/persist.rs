@@ -8,7 +8,7 @@ use serde_json::{json, Map, Value};
 
 use crate::collection::Collection;
 use crate::filestore::{self, Format};
-use crate::interpolate::Vars;
+use crate::interpolate::{odd_number, Vars};
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum EnvFormat {
@@ -39,12 +39,14 @@ fn is_secret(v: &Value) -> bool {
     v.get("secret").is_some_and(js::truthy)
 }
 
-fn set_type(entry: &mut Value, value: &Value) {
+/// Fills in the value and its type.
+fn set_value(entry: &mut Value, value: &Value) {
+    entry["value"] = odd_number(value).map_or(value.clone(), |n| n.trim_end_matches('n').into());
     let kind = match value {
         Value::Number(_) => "number",
         Value::Bool(_) => "boolean",
-        Value::Null | Value::Object(_) | Value::Array(_) => "object",
-        Value::String(_) => {
+        Value::Object(_) | Value::Array(_) => "object",
+        Value::Null | Value::String(_) => {
             if let Some(o) = entry.as_object_mut() {
                 o.shift_remove("dataType");
             }
@@ -77,8 +79,7 @@ pub fn merge_environment(rows: &[Value], vars: &Vars, file: &EnvFile) -> Vec<Val
             if is_secret(&r) || foreign_secret(name(&r)) {
                 hide(&mut r);
             } else {
-                r["value"] = value.clone();
-                set_type(&mut r, value);
+                set_value(&mut r, value);
             }
             r
         })
@@ -86,11 +87,11 @@ pub fn merge_environment(rows: &[Value], vars: &Vars, file: &EnvFile) -> Vec<Val
     let taken: HashSet<String> =
         out.iter().filter(|r| !disabled(r) || is_secret(r)).map(|r| name(r).to_string()).collect();
     for (key, value) in wanted.into_iter().filter(|(k, _)| !taken.contains(k)) {
-        let mut entry = json!({"name": key, "value": value, "type": "text", "enabled": true, "secret": false});
+        let mut entry = json!({"name": key, "value": "", "type": "text", "enabled": true, "secret": false});
         if foreign_secret(&key) {
             hide(&mut entry)
         } else {
-            set_type(&mut entry, &value)
+            set_value(&mut entry, &value)
         }
         out.push(entry);
     }
@@ -104,16 +105,15 @@ pub fn merge_collection(rows: &[Value], vars: &Vars) -> Vec<Value> {
         .map(|r| {
             let mut r = r.clone();
             if let Some(value) = vars.get(name(&r)).filter(|_| !disabled(&r)) {
-                r["value"] = value.clone();
-                set_type(&mut r, value);
+                set_value(&mut r, value);
             }
             r
         })
         .collect();
     let taken: HashSet<String> = out.iter().filter(|r| !disabled(r)).map(|r| name(r).to_string()).collect();
     for (key, value) in vars.iter().filter(|(k, _)| !taken.contains(*k)) {
-        let mut entry = json!({"name": key, "value": value, "type": "request", "enabled": true});
-        set_type(&mut entry, value);
+        let mut entry = json!({"name": key, "value": "", "type": "request", "enabled": true});
+        set_value(&mut entry, value);
         out.push(entry);
     }
     out

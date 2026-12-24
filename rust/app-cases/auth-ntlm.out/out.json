@@ -26,14 +26,14 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/ntlm",
+        "url": "http://localhost:18099/ntlm",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
           "Authorization": "NTLM [..]==",
           "X-retry": "false",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }
@@ -74,7 +74,7 @@
       },
       "request": {
         "method": "POST",
-        "url": "http://localhost:48099/ntlm",
+        "url": "http://localhost:18099/ntlm",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
@@ -82,7 +82,7 @@
           "Accept-Encoding": "gzip, compress, deflate, br",
           "Authorization": "NTLM [..]==",
           "X-retry": "false",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": "text/plain"
         },
@@ -124,12 +124,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/echo",
+        "url": "http://localhost:18099/echo",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }
@@ -149,7 +149,7 @@
             "Accept: application/json, text/plain, */*",
             "User-Agent: bruno-runtime/1.16.0",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": ""

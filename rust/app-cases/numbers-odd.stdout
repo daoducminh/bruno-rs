@@ -1,0 +1,36 @@
+NaN Infinity 0 NaN,Infinity,0
+1-variables (200 OK) - 0 ms
+null null 0 null false
+NaN
+Tests
+   ✓ nan
+2-expressions (200 OK) - 0 ms
+null,null,[object Object]
+Assertions
+   ✓ bru.getVar("n"): isNull
+   ✓ 0 / 0: isNumber
+   ✓ 1 / 0: gt 5
+   ✓ -0: eq 0
+Infinity NaN
+3-request (200 OK) - 0 ms
+{"method":"POST","url":"/echo","headers":["Accept: application/json, text/plain, */*","Content-Type: application/json","User-Agent: bruno-runtime/1.16.0","X-N: NaN","Content-Length: 4","Accept-Encoding: gzip, compress, deflate, br","Host: localhost:18099","Connection: keep-alive"],"body":"null"}
+4-redirects (200 OK) - 0 ms
+{"method":"GET","url":"/echo","headers":["Accept: application/json, text/plain, */*","User-Agent: bruno-runtime/1.16.0","Accept-Encoding: gzip, compress, deflate, br","Host: localhost:18099","Connection: keep-alive"],"body":""}
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 4 (4 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     1/1      │
+├───────────────┼──────────────┤
+│ Assertions    │     4/4      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

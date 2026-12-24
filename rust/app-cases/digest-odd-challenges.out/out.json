@@ -26,12 +26,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/digest?challenge=Basic%20realm%3D%22r%22%2C%20Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22",
+        "url": "http://localhost:18099/digest?challenge=Basic%20realm%3D%22r%22%2C%20Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }
@@ -68,12 +68,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/digest?challenge=%20%20digest%20%20%20realm%20%3D%20%22r%22%20%2C%20nonce%20%3D%20%22n%22%20",
+        "url": "http://localhost:18099/digest?challenge=%20%20digest%20%20%20realm%20%3D%20%22r%22%20%2C%20nonce%20%3D%20%22n%22%20",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }
@@ -110,12 +110,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/digest?challenge=Digestive%20realm%3D%22r%22%2C%20nonce%3D%22n%22",
+        "url": "http://localhost:18099/digest?challenge=Digestive%20realm%3D%22r%22%2C%20nonce%3D%22n%22",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }
@@ -152,13 +152,13 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/digest?challenge=Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22%2C%20Digest%20realm%3D%22s%22%2C%20nonce%3D%22m%22",
+        "url": "http://localhost:18099/digest?challenge=Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22%2C%20Digest%20realm%3D%22s%22%2C%20nonce%3D%22m%22",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
           "Authorization": "Digest username=\"user\", realm=\"s\", nonce=\"m\", uri=\"/digest?challenge=Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22%2C%20Digest%20realm%3D%22s%22%2C%20nonce%3D%22m%22\", response=\"582b85fe77f0c65db38c7d00c7e1ac84\"",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }
@@ -179,7 +179,7 @@
             "User-Agent: bruno-runtime/1.16.0",
             "Accept-Encoding: gzip, compress, deflate, br",
             "Authorization: Digest username=\"user\", realm=\"s\", nonce=\"m\", uri=\"/digest?challenge=Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22%2C%20Digest%20realm%3D%22s%22%2C%20nonce%3D%22m%22\", response=\"582b85fe77f0c65db38c7d00c7e1ac84\"",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": ""
@@ -207,12 +207,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/digest?challenge=Digest",
+        "url": "http://localhost:18099/digest?challenge=Digest",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "content-type": null
         }
@@ -249,12 +249,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/digest",
+        "url": "http://localhost:18099/digest",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "AUTHORIZATION": "x",
           "content-type": null
@@ -276,7 +276,7 @@
             "User-Agent: bruno-runtime/1.16.0",
             "AUTHORIZATION: x",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": ""
@@ -304,12 +304,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/digest",
+        "url": "http://localhost:18099/digest",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "Authorization": "x",
           "content-type": null
@@ -331,7 +331,7 @@
             "User-Agent: bruno-runtime/1.16.0",
             "Authorization: x",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": ""
@@ -359,12 +359,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/digest",
+        "url": "http://localhost:18099/digest",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "authorization": "x",
           "content-type": null
@@ -386,7 +386,7 @@
             "User-Agent: bruno-runtime/1.16.0",
             "authorization: x",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": ""
@@ -414,12 +414,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/digest",
+        "url": "http://localhost:18099/digest",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Connection": "keep-alive",
           "Authorization": "",
           "content-type": null
@@ -441,7 +441,7 @@
             "User-Agent: bruno-runtime/1.16.0",
             "Authorization: ",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Connection: keep-alive"
           ],
           "body": ""

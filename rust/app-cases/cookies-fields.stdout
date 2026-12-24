@@ -1,0 +1,54 @@
+value: 5 [{"key":"k","expires":"Infinity","domain":"www.example.com","path":"/a/b","hostOnly":false,"pathIsDefault":true}]
+value: 0 [{"key":"k","expires":"Infinity","domain":"www.example.com","path":"/a/b","hostOnly":false,"pathIsDefault":true}]
+value: "" [{"key":"k","expires":"Infinity","domain":"www.example.com","path":"/a/b","hostOnly":false,"pathIsDefault":true}]
+value: null [{"key":"k","expires":"Infinity","domain":"www.example.com","path":"/a/b","hostOnly":false,"pathIsDefault":true}]
+value: { a: 1 } [{"key":"k","expires":"Infinity","domain":"www.example.com","path":"/a/b","hostOnly":false,"pathIsDefault":true}]
+value: ["a", 1] [{"key":"k","expires":"Infinity","domain":"www.example.com","path":"/a/b","hostOnly":false,"pathIsDefault":true}]
+value: "a;b" [{"key":"k","value":"a;b","expires":"Infinity","domain":"www.example.com","path":"/a/b","hostOnly":false,"pathIsDefault":true}]
+secure: 1 [{"key":"k","value":"v","expires":"Infinity","domain":"www.example.com","path":"/a/b","hostOnly":false,"pathIsDefault":true}]
+httpOnly: "x" [{"key":"k","value":"v","expires":"Infinity","domain":"www.example.com","path":"/a/b","hostOnly":false,"pathIsDefault":true}]
+hostOnly: true [{"key":"k","value":"v","expires":"Infinity","domain":"www.example.com","path":"/a/b","hostOnly":true,"pathIsDefault":true}]
+pathIsDefault: false [{"key":"k","value":"v","expires":"Infinity","domain":"www.example.com","path":"/a/b","hostOnly":false,"pathIsDefault":true}]
+extensions: ["a=b"] [{"key":"k","value":"v","expires":"Infinity","domain":"www.example.com","path":"/a/b","extensions":["a=b"],"hostOnly":false,"pathIsDefault":true}]
+extensions: "x" [{"key":"k","value":"v","expires":"Infinity","domain":"www.example.com","path":"/a/b","hostOnly":false,"pathIsDefault":true}]
+sameSite: "Lax" [{"key":"k","value":"v","expires":"Infinity","domain":"www.example.com","path":"/a/b","hostOnly":false,"pathIsDefault":true,"sameSite":"Lax"}]
+sameSite: 5 [{"key":"k","value":"v","expires":"Infinity","domain":"www.example.com","path":"/a/b","hostOnly":false,"pathIsDefault":true}]
+maxAge: 1.5 [{"key":"k","value":"v","expires":"Infinity","maxAge":1.5,"domain":"www.example.com","path":"/a/b","hostOnly":false,"pathIsDefault":true}]
+maxAge: "5" []
+maxAge: 0 []
+domain: ".example.com" []
+domain: "Example.COM" []
+domain: "example.com" [{"key":"k","value":"v","expires":"Infinity","domain":"example.com","path":"/a/b","hostOnly":false,"pathIsDefault":true}]
+domain: "com" []
+domain: null [{"key":"k","value":"v","expires":"Infinity","domain":"www.example.com","path":"/a/b","hostOnly":true,"pathIsDefault":true}]
+path: "a" [{"key":"k","value":"v","expires":"Infinity","domain":"www.example.com","path":"/a/b","hostOnly":false,"pathIsDefault":true}]
+path: "/a" [{"key":"k","value":"v","expires":"Infinity","domain":"www.example.com","path":"/a","hostOnly":false}]
+path: "/x" []
+path: 5 [{"key":"k","value":"v","expires":"Infinity","domain":"www.example.com","path":"/a/b","hostOnly":false,"pathIsDefault":true}]
+TypeError e.startsWith is not a function
+key: 5 []
+Error cookieObject.key (name) is required
+key: "" []
+key: "", name: "n" [{"key":"n","value":"v","expires":"Infinity","domain":"www.example.com","path":"/a/b","hostOnly":false,"pathIsDefault":true}]
+1-jar (200 OK) - 0 ms
+[{"key":"k0","value":5,"domain":"localhost","path":"/","secure":false,"httpOnly":false,"expires":null},{"key":"k1","value":0,"domain":"localhost","path":"/","secure":false,"httpOnly":false,"expires":null},{"key":"k2","value":"","domain":"localhost","path":"/","secure":false,"httpOnly":false,"expires":null},{"key":"k3","value":{"a":1},"domain":"localhost","path":"/","secure":false,"httpOnly":false,"expires":null},{"key":"k4","value":[1,2],"domain":"localhost","path":"/","secure":false,"httpOnly":false,"expires":null},{"key":"k5","value":true,"domain":"localhost","path":"/","secure":false,"httpOnly":false,"expires":null},{"key":"p","value":"","domain":"localhost","path":"/","secure":false,"httpOnly":false,"expires":"Infinity"},{"key":"own","value":7,"domain":"localhost","path":"/","secure":false,"httpOnly":false,"expires":null}] k0=5; k1=0; k2=; k3=[object Object]; k4=1,2; k5=true; p=; own=7 {"k0":5,"k1":0,"k2":"","k3":{"a":1},"k4":[1,2],"k5":true,"p":"","own":7} true false
+2-sent (200 OK) - 0 ms
+{"method":"GET","url":"/echo","headers":["Accept: application/json, text/plain, */*","User-Agent: bruno-runtime/1.16.0","Cookie: k0=5; k1=; k2=; k3=[object Object]; k4=1,2; k5=true; p=; own=7","Accept-Encoding: gzip, compress, deflate, br","Host: localhost:18099","Connection: keep-alive"],"body":""}
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 2 (2 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

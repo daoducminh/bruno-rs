@@ -27,8 +27,19 @@ These are the known differences. Any other one is a bug.
 - `bru.runRequest()` without a path ends the original without a word and with exit code 0.
   `bru.runRequest(5)`, `bru.cookies.add()` and `bru.cookies.remove()` without arguments crash it.
   Here the script gets an error or an empty result, and the run goes on.
+- The original stops in the middle of the run without a word, with exit code 0, after
+  `bru.cookies.remove` with a function, `bru.cookies.add` with two values, and when a script reads or
+  removes the cookies of a server that is called just `test`, `example` or `local`. bruno-rs gives the
+  script an error and goes on.
 - A script that calls itself without end crashes the original's script engine. Here it gets a
   `RangeError`.
+- A JUnit report cannot hold control characters. When a name or message has one, the original says
+  that it wrote the report, but there is none. bruno-rs prints an error and exits with 1.
+- The original also stops like that when a server switches to another protocol, with status 101 and the
+  header `Upgrade`. bruno-rs shows the reply.
+- After some calls of `bru.sendRequest` the original never ends: when the server does not read, for a
+  form with `maxBodyLength`, or with the header `Trailer`. The same goes for a multipart form that is
+  sent with a digest login. bruno-rs ends.
 - bruno-rs does not print the warnings that Node.js prints about the original's libraries: one for a
   cookie with an odd date that a script sets, and one for a map or list as a key in a `.yml` file,
   such as `value: {{name}}` without quotes.
@@ -68,21 +79,27 @@ bruno-rs uses rustls. It judges certificates like OpenSSL in the original, with 
 - YAML: an alias inside of the value that it stands for is an error. A map or list as a key becomes
   other text if it has comments, tags, empty lines or lines over 80 characters. `%YAML 1.1` and the
   tags `!!binary`, `!!timestamp`, `!!set`, `!!omap` and `!!pairs` have no effect.
-- `bru.sendRequest` refuses `data:` addresses as an unsupported protocol, like any other that is not
-  `http` or `https`. The original reads them, and words the refusal of `file:` differently. The
-  options `adapter`, `family` and `transport` have no effect, and neither have options of a wrong
-  type, such as `method: 5`, which the original refuses.
+- `bru.sendRequest` and token requests refuse `data:` addresses as an unsupported protocol, like any
+  other that is not `http` or `https`. The original reads them, and words the refusal of `file:`
+  differently. The options `adapter`, `family` and `transport` have no effect, and neither have
+  options of a wrong type, such as `method: 5`, which the original refuses.
 - Header names that axios uses for itself: the original never sends one called `constructor`, sends
   `getAccept` as `GetAccept`, and leaves out its usual headers when a request has one called `common`.
-- Numbers in JSON that are too large for a double become `null`, not `Infinity`.
-- JSON and YAML nested deeper than 1000 levels are refused.
+- Numbers in JSON or in a `@number` variable that are too large for a double become `null`, not
+  `Infinity`.
+- When a script gives Bruno a symbol or a big integer such as `10n`, for example as a variable or in a
+  list of headers, later calls, scripts or requests of the original fail. bruno-rs goes on, with `10`
+  in requests and files.
+- JSON and YAML nested deeper than 1000 levels are refused. Form data and parameters nested deeper
+  than 100 levels, which the original refuses, are sent.
 - Half of a surrogate pair becomes `U+FFFD`.
 - Addresses: a `^` in the path is sent as `%5E`, as the current standard asks. `.` and `..` after an
   odd step such as `C:` can lead elsewhere.
 - The OAuth 1 signature of a form body that is written by hand and has both a broken `%` escape and
   letters outside of ASCII.
 - `import` and `export` inside an expression give another error.
-- An empty entry in the `message` list of a gRPC or WebSocket request in a `.yml` file is accepted.
+- Damaged replies that were compressed with Brotli or Zstandard: the code of the error can be another
+  one, and some damage that the original notices goes unnoticed.
 - Request files over 10 MB are sent with `Content-Length`, not in chunks.
 - The EdgeGrid signature of a multipart body: the original signs the internal state of a JavaScript
   object, which no server can check.
@@ -97,6 +114,7 @@ bruno-rs uses rustls. It judges certificates like OpenSSL in the original, with 
 
 The port keeps the original's behaviour, bugs included. Some that may surprise you:
 
+- A request to a server that is called just `test`, `example` or `local` fails, unless cookies are off.
 - `response.url` contains the address twice when a proxy handles a plain HTTP request.
 - `req.onFail` does not exist in the safe sandbox.
 - The `token_source` setting of OAuth 2 is ignored.

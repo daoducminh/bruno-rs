@@ -26,7 +26,8 @@ source closely.
 
 | Package | Followed in | Licence and notice |
 | --- | --- | --- |
-| Node.js 22 (`util.inspect`, `url`, error texts) | `inspect.rs`, `address.rs`, `files.rs` | MIT, Copyright Node.js contributors |
+| Node.js 22 (`util.inspect`, `url`, error texts) | `inspect.rs`, `address.rs`, `files.rs`, `http.rs`, `unpack.rs` | MIT, Copyright Node.js contributors |
+| llhttp 9 (which replies are valid, error texts) | `reply.rs` | MIT, Copyright © 2018 Fedor Indutny |
 | V8 12.4 (reading of dates) | `date.rs` | BSD-3-Clause, Copyright 2011 the V8 project authors |
 | ohm-js 16.6.0 | `ohm.rs` | MIT, Copyright (c) 2014-2022 Alessandro Warth and the Ohm project contributors |
 | axios 1.21.0 | `axios.rs`, `send.rs` | MIT, Copyright (c) 2014-present Matt Zabriskie & Collaborators |

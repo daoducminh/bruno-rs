@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="1-answer" file="1-answer.bru" errors="0" failures="1" skipped="0" tests="2" timestamp="" hostname="" time="">
+    <testcase name="res.body.a eq x" status="pass" classname="1-answer" time=""/>
+    <testcase name="res.getBody().a eq x" status="fail" classname="1-answer" time="">
+      <failure type="failure" message="expected { name: 'TypeError', …(2) } to equal 'x'"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="2-request" file="2-request.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="3-binary" file="3-binary.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+</testsuites>

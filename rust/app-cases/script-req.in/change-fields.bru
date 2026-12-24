@@ -5,11 +5,11 @@ meta {
 }
 
 get {
-  url: http://localhost:48099/echo
+  url: http://localhost:18099/echo
   body: none
   auth: none
 }
 
 script:pre-request {
-  req.url = "http://localhost:48099/echo?field=1"; req.method = "POST"; req.headers = { "X-F": "1" }; req.body = "text"; req.timeout = 100;
+  req.url = "http://localhost:18099/echo?field=1"; req.method = "POST"; req.headers = { "X-F": "1" }; req.body = "text"; req.timeout = 100;
 }

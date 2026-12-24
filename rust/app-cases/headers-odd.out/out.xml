@@ -17,6 +17,8 @@
       <error type="error" message="The &quot;options.headers.host&quot; property must be of type string. Received an instance of Array"/>
     </testcase>
   </testsuite>
+  <testsuite name="11-undefined" file="11-undefined.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="12-colon" file="12-colon.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
   <testsuite name="5-name.bru" file="5-name.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
     <skipped message="Request Skipped"/>
   </testsuite>

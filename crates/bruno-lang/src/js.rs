@@ -97,9 +97,10 @@ pub fn number_to_string(n: f64) -> String {
     }
 }
 
-/// A JSON number that prints the way JavaScript prints it.
+/// A JSON number that prints the way JavaScript prints it. A negative zero stays one.
 pub fn num(n: f64) -> Value {
-    if n.fract() == 0.0 && n.abs() < 9_007_199_254_740_992.0 {
+    let is_negative_zero = n == 0.0 && n.is_sign_negative();
+    if n.fract() == 0.0 && n.abs() < 9_007_199_254_740_992.0 && !is_negative_zero {
         Value::from(n as i64)
     } else {
         Number::from_f64(n).map_or(Value::Null, Value::Number)

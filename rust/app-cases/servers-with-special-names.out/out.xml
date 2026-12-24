@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="1-test" file="1-test.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="1-test" time="">
+      <error type="error" message="Cookie has domain set to the public suffix &quot;test&quot; which is a special use domain. To allow this, configure your CookieJar with {allowSpecialUseDomain: true, rejectPublicSuffixes: false}."/>
+    </testcase>
+  </testsuite>
+  <testsuite name="2-example" file="2-example.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="2-example" time="">
+      <error type="error" message="Cookie has domain set to the public suffix &quot;example&quot; which is a special use domain. To allow this, configure your CookieJar with {allowSpecialUseDomain: true, rejectPublicSuffixes: false}."/>
+    </testcase>
+  </testsuite>
+  <testsuite name="3-below" file="3-below.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+</testsuites>

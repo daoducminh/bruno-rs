@@ -83,12 +83,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:48099/echo",
+        "url": "http://localhost:18099/echo",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:48099",
+          "Host": "localhost:18099",
           "Proxy-Authorization": "**********************************",
           "Proxy-Connection": "Keep-Alive",
           "Connection": "keep-alive",
@@ -105,19 +105,19 @@
         },
         "data": {
           "method": "GET",
-          "url": "http://localhost:48099/echo",
+          "url": "http://localhost:18099/echo",
           "headers": [
             "Accept: application/json, text/plain, */*",
             "User-Agent: bruno-runtime/1.16.0",
             "Accept-Encoding: gzip, compress, deflate, br",
-            "Host: localhost:48099",
+            "Host: localhost:18099",
             "Proxy-Authorization: Basic dW5kZWZpbmVkOnVuZGVmaW5lZA==",
             "Proxy-Connection: Keep-Alive",
             "Connection: keep-alive"
           ],
           "body": ""
         },
-        "url": "http://localhosthttp://localhost:48099/echo",
+        "url": "http://localhosthttp://localhost:18099/echo",
         "responseTime": 0,
         "duration": 0,
         "size": 338

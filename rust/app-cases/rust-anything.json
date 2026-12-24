@@ -173,6 +173,7 @@
     "persist-env-secret",
     "persist-env-same",
     "persist-env-override",
+    "persist-env-null",
     "persist-env-all",
     "persist-env-json",
     "persist-env-yml",
@@ -260,11 +261,21 @@
     "send-parameters",
     "send-odd-addresses",
     "send-answers",
+    "replies-malformed",
+    "replies-malformed-requests",
     "send-through-proxy",
     "send-redirects",
     "headers-odd",
     "digest-odd-challenges",
     "cookies-odd-addresses",
-    "oauth2-odd-addresses"
+    "oauth2-odd-addresses",
+    "negative-zero",
+    "cookies-dates",
+    "text-with-nul",
+    "numbers-odd",
+    "cookies-fields",
+    "script-odd-calls",
+    "servers-with-special-names",
+    "addresses-of-files"
   ]
 }

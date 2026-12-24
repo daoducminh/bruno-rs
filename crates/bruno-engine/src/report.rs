@@ -4,7 +4,7 @@ use bruno_lang::js;
 use serde_json::{json, Map, Value};
 
 use crate::runner::strip_extension;
-use crate::{request::as_binary, style, time};
+use crate::{interpolate::odd_number, request::as_binary, style, time};
 
 pub const UNSUPPORTED: &str = "WebSocket and gRPC requests are not supported in CLI";
 const LISTS: [(&str, &str); 4] = [
@@ -178,10 +178,23 @@ pub struct Hide {
     pub response_body: bool,
 }
 
+/// JSON has no form for some numbers, and writes `null` for them.
+fn without_odd_numbers(v: &mut Value) {
+    match v {
+        Value::Array(items) => items.iter_mut().for_each(without_odd_numbers),
+        Value::Object(fields) => fields.values_mut().for_each(without_odd_numbers),
+        _ if odd_number(v).is_some() => *v = Value::Null,
+        _ => {}
+    }
+}
+
 /// Prepares a result for the reports.
 pub fn sanitize(result: &mut Value, hide: &Hide) {
     for part in ["request", "response"] {
         let Some(part_value) = result.get_mut(part).and_then(Value::as_object_mut) else { continue };
+        for name in ["headers", "data"] {
+            part_value.get_mut(name).map(without_odd_numbers);
+        }
         if let Some(Value::Object(headers)) = part_value.get_mut("headers") {
             if let Some(Value::Array(all)) = headers.get("set-cookie") {
                 let joined = all.iter().map(js::to_string).collect::<Vec<_>>().join(", ");
@@ -214,10 +227,11 @@ fn attributes(pairs: &[(&str, Option<String>)]) -> String {
     pairs.iter().filter_map(|(k, v)| Some(format!(" {k}=\"{}\"", value(v.as_ref()?)))).collect()
 }
 
-pub fn junit_report(results: &[Value], hostname: &str) -> String {
+/// Fails for control characters, which XML cannot hold in any form.
+pub fn junit_report(results: &[Value], hostname: &str) -> Result<String, String> {
     let mut out = String::from("<?xml version=\"1.0\"?>\n");
     if results.is_empty() {
-        return out + "<testsuites/>";
+        return Ok(out + "<testsuites/>");
     }
     out += "<testsuites>\n";
     let stamp = time::iso(time::now_ms());
@@ -287,7 +301,11 @@ pub fn junit_report(results: &[Value], hostname: &str) -> String {
             format!("  <testsuite{head}>\n{body}  </testsuite>\n")
         };
     }
-    out + "</testsuites>"
+    let is_wrong = |c| matches!(c, '\0'..='\x08' | '\x0b' | '\x0c' | '\x0e'..='\x1f' | '\u{fffe}' | '\u{ffff}');
+    match out.split('"').find(|text| text.contains(is_wrong)) {
+        Some(text) => Err(format!("A JUnit report cannot hold the control characters in {text:?}")),
+        None => Ok(out + "</testsuites>"),
+    }
 }
 
 const PAGE_STYLE: &str = include_str!("report.css");

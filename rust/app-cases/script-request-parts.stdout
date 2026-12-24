@@ -1,7 +1,7 @@
-getUrl http://localhost:48099/a/b?x=1#h http://localhost:48099/a/b?x=1#h
-getHost http://localhost:48099/a/b?x=1#h localhost:48099
-getPath http://localhost:48099/a/b?x=1#h /a/b
-getQueryString http://localhost:48099/a/b?x=1#h x=1
+getUrl http://localhost:18099/a/b?x=1#h http://localhost:18099/a/b?x=1#h
+getHost http://localhost:18099/a/b?x=1#h localhost:18099
+getPath http://localhost:18099/a/b?x=1#h /a/b
+getQueryString http://localhost:18099/a/b?x=1#h x=1
 getUrl no scheme/x no scheme/x
 getHost no scheme/x no scheme
 getPath no scheme/x /x

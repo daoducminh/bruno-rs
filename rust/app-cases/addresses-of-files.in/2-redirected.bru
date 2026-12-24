@@ -1,0 +1,11 @@
+meta {
+  name: 2-redirected
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:18099/reply?status=302&h=Location:%20file%3A%2F%2F%2Fetc%2Fhostname
+  body: none
+  auth: none
+}

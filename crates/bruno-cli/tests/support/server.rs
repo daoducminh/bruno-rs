@@ -2,6 +2,7 @@
 //! exactly what reached it, so a case records what a program puts on the wire.
 //!
 //! - `/reply?status=&reason=&h=Name: value&body=&b64=&chunked=1` answers with just that
+//! - `/raw?b64=` answers with these very bytes and hangs up
 //! - `/token?…` hands out an OAuth 2 token; the request that uses it shows how it was asked for
 //! - `/digest?…` and `/ntlm` ask for credentials first
 //! - `/drop` hangs up, `/wait?ms=` answers late, `CONNECT` is refused
@@ -26,6 +27,7 @@ struct Request {
 }
 
 struct Reply {
+    /// Without one the body is everything that is sent.
     status: String,
     headers: Vec<(String, String)>,
     body: Vec<u8>,
@@ -46,6 +48,9 @@ fn converse(stream: TcpStream, tokens: &Tokens) -> std::io::Result<()> {
     let mut writer = stream;
     while let Some(request) = read_request(&mut reader)? {
         let Some(reply) = answer(&request, tokens) else { return Ok(()) };
+        if reply.status.is_empty() {
+            return writer.write_all(&reply.body);
+        }
         let mut head = format!("HTTP/1.1 {}\r\n", reply.status);
         for (name, value) in &reply.headers {
             head += &format!("{name}: {value}\r\n");
@@ -203,6 +208,12 @@ fn answer(request: &Request, tokens: &Tokens) -> Option<Reply> {
                 chunked: first("chunked").is_some(),
             }
         }
+        "/raw" => Reply {
+            status: String::new(),
+            headers: Vec::new(),
+            body: from_base64(&first("b64").unwrap_or_default()),
+            chunked: false,
+        },
         "/token" => {
             let asked = request.describe();
             let mut hash = DefaultHasher::new();

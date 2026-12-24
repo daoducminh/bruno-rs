@@ -38,7 +38,7 @@ tests (200 OK) - 0 ms
 File: tests.yml
 
    7 |    method: GET
-   8 |    url: http://localhost:48099/echo
+   8 |    url: http://localhost:18099/echo
    9 |  runtime:
   10 |    scripts:
   11 |      - { type: 'tests', code: 'undefined.x' }

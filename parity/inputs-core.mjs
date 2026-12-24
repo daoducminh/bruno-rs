@@ -111,11 +111,15 @@ const assertion = () => ({ expression: 'res.status', operator: pick(['eq', 'isNu
 const settings = () => maybe({ encodeUrl: pick([true, false, 'false', undefined]), timeout: pick([0, 5, 'inherit', '5', undefined]), followRedirects: pick([true, false]), maxRedirects: pick([0, 3, 2.5, -1, '3']), forwardAuthorizationHeader: maybe(true), omitHeaders: pick([undefined, ['A', ' b '], 'x', []]) });
 const info = (type) => ({ name: pick(['n', 5, undefined]), type, seq: pick([1, 2.5, '3', undefined]), tags: pick([undefined, ['a', 'b'], ['a b'], 'a']), description: described() });
 const defaults = () => maybe({ headers: some(2, header), auth: authorization(), variables: some(2, variable), scripts: scripts(), actions: some(1, action) });
+const messages = {
+  grpc: () => pick([undefined, '{}', ' ', some(2, () => ({ title: maybe('m'), message: pick(['{}', undefined, 5]) }))]),
+  websocket: () => pick([undefined, { type: maybe('json'), data: pick(['{}', ' ', 5]) }, some(2, () => ({ title: maybe('m'), selected: maybe(true), message: maybe({ type: maybe('xml'), data: pick(['x', undefined]) }) }))])
+};
 const make = {
   readRequest: () => {
     const type = pick(['http', 'http', 'http', 'graphql', 'grpc', 'websocket', 'script', 'folder', 'x']);
     const parameters = some(2, () => ({ name: 'p', value: 'v', type: pick(['query', 'path']), disabled: maybe(true) }));
-    const part = { method: pick(['GET', 'post', undefined]), url: maybe('http://x'), headers: some(2, header), params: parameters, auth: authorization(), body: type === 'graphql' ? { query: 'q', variables: '{}' } : body() };
+    const part = { method: pick(['GET', 'post', undefined]), url: maybe('http://x'), headers: some(2, header), metadata: some(2, header), message: messages[type]?.(), methodType: maybe('unary'), protoFilePath: maybe('a.proto'), params: parameters, auth: authorization(), body: type === 'graphql' ? { query: 'q', variables: '{}' } : body() };
     return { info: info(type), [type]: part, runtime: { scripts: scripts(), variables: some(2, variable), actions: some(2, action), assertions: some(2, assertion), auth: rnd(4) ? undefined : authorization() }, settings: settings(), docs: maybe('docs') };
   },
   readFolder: () => ({ info: info('folder'), request: defaults(), docs: described() }),
@@ -192,9 +196,9 @@ each(2 * count, () => emit('formatLog', rnd(3) ? [logged(1)] : [pick(formats), .
 
 // ------------------------------------------------------------------ cookies
 const sites = ['http://example.com/', 'https://example.com/a/b', 'https://www.example.com/a', 'http://api.example.com/a/b/c?d', 'http://localhost:8080/a/', 'http://127.0.0.1/x', 'https://example.co.uk/', 'http://other.org/a'];
-const attribute = () => pick(['Path=/', 'Path=/a', 'Path=/a/', 'path=a', 'Path=', 'Domain=example.com', 'Domain=.example.com', 'Domain=www.example.com', 'domain=Example.COM', 'Domain=co.uk', 'Domain=com', 'Domain=localhost', 'Domain=127.0.0.1', 'Domain=', 'Secure', 'HttpOnly', 'SameSite=Strict', 'SameSite=x', 'Max-Age=0', 'Max-Age=-5', 'Max-Age=4000000000', 'Max-Age=x', 'Expires=Thu, 01 Jan 2015 00:00:00 GMT', 'Expires=Thu, 01-Jan-2099 00:00:00 GMT', 'expires=1 jan 99 1:2:3', 'Expires=soon', 'odd', '=']);
+const attribute = () => pick(['Path=/', 'Path=/a', 'Path=/a/', 'path=a', 'Path=', 'Domain=example.com', 'Domain=.example.com', 'Domain=www.example.com', 'domain=Example.COM', 'Domain=co.uk', 'Domain=com', 'Domain=localhost', 'Domain=127.0.0.1', 'Domain=[::1]', 'Domain=::1', 'Domain=test', 'Domain=bücher.example', 'Domain=', 'Secure', 'HttpOnly', 'SameSite=Strict', 'SameSite=x', 'Max-Age=0', 'Max-Age=-5', 'Max-Age=4000000000', 'Max-Age=x', 'Expires=Thu, 01 Jan 2015 00:00:00 GMT', 'Expires=Thu, 01-Jan-2099 00:00:00 GMT', 'expires=1 jan 99 1:2:3', 'Expires=soon', 'odd', '=']);
 const cookie = () => [pick(['a=1', 'a=2', 'b="q r"', 'c', '=v', 'd=', 'a = 3 ', 'é=ü', '1=x', '0=y', '__Secure-s=1', '__Host-h=1', 'e=x=y', '']), ...some(3, attribute)].join(pick(['; ', ';', ' ; ']));
-const oddAddresses = ['', 'x', '/a?b=c', '?q', '//h/a', 'http://', 'http://ex mple.com/a', 'http://[::1', 'http://h:99999/', 'https:example.com/a', 'mailto:x@y', 'data:x', 'file:///a', ' http://example.com/a ', 'http://example.com/%zz'];
+const oddAddresses = ['', 'x', '/a?b=c', '?q', '//h/a', 'http://', 'http://ex mple.com/a', 'http://[::1', 'http://h:99999/', 'https:example.com/a', 'mailto:x@y', 'data:x', 'file:///a', ' http://example.com/a ', 'http://example.com/%zz', 'http://[::1]:8080/a', 'http://test/', 'https://EXAMPLE/a', 'http://local:8080/', 'http://invalid/a', 'http://a.test/', 'http://www.bücher.example/a', 'http://example.com./'];
 const site = () => (rnd(30) ? pick(sites) : pick(oddAddresses));
 each(count, () => emit('sendCookies', some(6, () => [site(), cookie()]), some(3, site).concat(sites[1])));
 
@@ -220,7 +224,7 @@ each(count, () => {
     privateKey: pick(['', undefined]), privateKeyType: 'text', timestamp: pick(['1700000000', '5']), nonce: pick(['n', word() || 'm']), version: pick(['1.0', '', '2']), realm: maybe('a"b\\c'), placement: pick(['header', 'query', 'body', '', undefined, 'odd']), includeBodyHash: pick([true, false, undefined])
   } });
 });
-const challenge = () => `${pick(['Digest', 'digest', 'DIGEST'])} ${some(6, () => pick(['realm="r"', 'realm="a b"', 'nonce="abc"', 'nonce=abc=', 'realm="r"', 'nonce="n"', 'qop="auth"', 'qop=auth', 'qop="auth,auth-int"', 'qop="auth-int"', 'QOP="AUTH"', 'opaque="o"', 'algorithm=MD5', 'algorithm=md5', 'algorithm=SHA-256', 'stale=false', 'odd', 'realm=""'])).join(pick([', ', ',']))}`;
+const challenge = () => `${pick(['Digest', 'digest', 'DIGEST', ' Digest', 'Digestive', 'Digest realm="x",', 'Basic', 'Dig'])} ${some(6, () => pick(['realm="r"', 'realm="a b"', 'nonce="abc"', 'nonce=abc=', 'realm="r"', 'nonce="n"', 'qop="auth"', 'qop=auth', 'qop="auth,auth-int"', 'qop="auth-int"', 'QOP="AUTH"', 'opaque="o"', 'algorithm=MD5', 'algorithm=md5', 'algorithm=SHA-256', 'stale=false', 'odd', 'realm=""'])).join(pick([', ', ',']))}`;
 each(count, () => {
   const url = address(local);
   if (!isLeftOutUrl(url)) emit('signDigest', url, pick(['GET', 'post']), { username: pick(['u', 'é', 'a"b']), password: pick(['p', 'é']) }, challenge());
@@ -239,10 +243,10 @@ const special = [
 ];
 each(count, () => {
   const url = address(amazon.map((host) => `http://${host}`));
-  const headers = [['Accept', 'application/json, text/plain, */*']];
+  const headers = { Accept: 'application/json, text/plain, */*' };
   for (const [named, values] of [...some(3, () => signable), ...special.filter(() => !rnd(6))]) {
     const name = pick(named);
-    if (!headers.some(([k]) => k.toLowerCase() === name.toLowerCase())) headers.push([name, pick(values)]);
+    if (!Object.keys(headers).some((k) => k.toLowerCase() === name.toLowerCase())) headers[name] = pick(values);
   }
   const config = { accessKeyId: 'AKID', secretAccessKey: pick(['SECRET', 'é']), sessionToken: pick(['', 'S', null]), service: pick(['s3', 'execute-api', '', 'email', null]), region: pick(['', 'eu-west-1', null]) };
   // An address without a host is refused right after it is signed, so nobody sees its signature.

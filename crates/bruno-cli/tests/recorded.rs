@@ -16,7 +16,7 @@ use std::sync::{mpsc, Mutex};
 use std::time::Duration;
 
 /// The requests in the recordings go here.
-const ADDRESS: &str = "127.0.0.1:48099";
+const ADDRESS: &str = "127.0.0.1:18099";
 
 #[test]
 fn recorded_cases() {

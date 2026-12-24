@@ -4,6 +4,6 @@
 mod server;
 
 fn main() -> std::io::Result<()> {
-    server::serve(std::net::TcpListener::bind("127.0.0.1:48099")?);
+    server::serve(std::net::TcpListener::bind("127.0.0.1:18099")?);
     Ok(())
 }

@@ -1,0 +1,123 @@
+{
+  "summary": {
+    "totalRequests": 3,
+    "passedRequests": 0,
+    "failedRequests": 0,
+    "errorRequests": 3,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "1-file.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "file:///etc/hostname",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "Protocol \"file:\" not supported. Expected \"http:\"",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/1-file",
+      "name": "1-file",
+      "path": "1-file.bru"
+    },
+    {
+      "test": {
+        "filename": "2-redirected.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?status=302&h=Location:%20file%3A%2F%2F%2Fetc%2Fhostname",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "Protocol \"file:\" not supported. Expected \"http:\"",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/2-redirected",
+      "name": "2-redirected",
+      "path": "2-redirected.bru"
+    },
+    {
+      "test": {
+        "filename": "3-ftp.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "ftp://localhost/x",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "Unsupported protocol ftp:",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/3-ftp",
+      "name": "3-ftp",
+      "path": "3-ftp.bru"
+    }
+  ]
+}

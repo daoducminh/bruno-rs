@@ -5,14 +5,14 @@ meta {
 }
 
 get {
-  url: http://localhost:48099/echo
+  url: http://localhost:18099/echo
   body: none
   auth: oauth2
 }
 
 auth:oauth2 {
   grant_type: client_credentials
-  access_token_url: http://localhost:48099/token?reply=%7B%22access_token%22%3A%22a%22%2C%22id_token%22%3A%22ID%22%7D
+  access_token_url: http://localhost:18099/token?reply=%7B%22access_token%22%3A%22a%22%2C%22id_token%22%3A%22ID%22%7D
   refresh_token_url: 
   client_id: id{{x}}
   client_secret: s&cret

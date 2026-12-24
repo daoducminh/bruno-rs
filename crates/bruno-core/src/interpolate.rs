@@ -23,6 +23,12 @@ macro_rules! regex {
 
 static PLACEHOLDER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\{\{([^}]+)\}\}").expect("valid pattern"));
 
+/// Numbers that JSON has no form for, such as `NaN` and big integers, are text behind a NUL in variables:
+/// `"\0NaN"`, `"\010n"`. Gives the text without the NUL.
+pub fn odd_number(v: &Value) -> Option<&str> {
+    v.as_str()?.strip_prefix('\0').filter(|t| regex!(r"^(?:NaN|-?Infinity|-?[0-9]+n)$").is_match(t))
+}
+
 pub fn interpolate(text: &str, vars: &Vars, escape_json: bool) -> String {
     if !text.contains("{{") {
         return text.to_string();
@@ -99,7 +105,10 @@ fn replace(text: &str, vars: &Vars, state: &mut State) -> String {
             let (whole, name) = (&c[0], &c[1]);
             let value = lookup(vars, name).map(|v| match &v {
                 Value::Object(_) | Value::Array(_) => js::json_stringify(&v, 0),
-                other => js::to_string(other),
+                other => match odd_number(other) {
+                    Some(number) => number.trim_end_matches('n').into(),
+                    None => js::to_string(other),
+                },
             });
             if let Some(done) = state.results.get(whole) {
                 return done.clone();

@@ -73,8 +73,29 @@
   ];
   for (const [o, names] of NEWER) for (const name of names.split(' ')) delete o[name];
 
-  // Values cross between scripts and the host as copies, never by reference.
+  // Values cross between scripts and the host as copies, never by reference. Text ends at its first
+  // NUL on the way: from a script when it stands alone, to a script also inside of lists and objects.
+  const NUL = '\0';
+  const ANY_NUL =
+    /((?:^|[^\\])(?:\\\\)*)\\u0000(?!(?<="\\u0000)(?:NaN|-?Infinity|-?\d+n)")(?:[^"\\]|\\.)*/g;
+  const cut = (json) => (json.includes('\\u0000') ? json.replace(ANY_NUL, '$1') : json);
+
+  // Numbers that JSON has no form for, or not every writer of JSON. To the host and back they go as text
+  // behind a NUL. Only negative zero has a form that the host reads.
+  let odd = false; // whether there can be any
+  const isOdd = (v) => typeof v === 'bigint' || (typeof v === 'number' && (!Number.isFinite(v) || Object.is(v, -0)));
+  const name = (v) => (Object.is(v, -0) ? '-0' : typeof v === 'bigint' ? `${v}n` : String(v));
+  const pack = (v, any = odd) =>
+    any ? text(v, (_, x) => (isOdd(x) ? NUL + name(x) : x))?.replaceAll('"\\u0000-0"', '-0') : text(v);
+  const revive = (_, v) => {
+    const [, big, number] = (typeof v === 'string' && /^\0(?:(-?\d+)n|(NaN|-0|-?Infinity))$/.exec(v)) || [];
+    return big ? BigInt(big) : number ? Number(number) : v;
+  };
+  const open = (json) => (json.includes('\\u0000') ? parse(json, revive) : parse(json));
+
   const copy = (v) => {
+    odd ||= isOdd(v);
+    if (typeof v === 'string' && v.includes(NUL)) return v.slice(0, v.indexOf(NUL));
     if (v === null || (typeof v !== 'object' && typeof v !== 'function')) return v;
     let s;
     try {
@@ -95,7 +116,15 @@
     return out;
   };
 
-  const unpack = (r) => (r === undefined || r === '' ? undefined : parse(r));
+  // Bruno has no way to give a script a big integer.
+  const given = (v, any) =>
+    v !== null && typeof v === 'object' ? open(cut(pack(v, any))) : typeof v === 'bigint' ? undefined : copy(v);
+
+  // The same for a map, which can also hold `undefined`.
+  const isMap = (o) => o !== null && typeof o === 'object' && !Array.isArray(o);
+  const fields = (o) => (isMap(o) ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, given(v)])) : given(o));
+
+  const unpack = (r) => (r === undefined || r === '' ? undefined : open(cut(r)));
   // Errors from outside the engine arrive as plain ones that list what is known of them.
   const outside = (message, name) => {
     const e = new Error();
@@ -118,9 +147,11 @@
     };
     return count ? call : fn;
   };
+  // Scripts that turn such a function into text see one of the engine, not the code in this file.
+  const native = (name, fn) => Object.defineProperty(fn.bind(), 'name', { value: name, configurable: true });
   const strictly = (calls, except = []) => {
     for (const [name, fn] of Object.entries(calls)) {
-      if (typeof fn === 'function' && !except.includes(name)) calls[name] = strict(fn.length, fn);
+      if (typeof fn === 'function' && !except.includes(name)) calls[name] = native(name, strict(fn.length, fn));
     }
     return calls;
   };
@@ -130,7 +161,7 @@
     return e !== null && typeof e === 'object' ? outside(words(e.message), words(e.name)) : outside(String(e));
   };
   const host = (op, ...args) => {
-    const r = G.__host(op, text(args));
+    const r = G.__host(op, pack(args));
     if (r[0] === '!') throw fail(r.slice(1));
     return unpack(r.slice(1));
   };
@@ -140,7 +171,7 @@
     new Promise((resolve, reject) => {
       const id = ++nextId;
       waiting.set(id, { resolve, reject });
-      G.__start(id, op, text(args));
+      G.__start(id, op, pack(args));
     });
   G.__settle = (id, ok, json) => {
     const w = waiting.get(id);
@@ -198,7 +229,13 @@
       process: { env: S.process }
     };
     const out = host('interpolate', s, all);
-    return isObject ? parse(out) : out;
+    if (!isObject) return out;
+    try {
+      return parse(out);
+    } catch (e) {
+      // Bruno reads this outside of the engine, where the errors have other words.
+      return host('parseJson', out);
+    }
   };
   // One family of getters and setters over a variable map.
   const variables = (scope, hidden, emptyName) => {
@@ -206,7 +243,7 @@
     const touch = () => (dirty[scope] = true);
     return {
       has: (key) => !(hidden === 'fully' && key === '__name__') && own(map(), key),
-      get: (key) => (hidden === 'fully' && key === '__name__' ? undefined : copy(interpolate(map()[key]))),
+      get: (key) => (hidden === 'fully' && key === '__name__' ? undefined : given(interpolate(map()[key]))),
       set: (key, value) => {
         value = copy(value);
         if (!key) throw outside(`Creating a ${emptyName} without specifying a name is not allowed.`, 'Error');
@@ -223,7 +260,7 @@
         touch();
       },
       all: () => {
-        const out = copy(map());
+        const out = fields(map());
         if (hidden) delete out.__name__;
         return out;
       },
@@ -239,16 +276,19 @@
 
   // ------------------------------------------------------------------- lists
   const bound = (fn, ctx) => (ctx !== undefined ? fn.bind(ctx) : fn);
+  // Whole entries come through JSON, which knows neither `undefined` nor `NaN`.
+  const entry = (v) => (v === undefined ? v : open(cut(text(v))));
   // Reading methods shared by header and cookie lists.
   const readable = (items, matches) => {
+    const last = (name) => {
+      const found = items().filter((i) => matches(i.key, name));
+      return found.findLast((i) => !i.disabled) ?? found.at(-1);
+    };
     const list = {
-      one: (name) => {
-        const found = items().filter((i) => matches(i.key, name));
-        return copy(found.findLast((i) => !i.disabled) ?? found.at(-1));
-      },
-      get: (name) => list.one(name)?.value,
-      all: () => copy(items()),
-      idx: (i) => copy(items()[i]),
+      one: (name) => entry(last(name)),
+      get: (name) => given(last(name)?.value),
+      all: () => entry(items()),
+      idx: (i) => entry(items()[i]),
       toJSON: () => list.all(),
       count: () => items().length,
       indexOf: (x) => {
@@ -260,7 +300,7 @@
         const name = x && typeof x === 'object' ? x.key : x;
         return items().some((i) => matches(i.key, name) && (value === undefined || i.value === value));
       },
-      toObject: () => Object.fromEntries(items().map((i) => [i.key, i.value])),
+      toObject: () => Object.fromEntries(items().map((i) => [i.key, given(i.value)])),
       toString: () => items().map((i) => `${i.key}=${i.value}`).join('; '),
       each: (fn, ctx) => list.all().forEach(bound(fn, ctx)),
       filter: (fn, ctx) => list.all().filter(bound(fn, ctx)),
@@ -390,17 +430,19 @@
     };
     for (const [name, fn] of Object.entries(writes)) {
       list[name] = (...args) => {
+        // Bruno removes what a function chooses one by one, and has nothing to refuse when that is nothing.
+        if (fixed && name === 'remove' && typeof args[0] === 'function' && !list.all().filter(args[0]).length) return;
         if (fixed) throw outside('HeaderList is read-only (response headers cannot be modified)', 'Error');
         fn(...args.map((a) => (typeof a === 'function' ? a : copy(a))));
       };
     }
     list.toObject = (skipDisabled, caseSensitive, firstWins, skipEmpty) => {
       const out = {};
-      const all = list.all();
+      const all = items();
       for (const e of [...all.filter((e) => e.disabled), ...all.filter((e) => !e.disabled)]) {
         const key = caseSensitive === false ? e.key.toLowerCase() : e.key;
         if ((skipDisabled && e.disabled) || (skipEmpty && !key) || (firstWins && key in out)) continue;
-        out[key] = e.value;
+        out[key] = given(e.value);
       }
       return out;
     };
@@ -425,7 +467,7 @@
     const url = () => interpolate(S.requestUrl);
     const items = () => {
       const u = url();
-      return u ? host('cookies', u).map(({ key, value, domain, path, secure = false, httpOnly = false, expires }) => {
+      return u ? host('cookies', u).map(({ key, value = '', domain, path, secure = false, httpOnly = false, expires }) => {
         // A cookie that a script made without a date has the number Infinity there.
         expires = expires === undefined ? 'Infinity' : expires === 'Infinity' || expires instanceof Object ? null : expires;
         return { key, value, domain, path, secure, httpOnly, expires };
@@ -457,9 +499,14 @@
     };
     const run = async (op, u, arg) => {
       try {
-        return host('jar', op, u ?? '', arg ?? null);
-      } catch ({ message }) {
-        throw refused(message, message === 'Invalid URL' ? { code: 'ERR_INVALID_URL', input: u } : undefined);
+        const out = host('jar', op, u ?? '', arg ?? null);
+        return ['getCookie', 'getCookies', 'hasCookie'].includes(op) ? out : undefined;
+      } catch (e) {
+        const { message } = e;
+        // Bruno does not get as far as the promise with this one.
+        if (message.startsWith('Cookie has domain set')) throw e;
+        const more = message === 'Invalid URL' ? { code: 'ERR_INVALID_URL', input: String(u) } : {};
+        throw refused(message, message in { 'Invalid URL': 1, 'e.startsWith is not a function': 1 } ? more : undefined);
       }
     };
     const writer = (fn) => (...args) => {
@@ -513,7 +560,7 @@
   const tally = (results, fields) => {
     const count = (s) => results.filter((r) => r.status === s).length;
     const [passed, failed] = [count('pass'), count('fail')];
-    return copy({
+    return given({
       summary: { total: results.length, passed, failed, skipped: results.length - passed - failed },
       results: results.map((r) => Object.fromEntries(fields.map((f) => [f, r[f]])))
     });
@@ -523,7 +570,7 @@
     const global = variables('global', 'fully', 'env variable');
     const collection = variables('collection', '', 'variable');
     const runtime = variables('runtime', '', 'variable');
-    const read = (scope) => (key) => copy(interpolate(S[scope][key]));
+    const read = (scope) => (key) => given(interpolate(S[scope][key]));
     const missing = (name) => (_) => {
       throw outside(`bru.${name} is not a function`, 'TypeError');
     };
@@ -533,11 +580,11 @@
     const bru = {
       cwd: () => S.cwd,
       getEnvName: () => S.env.__name__,
-      getGlobalEnvName: () => S.globalName,
+      getGlobalEnvName: () => S.globalName ?? undefined,
       getCollectionName: () => S.collectionName,
       isSafeMode: () => S.safe,
       getProcessEnv: (key) => S.process[key],
-      interpolate: (v) => copy(interpolate(copy(v))),
+      interpolate: (v) => given(interpolate(copy(v))),
       hasEnvVar: env.has,
       getEnvVar: env.get,
       setEnvVar: env.set,
@@ -587,7 +634,7 @@
         return tally(S.assertionResults, ['status', 'lhsExpr', 'rhsExpr', 'operator', 'rhsOperand', 'error']);
       },
       runRequest: async (path) => {
-        const answer = await later('runRequest', copy(path), copy(state()));
+        const answer = await later('runRequest', copy(path), state());
         // The called request shares this script's variables.
         for (const k of ['env', 'runtime', 'global']) {
           for (const key of Object.keys(S[k])) delete S[k][key];
@@ -691,18 +738,21 @@
         return 'none';
       },
       getName: () => r.name,
-      getPathParams: () => copy(params()),
-      getHeaders: () => copy(r.headers),
+      getPathParams: () => given(params()),
+      getHeaders: () => fields(r.headers),
       setHeaders: (headers) => {
         r.headers = copy(headers);
       },
       deleteHeaders: (names) => copy(names).forEach(removeHeader),
-      getHeader: (name) => copy(r.headers[name]),
+      getHeader: (name) => given(r.headers[name]),
       setHeader: (name, value) => {
         define(r.headers, copy(name), copy(value));
       },
       deleteHeader: (name) => removeHeader(copy(name)),
-      getBody: (options = {}) => copy(!options.raw && isJson(r.headers) ? tryParse(r.data) : r.data),
+      getBody: (options = {}) => {
+        if (options.raw || !isJson(r.headers)) return given(r.data);
+        return given(tryParse(r.data), odd || (typeof r.data === 'string' && r.data.includes('-0')));
+      },
       setBody: (data, options = {}) => {
         if (data instanceof Uint8Array && data._isBuffer) {
           r.data = host('hexToBinary', hex(data));
@@ -722,7 +772,7 @@
         r.__brunoDisableParsingResponseJson = true;
       },
       getExecutionMode: () => r.__bruno__executionMode,
-      getTags: () => copy(r.tags || [])
+      getTags: () => given(r.tags || [])
     };
     const snapshot = {
       url: r.url,
@@ -731,8 +781,8 @@
       timeout: r.timeout,
       name: r.name,
       pathParams: params(),
-      tags: copy(r.tags || []),
-      headers: copy(r.headers),
+      tags: given(r.tags || []),
+      headers: given(r.headers),
       headerList: list
     };
     return Object.assign(snapshot, strictly(req, ['setBody']));
@@ -743,33 +793,35 @@
   // `plain` is the smaller object that expressions in assertions get.
   const makeRes = (plain) => {
     const r = S.res;
-    const res = strict(1, (path, ...args) => {
+    // Queries go to the body that this script started with, also after `setBody`.
+    const { data: first } = r;
+    const res = native('res', strict(1, (path, ...args) => {
       const kinds = args.map((a) => (typeof a === 'function' ? 'function' : text(copy(a)) ?? ''));
-      const out = G.__query(text(r.data) ?? '', text(copy(path)) ?? '', kinds, (i, item) => {
+      const out = G.__query(pack(first) ?? '', text(copy(path)) ?? '', kinds, (i, item) => {
         try {
-          return `=${text(copy(args[i](parse(item)))) ?? ''}`;
+          return `=${text(copy(args[i](parse(cut(item))))) ?? ''}`;
         } catch (e) {
           return `!${text(copy(e)) ?? '{}'}`;
         }
       });
       if (out[0] === '!') throw fail(out.slice(1));
       return unpack(out.slice(1));
-    });
+    }));
     const headers = r.headers || {};
     Object.assign(res, {
       status: r.status,
       statusText: r.statusText,
-      body: copy(r.data),
+      body: given(r.data),
       responseTime: r.responseTime,
       url: r.url,
-      headers: copy(headers)
+      headers: given(headers)
     });
     const calls = {
       getStatusText: () => r.statusText,
       getStatus: () => r.status,
-      getHeader: (name) => (typeof name !== 'string' || !r.headers ? null : copy(r.headers[name.toLowerCase()])),
-      getHeaders: () => copy(r.headers),
-      getBody: () => copy(r.data),
+      getHeader: (name) => (typeof name !== 'string' || !r.headers ? null : given(r.headers[name.toLowerCase()])),
+      getHeaders: () => given(r.headers),
+      getBody: () => given(r.data),
       getResponseTime: () => r.responseTime,
       getUrl: () => r.url,
       setBody: (data) => {
@@ -786,11 +838,10 @@
       }
     };
     for (const [name, fn] of Object.entries(calls)) {
-      res[name] = plain
-        ? () => {
-            throw new TypeError('not a function');
-          }
-        : strict(fn.length, fn);
+      const missing = () => {
+        throw outside(`res.${name} is not a function`, 'TypeError');
+      };
+      res[name] = native(name, strict(fn.length, plain ? missing : fn));
     }
     if (!plain) res.headerList = headerList(null, Object.entries(headers).map(([key, value]) => ({ key, value })));
     return res;
@@ -799,7 +850,7 @@
   // ----------------------------------------------------------------- console
   const printable = (v) => {
     if (typeof v === 'function') return `function ${copy(v.name) || 'anonymous'}() {\n    [native code]\n}`;
-    if (v === null || typeof v !== 'object') return v;
+    if (v === null || typeof v !== 'object') return copy(v);
     const kind = v.constructor?.name;
     if (kind === 'Date' || kind === 'RegExp' || (typeof kind === 'string' && kind.endsWith('Error'))) {
       try {
@@ -814,9 +865,9 @@
   const makeConsole = () => {
     const out = {};
     for (const level of ['log', 'debug', 'info', 'warn', 'error']) {
-      out[level] = (...args) => {
+      out[level] = native(level, (...args) => {
         G.__host('console', text([level, args.map(printable).map((v) => (typeof v === 'bigint' ? `${v}n` : v))]));
-      };
+      });
     }
     return out;
   };
@@ -1085,8 +1136,10 @@
 
   const state = () => ({ ...S, dirty });
 
-  G.__prepare = (json, mode) => {
-    S = parse(json);
+  G.__prepare = (json, mode, anyOdd) => {
+    // After an expression nobody asks for the state again.
+    S = open(mode === 'expression' ? cut(json) : json);
+    odd = anyOdd;
     G.bru = makeBru();
     G.req = makeReq();
     if (S.res) G.res = makeRes(mode === 'expression');
@@ -1151,7 +1204,16 @@
     G.test = makeTest();
   };
 
-  G.__state = () => text(state());
+  // Bruno copies changed variables through JSON, and gives up on that when one is a big integer.
+  const settled = (vars) => (Object.values(vars).some((v) => typeof v === 'bigint') ? vars : parse(text(vars)));
+  G.__state = () => {
+    if (odd) {
+      for (const scope of ['env', 'global', 'collection', 'runtime']) if (dirty[scope]) S[scope] = settled(S[scope]);
+      // As a body such a number is sent like `null`.
+      if (isOdd(S.req.data) && S.req.data !== 0) S.req.data = null;
+    }
+    return pack(state());
+  };
 
   // How a script ended, as the host wants to hear it.
   G.__outcome = undefined;
@@ -1178,12 +1240,10 @@
     v = copy(v);
     if (v === undefined) return '{"kind":"undefined"}';
     if (typeof v === 'symbol') return '{"kind":"symbol"}';
-    if (typeof v === 'number' && !Number.isFinite(v)) return text({ kind: 'number', value: String(v) });
-    if (typeof v === 'bigint') return text({ kind: 'bigint', value: String(v) });
+    if (isOdd(v)) return text({ kind: typeof v, value: name(v) });
     return text({ kind: 'json', value: v });
   };
-  const untag = (t) =>
-    t.kind === 'undefined' ? undefined : t.kind === 'number' ? Number(t.value) : t.kind === 'bigint' ? BigInt(t.value) : t.value;
+  const untag = (t) => (['number', 'bigint'].includes(t.kind) ? revive('', NUL + t.value) : t.value);
 
   // --------------------------------------------------------------- assertions
   let chaiForAsserts;

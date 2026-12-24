@@ -1,0 +1,21 @@
+meta {
+  name: 2-sent
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const jar = bru.cookies.jar(); const url = 'http://localhost:18099/echo'; for (const [i, value] of [5, 0, null, { a: 1 }, [1, 2], true].entries()) await jar.setCookie(url, { key: 'k' + i, value });
+  await jar.setCookie(url, 'p', 5); await jar.setCookie(url, { key: 'd', value: 'x', domain: '.localhost' }); await bru.cookies.add({ key: 'own', value: 7 });
+  console.log(JSON.stringify(bru.cookies.all()), bru.cookies.toString(), JSON.stringify(bru.cookies.toObject()), bru.cookies.has('k0', 5), bru.cookies.has('k0', '5'));
+}
+
+script:post-response {
+  console.log(JSON.stringify(res.getBody()));
+}

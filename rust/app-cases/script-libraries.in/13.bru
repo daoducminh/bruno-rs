@@ -5,12 +5,12 @@ meta {
 }
 
 get {
-  url: http://localhost:48099/echo
+  url: http://localhost:18099/echo
   body: none
   auth: none
 }
 
 script:pre-request {
-  const axios = require("axios"); const r = await axios.get("http://localhost:48099/echo?ax=1", { headers: { "X-Ax": "1" } }); console.log(r.status, r.data);
-  await axios.post("http://localhost:48099/reply?status=500", { a: 1 }).catch((e) => console.log(e.message, e.response?.status));
+  const axios = require("axios"); const r = await axios.get("http://localhost:18099/echo?ax=1", { headers: { "X-Ax": "1" } }); console.log(r.status, r.data);
+  await axios.post("http://localhost:18099/reply?status=500", { a: 1 }).catch((e) => console.log(e.message, e.response?.status));
 }
