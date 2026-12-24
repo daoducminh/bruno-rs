@@ -312,7 +312,19 @@ impl Auth<'_> {
 /// Puts the settings in place that a mode starts with.
 fn begin(auth: &mut Value, mode: &str) {
     put(auth, "mode", mode);
+    // All fields are there from the start, as they are when a file is read.
     let start = match mode {
+        "basic" | "digest" | "wsse" => json!({"username": "", "password": ""}),
+        "ntlm" => json!({"username": "", "password": "", "domain": ""}),
+        "bearer" => json!({"token": ""}),
+        "awsv4" => json!({
+            "accessKeyId": "", "secretAccessKey": "", "sessionToken": "", "service": "", "region": "",
+            "profileName": "",
+        }),
+        "akamai-edgegrid" => json!({
+            "accessToken": "", "clientToken": "", "clientSecret": "", "nonce": "", "timestamp": "", "baseURL": "",
+            "headersToSign": "", "maxBodySize": null,
+        }),
         "apikey" => json!({"key": "", "value": "", "placement": "header"}),
         "oauth1" => json!({
             "consumerKey": "", "consumerSecret": "", "accessToken": "", "accessTokenSecret": "", "callbackUrl": "",
@@ -329,9 +341,10 @@ fn begin(auth: &mut Value, mode: &str) {
         }),
         _ => return,
     };
-    let has_settings = auth.get(mode).and_then(Value::as_object).is_some_and(|settings| !settings.is_empty());
+    let part = if mode == "akamai-edgegrid" { "akamaiEdgegrid" } else { mode };
+    let has_settings = auth.get(part).and_then(Value::as_object).is_some_and(|settings| !settings.is_empty());
     if !has_settings {
-        auth[mode] = start;
+        auth[part] = start;
     }
 }
 
@@ -561,10 +574,24 @@ mod tests {
             for (mode, _) in MODES {
                 let mut request = crate::model::request::blank("http-request");
                 request["name"] = "a".into();
-                begin(&mut request["request"]["auth"], mode);
+                let auth = &mut request["request"]["auth"];
+                begin(auth, mode);
+                let part = if mode == "akamai-edgegrid" { "akamaiEdgegrid" } else { mode };
+                for (_, value) in auth.get_mut(part).and_then(Value::as_object_mut).into_iter().flatten() {
+                    if *value == "" {
+                        *value = "x y".into();
+                    }
+                }
+                let auth = auth.clone();
                 let written = stringify_request(&request, format).unwrap();
                 let again = parse_request(&written, format).unwrap();
                 assert_eq!(text(&again, "request.auth.mode"), mode, "{written}");
+                let fields = auth.get(part).and_then(Value::as_object).into_iter().flatten();
+                // The name of the parameter is only written when the token goes into the address.
+                for (name, value) in fields.filter(|(name, _)| *name != "tokenQueryKey") {
+                    let kept = &again["request"]["auth"][part][name];
+                    assert_eq!(shown(kept), shown(value), "{mode} {name}\n{written}");
+                }
                 assert_eq!(stringify_request(&again, format).unwrap(), written, "{mode}");
             }
         }
