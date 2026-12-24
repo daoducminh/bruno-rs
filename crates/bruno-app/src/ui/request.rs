@@ -150,6 +150,9 @@ fn address_bar(
                 let mut field = field.called("Address");
                 field.font = egui::FontId::monospace(BASE);
                 let response = field.show(ui, &mut url);
+                if has_just_come(ui, id) && url.is_empty() {
+                    response.request_focus();
+                }
                 if response.changed() {
                     let url = url.replace(['\n', '\r'], "");
                     match crate::model::curl::parse(&url) {
@@ -183,6 +186,15 @@ fn address_bar(
             });
         });
     });
+}
+
+/// Whether another page was here a moment ago.
+fn has_just_come(ui: &Ui, id: Id) -> bool {
+    let place = Id::unique("shown request");
+    let now = ui.ctx().cumulative_pass_nr();
+    let before: Option<(Id, u64)> = ui.data(|data| data.get_temp(place));
+    ui.data_mut(|data| data.insert_temp(place, (id, now)));
+    before.is_none_or(|(last, pass)| last != id || pass + 1 < now)
 }
 
 /// The menu with the methods, and a field for one that is not there.

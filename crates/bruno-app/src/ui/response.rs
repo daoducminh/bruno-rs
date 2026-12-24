@@ -82,17 +82,32 @@ impl Answer {
         }
         if is_picture(response) {
             self.form = None;
-            self.picture = format!("bytes://answer-{count}");
+            // The loaders look at the ending to find pictures that move, and those that are drawings.
+            let ending = match response.body.as_slice() {
+                [b'G', b'I', b'F', ..] => "gif",
+                [b'R', b'I', b'F', b'F', _, _, _, _, b'W', b'E', b'B', b'P', ..] => "webp",
+                _ if response.content_type().to_ascii_lowercase().contains("svg") => "svg",
+                _ => "picture",
+            };
+            self.picture = format!("bytes://answer-{count}.{ending}");
+            // The first time, this reads the fonts of the system for the text in drawings.
+            egui_extras::install_image_loaders(ctx);
             ctx.include_bytes(self.picture.clone(), egui::load::Bytes::Shared(response.body.as_slice().into()));
         }
     }
 
     /// The window keeps pictures until somebody tells it that they are not needed.
     pub fn forget_picture(&mut self, ctx: &egui::Context) {
-        if !self.picture.is_empty() {
-            ctx.forget_image(&self.picture);
-            self.picture.clear();
+        if self.picture.is_empty() {
+            return;
         }
+        // Every frame of a picture that moves has a place of its own.
+        let frames: Option<egui::FrameDurations> = ctx.data(|data| data.get_temp(egui::Id::unique(self.picture.as_str())));
+        for frame in 0..frames.map_or(0, |frames| frames.all().len()) {
+            ctx.forget_image(&format!("{}#{frame}", self.picture));
+        }
+        ctx.forget_image(&self.picture);
+        self.picture.clear();
     }
 
     pub fn show(&mut self, document: Arc<Document>) {
@@ -374,12 +389,20 @@ fn body(ui: &mut Ui, owner: &Owner, response: &Response, view: &mut Answer, acti
 fn picture(ui: &mut Ui, view: &Answer) {
     let room = (ui.available_size() - vec2(8.0, 8.0)).max(vec2(40.0, 40.0));
     let picture = egui::Image::from_uri(view.picture.clone()).fit_to_original_size(1.0).max_size(room);
-    let shown = ui.add(picture.corner_radius(4));
-    let size = egui::Image::from_uri(view.picture.clone()).load_for_size(ui.ctx(), room).map(|poll| poll.size());
-    match size {
-        Ok(Some(size)) => drop(shown.on_hover_text(format!("{} × {}", size.x, size.y))),
-        Ok(None) => {}
-        Err(e) => drop(hint(ui, &e.to_string())),
+    match picture.load_for_size(ui.ctx(), room) {
+        Ok(poll) => {
+            let shown = ui.add(picture.corner_radius(4));
+            if let Some(size) = poll.size() {
+                shown.on_hover_text(format!("{} × {}", size.x, size.y));
+            }
+        }
+        Err(reason) => {
+            let words = match reason {
+                egui::load::LoadError::Loading(reason) if !reason.contains("not supported") => reason,
+                _ => "It does not know pictures of this kind.".into(),
+            };
+            empty(ui, icons::ALERT_TRIANGLE, "The app cannot show this picture", &words);
+        }
     }
 }
 

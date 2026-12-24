@@ -268,7 +268,6 @@ pub struct App {
 impl App {
     pub fn new(ctx: &egui::Context, store: Option<Store>, open: Vec<PathBuf>) -> Self {
         theme::install(ctx);
-        egui_extras::install_image_loaders(ctx);
         let (messenger, inbox) = Messenger::new(ctx.clone());
         let mut app = App {
             ctx: ctx.clone(),
@@ -421,6 +420,14 @@ impl App {
     pub fn shown_tabs(&self) -> impl Iterator<Item = &Tab> {
         let collection = self.active.as_ref().map(|place| &place.collection);
         self.tabs.iter().filter(move |tab| Some(&tab.place.collection) == collection)
+    }
+
+    /// Lets two tabs change places.
+    pub fn exchange_tabs(&mut self, one: &Place, other: &Place) {
+        let find = |place: &Place| self.tabs.iter().position(|tab| tab.place == *place);
+        if let (Some(one), Some(other)) = (find(one), find(other)) {
+            self.tabs.swap(one, other);
+        }
     }
 
     pub fn say(&mut self, text: impl Into<String>) {

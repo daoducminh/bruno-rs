@@ -1,6 +1,9 @@
 //! The strip with the open pages, and the choice of the environment next to it.
 
-use eframe::egui::{self, pos2, vec2, Align, CursorIcon, Layout, Popup, Rect, RichText, Sense, Stroke, Ui, UiBuilder};
+use eframe::egui::{
+    self, pos2, vec2, Align, CursorIcon, Id, Layout, PointerButton, Popup, Rect, Response, RichText, Sense, Stroke, Ui,
+    UiBuilder,
+};
 
 use super::widgets::{
     caption, icon_at, icon_button, icon_button_at, menu, menu_button, menu_choice, menu_item, menu_item_with,
@@ -36,8 +39,9 @@ fn strip(app: &mut App, ui: &mut Ui) {
         ui.spacing_mut().item_spacing.x = 0.0;
         ui.horizontal(|ui| {
             ui.set_height(HEIGHT);
-            for tab in &tabs {
-                one(app, ui, tab, &tabs);
+            let drawn: Vec<Response> = tabs.iter().map(|tab| one(app, ui, tab, &tabs)).collect();
+            if let Some((one, other)) = exchange(ui, &drawn) {
+                app.exchange_tabs(&tabs[one].place, &tabs[other].place);
             }
             ui.add_space(4.0);
             if icon_button(ui, icons::PLUS, "New request").clicked() {
@@ -47,7 +51,22 @@ fn strip(app: &mut App, ui: &mut Ui) {
     });
 }
 
-fn one(app: &mut App, ui: &mut Ui, tab: &Tab, all: &[Tab]) {
+/// The two tabs that change places, because somebody drags one of them past the middle of the other.
+fn exchange(ui: &Ui, tabs: &[Response]) -> Option<(usize, usize)> {
+    let at = tabs.iter().position(Response::dragged)?;
+    let pointer = ui.ctx().pointer_interact_pos()?;
+    ui.set_cursor_icon(CursorIcon::Grabbing);
+    let middle = |at: usize| tabs[at].rect.center().x;
+    if at + 1 < tabs.len() && pointer.x > middle(at + 1) {
+        Some((at, at + 1))
+    } else if at > 0 && pointer.x < middle(at - 1) {
+        Some((at, at - 1))
+    } else {
+        None
+    }
+}
+
+fn one(app: &mut App, ui: &mut Ui, tab: &Tab, all: &[Tab]) -> Response {
     let theme = theme(ui);
     let place = &tab.place;
     let is_active = app.active.as_ref() == Some(place);
@@ -73,7 +92,9 @@ fn one(app: &mut App, ui: &mut Ui, tab: &Tab, all: &[Tab]) {
     let name = egui::WidgetText::from(name).into_galley(ui, wrap, 170.0, egui::TextStyle::Body);
 
     let width = 12.0 + sign.size().x + 7.0 + name.size().x + 6.0 + 20.0 + 6.0;
-    let (rect, response) = ui.allocate_exact_size(vec2(width, HEIGHT), Sense::click());
+    let (rect, _) = ui.allocate_exact_size(vec2(width, HEIGHT), Sense::hover());
+    // The name belongs to the page, not to the position, so that a tab stays in the hand that moves it.
+    let response = ui.interact(rect, Id::unique(("tab", place)), Sense::click_and_drag());
     response.widget_info(|| {
         let words = if is_changed { format!("{title}, not saved") } else { title.clone() };
         egui::WidgetInfo::selected(egui::Role::Tab, true, is_active, words)
@@ -106,7 +127,7 @@ fn one(app: &mut App, ui: &mut Ui, tab: &Tab, all: &[Tab]) {
         ui.painter().circle_filled(button.center(), 3.5, theme.accent);
     }
 
-    if response.clicked() {
+    if response.clicked() || response.drag_started_by(PointerButton::Primary) {
         app.active = Some(place.clone());
     }
     if response.double_clicked() {
@@ -146,6 +167,7 @@ fn one(app: &mut App, ui: &mut Ui, tab: &Tab, all: &[Tab]) {
             }
         }
     });
+    response
 }
 
 /// The method of a request, or what stands for it.

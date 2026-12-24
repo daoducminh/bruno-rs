@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 use bruno_app::app::App;
 use bruno_app::model::preferences::Store;
 use eframe::egui::accesskit::Role;
-use eframe::egui::{Key, Modifiers};
+use eframe::egui::{vec2, Key, Modifiers, Pos2};
 use egui_kittest::kittest::{NodeT, Queryable};
 use egui_kittest::{Harness, Node};
 use server::{serve, Arrived};
@@ -239,6 +239,18 @@ impl Window {
         self.steps(2);
     }
 
+    /// Takes something with the mouse and lets go of it somewhere else.
+    fn drag(&mut self, from: Pos2, to: Pos2) {
+        self.harness.hover_at(from);
+        self.harness.drag_at(from);
+        for step in 1..=8 {
+            self.harness.hover_at(from.lerp(to, step as f32 / 8.0));
+            self.harness.step();
+        }
+        self.harness.drop_at(to);
+        self.steps(3);
+    }
+
     fn value(&self, label: &str) -> String {
         self.harness.get_by_label(label).value().unwrap_or_default()
     }
@@ -412,6 +424,9 @@ fn asks_before_changes_are_lost() {
     window.fill("Address", "http://localhost/other");
     window.keys(CTRL, Key::W);
     window.reads("“Missing” has changes that are not saved.");
+    window.keys(Modifiers::NONE, Key::Escape);
+    window.misses("Discard");
+    window.keys(CTRL, Key::W);
     window.click("Cancel");
     assert_eq!(window.value("Address"), "http://localhost/other");
     window.keys(CTRL, Key::W);
@@ -436,6 +451,9 @@ fn shows_what_scripts_write() {
     let script = "\nscript:post-response {\n  console.log('status', res.status);\n  bru.setVar('token', 'abc');\n}\n";
     std::fs::write(&path, file + script).unwrap();
     window.show("Log in");
+    window.click("Scripts");
+    window.click("After the answer");
+    window.reads("console.log('status'");
     window.click("Send");
     window.sees("200 OK");
     window.click_a(Role::Button, "Console");
@@ -593,7 +611,7 @@ fn starts_with_a_new_collection() {
 
     // A request does not need a file to be sent.
     window.keys(CTRL, Key::N);
-    window.fill("Address", &format!("http://127.0.0.1:{port}/users"));
+    window.write(&format!("http://127.0.0.1:{port}/users"));
     window.keys(CTRL, Key::Enter);
     window.sees("200 OK");
     window.keys(CTRL, Key::S);
@@ -603,6 +621,36 @@ fn starts_with_a_new_collection() {
     window.click("Save");
     window.sees("All users");
     assert!(window.file("All users.yml").contains("/users"));
+}
+
+#[test]
+fn moves_tabs_and_requests_with_the_mouse() {
+    let mut window = Window::new();
+    window.show("List users");
+    for name in ["List users", "Missing", "Slow"] {
+        window.choose(Role::TreeItem, name, "Open in a new tab");
+    }
+    let strip = |window: &Window| {
+        let tabs = window.harness.query_all_by_role(Role::Tab).filter(|node| node.rect().top() < 30.0);
+        tabs.filter_map(|node| node.accesskit_node().label()).collect::<Vec<String>>()
+    };
+    assert_eq!(strip(&window), ["List users", "Missing", "Slow"]);
+    let place = |window: &Window, role: Role, name: &str| {
+        window.harness.get_by_role_and_label(role, name).rect().center()
+    };
+    let (from, to) = (place(&window, Role::Tab, "List users"), place(&window, Role::Tab, "Slow"));
+    window.drag(from, to + vec2(4.0, 0.0));
+    assert_eq!(strip(&window), ["Missing", "Slow", "List users"]);
+
+    let from = place(&window, Role::TreeItem, "List users");
+    let to = place(&window, Role::TreeItem, "Slow");
+    window.drag(from, to - vec2(0.0, 11.0));
+    assert_eq!(window.file("Users/List users.bru"), "");
+    assert!(window.file("List users.bru").contains("name: List users"));
+    // The open page has gone along.
+    window.click_a(Role::Tab, "List users");
+    window.click("Send");
+    window.sees("200 OK");
 }
 
 /// Somebody who cannot see the window needs a name for every field.

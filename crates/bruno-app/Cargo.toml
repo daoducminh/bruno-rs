@@ -25,7 +25,7 @@ url.workspace = true
 base64.workspace = true
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "links", "system_fonts", "wayland", "x11"] }
-egui_extras = { version = "0.38.1", default-features = false, features = ["image", "svg"] }
+egui_extras = { version = "0.38.1", default-features = false, features = ["gif", "image", "svg", "svg_text", "webp"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "ico"] }
 notify = "9.0.1"
 open = "5"

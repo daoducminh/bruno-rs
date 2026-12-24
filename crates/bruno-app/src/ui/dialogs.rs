@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 
 use super::widgets::{button, called, caption, choice, danger, hint, input, input_as, primary, radio, title};
 use super::{code, cookies, preferences, search};
-use crate::app::{Action, App, Place};
+use crate::app::{Action, App, Page, Place};
 use crate::icons;
 use crate::model::address::follow_url;
 use crate::model::collection::{suggested_file, Collection, Item};
@@ -363,12 +363,19 @@ impl NewItem {
             caption(ui, "Folder");
             self.choose_folder(app, ui);
         }
+        let is_folder = match &self.task {
+            Task::Folder => true,
+            Task::Rename(place) | Task::Duplicate(place) => matches!(place.page, Page::Folder(_)),
+            Task::Request | Task::SaveAs(_) => false,
+        };
+        let what = if is_folder { "folder" } else { "file" };
         if self.shows_file {
-            caption(ui, "Name of the file");
-            let file = called(input(ui, &mut self.file, "", f32::INFINITY), "Name of the file");
+            let label = format!("Name of the {what} on the disk");
+            caption(ui, &label);
+            let file = called(input(ui, &mut self.file, "", f32::INFINITY), &label);
             self.is_file_own |= file.changed();
         } else if !self.file.is_empty() {
-            let response = super::widgets::link(ui, &format!("The file is called “{}”", self.file));
+            let response = super::widgets::link(ui, &format!("The {what} on the disk is called “{}”", self.file));
             self.shows_file = response.clicked();
         }
         let wrong = if self.name.trim().is_empty() { None } else { trouble(&self.file) };
@@ -534,7 +541,7 @@ impl NameEnvironment {
 }
 
 /// Asks what to do with changes. Without `then`, the app is about to close.
-fn unsaved(app: &mut App, ui: &mut Ui, changed: &[Place], then: Option<&mut Box<Action>>) -> Flow {
+fn unsaved(app: &mut App, ui: &mut Ui, changed: &[Place], mut then: Option<&mut Box<Action>>) -> Flow {
     title(ui, "Save the changes?");
     let text = match changed {
         [one] => format!("“{}” has changes that are not saved.", app.title(one)),
@@ -550,7 +557,7 @@ fn unsaved(app: &mut App, ui: &mut Ui, changed: &[Place], then: Option<&mut Box<
             hint(ui, &format!("and {} more", changed.len() - 6));
         }
     }
-    let mut then = then.map(|then| std::mem::replace(&mut **then, Action::Say(Ok(String::new()))));
+    let mut next = || then.as_mut().map_or(Action::Leave, |then| std::mem::replace(&mut ***then, Action::Leave));
     let mut flow = Flow::Stay;
     ui.add_space(8.0);
     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -558,22 +565,18 @@ fn unsaved(app: &mut App, ui: &mut Ui, changed: &[Place], then: Option<&mut Box<
         let save = primary(ui, label);
         focus_once(ui, &save);
         if save.clicked() {
-            let then = then.take().unwrap_or(Action::Leave);
-            app.actions.push(Action::SaveThen(changed.to_vec(), Box::new(then)));
+            app.actions.push(Action::SaveThen(changed.to_vec(), Box::new(next())));
             flow = Flow::Close;
         }
         if button(ui, "Discard").clicked() {
             app.actions.push(Action::Discard(changed.to_vec()));
-            app.actions.push(then.take().unwrap_or(Action::Leave));
+            app.actions.push(next());
             flow = Flow::Close;
         }
         if button(ui, "Cancel").clicked() {
             flow = Flow::Close;
         }
     });
-    if let (Some(then), Flow::Stay) = (then, &flow) {
-        app.dialog = Some(Dialog::Unsaved { changed: changed.to_vec(), then: Box::new(then) });
-    }
     flow
 }
 
