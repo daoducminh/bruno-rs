@@ -6,89 +6,23 @@
 //!
 //! With the name of a language at the end, only that one runs.
 
-use std::collections::BTreeMap;
-use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{TcpListener, TcpStream};
+mod server;
+
+use std::io::{Read, Write};
 use std::path::Path;
 use std::process::Command;
-use std::sync::mpsc::{channel, Receiver};
-use std::thread;
-use std::time::Duration;
 
 use bruno_app::model::snippet::{Body, Content, Part, Sketch, Target};
+use server::{serve, Arrived};
 
 const TEXT: &str = "{\n  \"a\": \"it's $HOME ${x} #{x} #$x `y` %s %d \\\\ \\n é 日本\",\n  \"b\": '''\n}";
 const ODD: &str = "it's \"fine\" $HOME \\ `x` #{y}";
 const BYTES: &[u8] = b"\x00\x01\xff\xfe\r\nabc\"'\\";
 
-/// A request as it has arrived.
-#[derive(Debug)]
-struct Arrived {
-    method: String,
-    target: String,
-    headers: BTreeMap<String, String>,
-    body: Vec<u8>,
-}
-
-fn read(stream: &mut BufReader<TcpStream>) -> Option<Arrived> {
-    let mut line = String::new();
-    let next = |stream: &mut BufReader<TcpStream>, line: &mut String| {
-        line.clear();
-        stream.read_line(line).ok().filter(|count| *count > 0).map(|_| line.trim_end().to_string())
-    };
-    let first = next(stream, &mut line)?;
-    let mut words = first.split(' ');
-    let (method, target) = (words.next()?.to_string(), words.next()?.to_string());
-    let mut headers = BTreeMap::new();
-    while let Some(header) = next(stream, &mut line).filter(|line| !line.is_empty()) {
-        let (name, value) = header.split_once(':')?;
-        headers.insert(name.to_lowercase(), value.trim().to_string());
-    }
-    if headers.get("expect").is_some_and(|value| value == "100-continue") {
-        stream.get_mut().write_all(b"HTTP/1.1 100 Continue\r\n\r\n").ok()?;
-    }
-    let mut body = Vec::new();
-    if headers.get("transfer-encoding").is_some_and(|value| value == "chunked") {
-        loop {
-            let size = usize::from_str_radix(&next(stream, &mut line)?, 16).ok()?;
-            let mut chunk = vec![0; size + 2];
-            stream.read_exact(&mut chunk).ok()?;
-            body.extend(&chunk[..size]);
-            if size == 0 {
-                break;
-            }
-        }
-    } else if let Some(size) = headers.get("content-length").and_then(|size| size.parse().ok()) {
-        body.resize(size, 0);
-        stream.read_exact(&mut body).ok()?;
-    }
-    Some(Arrived { method, target, headers, body })
-}
-
-/// Answers everything with `hello`, and sends `/from` to `/to`.
-fn serve() -> (u16, Receiver<Arrived>) {
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
-    let (sender, receiver) = channel();
-    thread::spawn(move || {
-        for stream in listener.incoming().flatten() {
-            let sender = sender.clone();
-            thread::spawn(move || {
-                stream.set_read_timeout(Some(Duration::from_secs(20))).unwrap();
-                let mut stream = BufReader::new(stream);
-                let Some(request) = read(&mut stream) else { return };
-                let first = match request.target.as_str() {
-                    "/from" => "302 Found\r\nLocation: /to",
-                    _ => "200 OK",
-                };
-                let body = if request.method == "HEAD" { "" } else { "hello" };
-                sender.send(request).unwrap();
-                let answer = format!("HTTP/1.1 {first}\r\nContent-Length: 5\r\nConnection: close\r\n\r\n{body}");
-                let _ = stream.get_mut().write_all(answer.as_bytes());
-            });
-        }
-    });
-    (port, receiver)
+/// Says `hello` to everything, and sends `/from` to `/to`.
+fn hello(request: &Arrived) -> (&'static str, String) {
+    let first = if request.target == "/from" { "302 Found\r\nLocation: /to" } else { "200 OK" };
+    (first, "hello".into())
 }
 
 fn command(target: Target, folder: &Path, code: &str) -> Option<Command> {
@@ -163,7 +97,12 @@ fn parts(request: &Arrived) -> Vec<Field> {
 }
 
 /// Runs one program and gives back everything that has arrived.
-fn arrived(target: Target, name: &str, sketch: &Sketch, requests: &Receiver<Arrived>) -> Option<Vec<Arrived>> {
+fn arrived(
+    target: Target,
+    name: &str,
+    sketch: &Sketch,
+    requests: &std::sync::mpsc::Receiver<Arrived>,
+) -> Option<Vec<Arrived>> {
     let folder = tempfile::tempdir().unwrap();
     std::fs::write(folder.path().join("a.bin"), BYTES).unwrap();
     let code = sketch.write(target);
@@ -182,7 +121,7 @@ fn arrived(target: Target, name: &str, sketch: &Sketch, requests: &Receiver<Arri
 }
 
 fn try_all(target: Target) {
-    let (port, requests) = serve();
+    let (port, requests) = serve(hello);
     let base = |method: &str, path: &str, body: Body| Sketch {
         method: method.into(),
         url: format!("http://127.0.0.1:{port}{path}"),
@@ -303,7 +242,7 @@ languages! {
 
 #[test]
 fn the_plain_text_is_a_request() {
-    let (port, requests) = serve();
+    let (port, requests) = serve(hello);
     let sketch = Sketch {
         method: "POST".into(),
         url: format!("http://127.0.0.1:{port}/a?b=c#d"),
@@ -313,7 +252,7 @@ fn the_plain_text_is_a_request() {
     };
     let code = sketch.write(Target::Http);
     let (head, body) = code.split_once("\n\n").unwrap();
-    let mut stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
+    let mut stream = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
     stream.write_all(format!("{}\r\n\r\n{body}", head.replace('\n', "\r\n")).as_bytes()).unwrap();
     let mut answer = String::new();
     stream.read_to_string(&mut answer).unwrap();

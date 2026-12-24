@@ -62,7 +62,7 @@ pub fn show(app: &mut App, ui: &mut Ui, place: &Place) -> Flow {
             }
             let height = 380.0_f32.min(ui.ctx().content_rect().height() - 230.0).max(120.0);
             let language = if target == Target::Http { Language::Text } else { Language::Program };
-            let editor = Editor { id: id.with("code"), language, variables: None, hint: "", height };
+            let editor = Editor { id: id.with("code"), label: "Code", language, variables: None, hint: "", height };
             // Somebody can mark parts of it, but what they type is gone at once.
             editor.show(ui, &mut written.code.clone());
             copied = Some(written.code);

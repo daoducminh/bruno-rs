@@ -156,7 +156,7 @@ impl Cookies {
         title(ui, "Cookies");
         let all = app.cookies.lock().all();
         ui.horizontal(|ui| {
-            input(ui, &mut self.filter, "Filter", 260.0);
+            super::widgets::called(input(ui, &mut self.filter, "Filter", 260.0), "Filter cookies");
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if button_with(ui, icons::PLUS, "New cookie").clicked() {
                     self.form = Some(Form::new(""));

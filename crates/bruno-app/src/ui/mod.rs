@@ -77,7 +77,7 @@ pub const SHORTCUTS: [(KeyboardShortcut, &str); 15] = [
 
 /// How a shortcut is written on this system.
 pub fn keys_of(ui: &Ui, shortcut: &KeyboardShortcut) -> String {
-    ui.ctx().format_shortcut(shortcut)
+    ui.ctx().format_shortcut(shortcut).replace("Comma", ",")
 }
 
 pub fn show(app: &mut App, ui: &mut Ui) {
@@ -285,7 +285,7 @@ fn toasts(app: &mut App, ui: &Ui) {
             let frame = Frame::popup(ui.style()).inner_margin(Margin::symmetric(12, 9));
             frame.show(ui, |ui| {
                 ui.horizontal_top(|ui| {
-                    ui.label(egui::RichText::new(icon).color(color));
+                    widgets::icon(ui, icon, color, 14.0);
                     let text = egui::RichText::new(&toast.text).size(BASE);
                     ui.add(egui::Label::new(text).wrap().selectable(true));
                     if toast.is_error && icon_button_in(ui, icons::X, "Close", theme.soft, 18.0).clicked() {

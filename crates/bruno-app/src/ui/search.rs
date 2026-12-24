@@ -84,7 +84,8 @@ impl Search {
     pub fn show(&mut self, app: &mut App, ui: &mut Ui) -> Flow {
         let pressed = |key| ui.input_mut(|input| input.consume_key(Modifiers::NONE, key));
         let (down, up, enter) = (pressed(Key::ArrowDown), pressed(Key::ArrowUp), pressed(Key::Enter));
-        let field = input(ui, &mut self.needle, "Go to a request or folder", f32::INFINITY);
+        let words = "Go to a request or folder";
+        let field = super::widgets::called(input(ui, &mut self.needle, words, f32::INFINITY), words);
         focus_once(ui, &field);
         // The list keeps going while somebody uses the arrows.
         if !field.has_focus() {

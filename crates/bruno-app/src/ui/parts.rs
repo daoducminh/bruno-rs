@@ -122,7 +122,7 @@ pub fn docs(ui: &mut Ui, id: Id, value: &mut Value, path: &str, is_writing: &mut
         let mut content = text(value, path).to_string();
         let height = (ui.available_height() - 6.0).max(120.0);
         let hint = "# What this is for\n\nMarkdown works here.";
-        let field = Editor { id, language: Language::Markdown, variables: None, hint, height };
+        let field = Editor { id, label: "Documentation", language: Language::Markdown, variables: None, hint, height };
         if field.show(ui, &mut content).changed() {
             put(value, path, content);
         }

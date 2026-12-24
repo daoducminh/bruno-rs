@@ -136,6 +136,13 @@ pub fn icon_at(ui: &Ui, center: Pos2, icon: &str, color: Color32, size: f32) {
     ui.painter().text(center, Align2::CENTER_CENTER, icon, plain(size), color);
 }
 
+/// An icon between other things. It only decorates, so a screen reader does not hear of it.
+pub fn icon(ui: &mut Ui, icon: &str, color: Color32, size: f32) {
+    let galley = ui.painter().layout_no_wrap(icon.into(), plain(size), color);
+    let (rect, _) = ui.allocate_exact_size(galley.size(), Sense::hover());
+    ui.painter().galley(rect.min, galley, color);
+}
+
 /// Text in the font for headings, in the size of the rest.
 pub fn heading(ui: &mut Ui, text: &str) -> Response {
     ui.label(RichText::new(text).font(strong(BASE)))
@@ -172,7 +179,7 @@ pub fn notice(ui: &mut Ui, icon: &str, color: Color32, text: &str) -> Response {
         .inner_margin(Margin::symmetric(12, 9))
         .show(ui, |ui| {
             ui.horizontal_top(|ui| {
-                ui.label(RichText::new(icon).color(color));
+                self::icon(ui, icon, color, 14.0);
                 ui.add(egui::Label::new(RichText::new(text).color(theme.text)).wrap().selectable(true));
             });
             ui.set_min_width(ui.available_width());
@@ -187,7 +194,7 @@ pub fn empty(ui: &mut Ui, icon: &str, title: &str, text: &str) {
         let room = ui.available_height();
         ui.add_space(((room - 90.0) * 0.36).clamp(0.0, 140.0));
         if room > 110.0 {
-            ui.label(RichText::new(icon).size(34.0).color(theme.edge));
+            self::icon(ui, icon, theme.edge, 34.0);
             ui.add_space(4.0);
         }
         ui.label(RichText::new(title).font(strong(BASE)).color(theme.soft));
@@ -524,11 +531,20 @@ pub fn input_as(ui: &mut Ui, text: &mut String, hint: &str, width: f32, is_secre
     ui.add(edit)
 }
 
+/// Gives a field its name for somebody who cannot see the words around it.
+pub fn called(field: Response, label: &str) -> Response {
+    field.widget_info(|| WidgetInfo::labeled(Role::TextInput, field.enabled(), label));
+    field
+}
+
 /// A name with a field next to it. `content` gives the field.
 pub fn labelled(ui: &mut Ui, label: &str, width: f32, content: impl FnOnce(&mut Ui) -> Response) -> Response {
     let color = theme(ui).soft;
     ui.horizontal(|ui| {
         let (rect, name) = ui.allocate_exact_size(vec2(width, HEIGHT), Sense::hover());
+        if label.is_empty() {
+            return content(ui);
+        }
         name.widget_info(|| WidgetInfo::labeled(Role::Label, true, label));
         ui.painter().text(rect.left_center(), Align2::LEFT_CENTER, label, plain(BASE), color);
         content(ui).labelled_by(name.id)

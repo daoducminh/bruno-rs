@@ -125,7 +125,7 @@ fn head(app: &mut App, ui: &mut Ui) {
             .hint_text(format!("{}  Filter", icons::SEARCH))
             .margin(egui::Margin::symmetric(9, 5))
             .desired_width(width);
-        let response = ui.add_sized(vec2(width, 28.0), field);
+        let response = super::widgets::called(ui.add_sized(vec2(width, 28.0), field), "Filter");
         if !app.filter.is_empty() {
             let at = Rect::from_center_size(response.rect.right_center() - vec2(14.0, 0.0), vec2(18.0, 18.0));
             if icon_button_at(ui, at, response.id.with("clear"), icons::X, "Clear").clicked() {

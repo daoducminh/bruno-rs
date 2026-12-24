@@ -301,7 +301,8 @@ impl Auth<'_> {
                 fold(ui, self.id.with(key), &format!("What is in the {}", title.to_lowercase()), |ui| {
                     let height = (inside.lines().count() as f32 * 18.0 + 24.0).min(260.0);
                     let id = self.id.with((key, "claims"));
-                    let editor = Editor { id, language: Language::Json, variables: None, hint: "", height };
+                    let language = Language::Json;
+                    let editor = Editor { id, label: "Inside", language, variables: None, hint: "", height };
                     editor.show(ui, &mut inside);
                 });
             }
@@ -367,7 +368,8 @@ fn oauth1(ui: &mut Ui, form: &mut Form, events: &mut Vec<Event>) {
                 label(ui, "");
                 let mut path = form.get("privateKey");
                 let width = (ui.available_width() - 96.0).clamp(80.0, 340.0);
-                if Line::new(form.id.with("key file"), form.variables).width(width).show(ui, &mut path).changed() {
+                let field = Line::new(form.id.with("key file"), form.variables).width(width).called("File of the key");
+                if field.show(ui, &mut path).changed() {
                     form.set("privateKey", path);
                 }
                 if button(ui, "Browse").clicked() {
@@ -378,7 +380,8 @@ fn oauth1(ui: &mut Ui, form: &mut Form, events: &mut Vec<Event>) {
             let mut key = form.get("privateKey");
             let id = form.id.with("key");
             let hint = "-----BEGIN PRIVATE KEY-----";
-            let editor = Editor { id, language: Language::Text, variables: Some(form.variables), hint, height: 130.0 };
+            let (language, variables) = (Language::Text, Some(form.variables));
+            let editor = Editor { id, label: "Private key", language, variables, hint, height: 130.0 };
             if editor.show(ui, &mut key).changed() {
                 form.set("privateKey", key);
             }
@@ -478,7 +481,7 @@ impl Form<'_> {
         let mut content = self.get(key);
         ui.horizontal(|ui| {
             label(ui, name);
-            let field = Line::new(self.id.with(key), self.variables).width(130.0).hint(hint);
+            let field = Line::new(self.id.with(key), self.variables).width(130.0).hint(hint).called(name);
             if field.show(ui, &mut content).changed() {
                 let digits: String = content.chars().filter(char::is_ascii_digit).collect();
                 self.set(key, digits.parse::<u64>().map_or(Value::Null, Value::from));

@@ -7,7 +7,7 @@ use bruno_core::interpolate::Vars;
 use eframe::egui::{self, vec2, Align, Frame, Id, Key, Layout, Modal, RichText, Ui};
 use serde_json::{json, Value};
 
-use super::widgets::{button, caption, choice, danger, hint, input, input_as, primary, radio, title};
+use super::widgets::{button, called, caption, choice, danger, hint, input, input_as, primary, radio, title};
 use super::{code, cookies, preferences, search};
 use crate::app::{Action, App, Place};
 use crate::icons;
@@ -49,7 +49,11 @@ pub enum Flow {
 }
 
 pub fn show(app: &mut App, ui: &mut Ui) {
-    let Some(mut dialog) = app.dialog.take() else { return };
+    let Some(mut dialog) = app.dialog.take() else {
+        // The next one gets the cursor again, also when it is the same one.
+        ui.data_mut(|data| data.remove::<Id>(focused()));
+        return;
+    };
     let room = ui.ctx().content_rect().width() - 60.0;
     let width: f32 = match &dialog {
         Dialog::Code(_) | Dialog::Cookies(_) => 780.0,
@@ -63,7 +67,8 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     let shown = modal.show(ui.ctx(), |ui| {
         ui.set_width(width.min(room));
         ui.spacing_mut().item_spacing = vec2(8.0, 8.0);
-        match &mut dialog {
+        let kind = std::mem::discriminant(&dialog);
+        let content = |ui: &mut Ui| match &mut dialog {
             Dialog::OpenCollection(path) => open_collection(app, ui, path),
             Dialog::NewCollection(form) => form.show(app, ui),
             Dialog::NewItem(form) => form.show(app, ui),
@@ -77,7 +82,8 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             Dialog::Cookies(form) => form.show(app, ui),
             Dialog::Search(form) => form.show(app, ui),
             Dialog::Code(place) => code::show(app, ui, place),
-        }
+        };
+        ui.push_id(kind, content).inner
     });
     // Something in the dialog may have opened another one.
     if !shown.should_close() && shown.inner == Flow::Stay && app.dialog.is_none() {
@@ -105,9 +111,14 @@ pub fn complaint(ui: &mut Ui, text: Option<&str>) {
     ui.add(egui::Label::new(RichText::new(text).size(12.0).color(red)).wrap().selectable(true));
 }
 
+/// Where the app remembers which part of a dialog has had the cursor.
+fn focused() -> Id {
+    Id::unique("dialog focus")
+}
+
 /// Puts the cursor into a field when a dialog has just opened.
 pub fn focus_once(ui: &Ui, response: &egui::Response) {
-    let id = Id::unique("dialog focus");
+    let id = focused();
     let is_new = ui.data(|data| data.get_temp::<Id>(id)) != Some(response.id);
     if is_new {
         response.request_focus();
@@ -120,7 +131,8 @@ fn open_collection(app: &mut App, ui: &mut Ui, path: &mut String) -> Flow {
     hint(ui, "The folder with a bruno.json or an opencollection.yml. A folder that holds several is fine too.");
     let mut flow = Flow::Stay;
     ui.horizontal(|ui| {
-        let field = input(ui, path, "Path of the folder", ui.available_width() - 110.0);
+        let width = ui.available_width() - 110.0;
+        let field = called(input(ui, path, "Path of the folder", width), "Path of the folder");
         focus_once(ui, &field);
         if button(ui, "Browse").clicked() {
             app.actions.push(Action::Ask(Wish::OpenCollection));
@@ -178,20 +190,21 @@ impl NewCollection {
     fn show(&mut self, app: &mut App, ui: &mut Ui) -> Flow {
         title(ui, "New collection");
         caption(ui, "Name");
-        let name = input(ui, &mut self.name, "My API", f32::INFINITY);
+        let name = called(input(ui, &mut self.name, "My API", f32::INFINITY), "Name");
         focus_once(ui, &name);
         if name.changed() && !self.is_folder_own {
             self.folder = suggested_file(&self.name);
         }
         caption(ui, "In this folder");
         ui.horizontal(|ui| {
-            input(ui, &mut self.parent, "", ui.available_width() - 110.0);
+            called(input(ui, &mut self.parent, "", ui.available_width() - 110.0), "In this folder");
             if button(ui, "Browse").clicked() {
                 app.actions.push(Action::Ask(Wish::CollectionFolder));
             }
         });
         caption(ui, "Name of its own folder");
-        self.is_folder_own |= input(ui, &mut self.folder, "", f32::INFINITY).changed();
+        let folder = called(input(ui, &mut self.folder, "", f32::INFINITY), "Name of its own folder");
+        self.is_folder_own |= folder.changed();
         caption(ui, "Files");
         ui.horizontal(|ui| {
             for (format, label) in [(Format::Yml, "OpenCollection (.yml)"), (Format::Bru, "Bru (.bru)")] {
@@ -333,7 +346,7 @@ impl NewItem {
             });
         }
         caption(ui, "Name");
-        let name = input(ui, &mut self.name, "", f32::INFINITY);
+        let name = called(input(ui, &mut self.name, "", f32::INFINITY), "Name");
         focus_once(ui, &name);
         if name.changed() && !self.is_file_own {
             self.file = suggested_file(&self.name);
@@ -343,7 +356,7 @@ impl NewItem {
             ui.horizontal(|ui| {
                 let all = METHODS.map(|method| (method.to_string(), method));
                 choice(ui, &mut self.method, &all, Some(100.0));
-                input(ui, &mut self.url, "https://", f32::INFINITY);
+                called(input(ui, &mut self.url, "https://", f32::INFINITY), "Address");
             });
         }
         if matches!(self.task, Task::SaveAs(_)) {
@@ -352,7 +365,8 @@ impl NewItem {
         }
         if self.shows_file {
             caption(ui, "Name of the file");
-            self.is_file_own |= input(ui, &mut self.file, "", f32::INFINITY).changed();
+            let file = called(input(ui, &mut self.file, "", f32::INFINITY), "Name of the file");
+            self.is_file_own |= file.changed();
         } else if !self.file.is_empty() {
             let response = super::widgets::link(ui, &format!("The file is called “{}”", self.file));
             self.shows_file = response.clicked();
@@ -495,7 +509,7 @@ impl NameEnvironment {
         };
         hint(ui, &whose);
         caption(ui, "Name");
-        let field = input(ui, &mut self.name, "Local", f32::INFINITY);
+        let field = called(input(ui, &mut self.name, "Local", f32::INFINITY), "Name");
         focus_once(ui, &field);
         let wrong = if self.name.trim().is_empty() { None } else { trouble(self.name.trim()) };
         complaint(ui, wrong.or(self.trouble.as_deref()));
@@ -581,7 +595,7 @@ impl Prompts {
             for (at, (name, value)) in self.values.iter_mut().enumerate() {
                 caption(ui, name);
                 let is_secret = ["password", "secret"].iter().any(|word| name.to_lowercase().contains(word));
-                let field = input_as(ui, value, "", f32::INFINITY, is_secret);
+                let field = called(input_as(ui, value, "", f32::INFINITY, is_secret), name);
                 if at == 0 {
                     focus_once(ui, &field);
                 }

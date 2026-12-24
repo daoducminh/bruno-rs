@@ -420,7 +420,7 @@ pub fn check_line(ui: &mut Ui, check: &crate::work::follow::Check) {
     let theme = theme(ui);
     let (icon, color) = if check.is_passed { (icons::CHECK, theme.green) } else { (icons::X, theme.red) };
     ui.horizontal_top(|ui| {
-        ui.label(RichText::new(icon).color(color));
+        super::widgets::icon(ui, icon, color, 14.0);
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
             ui.add(egui::Label::new(&check.name).wrap().selectable(true));

@@ -99,7 +99,7 @@ fn top(app: &App, ui: &mut Ui, place: &Place, actions: &mut Vec<Action>) {
             ui.set_height(HEIGHT);
             let theme = theme(ui);
             let icon = if is_folder { icons::FOLDER } else { icons::BOX };
-            ui.label(RichText::new(icon).size(17.0).color(theme.accent));
+            super::widgets::icon(ui, icon, theme.accent, 17.0);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if button_with(ui, icons::RUN, "Run").on_hover_text("Run all requests in here").clicked() {
                     actions.push(Action::Open(Place::new(&place.collection, Page::Runner(place.path().into()))));

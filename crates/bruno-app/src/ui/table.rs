@@ -172,7 +172,7 @@ pub fn text_cell(
     names: &[&str],
 ) -> Response {
     let mut content = row.get(key).map(shown).unwrap_or_default();
-    let mut line = Line::new(id, variables).bare().hint(hint).names(names);
+    let mut line = Line::new(id, variables).bare().hint(hint).names(names).called(cell_label(row, key));
     line.is_faint = !is_on(row);
     let response = line.show(ui, &mut content);
     if response.changed() {
@@ -180,6 +180,22 @@ pub fn text_cell(
     }
     ring(ui, &response);
     response
+}
+
+/// What somebody hears who cannot see the table.
+fn cell_label(row: &Value, key: &str) -> String {
+    let what = match key {
+        "name" => "Name",
+        "value" => "Value",
+        "description" => "Description",
+        "contentType" => "Content type",
+        _ => key,
+    };
+    match text(row, "name") {
+        "" => format!("{what} in a new row"),
+        _ if key == "name" => what.into(),
+        name => format!("{what} of {name}"),
+    }
 }
 
 /// A cell in which somebody chooses one of several values. It is faint in a row that nobody has filled in.
@@ -300,6 +316,7 @@ impl Pairs<'_> {
             let height = (content.lines().count() as f32 * 18.0 + 50.0).clamp(140.0, 420.0);
             let editor = Editor {
                 id: self.id.with("editor"),
+                label: "Rows as text",
                 language: Language::Text,
                 variables: Some(self.variables),
                 hint: "One name: value on each line. Those behind // are off.",
@@ -384,7 +401,7 @@ pub fn value_cell(ui: &mut Ui, id: Id, row: &mut Value, known: &Variables, is_se
     if let Some(typed) = typed.filter(|_| ui.memory(|memory| memory.has_focus(id))) {
         content = typed;
     }
-    let mut line = Line::new(id, known).bare().secret(is_secret);
+    let mut line = Line::new(id, known).bare().secret(is_secret).called(cell_label(row, "value"));
     line.is_faint = !is_on(row);
     let response = line.show(ui, &mut content);
     if response.changed() {
@@ -476,7 +493,7 @@ pub fn assertions(ui: &mut Ui, id: Id, rows: &mut Vec<Value>, known: &Variables)
             1 => drop(choice_cell(ui, row, &mut check, &CHECKS)),
             _ if is_alone(check) => {}
             _ => {
-                let mut line = Line::new(id, known).bare();
+                let mut line = Line::new(id, known).bare().called(cell_label(row, "value"));
                 line.is_faint = !is_on(row);
                 let response = line.show(ui, &mut operand);
                 ring(ui, &response);

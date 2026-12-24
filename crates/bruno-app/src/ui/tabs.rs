@@ -74,7 +74,10 @@ fn one(app: &mut App, ui: &mut Ui, tab: &Tab, all: &[Tab]) {
 
     let width = 12.0 + sign.size().x + 7.0 + name.size().x + 6.0 + 20.0 + 6.0;
     let (rect, response) = ui.allocate_exact_size(vec2(width, HEIGHT), Sense::click());
-    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, is_active, &title));
+    response.widget_info(|| {
+        let words = if is_changed { format!("{title}, not saved") } else { title.clone() };
+        egui::WidgetInfo::selected(egui::Role::Tab, true, is_active, words)
+    });
     let is_hot = response.contains_pointer();
     if is_active {
         ui.painter().rect_filled(rect, 0, theme.page);

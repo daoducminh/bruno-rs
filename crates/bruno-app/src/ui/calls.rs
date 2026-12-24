@@ -43,8 +43,15 @@ pub fn call_line(ui: &mut Ui, id: Id, call: &Call, source: &str, is_open: bool) 
     let theme = theme(ui);
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 30.0), Sense::hover());
     let response = ui.interact(rect, id, Sense::click());
-    let name = format!("{} {}", call.method, call.url);
-    response.widget_info(|| WidgetInfo::selected(Role::Button, true, is_open, &name));
+    let (ending, color) = match (&call.answer, &call.failure) {
+        (Some(answer), _) => (answer.status.to_string(), theme.status(answer.status)),
+        (None, Some(_)) => ("Error".into(), theme.red),
+        (None, None) => ("…".into(), theme.faint),
+    };
+    response.widget_info(|| {
+        let words = format!("{} {}, {ending}", call.method, call.url);
+        WidgetInfo::selected(Role::Button, true, is_open, words)
+    });
     if !ui.is_rect_visible(rect) {
         return response.clicked();
     }
@@ -55,13 +62,8 @@ pub fn call_line(ui: &mut Ui, id: Id, call: &Call, source: &str, is_open: bool) 
     within(ui, id.with("line"), rect.shrink2(vec2(8.0, 0.0)), |ui| {
         ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 8.0;
-            let (words, color) = match (&call.answer, &call.failure) {
-                (Some(answer), _) => (answer.status.to_string(), theme.status(answer.status)),
-                (None, Some(_)) => ("Error".into(), theme.red),
-                (None, None) => ("…".into(), theme.faint),
-            };
             let (place, _) = ui.allocate_exact_size(vec2(34.0, 18.0), Sense::hover());
-            ui.painter().text(place.left_center(), Align2::LEFT_CENTER, words, plain(BASE), color);
+            ui.painter().text(place.left_center(), Align2::LEFT_CENTER, &ending, plain(BASE), color);
             let (place, _) = ui.allocate_exact_size(vec2(44.0, 18.0), Sense::hover());
             let method = short_method(&call.method);
             ui.painter().text(

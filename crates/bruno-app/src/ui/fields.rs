@@ -7,8 +7,8 @@ use eframe::egui::text::{ByteIndex, CCursor, CCursorRange, LayoutJob, LayoutSect
 use eframe::egui::text_edit::TextEditState;
 use eframe::egui::text_selection::text_cursor_state::{byte_index_from_char_index, char_index_from_byte_index};
 use eframe::egui::{
-    self, vec2, Align2, Color32, EventFilter, FontId, Frame, Galley, Id, Key, Margin, Modifiers, Response, ScrollArea,
-    TextBuffer, TextEdit, Ui,
+    self, vec2, Align2, Color32, EventFilter, FontId, Frame, Galley, Id, Key, Margin, Modifiers, Response, Role,
+    ScrollArea, TextBuffer, TextEdit, Ui, WidgetInfo,
 };
 
 use super::suggest;
@@ -73,6 +73,8 @@ pub struct Line<'a> {
     pub font: FontId,
     /// Words that this field often holds.
     pub names: &'a [&'a str],
+    /// What the field is for, if there is no text next to it that says so.
+    pub label: String,
 }
 
 impl<'a> Line<'a> {
@@ -88,7 +90,12 @@ impl<'a> Line<'a> {
             is_faint: false,
             font,
             names: &[],
+            label: String::new(),
         }
+    }
+
+    pub fn called(self, label: impl Into<String>) -> Self {
+        Line { label: label.into(), ..self }
     }
 
     pub fn hint(self, hint: &'a str) -> Self {
@@ -143,6 +150,10 @@ impl<'a> Line<'a> {
         }
         let output = edit.show(ui);
         let mut response = output.response.response.clone();
+        if !self.label.is_empty() {
+            let role = if self.is_secret { Role::PasswordInput } else { Role::TextInput };
+            response.widget_info(|| WidgetInfo::labeled(role, ui.is_enabled(), &self.label));
+        }
         if !self.is_secret {
             if suggest::show(ui, self.id, text, &output, self.variables, self.names, keys) {
                 response.mark_changed();
@@ -218,6 +229,8 @@ fn mark_variables(job: &mut LayoutJob, theme: &Theme, variables: &Variables) {
 /// A field for code, with line numbers.
 pub struct Editor<'a> {
     pub id: Id,
+    /// What is in it.
+    pub label: &'a str,
     pub language: Language,
     pub variables: Option<&'a Variables>,
     pub hint: &'a str,
@@ -277,6 +290,7 @@ impl Editor<'_> {
                 let left = output.response.rect.left() + gutter - 12.0;
                 line_numbers(ui, &output.galley, output.galley_pos.y, left, &font, theme.faint);
                 let mut response = output.response.response.clone();
+                response.widget_info(|| WidgetInfo::labeled(Role::MultilineTextInput, ui.is_enabled(), self.label));
                 if let Some(variables) = self.variables {
                     if suggest::show(ui, self.id, text, &output, variables, &[], keys) {
                         response.mark_changed();

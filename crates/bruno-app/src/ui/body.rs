@@ -93,7 +93,8 @@ pub fn graphql(ui: &mut Ui, id: Id, request: &mut Value, variables: &Variables) 
     let mut query = text(request, "body.graphql.query").to_string();
     let hint = "query { … }";
     let height = (whole * 0.62).max(120.0);
-    let field = Editor { id: id.with("query"), language: Language::GraphQl, variables: Some(variables), hint, height };
+    let (language, known) = (Language::GraphQl, Some(variables));
+    let field = Editor { id: id.with("query"), label: "Query", language, variables: known, hint, height };
     if field.show(ui, &mut query).changed() {
         put(request, "body.mode", "graphql");
         put(request, "body.graphql.query", query);
@@ -104,7 +105,8 @@ pub fn graphql(ui: &mut Ui, id: Id, request: &mut Value, variables: &Variables) 
     let mut values = shown(request.pointer("/body/graphql/variables").unwrap_or(&Value::Null));
     let height = (ui.available_height() - 6.0).max(80.0);
     let language = Language::Json;
-    let field = Editor { id: id.with("variables"), language, variables: Some(variables), hint: "{ }", height };
+    let field =
+        Editor { id: id.with("variables"), label: "Variables", language, variables: known, hint: "{ }", height };
     if field.show(ui, &mut values).changed() {
         put(request, "body.mode", "graphql");
         put(request, "body.graphql.variables", values);
@@ -123,7 +125,12 @@ pub fn editor(
 ) {
     let mut content = text(value, path).to_string();
     let height = (ui.available_height() - 6.0).max(120.0);
-    let field = Editor { id, language, variables: Some(variables), hint, height };
+    let label = match path.split('.').next() {
+        Some("body") => "Body",
+        Some("tests") => "Tests",
+        _ => "Script",
+    };
+    let field = Editor { id, label, language, variables: Some(variables), hint, height };
     if field.show(ui, &mut content).changed() {
         put(value, path, content);
     }

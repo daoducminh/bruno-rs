@@ -83,7 +83,7 @@ fn lines(console: &Console, ui: &mut Ui) {
                 ui.with_layout(Layout::left_to_right(Align::Min), |ui| {
                     ui.spacing_mut().item_spacing.x = 8.0;
                     ui.label(RichText::new(clock(line.at)).font(plain(SMALL)).color(theme.faint));
-                    ui.label(RichText::new(icon).size(13.0).color(color));
+                    super::widgets::icon(ui, icon, color, 13.0);
                     let source = RichText::new(&line.source).font(plain(SMALL)).color(theme.faint);
                     // The source stands on the right, so the text knows how much room there is.
                     let width = ui.available_width();

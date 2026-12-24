@@ -330,7 +330,20 @@ fn summary(ui: &mut Ui, place: &Place, tour: &Tour, shows_failed_only: &mut bool
 fn line(ui: &mut Ui, leg: &Leg, number: usize, is_open: bool) -> egui::Response {
     let theme = theme(ui);
     let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 32.0), Sense::click());
-    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, is_open, &leg.name));
+    let answer = leg.record.response.as_ref();
+    // How it ended, and its tests if there are any.
+    let ending = answer.map(|answer| match &answer.ending {
+        Ending::Answered => (answer.status.to_string(), theme.status(answer.status)),
+        Ending::Failed(_) => ("Error".into(), theme.red),
+        Ending::Skipped(_) => ("Left out".into(), theme.amber),
+    });
+    let (passed, failed) = answer.map(|answer| answer.score()).unwrap_or_default();
+    let tests = (passed + failed > 0).then(|| format!("{passed}/{} tests", passed + failed));
+    response.widget_info(|| {
+        let words = [Some(leg.name.clone()), ending.as_ref().map(|(words, _)| words.clone()), tests.clone()];
+        let words: Vec<String> = words.into_iter().flatten().collect();
+        egui::WidgetInfo::selected(egui::Role::Button, true, is_open, words.join(", "))
+    });
     if !ui.is_rect_visible(rect) {
         return response;
     }
@@ -339,7 +352,6 @@ fn line(ui: &mut Ui, leg: &Leg, number: usize, is_open: bool) -> egui::Response 
         ui.painter().rect_filled(ground, 5, if is_open { theme.selected } else { theme.hover });
     }
     let sign = rect.left_center() + vec2(24.0, 0.0);
-    let answer = leg.record.response.as_ref();
     match answer {
         None => {
             let place = Rect::from_center_size(sign, vec2(13.0, 13.0));
@@ -357,18 +369,11 @@ fn line(ui: &mut Ui, leg: &Leg, number: usize, is_open: bool) -> egui::Response 
         ui.painter().text(pos2(right, rect.center().y), Align2::RIGHT_CENTER, words, plain(12.0), color);
         right -= width;
     };
-    if let Some(answer) = answer {
+    if let (Some(answer), Some((words, color))) = (answer, ending) {
         fact(ui, duration(answer.millis), theme.faint, 66.0);
-        let (words, color) = match &answer.ending {
-            Ending::Answered => (answer.status.to_string(), theme.status(answer.status)),
-            Ending::Failed(_) => ("Error".into(), theme.red),
-            Ending::Skipped(_) => ("Left out".into(), theme.amber),
-        };
         fact(ui, words, color, 56.0);
-        let (passed, failed) = answer.score();
-        if passed + failed > 0 {
-            let color = if failed > 0 { theme.red } else { theme.soft };
-            fact(ui, format!("{passed}/{} tests", passed + failed), color, 70.0);
+        if let Some(tests) = tests {
+            fact(ui, tests, if failed > 0 { theme.red } else { theme.soft }, 70.0);
         }
     }
     let painter = ui.painter().with_clip_rect(rect.with_max_x(right).intersect(ui.clip_rect()));

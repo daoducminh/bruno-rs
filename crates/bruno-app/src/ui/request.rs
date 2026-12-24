@@ -146,10 +146,10 @@ fn address_bar(
                 let x = ui.cursor().left();
                 ui.painter().vline(x, line.top() + 6.0..=line.top() + HEIGHT - 8.0, Stroke::new(1.0, theme.line));
                 let mut url = text(value, "request.url").to_string();
-                let mut field = Line::new(id, variables).bare().hint("https://… or {{host}}/path");
+                let field = Line::new(id, variables).bare().hint("https://… or {{host}}/path");
+                let mut field = field.called("Address");
                 field.font = egui::FontId::monospace(BASE);
                 let response = field.show(ui, &mut url);
-                response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::TextInput, true, "Address"));
                 if response.changed() {
                     let url = url.replace(['\n', '\r'], "");
                     match crate::model::curl::parse(&url) {
@@ -209,7 +209,7 @@ fn method(ui: &mut Ui, value: &mut Value) {
         menu_rule(ui);
         let id = ui.scope_id().with("other method");
         let mut other: String = ui.data(|data| data.get_temp(id)).unwrap_or_default();
-        let field = input(ui, &mut other, "Another one", 130.0);
+        let field = super::widgets::called(input(ui, &mut other, "Another one", 130.0), "Another method");
         other.retain(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'));
         if field.lost_focus() && ui.input(|input| input.key_pressed(Key::Enter)) && !other.is_empty() {
             put(value, "request.method", other.to_uppercase());
@@ -479,7 +479,7 @@ pub fn tag_field(ui: &mut Ui, id: Id, list: &mut Vec<String>, known: &[String]) 
         let mut new: String = ui.data(|data| data.get_temp(id)).unwrap_or_default();
         let names: Vec<&str> = known.iter().filter(|tag| !list.contains(tag)).map(String::as_str).collect();
         let nothing = Variables::default();
-        let field = Line::new(id.with("new"), &nothing).width(150.0).hint("New tag").names(&names);
+        let field = Line::new(id.with("new"), &nothing).width(150.0).hint("New tag").names(&names).called("New tag");
         let response = field.show(ui, &mut new);
         let has_ended = response.lost_focus() || new.ends_with([',', ' ']);
         if has_ended && !new.trim().is_empty() {

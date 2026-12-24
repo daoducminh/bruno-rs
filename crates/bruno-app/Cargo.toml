@@ -33,5 +33,5 @@ rfd = "0.18"
 serde = { version = "1", default-features = false, features = ["std"] }
 
 [dev-dependencies]
-egui_kittest = "0.38.1"
+egui_kittest = { version = "0.38.1", features = ["eframe"] }
 tempfile = "3"
