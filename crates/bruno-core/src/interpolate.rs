@@ -220,16 +220,25 @@ fn path(name: &str) -> Vec<String> {
 
 /// The names asked for by `{{?name}}` placeholders anywhere in a value.
 pub fn prompt_variables(value: &Value, found: &mut Vec<String>) {
+    names(value, regex!(r"\{\{\?([^{}\s](?:[^{}]*[^{}\s])?)\}\}"), found);
+}
+
+/// The names of all placeholders anywhere in a value. In one that is filled in, these are the unknown ones.
+pub fn placeholders(value: &Value, found: &mut Vec<String>) {
+    names(value, &PLACEHOLDER, found);
+}
+
+fn names(value: &Value, pattern: &Regex, found: &mut Vec<String>) {
     match value {
         Value::String(s) => {
-            for c in regex!(r"\{\{\?([^{}\s](?:[^{}]*[^{}\s])?)\}\}").captures_iter(s) {
+            for c in pattern.captures_iter(s) {
                 if !found.iter().any(|f| f == &c[1]) {
                     found.push(c[1].to_string());
                 }
             }
         }
-        Value::Array(a) => a.iter().for_each(|v| prompt_variables(v, found)),
-        Value::Object(o) => o.values().for_each(|v| prompt_variables(v, found)),
+        Value::Array(a) => a.iter().for_each(|v| names(v, pattern, found)),
+        Value::Object(o) => o.values().for_each(|v| names(v, pattern, found)),
         _ => {}
     }
 }

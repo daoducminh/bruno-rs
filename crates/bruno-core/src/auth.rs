@@ -618,12 +618,25 @@ pub fn ntlm_answer(
 }
 
 /// Tokens fetched during this run, by credentials id and token URL.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct TokenStore(Map<String, Value>);
 
 impl TokenStore {
     pub fn remove(&mut self, id: &str) {
         self.0.shift_remove(id);
+    }
+
+    /// What a server gave for a name and the address that it was fetched from.
+    pub fn get(&self, id: &str, url: &str) -> Option<&Value> {
+        self.0.get(id)?.get(url)
+    }
+
+    /// Takes over what has changed in a copy of this store, which was like `before` once.
+    pub fn merge(&mut self, before: &TokenStore, after: &TokenStore) {
+        for (id, urls) in after.0.iter().filter(|(id, urls)| before.0.get(*id) != Some(urls)) {
+            self.0.insert(id.clone(), urls.clone());
+        }
+        before.0.keys().filter(|id| !after.0.contains_key(*id)).for_each(|id| self.remove(id));
     }
 
     /// The `$oauth2.<id>.<field>` variables.
@@ -746,6 +759,16 @@ impl TokenStore {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stores_take_over_changes() {
+        let store = |value: Value| TokenStore(value.as_object().cloned().unwrap());
+        let before = store(json!({"old": {"u": 1}, "same": {"u": 1}}));
+        let after = store(json!({"same": {"u": 1}, "new": {"u": 2}}));
+        let mut now = store(json!({"old": {"u": 1}, "same": {"u": 3}, "other": {"u": 4}}));
+        now.merge(&before, &after);
+        assert_eq!(Value::Object(now.0), json!({"same": {"u": 3}, "other": {"u": 4}, "new": {"u": 2}}));
+    }
 
     /// Expected values come from `axios-ntlm` with a fixed clock and nonce.
     #[test]

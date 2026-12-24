@@ -17,6 +17,7 @@ use crate::interpolate::odd_number;
 use crate::network::{Network, Proxy, Transport, Unusable};
 use crate::request::{as_binary, header_name};
 use crate::send::{body_bytes, multipart, new_boundary};
+use crate::watch::Purpose;
 
 /// A request that follows redirects like the `follow-redirects` package.
 pub struct Request {
@@ -109,7 +110,7 @@ impl Request {
             self.login = Some(login(self.url.username(), self.url.password().unwrap_or_default()));
         }
         let mut hops = 0.0;
-        let by_itself = Transport::default();
+        let by_itself = Transport { watch: transport.watch.clone(), ..Transport::default() };
         loop {
             let transport = if transport.is_for(&self.url) { transport } else { &by_itself };
             let (mut call, named) = self.call(transport)?;
@@ -483,11 +484,15 @@ pub fn send(config: &Value, network: &Network, bru: bool) -> Result<Value, Value
         out
     };
     let transport = match bru {
-        true => network.for_script(get("url")).map_err(|e| match e {
+        true => network.for_script(get("url"), Purpose::Script).map_err(|e| match e {
             Unusable::Address(uri) => invalid_url(&uri, true),
             Unusable::Because(e) => thrown(&e),
         })?,
-        false => Transport { system: network.system.clone(), ..Transport::default() },
+        false => Transport {
+            system: network.system.clone(),
+            watch: network.watch.call(Purpose::Script),
+            ..Transport::default()
+        },
     };
     let http2 = config.get("httpVersion").filter(|v| number(v) != 1.0);
     let stream = config.get("responseType").filter(|v| *v == "stream");

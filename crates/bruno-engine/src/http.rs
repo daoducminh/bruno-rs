@@ -15,6 +15,7 @@ use crate::address::{host_with_port, path_and_query};
 use crate::network::Transport;
 use crate::reply;
 use crate::tls::{self, ReadWrite as Stream};
+use crate::watch::{Guard, Watch};
 
 #[derive(Debug, Clone)]
 pub struct Error {
@@ -125,6 +126,8 @@ pub struct Connection {
     /// Requests to a plain HTTP proxy name the whole URL.
     absolute: bool,
     proxy_auth: Option<String>,
+    watch: Watch,
+    _guard: Guard,
 }
 
 pub fn default_port(scheme: &str) -> u16 {
@@ -138,6 +141,8 @@ pub fn default_port(scheme: &str) -> u16 {
 impl Transport {
     pub fn connect(&self, url: &Url, timeout: Option<Duration>) -> Result<Connection, Error> {
         let deadline = timeout.map(|t| Instant::now() + t);
+        let watch = &self.watch;
+        watch.check()?;
         let secure = url.scheme() == "https";
         let host = url.host_str().unwrap_or_default().to_string();
         let port = url.port().unwrap_or(default_port(url.scheme()));
@@ -149,20 +154,23 @@ impl Transport {
             false => None,
         };
         let wrap = |host: &str, socket: Box<dyn Stream>| match &tls {
-            Some(config) => tls::wrap(config, host, socket),
+            Some(config) => tls::wrap(config, host, socket, watch),
             None => Ok(socket),
         };
-        let open = |stream: Box<dyn Stream>, socket| Connection {
+        let open = |stream: Box<dyn Stream>, socket, guard| Connection {
             stream: BufReader::new(stream),
             socket,
             deadline,
             absolute: false,
             proxy_auth: None,
+            watch: watch.clone(),
+            _guard: guard,
         };
         let Some(proxy) = proxy else {
             let socket = dial(url.host().map(|h| h.to_owned()), &host, port, deadline)?;
-            let clone = clone_socket(&socket)?;
-            return Ok(open(wrap(&host, Box::new(socket))?, clone));
+            let (clone, guard) = (clone_socket(&socket)?, watch.guard(&socket)?);
+            note_connection(watch, &host, &socket);
+            return Ok(open(wrap(&host, Box::new(socket))?, clone, guard));
         };
         let proxy_host = proxy.host_str().unwrap_or_default().to_string();
         let socks = proxy.scheme().starts_with("socks");
@@ -170,10 +178,12 @@ impl Transport {
         let decode = crate::address::decode_component;
         let (user, password) = (decode(proxy.username()), decode(proxy.password().unwrap_or_default()));
         let mut socket = dial(proxy.host().map(|h| h.to_owned()), &proxy_host, proxy_port, deadline)?;
-        let clone = clone_socket(&socket)?;
+        let (clone, guard) = (clone_socket(&socket)?, watch.guard(&socket)?);
+        watch.note(|| format!("Using the proxy {}://{proxy_host}:{proxy_port}", proxy.scheme()));
+        note_connection(watch, &proxy_host, &socket);
         if socks {
             socks_handshake(&mut socket, proxy.scheme(), &user, &password, &host, port)?;
-            return Ok(open(wrap(&host, Box::new(socket))?, clone));
+            return Ok(open(wrap(&host, Box::new(socket))?, clone, guard));
         }
         let login = self.proxy.as_ref().and_then(|p| p.login.as_deref());
         let auth = login.map(basic).or_else(|| credentials(&proxy));
@@ -182,7 +192,7 @@ impl Transport {
             stream = wrap(&proxy_host, stream)?;
         }
         if !secure {
-            return Ok(Connection { absolute: true, proxy_auth: auth, ..open(stream, clone) });
+            return Ok(Connection { absolute: true, proxy_auth: auth, ..open(stream, clone, guard) });
         }
         let line = auth.map_or(String::new(), |a| format!("Proxy-Authorization: {a}\r\n"));
         let hello =
@@ -199,7 +209,7 @@ impl Transport {
         }
         let opened = String::from_utf8_lossy(&head).split(' ').nth(1) == Some("200");
         let refusal = |stream| Box::new(Refusal { head: io::Cursor::new(head), rest: stream });
-        Ok(open(if opened { wrap(&host, stream)? } else { refusal(stream) }, clone))
+        Ok(open(if opened { wrap(&host, stream)? } else { refusal(stream) }, clone, guard))
     }
 }
 
@@ -209,7 +219,7 @@ impl Transport {
         self.check(call, url).map_err(|e| (e, Headers::new()))?;
         match self.connect(call.via.as_ref().unwrap_or(url), call.timeout) {
             Ok(mut connection) => connection.send(call, url),
-            Err(e) => Err((e, self.unsent(call, url))),
+            Err(e) => Err((e.clone(), self.unreached(&e, call, url))),
         }
     }
 
@@ -222,6 +232,14 @@ impl Transport {
         } else {
             Ok(())
         }
+    }
+
+    /// Tells whoever follows that nobody could be reached. Gives what would have been sent.
+    pub fn unreached(&self, e: &Error, call: &Call, url: &Url) -> Headers {
+        let headers = self.unsent(call, url);
+        self.watch.sent(&call.method.to_uppercase(), &shown_address(call, url), &headers, call.body.as_deref());
+        self.watch.answered(&Err(e.clone()), 0);
+        headers
     }
 
     /// What would have been sent, which is shown even when nobody answered.
@@ -362,6 +380,23 @@ fn masked(mut headers: Headers) -> Headers {
         *v = "*".repeat(v.len());
     }
     headers
+}
+
+fn note_connection(watch: &Watch, host: &str, socket: &TcpStream) {
+    watch.note(|| match socket.peer_addr() {
+        Ok(at) => format!("Connected to {host} ({}) port {}", at.ip(), at.port()),
+        Err(_) => format!("Connected to {host}"),
+    });
+}
+
+/// The whole address, with the query that a script gave apart from it.
+fn shown_address(call: &Call, url: &Url) -> String {
+    match &call.target {
+        // A proxy gets the whole address.
+        Some(target) if target.starts_with("http://") => target.clone(),
+        Some(target) => format!("{}://{}{target}", url.scheme(), host_with_port(url)),
+        None => url.to_string(),
+    }
 }
 
 fn clone_socket(s: &TcpStream) -> Result<TcpStream, Error> {
@@ -555,7 +590,11 @@ impl Connection {
     /// Sends a call; returns the reply and every header that went out.
     pub fn send(&mut self, call: &Call, url: &Url) -> Result<(Reply, Headers), (Error, Headers)> {
         let headers = complete(call, url, self.absolute, self.proxy_auth.as_deref());
-        match self.exchange(&call.method.to_uppercase(), call, url, &headers) {
+        let (method, start) = (call.method.to_uppercase(), Instant::now());
+        self.watch.sent(&method, &shown_address(call, url), &masked(headers.clone()), call.body.as_deref());
+        let result = self.watch.check().and_then(|()| self.exchange(&method, call, url, &headers));
+        self.watch.answered(&result, start.elapsed().as_millis() as u64);
+        match result {
             Ok(reply) => Ok((reply, masked(headers))),
             Err(e) => Err((e, masked(headers))),
         }

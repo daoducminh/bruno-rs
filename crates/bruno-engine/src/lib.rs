@@ -21,6 +21,7 @@ pub mod sort;
 pub mod style;
 mod tls;
 mod unpack;
+pub mod watch;
 
 pub use bruno_core::{
     address, auth, cookies, decomment, files, filestore, inspect, interpolate, jwt, mock, pfx, query, request, time,

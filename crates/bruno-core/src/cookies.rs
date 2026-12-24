@@ -1,6 +1,7 @@
 //! The cookie jar shared by requests and scripts.
 
 use std::cmp::Reverse;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use bruno_lang::js;
 use serde_json::{json, Map, Value};
@@ -67,6 +68,16 @@ pub struct Jar {
     /// The domains and paths that ever had a cookie, oldest first.
     places: Vec<(String, String)>,
     counter: u64,
+}
+
+/// The jar of requests that can run at the same time.
+#[derive(Clone, Default)]
+pub struct SharedJar(Arc<Mutex<Jar>>);
+
+impl SharedJar {
+    pub fn lock(&self) -> MutexGuard<'_, Jar> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
 }
 
 /// Reads a cookie date by RFC 6265's lenient token rules.
@@ -292,6 +303,11 @@ impl Jar {
         if secure_prefix || host_prefix {
             return Ok(());
         }
+        self.keep(c);
+        Ok(())
+    }
+
+    fn keep(&mut self, mut c: Cookie) {
         self.counter += 1;
         c.order = self.counter;
         let is_same = |o: &&mut Cookie| ["key", "domain", "path"].iter().all(|name| o.text(name) == c.text(name));
@@ -308,7 +324,40 @@ impl Jar {
                 self.cookies.push(c);
             }
         }
-        Ok(())
+    }
+
+    /// Every cookie that is not out of date, oldest first, with the fields that scripts see.
+    pub fn all(&self) -> Vec<Value> {
+        let now = time::now_ms();
+        let is_valid = |c: &&Cookie| c.expiry().is_none_or(|at| at > now) && c.expires.is_none_or(|at| at > now);
+        let mut found: Vec<&Cookie> = self.cookies.iter().filter(is_valid).collect();
+        found.sort_by_key(|c| c.order);
+        found.into_iter().map(Cookie::to_json).collect()
+    }
+
+    /// Takes a cookie as `all` gives it, without asking who may set it. It replaces one with the same name in the
+    /// same place.
+    pub fn put(&mut self, cookie: &Value) {
+        let Some(mut fields) = cookie.as_object().cloned() else { return };
+        let time_of = |text: &str| Some(chrono::DateTime::parse_from_rfc3339(text).ok()?.timestamp_millis());
+        let mut date = |name: &str| match fields.shift_remove(name) {
+            Some(Value::String(text)) => time_of(&text),
+            other => other.as_ref().and_then(Value::as_i64),
+        };
+        let (expires, created, accessed) = (date("expires"), date("creation"), date("lastAccessed"));
+        let mut c = Cookie { expires, ..Cookie::new(fields) };
+        c.created = created.unwrap_or(c.created);
+        c.accessed = accessed.unwrap_or(c.accessed);
+        if !c.text("path").starts_with('/') {
+            c.fields.insert("path".into(), "/".into());
+        }
+        self.keep(c);
+    }
+
+    /// Removes the cookies of a domain, or only one of them, by its path and its name.
+    pub fn remove(&mut self, domain: &str, one: Option<(&str, &str)>) {
+        let is_meant = |c: &Cookie| one.is_none_or(|(path, key)| c.text("path") == path && c.text("key") == key);
+        self.cookies.retain(|c| c.text("domain") != domain || !is_meant(c));
     }
 
     pub fn save(&mut self, url: &str, header: &str) -> Result<(), String> {

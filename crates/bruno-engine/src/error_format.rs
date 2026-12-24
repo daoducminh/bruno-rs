@@ -6,14 +6,8 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use crate::script::{ScriptError, WRAPPER_LINES};
+use crate::watch::Phase;
 use bruno_lang::js;
-
-#[derive(Clone, Copy, PartialEq)]
-pub enum Kind {
-    PreRequest,
-    PostResponse,
-    Test,
-}
 
 struct Frame {
     file: String,
@@ -48,13 +42,13 @@ fn lines(path: &str) -> Option<Vec<String>> {
 }
 
 /// The first line of a script inside its file, counted from 1.
-fn block_start(path: &str, kind: Kind) -> Option<usize> {
+fn block_start(path: &str, phase: Phase) -> Option<usize> {
     let lines = lines(path)?;
     if path.ends_with(".bru") {
-        let head = match kind {
-            Kind::PreRequest => "script:pre-request",
-            Kind::PostResponse => "script:post-response",
-            Kind::Test => "tests",
+        let head = match phase {
+            Phase::PreRequest => "script:pre-request",
+            Phase::PostResponse => "script:post-response",
+            Phase::Tests => "tests",
         };
         return lines
             .iter()
@@ -64,10 +58,10 @@ fn block_start(path: &str, kind: Kind) -> Option<usize> {
     if !path.ends_with(".yml") {
         return None;
     }
-    let wanted = match kind {
-        Kind::PreRequest => "before-request",
-        Kind::PostResponse => "after-response",
-        Kind::Test => "tests",
+    let wanted = match phase {
+        Phase::PreRequest => "before-request",
+        Phase::PostResponse => "after-response",
+        Phase::Tests => "tests",
     };
     let text = std::fs::read_to_string(path).ok()?.replace("\r\n", "\n");
     crate::yaml::script_line(&text, wanted).map(|line| line + 1)
@@ -80,7 +74,7 @@ struct Place {
 }
 
 /// Finds which file and line a line of the combined script came from.
-fn locate(f: &Frame, kind: Kind, meta: &Value, shown: &str) -> Option<Place> {
+fn locate(f: &Frame, phase: Phase, meta: &Value, shown: &str) -> Option<Place> {
     let same = |line| Place { file: f.file.clone(), shown: shown.into(), line };
     if !f.file.ends_with(".bru") && !f.file.ends_with(".yml") {
         return Some(same(f.line));
@@ -89,10 +83,10 @@ fn locate(f: &Frame, kind: Kind, meta: &Value, shown: &str) -> Option<Place> {
     let number = |v: &Value, k: &str| v.get(k).and_then(Value::as_u64).map(|n| n as usize);
     let own = number(meta, "requestStartLine").zip(number(meta, "requestEndLine"));
     let Some((start, end)) = own else {
-        return Some(same(block_start(&f.file, kind).map_or(at, |b| b + at - 1)));
+        return Some(same(block_start(&f.file, phase).map_or(at, |b| b + at - 1)));
     };
     if (start..=end).contains(&at) {
-        return Some(same(match block_start(&f.file, kind) {
+        return Some(same(match block_start(&f.file, phase) {
             Some(b) => (b + at - start).saturating_sub(1),
             None => at,
         }));
@@ -102,18 +96,18 @@ fn locate(f: &Frame, kind: Kind, meta: &Value, shown: &str) -> Option<Place> {
         .iter()
         .find(|s| number(s, "startLine").zip(number(s, "endLine")).is_some_and(|(a, b)| (a..=b).contains(&at)))?;
     let file = js::get_str(segment, "filePath")?.to_string();
-    let line = (block_start(&file, kind)? + at - number(segment, "startLine")?).checked_sub(1)?;
+    let line = (block_start(&file, phase)? + at - number(segment, "startLine")?).checked_sub(1)?;
     Some(Place { file, shown: js::get_str(segment, "displayPath")?.into(), line })
 }
 
-fn rewrite(line: &str, kind: Kind, meta: &Value) -> String {
+fn rewrite(line: &str, phase: Phase, meta: &Value) -> String {
     let Some(f) = frame(line) else { return line.into() };
-    let Some(place) = locate(&f, kind, meta, "") else { return line.into() };
+    let Some(place) = locate(&f, phase, meta, "") else { return line.into() };
     let tail = &f.tail;
     line.replacen(&format!("{}:{}{tail}", f.file, f.line), &format!("{}:{}{tail}", place.file, place.line), 1)
 }
 
-pub fn format(error: &ScriptError, shown: &str, kind: Kind, meta: &Value) -> String {
+pub fn format(error: &ScriptError, shown: &str, phase: Phase, meta: &Value) -> String {
     // `Error.prototype.toString`, then the trace.
     let plain = || {
         let named = if error.name.is_empty() || error.message.is_empty() {
@@ -128,9 +122,9 @@ pub fn format(error: &ScriptError, shown: &str, kind: Kind, meta: &Value) -> Str
     // All but the first line; a message can have several.
     let stack = |rewritten: bool| {
         let lines = error.message.split('\n').skip(1).chain(error.stack.lines().filter(|l| !l.trim().is_empty()));
-        lines.map(move |l| format!("    {}", if rewritten { rewrite(l, kind, meta) } else { l.into() }.trim()))
+        lines.map(move |l| format!("    {}", if rewritten { rewrite(l, phase, meta) } else { l.into() }.trim()))
     };
-    let Some(place) = locate(&first, kind, meta, shown) else {
+    let Some(place) = locate(&first, phase, meta, shown) else {
         return std::iter::once(title(error)).chain(stack(false)).collect::<Vec<_>>().join("\n");
     };
     let source = [".bru", ".yml"].iter().any(|e| place.file.ends_with(e)).then(|| lines(&place.file)).flatten();

@@ -149,14 +149,7 @@ impl Collection {
                 }
             }
         }
-        let seq = |request: &Item| match &request.data["seq"] {
-            Value::Null => f64::NAN,
-            seq => js::to_number(&js::to_string(seq)),
-        };
-        sort(&mut requests, |a, b| seq(a) - seq(b) < 0.0);
-        let mut items = sort_folders(folders);
-        items.extend(requests);
-        Ok(items)
+        Ok(in_order(folders, requests, |item| &item.data))
     }
 
     fn ignores(&self, path: &Path) -> bool {
@@ -405,26 +398,32 @@ fn merge_vars(levels: &[&Value], request: &mut Value) {
     }
 }
 
-fn valid_seq(item: &Item) -> Option<usize> {
-    let n = item.data.get("seq")?.as_f64()?;
-    (n > 0.0 && n.fract() == 0.0).then_some(n as usize)
-}
-
-/// Alphabetical, with numbered folders moved to their position.
-fn sort_folders(mut folders: Vec<Rc<Item>>) -> Vec<Rc<Item>> {
-    folders.sort_by(|a, b| compare_names(a.name().unwrap_or_default(), b.name().unwrap_or_default()));
-    let (mut numbered, plain): (Vec<_>, Vec<_>) = folders.into_iter().partition(|f| valid_seq(f).is_some());
-    numbered.sort_by_key(|f| valid_seq(f));
-    let mut slots: Vec<Vec<Rc<Item>>> = plain.into_iter().map(|f| vec![f]).collect();
+/// The items of a folder in the order in which they run: folders by name, with numbered ones moved to their position,
+/// then requests by number. `data` gives what a file or folder holds, with its `name` and `seq`.
+pub fn in_order<T: Clone>(mut folders: Vec<T>, mut requests: Vec<T>, data: impl Fn(&T) -> &Value) -> Vec<T> {
+    let name = |item: &T| js::get_str(data(item), "name").unwrap_or_default().to_string();
+    let position = |folder: &T| {
+        let n = data(folder).get("seq")?.as_f64()?;
+        (n > 0.0 && n.fract() == 0.0).then_some(n as usize)
+    };
+    folders.sort_by(|a, b| compare_names(&name(a), &name(b)));
+    let (mut numbered, plain): (Vec<_>, Vec<_>) = folders.into_iter().partition(|f| position(f).is_some());
+    numbered.sort_by_key(|f| position(f));
+    let mut slots: Vec<Vec<T>> = plain.into_iter().map(|f| vec![f]).collect();
     for folder in numbered {
-        let at = valid_seq(&folder).unwrap_or(1) - 1;
+        let at = position(&folder).unwrap_or(1) - 1;
         match slots.get_mut(at) {
-            Some(slot) if valid_seq(&slot[0]) == valid_seq(&folder) => slot.push(folder),
+            Some(slot) if position(&slot[0]) == position(&folder) => slot.push(folder),
             Some(_) => slots.insert(at, vec![folder]),
             None => slots.push(vec![folder]),
         }
     }
-    slots.into_iter().flatten().collect()
+    let seq = |request: &T| match &data(request)["seq"] {
+        Value::Null => f64::NAN,
+        seq => js::to_number(&js::to_string(seq)),
+    };
+    sort(&mut requests, |a, b| seq(a) - seq(b) < 0.0);
+    slots.into_iter().flatten().chain(requests).collect()
 }
 
 /// Compares names like `localeCompare` in Node.js: in the order of the user's language.
