@@ -13,11 +13,12 @@ use url::Url;
 use crate::address::{decode_component, same_origin, Nesting};
 use crate::axios::header_lines;
 use crate::cookies::Jar;
-use crate::files::{self, resolve, FileError};
+use crate::files::{self, resolve};
 use crate::http::{self, lines, outgoing_headers, Call, Headers, Reply, Slots};
+use crate::inspect::Thrown;
 use crate::network::Transport;
 use crate::request::{as_binary, header_name};
-use crate::{auth, time};
+use crate::{auth, style, time};
 
 pub const USER_AGENT: &str = "bruno-runtime/1.16.0";
 
@@ -115,7 +116,7 @@ pub enum Broken {
     Value(String),
     /// A file that cannot be read, noticed after the headers. They have the size of the form,
     /// unless a file is missing.
-    File { why: FileError, size: Option<u64> },
+    File { why: Thrown, size: Option<u64> },
 }
 
 /// A `multipart/form-data` body from the rows of the form, and what goes wrong when it is sent.
@@ -245,7 +246,7 @@ impl Sender<'_> {
                 }
                 let view = json!({ "url": address, "method": method, "headers": known, "data": request.get("data") });
                 let value = auth::edgegrid(config, &view).map_err(|why| {
-                    eprintln!("EdgeGrid signing error: {}", why.printed);
+                    eprintln!("EdgeGrid signing error: {}", why.show(style::errors()));
                     fail(why.message)
                 })?;
                 headers.insert("Authorization".into(), value.into());
@@ -425,7 +426,7 @@ fn answer_digest(
     if ["Authorization", "authorization"].iter().any(|name| headers.get(*name).is_some_and(js::truthy)) {
         return Ok(None);
     }
-    auth::digest(config, method, url, challenge, None, &mut |line| println!("{line}"))
+    auth::digest(config, method, url, challenge, None, &mut |values| style::log(values))
 }
 
 pub fn save_cookies(jar: &RefCell<Jar>, url: &str, reply: &Reply) -> Result<(), String> {

@@ -1,0 +1,16 @@
+meta {
+  name: dropped-digest
+  type: http
+  seq: 11
+}
+
+get {
+  url: http://localhost:18099/drop
+  body: none
+  auth: digest
+}
+
+auth:digest {
+  username: u
+  password: p
+}

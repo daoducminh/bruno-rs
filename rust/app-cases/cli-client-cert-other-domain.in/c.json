@@ -1,1 +1,1 @@
-{"enabled":true,"certs":[{"domain":"example.com","type":"cert","certFilePath":"none.pem","keyFilePath":"none.key"},{"domain":"","type":"cert"},{"disabled":true,"domain":"localhost"}]}
+{"enabled":true,"certs":[{"domain":"example.com","type":"cert","certFilePath":"none.pem","keyFilePath":"none.key"},{"domain":"","type":"cert"},{"disabled":true,"domain":"127.0.0.1"}]}

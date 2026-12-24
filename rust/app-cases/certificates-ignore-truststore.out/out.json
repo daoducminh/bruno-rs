@@ -1,0 +1,1077 @@
+{
+  "summary": {
+    "totalRequests": 31,
+    "passedRequests": 1,
+    "failedRequests": 0,
+    "errorRequests": 30,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "cert-good.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://127.0.0.1:1/cert-good/",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "127.0.0.1:1",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "connect ECONNREFUSED 127.0.0.1:1",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/cert-good",
+      "name": "cert-good",
+      "path": "cert-good.bru"
+    },
+    {
+      "test": {
+        "filename": "cert-twice.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://127.0.0.1:1/cert-twice/",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "127.0.0.1:1",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "connect ECONNREFUSED 127.0.0.1:1",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/cert-twice",
+      "name": "cert-twice",
+      "path": "cert-twice.bru"
+    },
+    {
+      "test": {
+        "filename": "cert-crlf.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://127.0.0.1:1/cert-crlf/",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "127.0.0.1:1",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "connect ECONNREFUSED 127.0.0.1:1",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/cert-crlf",
+      "name": "cert-crlf",
+      "path": "cert-crlf.bru"
+    },
+    {
+      "test": {
+        "filename": "cert-mark.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://127.0.0.1:1/cert-mark/",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "127.0.0.1:1",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "connect ECONNREFUSED 127.0.0.1:1",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/cert-mark",
+      "name": "cert-mark",
+      "path": "cert-mark.bru"
+    },
+    {
+      "test": {
+        "filename": "cert-before.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://127.0.0.1:1/cert-before/",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "127.0.0.1:1",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "connect ECONNREFUSED 127.0.0.1:1",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/cert-before",
+      "name": "cert-before",
+      "path": "cert-before.bru"
+    },
+    {
+      "test": {
+        "filename": "cert-old.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://127.0.0.1:1/cert-old/",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "127.0.0.1:1",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "connect ECONNREFUSED 127.0.0.1:1",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/cert-old",
+      "name": "cert-old",
+      "path": "cert-old.bru"
+    },
+    {
+      "test": {
+        "filename": "cert-key.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "error:0480006C:PEM routines::no start line",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/cert-key",
+      "name": "cert-key",
+      "path": "cert-key.bru"
+    },
+    {
+      "test": {
+        "filename": "cert-empty.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "error:0480006C:PEM routines::no start line",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/cert-empty",
+      "name": "cert-empty",
+      "path": "cert-empty.bru"
+    },
+    {
+      "test": {
+        "filename": "cert-text.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "error:0480006C:PEM routines::no start line",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/cert-text",
+      "name": "cert-text",
+      "path": "cert-text.bru"
+    },
+    {
+      "test": {
+        "filename": "cert-blank.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "error:0480006B:PEM routines::not proc type",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/cert-blank",
+      "name": "cert-blank",
+      "path": "cert-blank.bru"
+    },
+    {
+      "test": {
+        "filename": "cert-colon.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "SSL_CTX_use_certificate_chain",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/cert-colon",
+      "name": "cert-colon",
+      "path": "cert-colon.bru"
+    },
+    {
+      "test": {
+        "filename": "cert-letters.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "error:04800064:PEM routines::bad base64 decode",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/cert-letters",
+      "name": "cert-letters",
+      "path": "cert-letters.bru"
+    },
+    {
+      "test": {
+        "filename": "cert-short.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "error:0680009B:asn1 encoding routines::too long",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/cert-short",
+      "name": "cert-short",
+      "path": "cert-short.bru"
+    },
+    {
+      "test": {
+        "filename": "cert-cut.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "error:04800066:PEM routines::bad end line",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/cert-cut",
+      "name": "cert-cut",
+      "path": "cert-cut.bru"
+    },
+    {
+      "test": {
+        "filename": "cert-end.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "error:04800066:PEM routines::bad end line",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/cert-end",
+      "name": "cert-end",
+      "path": "cert-end.bru"
+    },
+    {
+      "test": {
+        "filename": "cert-indented.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "error:0480006C:PEM routines::no start line",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/cert-indented",
+      "name": "cert-indented",
+      "path": "cert-indented.bru"
+    },
+    {
+      "test": {
+        "filename": "cert-literal.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "error:0480006C:PEM routines::no start line",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/cert-literal",
+      "name": "cert-literal",
+      "path": "cert-literal.bru"
+    },
+    {
+      "test": {
+        "filename": "cert-second.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "error:04800064:PEM routines::bad base64 decode",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/cert-second",
+      "name": "cert-second",
+      "path": "cert-second.bru"
+    },
+    {
+      "test": {
+        "filename": "cert-inside.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "SSL_CTX_use_certificate_chain",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/cert-inside",
+      "name": "cert-inside",
+      "path": "cert-inside.bru"
+    },
+    {
+      "test": {
+        "filename": "key-locked.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://127.0.0.1:1/key-locked/",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "127.0.0.1:1",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "connect ECONNREFUSED 127.0.0.1:1",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/key-locked",
+      "name": "key-locked",
+      "path": "key-locked.bru"
+    },
+    {
+      "test": {
+        "filename": "key-scrypt.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://127.0.0.1:1/key-scrypt/",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "127.0.0.1:1",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "connect ECONNREFUSED 127.0.0.1:1",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/key-scrypt",
+      "name": "key-scrypt",
+      "path": "key-scrypt.bru"
+    },
+    {
+      "test": {
+        "filename": "key-older.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://127.0.0.1:1/key-older/",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "127.0.0.1:1",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "connect ECONNREFUSED 127.0.0.1:1",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/key-older",
+      "name": "key-older",
+      "path": "key-older.bru"
+    },
+    {
+      "test": {
+        "filename": "key-wrong.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "error:1C800064:Provider routines::bad decrypt",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/key-wrong",
+      "name": "key-wrong",
+      "path": "key-wrong.bru"
+    },
+    {
+      "test": {
+        "filename": "key-none.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "error:1C800064:Provider routines::bad decrypt",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/key-none",
+      "name": "key-none",
+      "path": "key-none.bru"
+    },
+    {
+      "test": {
+        "filename": "key-cipher.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "error:0308010C:digital envelope routines::unsupported",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/key-cipher",
+      "name": "key-cipher",
+      "path": "key-cipher.bru"
+    },
+    {
+      "test": {
+        "filename": "key-second.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "https://127.0.0.1:1/key-second/",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "127.0.0.1:1",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "connect ECONNREFUSED 127.0.0.1:1",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/key-second",
+      "name": "key-second",
+      "path": "key-second.bru"
+    },
+    {
+      "test": {
+        "filename": "key-text.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "error:1E08010C:DECODER routines::unsupported",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/key-text",
+      "name": "key-text",
+      "path": "key-text.bru"
+    },
+    {
+      "test": {
+        "filename": "key-cert.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "error:1E08010C:DECODER routines::unsupported",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/key-cert",
+      "name": "key-cert",
+      "path": "key-cert.bru"
+    },
+    {
+      "test": {
+        "filename": "key-cut.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "error:1E08010C:DECODER routines::unsupported",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/key-cut",
+      "name": "key-cut",
+      "path": "key-cut.bru"
+    },
+    {
+      "test": {
+        "filename": "key-half.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "error:1E08010C:DECODER routines::unsupported",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/key-half",
+      "name": "key-half",
+      "path": "key-half.bru"
+    },
+    {
+      "test": {
+        "filename": "script.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/script",
+      "name": "script",
+      "path": "script.bru"
+    }
+  ]
+}

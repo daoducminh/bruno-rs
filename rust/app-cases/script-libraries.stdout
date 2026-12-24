@@ -84,38 +84,10 @@ Error: Cannot find module lodash
 02 (200 OK) - 0 ms
 21 21
 03 (200 OK) - 0 ms
-
-File: 04.bru
-
-   9 |    body: none
-  10 |    auth: none
-  11 |  }
-  12 |  
-  13 |  script:pre-request {
-> 14 |    const uuid = require("uuid"); console.log(uuid.v4().length, uuid.validate("x"), uuid.v5("a", uuid.v5.URL));
-  15 |  }
-  16 |  
-
-TypeError: Namespace must be array-like (16 iterable integer values, 0-255)
-    at <anonymous> ([CWD]/04.bru:14)
-    at <anonymous> ([CWD]/04.bru:15)
-
-
-File: 05.bru
-
-   9 |    body: none
-  10 |    auth: none
-  11 |  }
-  12 |  
-  13 |  script:pre-request {
-> 14 |    const path = require("path"); console.log(path.join("a", "..", "b"), path.basename("/x/y.txt", ".txt"), path.extname("a.b.c"));
-  15 |  }
-  16 |  
-
-TypeError: not a function
-    at <anonymous> ([CWD]/05.bru:14)
-    at <anonymous> ([CWD]/05.bru:15)
-
+36 false [..] null null
+04 (200 OK) - 0 ms
+[ 'resolve' ] /b /x/y/z undefined
+05 (200 OK) - 0 ms
 aGVsbG8= hi c3a9 hi
 06 (200 OK) - 0 ms
 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhIjoxLCJpYXQiOjV9.jrSBhfVdpK5Y9MsG8tfLGfG8nxNPzAatRIubydgKP5I { a: 1, iat: 5 } { a: 1, iat: 5 }
@@ -140,7 +112,7 @@ false Invalid type: number (expected string)
 ├───────────────┼──────────────────────────┤
 │ Status        │          ✗ FAIL          │
 ├───────────────┼──────────────────────────┤
-│ Requests      │ 15 (10 Passed, 5 Failed) │
+│ Requests      │ 15 (12 Passed, 3 Failed) │
 ├───────────────┼──────────────────────────┤
 │ Tests         │           0/0            │
 ├───────────────┼──────────────────────────┤

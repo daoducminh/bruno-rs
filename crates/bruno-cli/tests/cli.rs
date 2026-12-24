@@ -8,7 +8,7 @@ mod server;
 use std::fs;
 use std::net::TcpListener;
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 use serde_json::json;
 use tempfile::TempDir;
@@ -61,6 +61,20 @@ fn says_what_is_not_supported() {
     let no_file = run(&["run", "--env-file", "nope.bru"]);
     assert_eq!(no_file.code, Some(6));
     assert!(no_file.err.contains("Environment file not found"), "{}", no_file.err);
+}
+
+#[test]
+fn stops_quietly_when_nobody_reads() {
+    let files: Vec<_> = (0..9).map(|i| (format!("{i}.bru"), request("http://127.0.0.1:1", ""))).collect();
+    let files: Vec<_> = files.iter().map(|(name, content)| (name.as_str(), content.as_str())).collect();
+    let folder = collection(&files);
+    let mut command = Command::new(env!("CARGO_BIN_EXE_bru"));
+    let mut program = command.args(["run", "--delay", "100"]).current_dir(folder.path());
+    program = program.stdout(Stdio::piped()).stderr(Stdio::piped());
+    let mut program = program.spawn().unwrap();
+    drop(program.stdout.take());
+    let output = program.wait_with_output().unwrap();
+    assert_eq!((output.status.code(), String::from_utf8_lossy(&output.stderr).as_ref()), (Some(1), ""));
 }
 
 #[test]

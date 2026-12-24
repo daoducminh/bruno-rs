@@ -1,0 +1,27 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  class Late extends Promise {}
+  const bad = Promise.reject([undefined, 'x']);
+  bad.catch(() => {});
+  console.log(Promise.resolve(), Promise.resolve([undefined, NaN]), Promise.resolve(() => 1), Promise.resolve('x\0y'), bru.sleep(1));
+  console.log(new Late(() => {}), Late.resolve(1), new Proxy(Promise.resolve(1), {}), { then(f) { f(1); } }, [Promise.resolve(1)]);
+  console.log(5n, Promise.resolve(NaN), Promise.resolve([undefined, 5n]));
+  console.log(NaN, Promise.resolve(7n));
+  console.log(NaN, [5n]);
+  console.log(bad); console.log(5n, bad);
+  bru.setVar('p', Promise.resolve(5));
+  console.log(bru.getVar('p'));
+  bru.setVar('q', bru.sleep(1));
+  console.log(bru.getVar('q'), bru.getVar('p').type);
+}

@@ -77,99 +77,99 @@
           "description": "equal",
           "status": "fail",
           "error": "expected 5 to equal 6",
-          "uid": "[..]"
+          "uid": "RANDOM"
         },
         {
           "description": "deep",
           "status": "fail",
           "error": "expected { k: 'v' } to deeply equal { k: 'w' }",
-          "uid": "[..]"
+          "uid": "RANDOM"
         },
         {
           "description": "type",
           "status": "fail",
           "error": "expected 'text' to be a number",
-          "uid": "[..]"
+          "uid": "RANDOM"
         },
         {
           "description": "include",
           "status": "fail",
           "error": "expected [ 1, 2, 3 ] to include 9",
-          "uid": "[..]"
+          "uid": "RANDOM"
         },
         {
           "description": "message",
           "status": "fail",
           "error": "why: expected 1 to equal 2",
-          "uid": "[..]
+          "uid": "RANDOM"
         },
         {
           "description": "throws",
           "status": "fail",
           "error": "plain",
-          "uid": "[..]
+          "uid": "RANDOM"
         },
         {
           "description": "assert",
           "status": "fail",
           "error": "expected 1 to equal 2",
-          "uid": "[..]"
+          "uid": "RANDOM"
         },
         {
           "description": "strings",
           "status": "fail",
           "error": "Invalid Chai property: startWith",
-          "uid": "[..]"
+          "uid": "RANDOM"
         },
         {
           "description": "schema",
           "status": "fail",
           "error": "expected {\"n\":5,\"s\":\"text\",\"t\":true,\"f\":false,\"z\":null,\"l\":[1,2,3],\"o\":{\"k\":\"v\"},\"e\":\"\",\"el\":[],\"eo\":{},\"j\":\"{\\\"a\\\":1}\",\"d\":\"12\"} to match JSON schema, validation errors: [{\"instancePath\":\"\",\"schemaPath\":\"#/required\",\"keyword\":\"required\",\"params\":{\"missingProperty\":\"missing\"},\"message\":\"must have required property 'missing'\"}]",
-          "uid": "[..]"
+          "uid": "RANDOM"
         },
         {
           "description": "json body",
           "status": "fail",
           "error": "expected body to have nested property 'o.k' equal to given value",
-          "uid": "[..]"
+          "uid": "RANDOM"
         },
         {
           "description": "long",
           "status": "fail",
           "error": "expected { n: 5, s: 'text', t: true, …(9) } to equal {}",
-          "uid": "[..]
+          "uid": "RANDOM"
         },
         {
           "description": "undefined",
           "status": "fail",
           "error": "expected undefined to exist",
-          "uid": "[..]
+          "uid": "RANDOM"
         },
         {
           "description": "",
           "status": "pass",
-          "uid": "[..]"
+          "uid": "RANDOM"
         },
         {
           "description": "inner",
           "status": "pass",
-          "uid": "[..]"
+          "uid": "RANDOM"
         },
         {
           "description": "nested",
           "status": "pass",
-          "uid": "[..]"
+          "uid": "RANDOM"
         },
         {
           "description": "fine",
           "status": "pass",
-          "uid": "[..]"
+          "uid": "RANDOM"
         },
         {
           "description": "async",
           "status": "fail",
           "error": "expected true to be false",
-          "uid": "[..]
+          "uid": "RANDOM"
         }
       ],
       "preRequestTestResults": [],
@@ -225,7 +225,7 @@
       "status": "pass",
       "assertionResults": [
         {
-          "uid": "[..]",
+          "uid": "RANDOM",
           "lhsExpr": "res.status",
           "rhsExpr": "eq 200",
           "rhsOperand": "200",
@@ -233,7 +233,7 @@
           "status": "pass"
         },
         {
-          "uid": "[..]",
+          "uid": "RANDOM",
           "lhsExpr": "res.status",
           "rhsExpr": "eq 1",
           "rhsOperand": "1",
@@ -247,12 +247,12 @@
           "description": "b",
           "status": "fail",
           "error": "expected 1 to equal 2",
-          "uid": "[..]"
+          "uid": "RANDOM"
         },
         {
           "description": "a",
           "status": "pass",
-          "uid": "[..]"
+          "uid": "RANDOM"
         }
       ],
       "preRequestTestResults": [],
@@ -313,12 +313,12 @@
           "description": "pre bad",
           "status": "fail",
           "error": "expected 1 to equal 2",
-          "uid": "[..]"
+          "uid": "RANDOM"
         },
         {
           "description": "pre",
           "status": "pass",
-          "uid": "[..]"
+          "uid": "RANDOM"
         }
       ],
       "postResponseTestResults": [
@@ -326,12 +326,12 @@
           "description": "post bad",
           "status": "fail",
           "error": "expected 'x' to equal 'y'",
-          "uid": "[..]
+          "uid": "RANDOM"
         },
         {
           "description": "post",
           "status": "pass",
-          "uid": "[..]"
+          "uid": "RANDOM"
         }
       ],
       "shouldStopRunnerExecution": false,

@@ -74,7 +74,8 @@ fn replay(case: &Path) -> Result<(), String> {
         .output()
         .unwrap();
 
-    let shown = |text: &str| text.replace(cwd.to_str().unwrap(), "[CWD]");
+    // Without a network, looking up any name ends with another error.
+    let shown = |text: &str| text.replace(cwd.to_str().unwrap(), "[CWD]").replace("EAI_AGAIN", "ENOTFOUND");
     let code = output.status.code().map_or("none".to_string(), |c| c.to_string());
     compare("exit code", &settings["status"]["code"].to_string(), &code)?;
     for (name, bytes) in [("stdout", output.stdout), ("stderr", output.stderr)] {

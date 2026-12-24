@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
 <testsuites>
-  <testsuite name="local" file="local.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
-    <testcase name="Test suite has no errors" status="fail" classname="local" time="">
+  <testsuite name="local" file="local.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="data" file="data.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="data" time="">
       <error type="error" message="expecting ';'"/>
     </testcase>
   </testsuite>

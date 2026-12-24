@@ -65,7 +65,7 @@
       "status": "pass",
       "assertionResults": [
         {
-          "uid": "[..]",
+          "uid": "RANDOM",
           "lhsExpr": "res.status",
           "rhsExpr": "eq 201",
           "rhsOperand": "201",

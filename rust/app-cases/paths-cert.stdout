@@ -1,0 +1,71 @@
+Client certificates has been added
+Error reading cert/key file ENOENT: no such file or directory, open '[CWD]/b.pem'
+through (connect ECONNREFUSED 127.0.0.1:1)
+Error reading cert/key file ENOENT: no such file or directory, open '[CWD]/c/d.pem'
+dots (connect ECONNREFUSED 127.0.0.1:1)
+Error reading cert/key file ENOENT: no such file or directory, open '[CWD]/e.pem/'
+slash (connect ECONNREFUSED 127.0.0.1:1)
+Error reading cert/key file EISDIR: illegal operation on a directory, read
+dot (connect ECONNREFUSED 127.0.0.1:1)
+Error reading cert/key file ENOENT: no such file or directory, open '/nope/../x/./y.pem'
+absolute (connect ECONNREFUSED 127.0.0.1:1)
+Error reading cert/key file ENOENT: no such file or directory, open '//nope//x.pem'
+slashes (connect ECONNREFUSED 127.0.0.1:1)
+Error reading cert/key file EISDIR: illegal operation on a directory, read
+empty (connect ECONNREFUSED 127.0.0.1:1)
+Error reading cert/key file ENOENT: no such file or directory, open '[CWD]/ up.bin '
+space (connect ECONNREFUSED 127.0.0.1:1)
+Error reading cert/key file ENOENT: no such file or directory, open '[CWD]/none.key'
+real (error:0480006C:PEM routines::no start line)
+Error reading cert/key file ENOTDIR: not a directory, open '[CWD]/up.bin/'
+realslash (connect ECONNREFUSED 127.0.0.1:1)
+Error reading cert/key file EISDIR: illegal operation on a directory, read
+inside (connect ECONNREFUSED 127.0.0.1:1)
+Error reading cert/key file EISDIR: illegal operation on a directory, read
+insideslash (connect ECONNREFUSED 127.0.0.1:1)
+Error reading cert/key file ENOENT: no such file or directory, open '/nope'
+deep (connect ECONNREFUSED 127.0.0.1:1)
+Error reading cert/key file ENAMETOOLONG: name too long, open '[CWD]/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+long (connect ECONNREFUSED 127.0.0.1:1)
+Error reading cert/key file ENOENT: no such file or directory, open '[CWD]/it's.pem'
+quote (connect ECONNREFUSED 127.0.0.1:1)
+Error reading cert/key file ENOENT: no such file or directory, open '[CWD]/ü.pem'
+accents (connect ECONNREFUSED 127.0.0.1:1)
+Error reading cert/key file The argument 'path' must be a string, Uint8Array, or URL without null bytes. Received '[CWD]/a\x00b'
+zero (connect ECONNREFUSED 127.0.0.1:1)
+through | Error | Error reading cert/key file: ENOENT: no such file or directory, open '[CWD]/b.pem' | null | null | name,message,stack | Error: Error reading cert/key file: ENOENT: no such file or directory, open '[CWD]/b.pem'
+dots | Error | Error reading cert/key file: ENOENT: no such file or directory, open '[CWD]/c/d.pem' | null | null | name,message,stack | Error: Error reading cert/key file: ENOENT: no such file or directory, open '[CWD]/c/d.pem'
+slash | Error | Error reading cert/key file: ENOENT: no such file or directory, open '[CWD]/e.pem/' | null | null | name,message,stack | Error: Error reading cert/key file: ENOENT: no such file or directory, open '[CWD]/e.pem/'
+dot | Error | Error reading cert/key file: EISDIR: illegal operation on a directory, read | null | null | name,message,stack | Error: Error reading cert/key file: EISDIR: illegal operation on a directory, read
+absolute | Error | Error reading cert/key file: ENOENT: no such file or directory, open '/nope/../x/./y.pem' | null | null | name,message,stack | Error: Error reading cert/key file: ENOENT: no such file or directory, open '/nope/../x/./y.pem'
+slashes | Error | Error reading cert/key file: ENOENT: no such file or directory, open '//nope//x.pem' | null | null | name,message,stack | Error: Error reading cert/key file: ENOENT: no such file or directory, open '//nope//x.pem'
+empty | Error | Error reading cert/key file: certFilePath is required for cert type | null | null | name,message,stack | Error: Error reading cert/key file: certFilePath is required for cert type
+space | Error | Error reading cert/key file: ENOENT: no such file or directory, open '[CWD]/ up.bin ' | null | null | name,message,stack | Error: Error reading cert/key file: ENOENT: no such file or directory, open '[CWD]/ up.bin '
+real | Error | Error reading cert/key file: ENOENT: no such file or directory, open '[CWD]/none.key' | null | null | name,message,stack | Error: Error reading cert/key file: ENOENT: no such file or directory, open '[CWD]/none.key'
+realslash | Error | Error reading cert/key file: ENOTDIR: not a directory, open '[CWD]/up.bin/' | null | null | name,message,stack | Error: Error reading cert/key file: ENOTDIR: not a directory, open '[CWD]/up.bin/'
+inside | Error | Error reading cert/key file: EISDIR: illegal operation on a directory, read | null | null | name,message,stack | Error: Error reading cert/key file: EISDIR: illegal operation on a directory, read
+insideslash | Error | Error reading cert/key file: EISDIR: illegal operation on a directory, read | null | null | name,message,stack | Error: Error reading cert/key file: EISDIR: illegal operation on a directory, read
+deep | Error | Error reading cert/key file: ENOENT: no such file or directory, open '/nope' | null | null | name,message,stack | Error: Error reading cert/key file: ENOENT: no such file or directory, open '/nope'
+long | Error | Error reading cert/key file: ENAMETOOLONG: name too long, open '[CWD]/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' | null | null | name,message,stack | Error: Error reading cert/key file: ENAMETOOLONG: name too long, open '[CWD]/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+quote | Error | Error reading cert/key file: ENOENT: no such file or directory, open '[CWD]/it's.pem' | null | null | name,message,stack | Error: Error reading cert/key file: ENOENT: no such file or directory, open '[CWD]/it's.pem'
+accents | Error | Error reading cert/key file: ENOENT: no such file or directory, open '[CWD]/ü.pem' | null | null | name,message,stack | Error: Error reading cert/key file: ENOENT: no such file or directory, open '[CWD]/ü.pem'
+zero | Error | Error reading cert/key file: The argument 'path' must be a string, Uint8Array, or URL without null bytes. Received '[CWD]/a\x00b' | null | null | name,message,stack | Error: Error reading cert/key file: The argument 'path' must be a string, Uint8Array, or URL without null bytes. Received '[CWD]/a\x00b'
+script (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────────────────┐
+│ Metric        │          Result          │
+├───────────────┼──────────────────────────┤
+│ Status        │          ✗ FAIL          │
+├───────────────┼──────────────────────────┤
+│ Requests      │ 18 (1 Passed, 17 Failed) │
+├───────────────┼──────────────────────────┤
+│ Tests         │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Assertions    │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Duration (ms) │                          │
+└───────────────┴──────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

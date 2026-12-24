@@ -11,7 +11,7 @@ These are the known differences. Any other one is a bug.
 | The desktop app | Not ported |
 | `bru import`, `bru docs generate` | Not ported: `bru` says so and exits with 1 |
 | `--sandbox developer` | Prints a warning and runs the scripts in the safe sandbox. Node.js modules and npm packages are not available |
-| `--http-version 2` | Not supported: `bru` says so and exits with 1. `auto` uses HTTP/1.1 |
+| HTTP/2 | Not supported: `--http-version 2` says so and exits with 1, and `auto` uses HTTP/1.1. A collection with the setting `2` runs over HTTP/1.1 after a warning |
 | Proxy configuration scripts (PAC) and the proxy of the operating system's settings | Not supported. The proxy settings of the collection and the variables `http_proxy`, `https_proxy`, `all_proxy` and `no_proxy` are |
 | Collection variables that scripts change in a collection with `opencollection.yml` | They apply to the run. They are not saved to the file, and a warning says so |
 | `bru.sendRequest` with `httpVersion: 2`, `socketPath` or `responseType: "stream"` | The script gets an error that says so |
@@ -23,7 +23,8 @@ These are the known differences. Any other one is a bug.
 - `{{$randomFirstName}}` and the like choose from shorter lists of words.
 - A new connection is made for each request.
 - `--env-file` with a missing file: Node.js takes this option for itself and exits with 9. bruno-rs
-  prints `Environment file not found` and exits with 6.
+  prints `Environment file not found` and exits with 6, or runs without a file if the name is empty.
+- Messages about options are always in English. The original translates some of them.
 - `bru.runRequest()` without a path ends the original without a word and with exit code 0.
   `bru.runRequest(5)`, `bru.cookies.add()` and `bru.cookies.remove()` without arguments crash it.
   Here the script gets an error or an empty result, and the run goes on.
@@ -40,10 +41,15 @@ These are the known differences. Any other one is a bug.
 - After some calls of `bru.sendRequest` the original never ends: when the server does not read, for a
   form with `maxBodyLength`, or with the header `Trailer`. The same goes for a multipart form that is
   sent with a digest login. bruno-rs ends.
-- bruno-rs does not print the warnings that Node.js prints about the original's libraries: one for a
-  cookie with an odd date that a script sets, and one for a map or list as a key in a `.yml` file,
-  such as `value: {{name}}` without quotes.
+- bruno-rs does not print the warnings of Node.js: for a cookie with an odd date that a script sets,
+  for a map or list as a key in a `.yml` file, such as `value: {{name}}` without quotes, for `NO_COLOR`
+  together with `FORCE_COLOR`, and for a `--delay` of more than 24 days, which neither program waits
+  for.
+- When the reader of the output leaves, as in `bru run | head`, bruno-rs ends without a word. The
+  original prints an error of Node.js. Both exit with 1.
 - A broken `example { … }` block makes the original print the state of its parser. bruno-rs does not.
+- The original can print that its script engine crashed during cleanup and was replaced. The engine
+  here is another build of QuickJS, which does not.
 - `--ignore-truststore` trusts only `--cacert` and `NODE_EXTRA_CA_CERTS`, as the help of the
   original promises. The original still trusts the authorities that come with Node.js.
 
@@ -57,6 +63,11 @@ bruno-rs uses rustls. It judges certificates like OpenSSL in the original, with 
   server. bruno-rs finds the right one.
 - The certificate of a server that is an authority itself is refused when its issuer limits names.
 - The words of failed handshakes, such as `received fatal alert: CertificateRequired`.
+- Client certificates with a P-521, Ed448 or DSA key or an RSA key under 2048 bits cannot be used:
+  `This kind of private key is not supported`. Private keys that are locked with ARIA or Camellia are
+  refused like those with an old cipher, `digital envelope routines::unsupported`.
+- For a damaged certificate or key, OpenSSL can name another mistake inside of it. The property
+  `opensslErrorStack` of the error that a script gets can then be shorter or missing.
 
 ## Error texts
 
@@ -104,7 +115,9 @@ bruno-rs uses rustls. It judges certificates like OpenSSL in the original, with 
 - A cookie from a script with a date that moment reads and `Date` does not, such as `2031-W01-1`:
   `jar.getCookies` shows every field of the cookies then, and `{}` for all of their dates. bruno-rs
   shows `{}` for this date only.
-- `console.log` of a list with wide characters can align its columns differently.
+- The objects of scripts lack the original's inner helpers, such as `req._setBody`.
+- A script that logs an object with the properties `__cleanJSONType` and `__cleanJSONValue` sees just
+  that. The original takes it for its own note about binary data.
 - Multipart request data in the JSON report is the rows of the form. The original writes the
   internal state of a JavaScript object there.
 
@@ -114,6 +127,9 @@ The port keeps the original's behaviour, bugs included. Some that may surprise y
 
 - A request to a server that is called just `test`, `example` or `local` fails, unless cookies are off.
 - `response.url` contains the address twice when a proxy handles a plain HTTP request.
+- Some requests ignore `--insecure`, `--cacert`, client certificates and the proxy of the collection:
+  those of `require('axios')` in scripts, and those of `bru.sendRequest` and for tokens once a
+  redirect has led them from `http` to `https` or back.
 - `req.onFail` does not exist in the safe sandbox.
 - The `token_source` setting of OAuth 2 is ignored.
 - Repeated query parameters, header names and cookies follow axios, down to the order on the wire.

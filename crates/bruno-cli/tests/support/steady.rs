@@ -3,6 +3,7 @@
 //! are replayed.
 //!
 //! - times and durations, the day in the scope of an AWS signature and the time in an EdgeGrid one
+//! - the random identifiers of test results
 //! - stack frames inside Node.js, Bruno's own source and its sandbox, and the column of the others
 //! - warnings of Node.js, what it prints around an uncaught error, and the properties of errors
 //!   about YAML
@@ -30,15 +31,17 @@ pub fn text(output: &str) -> String {
         if regex!(r"^(/\S+\.js|node:internal/\S+):\d+$").is_match(line) {
             // The place of an uncaught error: file, source line, caret and an empty line.
             rest.by_ref().find(|l| l.is_empty());
-        } else if regex!(r"^\(node:\d+\) |^\(Use `node --trace-").is_match(line) {
+        } else if regex!(r"^\(node:\d+\) |^Timeout duration was set to 1\.$|^\(Use `node --trace-").is_match(line) {
             // A warning, and how to find where it comes from.
         } else if regex!(r"^Node\.js v\d").is_match(line) {
             lines.pop_if(|l| l.is_empty());
         } else if regex!(r"^\s*Host: ").is_match(line) {
             // The error again, with a message that can have several lines, before the frames of the sandbox.
             rest.by_ref().find(|l| l.trim_start().starts_with("at "));
-        } else if regex!(r"^\s+at .*(/reference/bruno/|node:|\(<anonymous>\)(?: \{)?$|\(eval\.js:|<input>)")
-            .is_match(line)
+        } else if regex!(
+            r"^(?:\x1b\[90m)?\s+at .*(/reference/bruno/|node:|\(<anonymous>\)(?: \{)?$|\(eval\.js:|<input>)"
+        )
+        .is_match(line)
         {
             // The properties of an error begin on the line of its last frame.
             if !line.ends_with(" {") {
@@ -62,7 +65,7 @@ pub fn text(output: &str) -> String {
 
 /// The JSON and JUnit reports that these arguments ask for.
 pub fn reports(args: &[String]) -> impl Iterator<Item = &String> {
-    let asks = |option: &str| option.starts_with("--reporter-j") || option == "--output" || option == "-o";
+    let asks = |option: &str| regex!(r"^(--reporter-j\w+|--output|-\w*o)$").is_match(option);
     args.windows(2).filter(move |pair| asks(&pair[0])).map(|pair| &pair[1])
 }
 
@@ -70,6 +73,7 @@ pub fn reports(args: &[String]) -> impl Iterator<Item = &String> {
 pub fn report(content: &str) -> String {
     let content = regex!(r#""(responseTime|runDuration|duration)": \d+(\.\d+)?"#).replace_all(content, "\"$1\": 0");
     let content = regex!(r#" (time|timestamp|hostname)="[^"]*""#).replace_all(&content, " $1=\"\"");
+    let content = regex!(r#""uid": "[\w-]{21}""#).replace_all(&content, "\"uid\": \"RANDOM\"");
     let content = regex!(r"(Credential=[^/]*)/\d{8}/").replace_all(&content, "$1/19700101/");
     let edgegrid = regex!(r#"timestamp=[^;"]*;nonce=[\da-f]{8}-[\da-f-]{27};signature=[\w+/=]*"#);
     let content = edgegrid.replace_all(&content, "timestamp=NOW;nonce=RANDOM;signature=OF-BOTH");

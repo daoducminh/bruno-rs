@@ -22,11 +22,13 @@ pub struct Error {
     pub name: &'static str,
     pub message: String,
     pub code: Option<&'static str>,
+    /// What OpenSSL noted before that.
+    pub earlier: &'static [&'static str],
 }
 
 impl Error {
     pub fn new(message: impl Into<String>) -> Self {
-        Error { name: "Error", message: message.into(), code: None }
+        Error { name: "Error", message: message.into(), code: None, earlier: &[] }
     }
     pub fn coded(code: &'static str, message: impl Into<String>) -> Self {
         Error { code: Some(code), ..Error::new(message) }
@@ -369,13 +371,26 @@ fn clone_socket(s: &TcpStream) -> Result<TcpStream, Error> {
 type Deadline = Option<(Instant, Duration)>;
 
 fn dial(host: Option<Host>, name: &str, port: u16, deadline: Deadline) -> Result<TcpStream, Error> {
-    let unknown = || Error::coded("ENOTFOUND", format!("getaddrinfo ENOTFOUND {name}"));
+    let unknown = |code| Error::coded(code, format!("getaddrinfo {code} {name}"));
     let found: Vec<SocketAddr> = match host {
         Some(Host::Ipv4(ip)) => vec![(ip, port).into()],
         Some(Host::Ipv6(ip)) => vec![(ip, port).into()],
-        _ => (name, port).to_socket_addrs().map_err(|_| unknown())?.collect(),
+        _ => (name, port).to_socket_addrs().map_err(|e| unknown(lookup_error(&e)))?.collect(),
     };
-    reach(found, deadline)?.ok_or_else(unknown)
+    reach(found, deadline)?.ok_or_else(|| unknown("ENOTFOUND"))
+}
+
+/// Tells whether a name does not exist, or nobody could be asked for it.
+fn lookup_error(e: &io::Error) -> &'static str {
+    const TRY_AGAIN: i32 = 11002;
+    // Other systems than Windows give no number, only the words of their C library.
+    let text = e.to_string();
+    let is_open = text.contains("Temporary failure") || text.contains("Try again");
+    if is_open || cfg!(windows) && e.raw_os_error() == Some(TRY_AGAIN) {
+        "EAI_AGAIN"
+    } else {
+        "ENOTFOUND"
+    }
 }
 
 /// How long Node.js waits for one of several addresses before it tries the next.
@@ -416,7 +431,7 @@ fn reach(found: Vec<SocketAddr>, deadline: Deadline) -> Result<Option<TcpStream>
         1 => Err(errors.remove(0)),
         _ => {
             let message = errors.iter().map(|e| e.message.as_str()).collect::<Vec<_>>().join("; ");
-            Err(Error { name: "AggregateError", message, code: errors[0].code })
+            Err(Error { name: "AggregateError", code: errors[0].code, ..Error::new(message) })
         }
     }
 }

@@ -1,0 +1,91 @@
+Error reading cert/key file Error: ENOENT: no such file or directory, open '[CWD]/b.pem' {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '[CWD]/b.pem'
+}
+Error reading cert/key file Error: ENOENT: no such file or directory, open '[CWD]/c/d.pem' {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '[CWD]/c/d.pem'
+}
+Error reading cert/key file Error: ENOENT: no such file or directory, open '[CWD]/e.pem/' {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '[CWD]/e.pem/'
+}
+Error reading cert/key file Error: EISDIR: illegal operation on a directory, read {
+  errno: -21,
+  code: 'EISDIR',
+  syscall: 'read'
+}
+Error reading cert/key file Error: ENOENT: no such file or directory, open '/nope/../x/./y.pem' {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/nope/../x/./y.pem'
+}
+Error reading cert/key file Error: ENOENT: no such file or directory, open '//nope//x.pem' {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '//nope//x.pem'
+}
+Error reading cert/key file Error: certFilePath is required for cert type
+Error reading cert/key file Error: ENOENT: no such file or directory, open '[CWD]/ up.bin ' {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '[CWD]/ up.bin '
+}
+Error reading cert/key file Error: ENOENT: no such file or directory, open '[CWD]/none.key' {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '[CWD]/none.key'
+}
+Error reading cert/key file Error: ENOTDIR: not a directory, open '[CWD]/up.bin/' {
+  errno: -20,
+  code: 'ENOTDIR',
+  syscall: 'open',
+  path: '[CWD]/up.bin/'
+}
+Error reading cert/key file Error: EISDIR: illegal operation on a directory, read {
+  errno: -21,
+  code: 'EISDIR',
+  syscall: 'read'
+}
+Error reading cert/key file Error: EISDIR: illegal operation on a directory, read {
+  errno: -21,
+  code: 'EISDIR',
+  syscall: 'read'
+}
+Error reading cert/key file Error: ENOENT: no such file or directory, open '/nope' {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/nope'
+}
+Error reading cert/key file Error: ENAMETOOLONG: name too long, open '[CWD]/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' {
+  errno: -36,
+  code: 'ENAMETOOLONG',
+  syscall: 'open',
+  path: '[CWD]/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+}
+Error reading cert/key file Error: ENOENT: no such file or directory, open '[CWD]/it's.pem' {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: "[CWD]/it's.pem"
+}
+Error reading cert/key file Error: ENOENT: no such file or directory, open '[CWD]/ü.pem' {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '[CWD]/ü.pem'
+}
+Error reading cert/key file TypeError [ERR_INVALID_ARG_VALUE]: The argument 'path' must be a string, Uint8Array, or URL without null bytes. Received '[CWD]/a\x00b' {
+  code: 'ERR_INVALID_ARG_VALUE'
+}

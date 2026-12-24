@@ -1,9 +1,9 @@
 {
   "unit": "parity/adapters/core.ts",
   "files": 21,
-  "fingerprint": "d0dc21e77194a916",
+  "fingerprint": "ecc9f012cb9020df",
   "file_sha256": {
-    "parity/adapters/core.ts": "99b9827fda3aa0f4b092541bb65661622d3dc04383c8ca1db66466f45b39bd4f",
+    "parity/adapters/core.ts": "6e9659b351b7401137bca4436e54af9c8fa2753ae5f808a04593a082084e7c88",
     "reference/bruno/packages/bruno-common/dist/cjs/index.js": "bce34f5c64af528de3ae0e6e10e37558ebae2593e8cbab67c7e18c7ec2692222",
     "reference/bruno/packages/bruno-common/dist/utils/cjs/index.js": "c62fcde64009abf44e4999028dd340d3635c013e079ad53a2663c13a71b702f5",
     "reference/bruno/packages/bruno-filestore/dist/cjs/index.js": "fa282c462465dc1a62be378ff6014d99400682063a8c41cdf962a2dddc0c7fe5",
@@ -42,16 +42,16 @@
     "LC_MESSAGES": null,
     "LANG": null
   },
-  "cases": 4666,
-  "cases_hash": "702843d4b147311e",
+  "cases": 4917,
+  "cases_hash": "c55677f33c68256b",
   "coverage": {
-    "lines": 4812,
-    "reached": 1245,
+    "lines": 4821,
+    "reached": 1254,
     "files": [
       {
         "file": "parity/adapters/core.ts",
-        "lines": 154,
-        "reached": 154,
+        "lines": 163,
+        "reached": 163,
         "missed": ""
       },
       {
@@ -146,7 +146,7 @@
       }
     ]
   },
-  "generated": 4666,
+  "generated": 4917,
   "dropped": 0,
   "inapplicable": 0,
   "explored": [],

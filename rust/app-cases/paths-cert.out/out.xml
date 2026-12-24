@@ -1,0 +1,89 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="through" file="through.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="through" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="dots" file="dots.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="dots" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="slash" file="slash.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="slash" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="dot" file="dot.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="dot" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="absolute" file="absolute.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="absolute" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="slashes" file="slashes.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="slashes" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="empty" file="empty.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="empty" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="space" file="space.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="space" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="real" file="real.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="real" time="">
+      <error type="error" message="error:0480006C:PEM routines::no start line"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="realslash" file="realslash.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="realslash" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="inside" file="inside.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="inside" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="insideslash" file="insideslash.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="insideslash" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="deep" file="deep.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="deep" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="long" file="long.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="long" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="quote" file="quote.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="quote" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="accents" file="accents.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="accents" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="zero" file="zero.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="zero" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="script" file="script.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+</testsuites>

@@ -11,7 +11,7 @@ get {
 }
 
 script:post-response {
-  for (const f of ["getStatus","getStatusText","getHeaders","getBody","getUrl","getSize","getDataBuffer"]) console.log(f, res[f]());
+  for (const f of ["getStatus","getStatusText","getHeaders","getBody","getUrl","getSize","getDataBuffer"]) try { console.log(f, res[f]()); } catch (e) { console.log(f, e.message); }
   console.log(res.getHeader("x-one"), res.getHeader("X-One"), typeof res.getResponseTime(), Object.keys(res), res.status, res.statusText, res.headers, res.body, res.url);
   console.log(res("a.b[0].c"), res("a..c"), res("a.b[?].c", (i) => i.c > 1), res("nope.x"), res("a.b.c"), res("s"));
 }

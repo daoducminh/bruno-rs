@@ -1,0 +1,7 @@
+bin.name = "bru"
+args = ["run"]
+env.add.FORCE_COLOR = "1"
+env.add.TERM = "dumb"
+status.code = 1
+fs.sandbox = true
+fs.base = "colors-16.in"

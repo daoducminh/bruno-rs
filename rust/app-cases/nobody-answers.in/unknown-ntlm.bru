@@ -1,0 +1,17 @@
+meta {
+  name: unknown-ntlm
+  type: http
+  seq: 6
+}
+
+get {
+  url: http://{{nothing}}/x
+  body: none
+  auth: ntlm
+}
+
+auth:ntlm {
+  username: u
+  password: p
+  domain: d
+}

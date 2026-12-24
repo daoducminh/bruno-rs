@@ -101,8 +101,17 @@ export function query(data: any, path: string, filters: any[]): any[] {
     return found === undefined ? [] : [JSON.parse(JSON.stringify(found))];
   });
 }
-export function formatLog(values: any[]): string {
-  return util.format(...values);
+const odd = /^\$(undefined|NaN|-?Infinity|-0|(0|-?[1-9]\d*)n|Symbol\(([a-z ]*)\))$/;
+/** Values that JSON has no form for are given by name: `$NaN`, `$undefined`, `$10n` or `$Symbol(a)`. */
+const unnamed = (v: any): any => {
+  if (Array.isArray(v)) return v.map(unnamed);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, unnamed(x)]));
+  const [, name, big, symbol] = (typeof v === 'string' && v.match(odd)) || [];
+  if (name === undefined) return v;
+  return symbol !== undefined ? Symbol(symbol) : big ? BigInt(big) : name === 'undefined' ? undefined : Number(name);
+};
+export function formatLog(values: any[], colors: boolean): string {
+  return pinned(() => util.formatWithOptions({ colors }, ...values.map(unnamed)));
 }
 /** Receives `[url, Set-Cookie]` pairs and gives what is sent to each address. */
 export function sendCookies(received: any[], urls: string[]): string[] {

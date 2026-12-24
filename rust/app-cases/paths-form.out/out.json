@@ -1,0 +1,595 @@
+{
+  "summary": {
+    "totalRequests": 13,
+    "passedRequests": 3,
+    "failedRequests": 0,
+    "errorRequests": 10,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "through.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "Transfer-Encoding": "chunked",
+          "content-type": "multipart/form-data; boundary=--------------------------[..]
+        },
+        "data": "multipart form"
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "ENOENT: no such file or directory, open '[CWD]/b.pem'",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/through",
+      "name": "through",
+      "path": "through.bru"
+    },
+    {
+      "test": {
+        "filename": "dots.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "Transfer-Encoding": "chunked",
+          "content-type": "multipart/form-data; boundary=--------------------------[..]
+        },
+        "data": "multipart form"
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "ENOENT: no such file or directory, open '[CWD]/c/d.pem'",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/dots",
+      "name": "dots",
+      "path": "dots.bru"
+    },
+    {
+      "test": {
+        "filename": "slash.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "Transfer-Encoding": "chunked",
+          "content-type": "multipart/form-data; boundary=--------------------------[..]
+        },
+        "data": "multipart form"
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "ENOENT: no such file or directory, open '[CWD]/e.pem/'",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/slash",
+      "name": "slash",
+      "path": "slash.bru"
+    },
+    {
+      "test": {
+        "filename": "absolute.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "Transfer-Encoding": "chunked",
+          "content-type": "multipart/form-data; boundary=--------------------------[..]
+        },
+        "data": "multipart form"
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "ENOENT: no such file or directory, open '/nope/../x/./y.pem'",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/absolute",
+      "name": "absolute",
+      "path": "absolute.bru"
+    },
+    {
+      "test": {
+        "filename": "slashes.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "Transfer-Encoding": "chunked",
+          "content-type": "multipart/form-data; boundary=--------------------------[..]
+        },
+        "data": "multipart form"
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "ENOENT: no such file or directory, open '//nope//x.pem'",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/slashes",
+      "name": "slashes",
+      "path": "slashes.bru"
+    },
+    {
+      "test": {
+        "filename": "empty.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Content-Length": "0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": "multipart/form-data; boundary=--------------------------[..]
+        },
+        "data": "multipart form"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "345"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: multipart/form-data; boundary=--------------------------[..]",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Content-Length: 0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 345
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/empty",
+      "name": "empty",
+      "path": "empty.bru"
+    },
+    {
+      "test": {
+        "filename": "space.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Content-Length": "220",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": "multipart/form-data; boundary=--------------------------[..]
+        },
+        "data": "multipart form"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "583"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: multipart/form-data; boundary=--------------------------[..]",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Content-Length: 220",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": "----------------------------[..]\r\nContent-Disposition: form-data; name=\"f\"; filename=\"up.bin\"\r\nContent-Type: application/octet-stream\r\n\r\nbytes\r\n----------------------------[..]--\r\n"
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 583
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/space",
+      "name": "space",
+      "path": "space.bru"
+    },
+    {
+      "test": {
+        "filename": "real.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Content-Length": "220",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": "multipart/form-data; boundary=--------------------------[..]
+        },
+        "data": "multipart form"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "583"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: multipart/form-data; boundary=--------------------------[..]",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Content-Length: 220",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": "----------------------------[..]\r\nContent-Disposition: form-data; name=\"f\"; filename=\"up.bin\"\r\nContent-Type: application/octet-stream\r\n\r\nbytes\r\n----------------------------[..]--\r\n"
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 583
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/real",
+      "name": "real",
+      "path": "real.bru"
+    },
+    {
+      "test": {
+        "filename": "realslash.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "Transfer-Encoding": "chunked",
+          "content-type": "multipart/form-data; boundary=--------------------------[..]
+        },
+        "data": "multipart form"
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "ENOTDIR: not a directory, open '[CWD]/up.bin/'",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/realslash",
+      "name": "realslash",
+      "path": "realslash.bru"
+    },
+    {
+      "test": {
+        "filename": "deep.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "Transfer-Encoding": "chunked",
+          "content-type": "multipart/form-data; boundary=--------------------------[..]
+        },
+        "data": "multipart form"
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "ENOENT: no such file or directory, open '/nope'",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/deep",
+      "name": "deep",
+      "path": "deep.bru"
+    },
+    {
+      "test": {
+        "filename": "long.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "Transfer-Encoding": "chunked",
+          "content-type": "multipart/form-data; boundary=--------------------------[..]
+        },
+        "data": "multipart form"
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "ENAMETOOLONG: name too long, open '[CWD]/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/long",
+      "name": "long",
+      "path": "long.bru"
+    },
+    {
+      "test": {
+        "filename": "quote.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "Transfer-Encoding": "chunked",
+          "content-type": "multipart/form-data; boundary=--------------------------[..]
+        },
+        "data": "multipart form"
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "ENOENT: no such file or directory, open '[CWD]/it's.pem'",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/quote",
+      "name": "quote",
+      "path": "quote.bru"
+    },
+    {
+      "test": {
+        "filename": "accents.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "Transfer-Encoding": "chunked",
+          "content-type": "multipart/form-data; boundary=--------------------------[..]
+        },
+        "data": "multipart form"
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "ENOENT: no such file or directory, open '[CWD]/ü.pem'",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/accents",
+      "name": "accents",
+      "path": "accents.bru"
+    }
+  ]
+}

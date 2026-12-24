@@ -86,19 +86,20 @@
 86 ERR_BAD_RESPONSE stream has been aborted 200
 87 ERR_BAD_RESPONSE stream has been aborted 200
 88 ERR_BAD_RESPONSE stream has been aborted 200
-89 [..] 200
-90 200 ["OK","hi",{"content-length":"2"}]
-91 HPE_INVALID_CONSTANT Parse Error: Expected HTTP/, RTSP/ or ICE/ null
-92 HPE_CLOSED_CONNECTION Parse Error: Data after `Connection: close` null
-93 200 ["OK","hi",{"content-length":"2"}]
-94 HPE_INVALID_CONSTANT Parse Error: Expected HTTP/, RTSP/ or ICE/ null
-95 HPE_CLOSED_CONNECTION Parse Error: Data after `Connection: close` null
-96 200 ["OK","hi",{"content-length":"2"}]
+89 Z_DATA_ERROR incorrect header check 200
+90 ECONNRESET aborted 200
+91 200 ["OK","hi",{"content-length":"2"}]
+92 HPE_INVALID_CONSTANT Parse Error: Expected HTTP/, RTSP/ or ICE/ null
+93 HPE_CLOSED_CONNECTION Parse Error: Data after `Connection: close` null
+94 200 ["OK","hi",{"content-length":"2"}]
+95 HPE_INVALID_CONSTANT Parse Error: Expected HTTP/, RTSP/ or ICE/ null
+96 HPE_CLOSED_CONNECTION Parse Error: Data after `Connection: close` null
 97 200 ["OK","hi",{"content-length":"2"}]
-98 HPE_CLOSED_CONNECTION Parse Error: Data after `Connection: close` null
-99 ERR_BAD_RESPONSE Request failed with status code 101 101
-100 HPE_INVALID_CONSTANT Parse Error: Expected HTTP/, RTSP/ or ICE/ null
-101 ERR_BAD_RESPONSE Request failed with status code 304 304
+98 200 ["OK","hi",{"content-length":"2"}]
+99 HPE_CLOSED_CONNECTION Parse Error: Data after `Connection: close` null
+100 ERR_BAD_RESPONSE Request failed with status code 101 101
+101 HPE_INVALID_CONSTANT Parse Error: Expected HTTP/, RTSP/ or ICE/ null
+102 ERR_BAD_RESPONSE Request failed with status code 304 304
 a (200 OK) - 0 ms
 1 200 [null,"hi",{"content-length":"2"}]
 2 HPE_INVALID_TRANSFER_ENCODING Parse Error: Transfer-Encoding can't be present with Content-Length null

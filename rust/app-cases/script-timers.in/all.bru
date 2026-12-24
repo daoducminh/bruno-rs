@@ -11,5 +11,5 @@ get {
 }
 
 script:pre-request {
-  const order = []; setTimeout(() => order.push("late"), 20); setTimeout(() => order.push("early"), 5); const c = setTimeout(() => order.push("never"), 1); clearTimeout(c); await new Promise((r) => setTimeout(r, 40)); console.log(order); setTimeout(() => console.log("after the script"), 1);
+  const order = []; setTimeout(() => order.push("late"), 20); setTimeout(() => order.push("early"), 5); setTimeout(() => order.push("first"), 1); await new Promise((r) => setTimeout(r, 60)); console.log(order); setTimeout(() => console.log("after the script"), 1);
 }

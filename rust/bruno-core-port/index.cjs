@@ -73,7 +73,7 @@ const specs = {
   parseJson: [[0], 'json', false],
   interpolate: [[0, 1], 'raw', false],
   query: [[1, 0, 1], 'json', false],
-  formatLog: [[1], 'raw', false],
+  formatLog: [[1, 0], 'raw', false],
   sendCookies: [[1, 0], 'raw', false],
   signOAuth1: [[1], 'json', false],
   signDigest: [[0, 0, 1, 0], 'raw', true],
@@ -606,7 +606,7 @@ module.exports.query = { ["query"]: function (a0, a1, a2) {
 {
 const json = module.exports.formatLog
 const call = native.formatLogWire
-const encode = (a0) => {
+const encode = (a0, a1) => {
 at = 0
 if (!Array.isArray(a0)) return false
 wU8(1)
@@ -615,6 +615,8 @@ for (let i0 = 0; i0 < a0.length; i0++) {
 const v0 = a0[i0]
 if (!wDyn(v0)) return false
 }
+if (typeof a1 !== 'boolean') return false
+wU8(a1 ? 1 : 0)
 return true
 }
 const decode = () => {
@@ -622,12 +624,12 @@ let t
 t = rStr()
 return t
 }
-module.exports.formatLog = { ["formatLog"]: function (a0) {
+module.exports.formatLog = { ["formatLog"]: function (a0, a1) {
   try {
-    if (arguments.length <= 1 && !busy) {
+    if (arguments.length <= 2 && !busy) {
       busy = true
       try {
-        if (encode(a0) && wireCall(call)) return decode()
+        if (encode(a0, a1) && wireCall(call)) return decode()
       } finally {
         busy = false
       }

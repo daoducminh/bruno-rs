@@ -134,10 +134,10 @@ pub fn query(data: String, path: String, filters: String) -> napi::Result<String
 
 /// `formatLog`.
 #[napi(js_name = "formatLog")]
-pub fn format_log(values: String) -> napi::Result<String> {
+pub fn format_log(values: String, colors: bool) -> napi::Result<String> {
     crate::run(move || {
         let values = crate::js::from_json(&values)?;
-        let out = port::format_log(values)?;
+        let out = port::format_log(values, colors)?;
         Ok(out)
     })
 }
@@ -482,7 +482,8 @@ pub fn format_log_wire() -> napi::Result<f64> {
     wire_io(|r, w| {
         let values: Vec<serde_json::Value> =
             r.list(|r| wire::read_value(r, S_FORMAT_LOG_0.inner()))?;
-        let out = &port::format_log(values)?;
+        let colors: bool = r.bool()?;
+        let out = &port::format_log(values, colors)?;
         w.string16(out);
         Ok(())
     })

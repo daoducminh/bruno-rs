@@ -25,6 +25,8 @@ x509-parser.workspace = true
 brotli-decompressor = "4"
 encoding_rs = "0.8"
 flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+icu_collator = "2"
+icu_locale_core = "2"
 ring = "0.17"
 rquickjs = { version = "0.15", default-features = false, features = ["std"] }
 rustls-native-certs = "0.8"

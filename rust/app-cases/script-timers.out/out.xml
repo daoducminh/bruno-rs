@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
 <testsuites>
-  <testsuite name="all" file="all.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
-    <testcase name="Test suite has no errors" status="fail" classname="all" time="">
+  <testsuite name="all" file="all.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="cleared" file="cleared.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="cleared" time="">
       <error type="error" message="'clearTimeout' is not defined"/>
     </testcase>
   </testsuite>

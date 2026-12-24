@@ -6,17 +6,17 @@ use regex::Captures;
 use serde_json::Value;
 use url::Url;
 
-use crate::regex;
+use crate::{inspect::Thrown, regex};
 
 /// What `new URL(address)` gives.
 pub fn parsed(address: &str) -> Result<Url, String> {
     Url::parse(address).map_err(|_| "Invalid URL".into())
 }
 
-/// How Node.js prints the error of `new URL(address)`.
-pub fn invalid_url(address: &str) -> String {
-    let input = crate::inspect::inspect(&address.into());
-    format!("TypeError: Invalid URL {{\n  code: 'ERR_INVALID_URL',\n  input: {input}\n}}")
+/// The error of `new URL(address)`.
+pub fn invalid_url(address: &str) -> Thrown {
+    let fields = vec![("code", "ERR_INVALID_URL".into()), ("input", address.into())];
+    Thrown { name: "TypeError".into(), fields, ..Thrown::new("Invalid URL") }
 }
 
 /// What `encodeURIComponent` leaves alone.

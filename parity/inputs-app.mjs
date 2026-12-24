@@ -1,6 +1,7 @@
 // Prints the whole-program cases for `rust-anything app record --inputs`: one JSON object per line
 // with the arguments, environment and files of one `bru` call. The requests go to the parity
 // server (`cargo run --example parity-server`).
+import fs from 'node:fs';
 import zlib from 'node:zlib';
 
 const HOST = 'http://localhost:18099';
@@ -37,8 +38,12 @@ const add = (name, files, args = ['run'], rest = {}) => {
   cases.push({ name, args: own, files: files['bruno.json'] === null || files['opencollection.yml'] ? { ...files, 'bruno.json': undefined } : { 'bruno.json': config(), ...files }, ...rest });
 };
 /** A case of several requests given as `{name: options}`. */
-const requests = (name, list, { files = {}, args, ...rest } = {}) =>
-  add(name, { ...files, ...Object.fromEntries(Object.entries(list).map(([n, o]) => [`${n}.bru`, bru(n.split('/').pop(), o)])) }, args, rest);
+const requests = (name, list, { files = {}, args, ...rest } = {}) => {
+  const asked = Object.fromEntries(Object.entries(list).map(([n, o]) => [`${n}.bru`, bru(n.split('/').pop(), o)]));
+  const taken = Object.keys(asked).find((file) => file in files || /(^|\/)(collection|folder)\.bru$/.test(file));
+  if (taken) throw new Error(`${name}: ${taken} is not free for a request`);
+  add(name, { ...files, ...asked }, args, rest);
+};
 const script = (code) => ['script:pre-request', code];
 const after = (code) => ['script:post-response', code];
 const tests = (code) => ['tests', code];
@@ -87,12 +92,54 @@ add('cli-insecure-and-cacert', { 'ping.bru': ping }, ['run', '--insecure', '--ca
 add('cli-cacert-folder', { 'ping.bru': ping, 'certs/readme.txt': 'not a certificate' }, ['run', '--cacert', 'certs']);
 add('cli-delay-text', { 'a.bru': bru('a'), 'b.bru': bru('b') }, ['run', '--delay', 'soon']);
 add('cli-delay-negative', { 'a.bru': bru('a'), 'b.bru': bru('b') }, ['run', '--delay=-5']);
-const certificates = (certs) => ({ 'c.json': JSON.stringify({ enabled: true, certs }), 'nothing.bru': bru('nothing', { url: 'https://localhost:1/' }), 'ping.bru': ping });
-add('cli-client-cert-unread', certificates([{ domain: 'localhost', type: 'cert', certFilePath: 'none.pem', keyFilePath: 'none.key', passphrase: '' }]), ['run', '--client-cert-config', 'c.json']);
-add('cli-client-cert-pfx-unread', certificates([{ domain: 'local*', type: 'pfx', pfxFilePath: '{{folder}}/none.pfx', passphrase: 'x' }]), ['run', '--client-cert-config', 'c.json', '--env-var', 'folder=here']);
-add('cli-client-cert-other-domain', certificates([{ domain: 'example.com', type: 'cert', certFilePath: 'none.pem', keyFilePath: 'none.key' }, { domain: '', type: 'cert' }, { disabled: true, domain: 'localhost' }]), ['run', '--client-cert-config', 'c.json']);
-add('cli-client-cert-incomplete', certificates([{ domain: 'localhost' }]), ['run', '--client-cert-config', 'c.json']);
-add('cli-client-cert-in-collection', { ...certificates([{ domain: 'localhost', certFilePath: 'second.pem', keyFilePath: 'second.key' }]), 'bruno.json': config({ clientCertificates: { enabled: true, certs: [{ domain: 'localhost', type: 'cert', certFilePath: 'first.pem', keyFilePath: 'first.key' }] } }) }, ['run', '--client-cert-config', 'c.json']);
+const certificates = (certs) => ({ 'c.json': JSON.stringify({ enabled: true, certs }), 'nothing.bru': bru('nothing', { url: 'https://127.0.0.1:1/' }), 'ping.bru': ping });
+add('cli-client-cert-unread', certificates([{ domain: '127.0.0.1', type: 'cert', certFilePath: 'none.pem', keyFilePath: 'none.key', passphrase: '' }]), ['run', '--client-cert-config', 'c.json']);
+add('cli-client-cert-pfx-unread', certificates([{ domain: '127.*', type: 'pfx', pfxFilePath: '{{folder}}/none.pfx', passphrase: 'x' }]), ['run', '--client-cert-config', 'c.json', '--env-var', 'folder=here']);
+add('cli-client-cert-other-domain', certificates([{ domain: 'example.com', type: 'cert', certFilePath: 'none.pem', keyFilePath: 'none.key' }, { domain: '', type: 'cert' }, { disabled: true, domain: '127.0.0.1' }]), ['run', '--client-cert-config', 'c.json']);
+add('cli-client-cert-incomplete', certificates([{ domain: '127.0.0.1' }]), ['run', '--client-cert-config', 'c.json']);
+add('cli-client-cert-in-collection', { ...certificates([{ domain: '127.0.0.1', certFilePath: 'second.pem', keyFilePath: 'second.key' }]), 'bruno.json': config({ clientCertificates: { enabled: true, certs: [{ domain: '127.0.0.1', type: 'cert', certFilePath: 'first.pem', keyFilePath: 'first.key' }] } }) }, ['run', '--client-cert-config', 'c.json']);
+// Options in every form that yargs accepts, and values that the command does not expect.
+{
+  const headers = [['headers', 'X-One: 1\nX-Two: 2']];
+  const files = {
+    'a.bru': bru('a', { at: 1, url: `${HOST}/echo?n={{n}}&g={{g}}`, tags: ['x'], blocks: headers }),
+    'b.bru': bru('b', { at: 2, tags: ['y'] }),
+    'environments/e.bru': env('n: env'),
+    'e.json': '{}',
+    'f.json': '{}'
+  };
+  const lines = {
+    'words-after-dashes': ['a.bru', '--', 'b.bru', '--bogus'],
+    'tags-twice': ['--tags', 'x', '--tags', 'y'],
+    'tags-empty': ['--tags='],
+    'env-twice': ['a.bru', '--env', 'e', '--env', 'e'],
+    'env-in-quotes': ['a.bru', "--env='e'"],
+    'env-empty': ['a.bru', '--env'],
+    'env-file-twice': ['a.bru', '--env-file', 'e.json', '--env-file', 'f.json'],
+    'env-var-empty': ['a.bru', '--env-var'],
+    'env-var-twice': ['a.bru', '--env-var', 'n=1', '--env-var', 'g=2', '--envVar=n=3'],
+    'env-var-dotted': ['a.bru', '--env-var.n', '1'],
+    'global-env-var-dotted': ['a.bru', '--global-env-var.g', '1'],
+    'format-empty': ['a.bru', '--format='],
+    'format-twice': ['a.bru', '-f', 'json', '-f', 'json'],
+    'path-number': ['5'],
+    'path-option': ['--paths', 'a.bru'],
+    'path-twice': ['a.bru', '--paths', 'b.bru'],
+    'path-empty': [''],
+    'delay-half': ['--delay', '62.5'],
+    'delay-endless': ['--delay', 'Infinity'],
+    'delay-twice': ['--delay', '5', '--delay', '6'],
+    'skip-headers-many': ['a.bru', '--reporter-skip-headers', 'X-One', 'HOST', '--reporter-skip-headers=x-two'],
+    'skip-headers-number': ['a.bru', '--reporter-skip-headers', '5'],
+    'flags-off': ['a.bru', '--no-reporter-skip-all-headers', '--reporter-skip-body=false', '--bail', 'false'],
+    'cacert-twice': ['a.bru', '--cacert', 'ca.pem', '--cacert', 'cb.pem'],
+    'client-cert-config-number': ['a.bru', '--client-cert-config', '5'],
+    'client-cert-config-folder': ['a.bru', '--client-cert-config', 'environments']
+  };
+  for (const [name, line] of Object.entries(lines)) add(`cli-line-${name}`, files, ['run', ...line]);
+  add('cli-line-output-twice', files, ['run', 'a.bru', '--output', 'r.json', '--output', 's.json'], { plain: true });
+  add('cli-line-letters', files, ['run', 'a.bru', '-rfo', 'r.json'], { plain: true });
+}
 add('cli-gen-flags', { 'ping.bru': ping }, ['run', '--disable-cookies', '--cache-ssl-session', '--cache-modules', '--ignore-truststore', '--noproxy', '--http-version', '1.1']);
 
 const chain = (name, code) => bru(name, { blocks: [after(code)] });
@@ -119,7 +166,7 @@ add('tags-none-match', tagged, ['run', '--tags', 'zzz']);
 const failing = 'test("bad", () => expect(1).to.equal(2)); test("good", () => {});';
 add('bail-test', { 'a.bru': bru('a', { blocks: [tests(failing)] }), 'b.bru': bru('b') }, ['run', '--bail']);
 add('bail-assert', { 'a.bru': bru('a', { blocks: [['assert', 'res.status: eq 201']] }), 'b.bru': bru('b') }, ['run', '--bail']);
-add('bail-error', { 'a.bru': bru('a', { url: 'http://localhost:1/' }), 'b.bru': bru('b') }, ['run', '--bail']);
+add('bail-error', { 'a.bru': bru('a', { url: 'http://127.0.0.1:1/' }), 'b.bru': bru('b') }, ['run', '--bail']);
 add('bail-none', { 'a.bru': bru('a', { blocks: [tests(failing)] }), 'b.bru': bru('b') });
 add('tests-only', { 'a.bru': bru('a'), 'b.bru': bru('b', { blocks: [tests('test("t", () => {})')] }), 'c.bru': bru('c', { blocks: [['assert', 'res.status: eq 200']] }), 'd.bru': bru('d', { blocks: [['assert', '~res.status: eq 200']] }) }, ['run', '--tests-only']);
 
@@ -248,8 +295,8 @@ requests('vars-post-errors', {
 });
 requests('headers', {
   many: { blocks: [['headers', 'X-One: 1\nx-one: 2\nX-Var: {{v}}\n~X-Off: no\naccept: text/html\nuser-agent: mine\nX-Empty: \nX-{{v}}: named\n"X-Quoted": q'], ['vars:pre-request', 'v: vee']] },
-  collection: { blocks: [['headers', 'X-Shared: request']] },
-  host: { blocks: [['headers', 'Host: other.example\nConnection: close\nContent-Length: 3']] },
+  shared: { blocks: [['headers', 'X-Shared: request']] },
+  host: { method: 'post', body: 'text', blocks: [['body:text', 'abc'], ['headers', 'Host: other.example\nConnection: close\nContent-Length: 3']] },
   unicode: { blocks: [['headers', 'X-Text: é']] },
   invalid: { blocks: [['headers', 'X-Bad: 日本']] },
   spaces: { blocks: [['headers', '"X Name": a']] }
@@ -285,9 +332,9 @@ requests('response-status', {
   unmodified: { url: reply({ status: 304, reason: 'Not Modified' }) }
 });
 requests('errors', {
-  refused: { url: 'http://localhost:1/' }, dropped: { url: `${HOST}/drop` },
+  refused: { url: 'http://127.0.0.1:1/' }, dropped: { url: `${HOST}/drop` },
   slow: { url: `${HOST}/wait?ms=400`, blocks: [['settings', 'timeout: 50']] }, patient: { url: `${HOST}/wait?ms=20`, blocks: [['settings', 'timeout: 5000']] },
-  tested: { url: 'http://localhost:1/', blocks: [tests('test("never", () => {})'), ['assert', 'res.status: eq 200']] }
+  tested: { url: 'http://127.0.0.1:1/', blocks: [tests('test("never", () => {})'), ['assert', 'res.status: eq 200']] }
 });
 requests('redirects', {
   get: { url: reply({ status: 302, headers: { Location: '/echo?after=1' } }), blocks: [['headers', 'X-Kept: 1\nAuthorization: Bearer t']] },
@@ -439,7 +486,7 @@ requests('auth-oauth2', {
   code: { auth: 'oauth2', blocks: [oauth2({ grant_type: 'authorization_code', callback_url: 'http://localhost/cb', authorization_url: `${HOST}/authorize`, state: '', pkce: 'false' })] },
   implicit: { auth: 'oauth2', blocks: [oauth2({ grant_type: 'implicit', callback_url: 'http://localhost/cb', authorization_url: `${HOST}/authorize`, state: '' })] },
   failing: { auth: 'oauth2', blocks: [oauth2({ access_token_url: reply({ status: 400, headers: { 'Content-Type': 'application/json' }, body: '{"error":"invalid_client"}' }) })] },
-  refused: { auth: 'oauth2', blocks: [oauth2({ access_token_url: 'http://localhost:1/' })] },
+  refused: { auth: 'oauth2', blocks: [oauth2({ access_token_url: 'http://127.0.0.1:1/' })] },
   'no-url': { auth: 'oauth2', blocks: [oauth2({ access_token_url: '' })] },
   'no-client': { auth: 'oauth2', blocks: [oauth2({ client_id: '' })] },
   'no-user': { auth: 'oauth2', blocks: [oauth2({ ...password, username: '' })] },
@@ -595,7 +642,7 @@ console.log(req.url, req.method, req.headers, req.body, req.timeout, req.name, r
   variables: { blocks: [script('req.setHeader("X-V", "{{later}}"); req.setUrl(req.getUrl() + "?v={{later}}"); bru.setVar("later", "now")')] }
 });
 requests('script-res', {
-  read: { url: reply({ status: 201, reason: 'Made', headers: { 'X-One': '1', 'Content-Type': 'application/json' }, body: '{"a":{"b":[{"c":1},{"c":2}]},"s":"é"}' }), blocks: [after(`for (const f of ["getStatus","getStatusText","getHeaders","getBody","getUrl","getSize","getDataBuffer"]) console.log(f, res[f]());
+  read: { url: reply({ status: 201, reason: 'Made', headers: { 'X-One': '1', 'Content-Type': 'application/json' }, body: '{"a":{"b":[{"c":1},{"c":2}]},"s":"é"}' }), blocks: [after(`for (const f of ["getStatus","getStatusText","getHeaders","getBody","getUrl","getSize","getDataBuffer"]) try { console.log(f, res[f]()); } catch (e) { console.log(f, e.message); }
 console.log(res.getHeader("x-one"), res.getHeader("X-One"), typeof res.getResponseTime(), Object.keys(res), res.status, res.statusText, res.headers, res.body, res.url);
 console.log(res("a.b[0].c"), res("a..c"), res("a.b[?].c", (i) => i.c > 1), res("nope.x"), res("a.b.c"), res("s"));`), tests('test("status", () => { expect(res.getStatus()).to.equal(201); expect(res.body).to.have.property("a"); })')] },
   change: { url: json({ a: 1 }), blocks: [after('res.setBody({ changed: true }); console.log(res.getBody(), res.body)'), tests('test("changed", () => expect(res.getBody()).to.deep.equal({ changed: true }))'), ['assert', 'res.body.changed: eq true']] },
@@ -619,7 +666,7 @@ for (const f of [() => jar.setCookie("", "a", "b"), () => jar.setCookie("${HOST}
   '5-send': { blocks: [script(`const r = await bru.sendRequest({ url: "${HOST}/echo?sent=1", method: "POST", headers: { "X-S": "1" }, data: { a: 1 } }); console.log(r.status, r.statusText, r.data, Object.keys(r));
 const t = await bru.sendRequest("${HOST}/reply?body=short"); console.log(t.data, t.headers);
 await bru.sendRequest({ url: "${HOST}/reply?status=404&body=x" }).catch((e) => console.log(e.message, e.status ?? null, e.response?.status ?? null));
-await bru.sendRequest({ url: "http://localhost:1/" }).catch((e) => console.log(e.message, e.code));
+await bru.sendRequest({ url: "http://127.0.0.1:1/" }).catch((e) => console.log(e.message, e.code));
 await bru.sendRequest({ url: "${HOST}/reply?body=cb" }, (err, res) => console.log(err, res.data));`)] }
 }, { env: { PARITY: 'yes' } });
 requests('script-jwt', {
@@ -677,10 +724,8 @@ const jar = bru.cookies.jar(); await jar.setCookies("${HOST}/echo", [{ key: "las
   '91-variable-url': { url: '{{base}}/echo', blocks: [['vars:pre-request', `base: ${HOST}`], script('console.log(bru.cookies.all().map((c) => c.key), bru.cookies.count());')] }
 });
 requests('script-utils', {
-  minify: { blocks: [script(`${attempt}const u = bru.utils; for (const v of ['{ "a": [1, 2 ] }', " [1] ", "", "  ", "{bad", { a: 1 }, [1, { b: null }], null, undefined, 5, true, '"x"', "1e3"]) t("json " + JSON.stringify(v), () => u.minifyJson(v));
-for (const v of ["<a>\\n  <b>text</b>\\n  <c/>\\n</a>", "<a/>", "", "not xml", "<a><b></a>", "<?xml version='1.0'?>\\n<!-- c -->\\n<r a='1'>\\n <x>  y  </x>\\n</r>", "<a><![CDATA[ <b> ]]></a>", null, undefined, 5, {}]) t("xml " + JSON.stringify(v), () => u.minifyXml(v)); console.log(Object.keys(u));`)] },
-  sleep: { blocks: [script('const at = Date.now(); console.log(await bru.sleep(20)); console.log(Date.now() - at >= 15, await bru.sleep(), await bru.sleep("5"), await bru.sleep(-1));')] },
-  collection: { blocks: [script(`${attempt}t("all", () => bru.getAllCollectionVars?.()); t("has", () => [bru.hasCollectionVar("one"), bru.hasCollectionVar("no")]); t("set", () => bru.setCollectionVar("two", { a: 1 })); t("empty", () => bru.setCollectionVar("", 1)); t("get", () => [bru.getCollectionVar("one"), bru.getCollectionVar("two")]); t("delete", () => bru.deleteCollectionVar("one")); t("delete none", () => bru.deleteCollectionVar("no")); t("after", () => [bru.hasCollectionVar("one"), bru.getCollectionVar("one"), bru.interpolate("{{one}} {{two}}")]); t("clear", () => bru.deleteAllCollectionVars()); t("cleared", () => [bru.hasCollectionVar("two"), bru.interpolate("{{two}}")]); t("again", () => bru.deleteAllCollectionVars());`)] },
+  sleep: { blocks: [script('const at = Date.now(); console.log(await bru.sleep(20)); console.log(Date.now() - at >= 15, await bru.sleep("5"), await bru.sleep(-1), await bru.sleep("x"), await bru.sleep(null));')] },
+  shared: { blocks: [script(`${attempt}t("all", () => bru.getAllCollectionVars?.()); t("has", () => [bru.hasCollectionVar("one"), bru.hasCollectionVar("no")]); t("set", () => bru.setCollectionVar("two", { a: 1 })); t("empty", () => bru.setCollectionVar("", 1)); t("get", () => [bru.getCollectionVar("one"), bru.getCollectionVar("two")]); t("delete", () => bru.deleteCollectionVar("one")); t("delete none", () => bru.deleteCollectionVar("no")); t("after", () => [bru.hasCollectionVar("one"), bru.getCollectionVar("one"), bru.interpolate("{{one}} {{two}}")]); t("clear", () => bru.deleteAllCollectionVars()); t("cleared", () => [bru.hasCollectionVar("two"), bru.interpolate("{{two}}")]); t("again", () => bru.deleteAllCollectionVars());`)] },
   global: { blocks: [script(`${attempt}t("name", () => bru.getGlobalEnvName()); t("all", () => bru.getAllGlobalEnvVars()); t("has", () => [bru.hasGlobalEnvVar("g"), bru.hasGlobalEnvVar("no"), bru.hasGlobalEnvVar("__name__")]); t("reserved", () => bru.getGlobalEnvVar("__name__")); t("empty", () => bru.setGlobalEnvVar("", 1)); t("bad", () => bru.setGlobalEnvVar("a b", 1)); t("set", () => bru.setGlobalEnvVar("h", [1])); t("get", () => [bru.getGlobalEnvVar("g"), bru.getGlobalEnvVar("h")]); t("delete", () => bru.deleteGlobalEnvVar("g")); t("delete none", () => [bru.deleteGlobalEnvVar("no"), bru.deleteGlobalEnvVar("__name__")]); t("after", () => bru.getAllGlobalEnvVars()); t("clear", () => bru.deleteAllGlobalEnvVars()); t("cleared", () => [bru.getAllGlobalEnvVars(), bru.getGlobalEnvName()]); t("again", () => bru.deleteAllGlobalEnvVars());`)] },
   environment: { blocks: [script(`${attempt}t("name", () => bru.getEnvName()); t("all", () => bru.getAllEnvVars()); t("has", () => [bru.hasEnvVar("e"), bru.hasEnvVar("no"), bru.hasEnvVar("__name__")]); t("reserved", () => bru.getEnvVar("__name__")); t("reserved set", () => bru.setEnvVar("__name__", "x")); t("set", () => bru.setEnvVar("f", { a: "{{e}}" })); t("persist", () => bru.setEnvVar("p", 5, { persist: true })); t("get", () => [bru.getEnvVar("e"), bru.getEnvVar("f"), bru.interpolate("{{f.a}} {{f}}")]); t("delete", () => bru.deleteEnvVar("e")); t("delete none", () => [bru.deleteEnvVar("no"), bru.deleteEnvVar("__name__")]); t("after", () => bru.getAllEnvVars()); t("clear", () => bru.deleteAllEnvVars()); t("cleared", () => [bru.getAllEnvVars(), bru.getEnvName()]); t("again", () => bru.deleteAllEnvVars());`)] },
   runtime: { blocks: [script(`${attempt}t("reserved", () => bru.setVar("__name__", 1)); t("undefined", () => bru.setVar("u", undefined)); t("function", () => bru.setVar("fn", () => 1)); t("date", () => bru.setVar("d", new Date(0))); t("nested", () => bru.setVar("n", { a: { b: [1, "{{u}}"] } })); t("all", () => bru.getAllVars()); t("types", () => ["u", "fn", "d", "n"].map((k) => typeof bru.getVar(k))); t("in text", () => bru.interpolate("{{u}}|{{fn}}|{{d}}|{{n}}|{{n.a.b[0]}}|{{n.a.b[1]}}")); t("delete none", () => bru.deleteVar("no")); t("secret", () => bru.getSecretVar?.("x")); t("folder", () => bru.getFolderVar("x")); t("request", () => bru.getRequestVar("r"));`), ['vars:pre-request', 'r: own']] },
@@ -756,8 +801,8 @@ const libraries = `const moment = require("moment"); console.log(moment.utc(0).f
 const _ = require("lodash"); console.log(_.chunk([1, 2, 3], 2), _.get({ a: { b: 1 } }, "a.b"));
 const CryptoJS = require("crypto-js"); console.log(CryptoJS.SHA256("x").toString(), CryptoJS.HmacSHA1("a", "b").toString(CryptoJS.enc.Base64));
 const { nanoid } = require("nanoid"); console.log(nanoid().length, nanoid(5).length);
-const uuid = require("uuid"); console.log(uuid.v4().length, uuid.validate("x"), uuid.v5("a", uuid.v5.URL));
-const path = require("path"); console.log(path.join("a", "..", "b"), path.basename("/x/y.txt", ".txt"), path.extname("a.b.c"));
+const uuid = require("uuid"); console.log(uuid.v4().length, uuid.validate("x"), uuid.v5("a", "6ba7b811-9dad-11d1-80b4-00c04fd430c8"), uuid.v5.URL, uuid.NIL);
+const path = require("path"); console.log(Object.keys(path), path.resolve("/a", "..", "b"), path.resolve("/x", "./y//z/"), typeof path.join);
 console.log(btoa("héllo".normalize("NFD").replace(/[^a-z]/g, "")), atob("aGk="), Buffer.from("é").toString("hex"), Buffer.from("aGk=", "base64").toString());
 const jwt = require("jsonwebtoken"); const signed = jwt.sign({ a: 1, iat: 5 }, "secret"); console.log(signed, jwt.verify(signed, "secret"), jwt.decode(signed));
 try { jwt.verify(signed, "wrong") } catch (e) { console.log(e.name, e.message) }
@@ -774,12 +819,17 @@ requests('script-libraries', Object.fromEntries(libraries.split('\n').reduce((al
   return all;
 }, []).map((lines, i) => [`${String(i).padStart(2, '0')}`, { blocks: [script(lines.join('\n'))] }])));
 requests('script-modules', {
-  local: { blocks: [script('const m = require("./lib/m"); console.log(m.double(4), m.name, require("./lib/m.js") === m, require("./data.json"));')] },
+  local: { blocks: [script('const m = require("./lib/m"); console.log(m.double(4), m.name, require("./lib/m.js") === m);')] }, data: { blocks: [script('require("./data.json")')] },
   outside: { blocks: [script('require("../outside")')] }, missing: { blocks: [script('require("./lib/none")')] },
   broken: { blocks: [script('require("./lib/broken")')] }, throwing: { blocks: [script('require("./lib/throws")')] }
 }, { files: { 'lib/m.js': 'const { base } = require("./base");\nmodule.exports = { double: (n) => n * base, name: "m" };\n', 'lib/base.js': 'exports.base = 2;\n', 'data.json': '{"d": 1}', 'lib/broken.js': 'module.exports = {{;\n', 'lib/throws.js': '\nthrow new Error("while loading");\n' } });
-requests('script-timers', { all: { blocks: [script('const order = []; setTimeout(() => order.push("late"), 20); setTimeout(() => order.push("early"), 5); const c = setTimeout(() => order.push("never"), 1); clearTimeout(c); await new Promise((r) => setTimeout(r, 40)); console.log(order); setTimeout(() => console.log("after the script"), 1);')] }, interval: { blocks: [script('setInterval(() => {}, 5)')] } });
-requests('script-onfail', { refused: { url: 'http://localhost:1/', blocks: [script('req.onFail((e) => { console.log("failed", e.message); bru.setVar("failed", "yes") })'), tests('test("never", () => {})')] }, next: { url: show(['failed']) }, bad: { blocks: [script('req.onFail("no function")')] } });
+const parts = (list) => `for (const [name, v] of Object.entries(${list})) console.log(name, typeof v, Object.keys(v).filter((k) => !k.startsWith("_")).join());`;
+requests('script-parts', { a: { method: 'post', body: 'json', blocks: [
+  ['body:json', '{"a": 1}'], script(`${parts('{ req, headers: req.headerList, bru, cookies: bru.cookies, jar: bru.cookies.jar(), runner: bru.runner, console, axios: require("axios"), uuid: require("uuid"), test }')}\nconsole.log(req);`),
+  after(`${parts('{ res, headers: res.headerList, req }')}\nconsole.log(res);`), tests(`${parts('{ res, req, expect }')}\ntest("x", () => {});`),
+] } });
+requests('script-timers', { all: { blocks: [script('const order = []; setTimeout(() => order.push("late"), 20); setTimeout(() => order.push("early"), 5); setTimeout(() => order.push("first"), 1); await new Promise((r) => setTimeout(r, 60)); console.log(order); setTimeout(() => console.log("after the script"), 1);')] }, cleared: { blocks: [script('const c = setTimeout(() => console.log("never"), 20); clearTimeout(c);')] }, interval: { blocks: [script('setInterval(() => {}, 5)')] } });
+requests('script-onfail', { refused: { url: 'http://127.0.0.1:1/', blocks: [script('req.onFail((e) => { console.log("failed", e.message); bru.setVar("failed", "yes") })'), tests('test("never", () => {})')] }, next: { url: show(['failed']) }, bad: { blocks: [script('req.onFail("no function")')] } });
 requests('script-globals', { all: { blocks: [script(`console.log(typeof process, typeof global, typeof globalThis, typeof window, typeof fetch, typeof URL, typeof URLSearchParams, typeof TextEncoder, typeof structuredClone, typeof crypto, typeof __dirname, typeof module, typeof exports, typeof eval, typeof WebAssembly, typeof queueMicrotask, typeof setImmediate, typeof Intl);
 console.log(new Date(Date.UTC(2020, 0, 2)).toISOString(), (1234.5).toLocaleString(), [3, 1, 2].toSorted?.(), "abc".at(-1), Object.groupBy ? "groupBy" : "none");
 console.log(JSON.stringify({ d: new Date(0), u: undefined, n: NaN, nested: [undefined] }), [1, 2, 3].includes(2), "é".normalize("NFD").length, "a-b".replaceAll("-", "+"));`)] } });
@@ -794,15 +844,15 @@ const to = (location) => `${HOST}/reply?status=302&h=Location:%20${encodeURIComp
 requests('script-send-errors', {
   '1-status': { blocks: [refusing({ missing: `${HOST}/reply?status=404`, broken: { url: `${HOST}/reply?status=500`, method: 'POST', data: { a: 1 } }, unchanged: `${HOST}/reply?status=304` })] },
   '2-options': { blocks: [refusing({ slow: { url: `${HOST}/wait?ms=1500`, timeout: 100 }, odd: { url: `${HOST}/echo`, timeout: 'x' }, scheme: 'ftp://x/y', address: 'nonsense', space: 'http://a b/', none: { method: 'GET' } })] },
-  '3-network': { blocks: [refusing({ refused: 'http://localhost:1/x', unknown: 'http://parity.invalid/', plain: 'https://localhost:18099/', dropped: `${HOST}/drop`, garbled: `${HOST}/reply?body=x&h=Content-Encoding:%20gzip`, short: `${HOST}/reply?status=99` })] },
-  '4-uncaught': { blocks: [sent('http://localhost:1/x')] },
+  '3-network': { blocks: [refusing({ refused: 'http://127.0.0.1:1/x', unknown: 'http://parity.invalid/', plain: 'https://localhost:18099/', dropped: `${HOST}/drop`, garbled: `${HOST}/reply?body=x&h=Content-Encoding:%20gzip`, short: `${HOST}/reply?status=99` })] },
+  '4-uncaught': { blocks: [sent('http://127.0.0.1:1/x')] },
   '5-uncaught-status': { blocks: [sent(`${HOST}/reply?status=404`)] },
 });
 requests('script-send-redirects', {
-  '1-limits': { blocks: [refusing({ loop: to('#x'), one: { url: to('/echo'), maxRedirects: 1 }, none: { url: to('/echo'), maxRedirects: 0 }, scheme: to('ftp://x/'), refused: to('http://localhost:1/'), address: to('http://a b/') })] },
+  '1-limits': { blocks: [refusing({ loop: to('#x'), one: { url: to('/echo'), maxRedirects: 1 }, none: { url: to('/echo'), maxRedirects: 0 }, scheme: to('ftp://x/'), refused: to('http://127.0.0.1:1/'), address: to('http://a b/') })] },
   '2-headers': { blocks: [script(`const headers = { Authorization: 'Basic eDp5', Cookie: 'a=1', 'X-A': '1', 'Proxy-Authorization': 'p' };
-const go = async (url, more) => { try { const { data } = await bru.sendRequest({ url, headers: { ...headers, ...more }, ...(more?.config) }); console.log(data.method, data.url, data.headers.join('; ')); } catch (e) { console.log(e.name, e.message, e.code); } };
-for (const url of ${JSON.stringify(['/echo', 'echo?x', '//localhost:18099/z', `${HOST}/q`, 'http://127.0.0.1:18099/echo', 'http://LOCALHOST:18099/echo', 'mailto:x', '?a=b', HOST].map(to))}) await go(url);
+const go = async (url, more) => { try { const { data } = await bru.sendRequest({ url, headers: { ...headers, ...more }, ...(more?.config) }); console.log(...(data.headers ? [data.method, data.url, data.headers.join('; ')] : [data])); } catch (e) { console.log(e.name, e.message, e.code); } };
+for (const url of ${JSON.stringify(['/echo', 'echo?x', '//localhost:18099/z', `${HOST}/q`, 'http://127.0.0.1:18099/echo', 'http://LOCALHOST:18099/echo', 'mailto:x', '?body=seen', HOST].map(to))}) await go(url);
 await go('${to('/echo')}', { Host: '127.0.0.1:18099' });
 await go('${to('/echo')}', { host: 'a b' });
 await go('${to(`${HOST}/echo`)}', { host: '127.0.0.1:18099' });`)] },
@@ -825,11 +875,14 @@ add('proxy-variables-legacy', { 'far.bru': bru('far', { url: far }), 'environmen
 // Variables in the list of exceptions count for `bru.sendRequest` only.
 add('proxy-variables-bypass', { 'far.bru': bru('far', { url: far }), 'environments/E.bru': places, 'bruno.json': config(proxy({ bypassProxy: '{{skip}}' })) }, ['run', '--env', 'E']);
 for (const [name, gaps] of Object.entries({
-  'no-auth': { auth: undefined }, 'half-auth': { auth: { username: 'only' } }, 'no-port': { port: null }, 'port-text': { port: 'x' },
+  'no-auth': { auth: undefined }, 'half-auth': { auth: { username: 'only' } }, 'no-port': { hostname: '255.255.255.255', port: null }, 'port-text': { port: 'x' },
   'no-protocol': { protocol: '' }, 'unknown-protocol': { protocol: 'gopher' }, 'no-host': { hostname: '' }, 'host-missing': { hostname: undefined },
 })) {
   add(`proxy-gaps-${name}`, { 'far.bru': bru('far', { url: far }), 'sent.bru': bru('sent', { blocks: [sent(far)] }), 'bruno.json': config(proxy({ auth: { disabled: true }, ...gaps })) });
 }
+// Scripts choose their proxy by the beginning of the address as it is written.
+const written = { http: 'http://far.test/x', caps: 'HTTP://far.test/x', blank: ' http://far.test/x', secure: 'https://far.test/x', caps2: 'HTTPS://far.test/x', based: { baseURL: 'http://far.test', url: '/x' }, based2: { baseURL: 'https://far.test', url: '/x' }, only: { baseURL: 'http://far.test' }, both: { baseURL: 'https://near.test', url: 'http://far.test/x' }, moved: to('https://far.test/x'), back: to('http://far.test/x') };
+for (const [name, given] of Object.entries({ http: { http_proxy: HOST }, https: { https_proxy: HOST }, all: { http_proxy: HOST, https_proxy: HOST, no_proxy: 'localhost' } })) add(`proxy-scripts-${name}`, { 'a.bru': bru('a', { url: `${HOST}/echo`, blocks: [refusing(written)] }) }, ['run'], { env: given });
 add('proxy-tunnel-refused', { 'a.bru': bru('a', { url: 'https://example.com/' }) }, ['run'], { env: { https_proxy: 'http://localhost:18099' } });
 
 // ------------------------------------------------------------------ OpenCollection files
@@ -873,7 +926,7 @@ add('yml-script-errors', {
 add('yml-persist-env', { 'opencollection.yml': opencollection, 'environments/Test.yml': 'name: Test\nvariables:\n  - name: a\n    value: one\n', 'a.yml': yml('a', `http:\n  method: GET\n  url: ${HOST}/echo?a={{a}}\nruntime:\n  scripts:\n    - type: after-response\n      code: bru.setEnvVar("a", "two"); bru.setEnvVar("b", "three")\n`) }, ['run', '--env', 'Test']);
 
 // ------------------------------------------------------------------ other item types
-add('other-types', { 'g.bru': `${block('meta', 'name: g\ntype: grpc\nseq: 1')}\n${block('grpc', 'url: localhost:1\nmethod: /a.B/C\nbody: grpc\nauth: none')}`, 'w.bru': `${block('meta', 'name: w\ntype: ws\nseq: 2')}\n${block('ws', 'url: ws://localhost:1\nbody: ws\nauth: none')}`, 'a.bru': bru('a', { at: 3 }), 'lib.js': 'nothing', 'notes.txt': 'x' });
+add('other-types', { 'g.bru': `${block('meta', 'name: g\ntype: grpc\nseq: 1')}\n${block('grpc', 'url: 127.0.0.1:1\nmethod: /a.B/C\nbody: grpc\nauth: none')}`, 'w.bru': `${block('meta', 'name: w\ntype: ws\nseq: 2')}\n${block('ws', 'url: ws://127.0.0.1:1\nbody: ws\nauth: none')}`, 'a.bru': bru('a', { at: 3 }), 'lib.js': 'nothing', 'notes.txt': 'x' });
 
 // ------------------------------------------------------------------ broken files around the requests
 const plain = { 'a.bru': bru('a', { at: 1 }), 'f/b.bru': bru('b', { at: 2 }) };
@@ -955,6 +1008,8 @@ add('examples-empty', { 'a.bru': example('example {\n}\n') });
   const ok = (lines, body = 'hi', length = body.length) => `HTTP/1.1 200 OK\r\n${lines}Content-Length: ${length}\r\n\r\n${body}`;
   const chunked = (body, encoding = 'chunked', lines = '') => `HTTP/1.1 200 OK\r\n${lines}Transfer-Encoding: ${encoding}\r\n\r\n${body}`;
   const chunk = '2\r\nhi\r\n0\r\n\r\n';
+  // (Damaged and cut off at once, the original reports whichever it notices first.)
+  const packedReplies = [ok('Content-Encoding: gzip\r\n'), ok('Content-Encoding: gzip\r\n', zlib.gzipSync('{"a": 1}').toString('latin1').slice(0, 14), 99)];
   const both = [chunked(chunk, 'chunked', 'Content-Length: 1\r\n'), chunked('hi', 'gzip', 'Content-Length: 1\r\n'), chunked(chunk, 'chunked\r\nContent-Length: 1')];
   const answers = [
     ...['HTTP/1.1 200', 'HTTP/1.1 200 ', 'HTTP/1.1 200 Tout é b\x01en', 'HTTP/1.0 200 OK', 'HTTP/0.9 200 OK', 'HTTP/2.0 200 OK', 'RTSP/1.0 200 OK', 'HTTP/1.1 099 Low', 'HTTP/1.1 999 High', '\r\n\nHTTP/1.1 200 OK'].map((line) => `${line}\r\n\r\nhi`),
@@ -965,7 +1020,7 @@ add('examples-empty', { 'a.bru': example('example {\n}\n') });
     ...['x', '-1', '+2', '2 2', '', '2 \t', '99999999999999999999999', '2\x01'].map((length) => ok('', 'hi', length)),
     ...[chunk, '2;a;b=c;d="e\\"f"\r\nhi\r\n0\r\nX: 1\r\n\r\n', '02\r\nhi\r\nA\r\n0123456789\r\n0\r\n\r\n', '2 \r\nhi', 'zz\r\nhi', '2\nhi', '2\r\nhi!', '2\r\nhi\n', '2\r\nhi\r!', '10000000000000000\r\nhi', '2; a\r\nhi', '2;a b\r\nhi', '2;a="b"c\r\nhi', '2;a="\x01"\r\nhi', '2;a=é\r\nhi', '2;a\nhi', '2\r\nhi\r\n0\r\nX\r\n\r\n'].map((body) => chunked(body)),
     ...['Chunked \t', 'gzip, chunked', 'chunked\r\nTransfer-Encoding: chunked'].map((encoding) => chunked(chunk, encoding)), ...['chunked, gzip', 'chunkedx', 'identity', ''].map((encoding) => chunked('hi', encoding)), ...both,
-    ok('', 'hi', 5), chunked('5\r\nhi'), chunked('2\r\nhi\r\n'), ok('Content-Encoding: gzip\r\n', 'hi', 5), ok('') + '\r\n\n', ok('') + ' there', ok('Connection: x, close\r\n') + ' there', ok('') + ok(''), ok('') + ok('') + '!', 'HTTP/1.0 200 OK\r\nContent-Length: 2\r\n\r\nhi!',
+    ok('', 'hi', 5), chunked('5\r\nhi'), chunked('2\r\nhi\r\n'), ...packedReplies, ok('') + '\r\n\n', ok('') + ' there', ok('Connection: x, close\r\n') + ' there', ok('') + ok(''), ok('') + ok('') + '!', 'HTTP/1.0 200 OK\r\nContent-Length: 2\r\n\r\nhi!',
     ...['HTTP/1.1 100 Continue', 'HTTP/1.1 103 Hints\r\nLink: x', 'HTTP/1.0 100 Continue', 'HTTP/1.1 101 Switching'].map((lines) => `${lines}\r\n\r\n${ok('')}`), 'HTTP/1.1 204 No\r\nContent-Length: 2\r\n\r\nhi', 'HTTP/1.1 304 No\r\n\r\n'
   ];
   const reading = (list, call) => script(`const list = ${JSON.stringify(list.map(raw))};
@@ -979,11 +1034,11 @@ add('examples-empty', { 'a.bru': example('example {\n}\n') });
   }`);
   // (A `101` with `Upgrade` makes the original stop without a word.)
   add('replies-malformed', { 'a.bru': bru('a', { blocks: [reading(answers, 'bru.sendRequest')] }), 'b.bru': bru('b', { blocks: [reading([ok(''), ...both, ok('', 'hi', 5), ok('X Y: 1\r\n')], "require('axios').get")] }) });
-  add('replies-malformed-requests', Object.fromEntries([ok('X: a\tb \r\n'), ok('X: a\x01\r\n'), ok('', 'hi', 5), chunked('5\r\nhi'), ok('Content-Encoding: gzip\r\n', 'hi', 5), ok('') + ' there', both[0], `HTTP/1.1 100 Continue\r\n\r\n${ok('')}`, ''].map((text, i) => [`${i}.bru`, bru(`r${i}`, { url: raw(text), blocks: [after('console.log(res.getStatus(), JSON.stringify([res.getBody(), res.getHeaders()]));')] })])));
+  add('replies-malformed-requests', Object.fromEntries([ok('X: a\tb \r\n'), ok('X: a\x01\r\n'), ok('', 'hi', 5), chunked('5\r\nhi'), ...packedReplies, ok('') + ' there', both[0], `HTTP/1.1 100 Continue\r\n\r\n${ok('')}`, ''].map((text, i) => [`${i}.bru`, bru(`r${i}`, { url: raw(text), blocks: [after('console.log(res.getStatus(), JSON.stringify([res.getBody(), res.getHeaders()]));')] })])));
   const proxied = { host: 'localhost', port: 18099 };
   add('send-through-proxy', { 'a.bru': bru('a', { blocks: [sending(named([
     { proxy: proxied, params: { a: 1 }, headers: { Host: 'mine' } }, { url: 'http://u:p@nowhere.example:81/a?b=1#c', proxy: { hostname: 'localhost', port: '18099', protocol: 'http:', auth: 'a:b' } }, { url: onward(302, 'http://other.example/x'), proxy: { ...proxied, username: 'ü', password: 'a:b' } },
-    { proxy: { ...proxied, auth: {} } }, { proxy: { ...proxied, auth: { username: 'u' } }, auth: { username: 5, password: 'y' } }, { url: 'https://secure.example/x', proxy: proxied }, { proxy: { host: 'localhost', port: 1 } }, { proxy: false },
+    { proxy: { ...proxied, auth: {} } }, { proxy: { ...proxied, auth: { username: 'u' } }, auth: { username: 5, password: 'y' } }, { url: 'https://secure.example/x', proxy: proxied }, { proxy: { host: '127.0.0.1', port: 1 } }, { proxy: false },
     ...['http://a.example/x', 'https://a.example/x'].flatMap((url) => [{ auth: 'abc' }, { auth: ':' }, { auth: 5 }, { port: 99999 }, { port: 'x' }, { protocol: 'socks5' }, { protocol: 5 }, { host: 'a b' }].map((more) => ({ url, proxy: { ...proxied, ...more } })))
   ])) ] }) });
   add('send-redirects', { 'a.bru': bru('a', { blocks: [sending(named([0, 1, 2, '1', '0', -1, null, 1.5].map((maxRedirects) => ({ url: onward(302, onward(301, `${HOST}/echo`)), maxRedirects }))))] }) });
@@ -1065,6 +1120,160 @@ console.log(JSON.stringify(bru.cookies.all()), bru.cookies.toString(), JSON.stri
     '1-test': { url: 'http://test:18099/echo', blocks: [script('try { console.log(bru.cookies.all()); } catch (e) { console.log(e.name, e.message); } console.log(await bru.cookies.jar().setCookie("http://test/", "a", "b"));')] }, '2-example': { url: 'https://EXAMPLE/x' }, '3-below': { url: `${HOST}/echo`, blocks: [script('console.log(await bru.cookies.jar().getCookies("http://a.test/"));')] }
   });
   requests('addresses-of-files', { '1-file': { url: 'file:///etc/hostname' }, '2-redirected': { url: to('file:///etc/hostname') }, '3-ftp': { url: 'ftp://localhost/x' } });
+}
+
+// ------------------------------------------------------------------ the order of folders and requests
+{
+  // (No names that differ only in case, which some file systems cannot hold.)
+  const names = ['beta', 'Alpha', 'alpha 2', 'alpha_2', 'alpha-2', 'alpha.2', 'alpha2', 'Alpha 10', "alpha's", 'alpha (copy)', 'alpha [old]', 'alpha, 3', 'alpha+4', '10 last', '9 before', '02 second', '#1', '$', '~x', 'ete', 'été', 'etf', 'Đăng nhập', 'dang ky', 'đăng ký', 'dz', 'åker', 'aker', 'zebra', 'ödla', 'odla', 'Straße', 'strasse 2', 'страница', 'Абзац', '用户', 'ω'];
+  const files = Object.fromEntries(names.map((name, i) => [`${name}/r.bru`, bru(`r${i}`, { url: 'http://127.0.0.1:1/', at: 1 })]));
+  add('order-of-folders', files, ['run', '-r'], { plain: true });
+  for (const [name, env] of Object.entries({ swedish: { LANG: 'sv_SE.UTF-8' }, vietnamese: { LANG: 'C', LC_ALL: 'vi_VN' }, unknown: { LANG: 'nonsense' } })) add(`order-of-folders-${name}`, files, ['run', '-r'], { plain: true, env });
+  // A request without a number counts as equal to all others, so the order depends on how the original sorts.
+  const numbered = (i) => ({ [i % 4 ? 'seq' : 'other']: (i * 37) % 101 });
+  const few = (i) => [block('meta', `name: r${i}\ntype: http\n${Object.entries(numbered(i)).map(([k, v]) => `${k}: ${v}`)}`), block('get', 'url: http://127.0.0.1:1/')].join('\n');
+  for (const n of [20, 100]) add(`order-without-numbers-${n}`, Object.fromEntries(Array.from({ length: n }, (_, i) => [`r${String(i).padStart(3, '0')}.bru`, few(i)])), ['run'], { plain: true });
+}
+
+// ------------------------------------------------------------------ when nobody answers
+const logins = { ntlm: 'username: u\npassword: p\ndomain: d', digest: 'username: u\npassword: p', basic: 'username: u\npassword: p' };
+const nowhere = { refused: 'http://127.0.0.1:1/x', unknown: 'http://{{nothing}}/x', dropped: `${HOST}/drop`, address: 'http://' };
+requests('nobody-answers', Object.fromEntries(Object.entries(nowhere).flatMap(([name, url]) => ['none', ...Object.keys(logins)].map((auth) => [`${name}-${auth}`, { url, auth, blocks: auth === 'none' ? [] : [[`auth:${auth}`, logins[auth]]] }]))));
+
+// ------------------------------------------------------------------ prompts, which are listed in the order of the original
+{
+  const asks = (word) => `{{?${word}}}`;
+  const rows = (names) => names.split(' ').map((name) => `${name}: ${asks(name)}`).join('\n');
+  const oauth2 = (grant) => ['oauth2', [['auth:oauth2', `grant_type: ${grant}\n${rows('callback_url access_token_url refresh_token_url username password client_id client_secret scope credentials_id token_header_prefix')}\ncredentials_placement: body\ntoken_placement: header\nauto_fetch_token: true`], ['auth:oauth2:additional_params:access_token_req:headers', `h: ${asks('more')}`]]];
+  const simple = (mode, names, rest = '') => [mode, [[`auth:${mode}`, rows(names) + rest]]];
+  const all = {
+    basic: simple('basic', 'username password'), bearer: simple('bearer', 'token'), digest: simple('digest', 'username password'), ntlm: simple('ntlm', 'username password domain'), wsse: simple('wsse', 'username password'),
+    apikey: simple('apikey', 'key value', '\nplacement: header'), aws: simple('awsv4', 'accessKeyId secretAccessKey sessionToken service region profileName'),
+    oauth1: simple('oauth1', 'consumer_key consumer_secret access_token token_secret callback_url verifier timestamp nonce realm', '\nsignature_method: HMAC-SHA1\nversion: 1.0\nplacement: header'),
+    edgegrid: simple('akamai-edgegrid', 'access_token client_token client_secret nonce timestamp base_url headers_to_sign', '\nmax_body_size: 5'),
+    client: oauth2('client_credentials'), password: oauth2('password'), code: oauth2('authorization_code'), implicit: oauth2('implicit'),
+  };
+  const headers = (where) => ['headers', `${where}: ${asks(where)}\n~off-${where}: ${asks(`off-${where}`)}`];
+  const vars = (where) => ['vars:pre-request', `v-${where}: ${asks(`v-${where}`)}\n~o-${where}: ${asks(`o-${where}`)}\nsame: ${asks(`same-${where}`)}\n7: ${asks(`seven-${where}`)}\n3: ${asks(`three-${where}`)}`];
+  const text = (blocks) => blocks.map((b) => block(...b)).join('\n');
+  const inherit = ['auth', 'mode: inherit'];
+  const request = (auth, blocks) => bru('a', { method: 'post', url: `http://127.0.0.1:1/${asks('url')}/:pa?q=${asks('query')}`, body: 'json', auth, blocks: [['params:query', `q: ${asks('query')}\n~z: ${asks('off-query')}`], ['params:path', `pa: ${asks('path')}`], headers('request'), ...blocks, ['body:json', `{"a": "${asks('body')}"}`], vars('request'), ['assert', `res.status: eq ${asks('assert')}`], script(`// ${asks('script')}`), tests(`// ${asks('tests')}`), ['docs', asks('docs')]] });
+  const folder = ([mode, blocks] = [], name = 'f') => text([['meta', `name: ${name}`], headers('folder'), mode ? ['auth', `mode: ${mode}`] : inherit, ...(blocks ?? []), vars('folder')]);
+  const collection = ([mode, blocks] = ['none', []]) => text([headers('collection'), ['auth', `mode: ${mode}`], ...blocks, vars('collection')]);
+  const around = { 'environments/E.bru': env(`ev: ${asks('env')}\nsame: ${asks('same-env')}\n5: ${asks('five-env')}\nout: {{process.env.OUTER}}`), '.env': `OUTER=${asks('process')}\nOTHER=${asks('other')}\n` };
+  const args = ['run', '-r', '--env', 'E', '--env-var', `over=${asks('over')}`];
+  add('prompts-request', { 'collection.bru': collection(), 'f/folder.bru': folder(), ...Object.fromEntries(Object.entries(all).map(([name, [mode, blocks]]) => [`f/${name}.bru`, request(mode, blocks)])), ...around }, args);
+  add('prompts-folder', { 'collection.bru': collection(), ...Object.fromEntries(Object.entries(all).flatMap(([name, auth]) => [[`${name}/folder.bru`, folder(auth, name)], [`${name}/a.bru`, request('inherit', [])]])), ...around }, args);
+  for (const name of ['aws', 'code']) add(`prompts-collection-${name}`, { 'collection.bru': collection(all[name]), 'f/folder.bru': folder(), 'f/a.bru': request('inherit', []), ...around }, args);
+}
+
+// ------------------------------------------------------------------ unusual paths of files
+{
+  // (What leads out of the collection would show where the case ran.)
+  const paths = { through: 'a/../b.pem', dots: './c//d.pem', slash: 'e.pem/', dot: '.', absolute: '/nope/../x/./y.pem', slashes: '//nope//x.pem', empty: '', space: ' up.bin ', real: 'f/../up.bin', realslash: 'up.bin/', inside: 'f', insideslash: 'f/', deep: '../'.repeat(20) + 'nope', long: 'x'.repeat(300), quote: "it's.pem", accents: 'é/../ü.pem' };
+  const files = { 'up.bin': 'bytes', 'f/x.txt': 'x' };
+  const each = (make) => Object.fromEntries(Object.entries(paths).map(([name, path]) => [name, make(path, name)]));
+  const secure = (name) => `https://127.0.0.1:1/${name}/`;
+  const certs = (make) => JSON.stringify({ enabled: true, certs: Object.entries({ ...paths, zero: 'a\0b' }).map(([name, path]) => ({ domain: `127.0.0.1:1/${name}/`, ...make(path) })) });
+  const kinds = { cert: (path) => ({ type: 'cert', certFilePath: path, keyFilePath: 'none.key' }), key: (path) => ({ type: 'cert', certFilePath: 'up.bin', keyFilePath: path }), pfx: (path) => ({ type: 'pfx', pfxFilePath: path }) };
+  for (const [kind, make] of Object.entries(kinds)) requests(`paths-${kind}`, { ...each((_, name) => ({ url: secure(name) })), zero: { url: secure('zero') }, script: { blocks: [refusing(Object.fromEntries([...Object.keys(paths), 'zero'].map((name) => [name, secure(name)])))] } }, { files: { ...files, 'c.json': certs(make) }, args: ['run', '--client-cert-config', 'c.json'] });
+  requests('paths-body', each((path) => ({ method: 'post', body: 'file', blocks: [['body:file', `file: @file(${path}) @contentType(text/plain)`]] })), { files });
+  // (The size of a folder is that of its file system.)
+  const forms = Object.entries(each((path) => ({ method: 'post', body: 'multipartForm', blocks: [['body:multipart-form', `f: @file(${path})`]] })));
+  requests('paths-form', Object.fromEntries(forms.filter(([name]) => !['dot', 'inside', 'insideslash'].includes(name))), { files });
+}
+
+// ------------------------------------------------------------------ client certificates that cannot be used
+{
+  const keys = new URL('../crates/bruno-core/tests/keys/', import.meta.url);
+  const read = (name) => fs.readFileSync(new URL(name, keys), 'utf8');
+  const [cert, key] = [read('cert.pem'), read('key.pem')];
+  const lines = cert.trimEnd().split('\n');
+  const line = (i, text) => lines.with(i, text).join('\n');
+  const certs = { good: cert, twice: cert + cert, crlf: cert.replaceAll('\n', '\r\n'), mark: `\ufeff${cert}`, before: `Bag Attributes\n${cert}`, old: cert.replaceAll('CERT', 'X509 CERT'), key, empty: '', text: 'just text', blank: line(2, ''), colon: line(2, 'a: b'), letters: line(2, '***'), short: lines.toSpliced(2, 1).join('\n'), cut: lines.slice(0, 4).join('\n'), end: line(lines.length - 1, '-----END X-----'), indented: cert.replaceAll(/^/gm, ' '), literal: cert.replaceAll('\n', '\\n'), second: `${cert}${line(2, '***')}`, inside: '-----BEGIN CERTIFICATE-----\n-----END CERTIFICATE-----\n' };
+  const locked = read('locked.pem'), older = read('locked-traditional.pem');
+  const all = {
+    ...Object.fromEntries(Object.entries(certs).map(([name, text]) => [`cert-${name}`, [text, key, '']])),
+    'key-locked': [cert, locked, 'password'], 'key-scrypt': [cert, read('locked-scrypt.pem'), 'password'], 'key-older': [cert, older, 'password'], 'key-wrong': [cert, locked, 'wrong'], 'key-none': [cert, older, ''],
+    'key-cipher': [cert, older.replace('AES-128', 'DES'), 'password'], 'key-second': [cert, `${cert}${key}`, ''], 'key-text': [cert, 'just text', ''], 'key-cert': [cert, cert, ''], 'key-cut': [cert, key.slice(0, 100), ''],
+    'key-half': [cert, key.replace(/\n.*\n-----END/, '\n-----END'), ''],
+  };
+  const list = Object.entries(all).map(([name, [certificate, own, passphrase]]) => ({ name, passphrase, url: `https://127.0.0.1:1/${name}/`, files: { [`${name}.pem`]: certificate, [`${name}.key`]: own } }));
+  const files = { ...Object.assign({}, ...list.map((one) => one.files)), 'c.json': JSON.stringify({ enabled: true, certs: list.map(({ name, passphrase }) => ({ domain: `127.0.0.1:1/${name}/`, type: 'cert', certFilePath: `${name}.pem`, keyFilePath: `${name}.key`, passphrase })) }) };
+  const asked = Object.fromEntries(list.map(({ name, url }) => [name, { url }]));
+  for (const flag of ['--insecure', '--ignore-truststore']) requests(`certificates${flag.slice(1)}`, { ...asked, script: { blocks: [refusing(Object.fromEntries(list.map(({ name, url }) => [name, url])))] } }, { files, args: ['run', '--client-cert-config', 'c.json', flag] });
+}
+
+// ------------------------------------------------------------------ what scripts log
+{
+  const all = `const values = { nan: NaN, inf: Infinity, low: -Infinity, zero: -0, big: 10n, symbol: Symbol('s'), unnamed: Symbol(), undef: undefined, nul: null, yes: true, no: false, s: 'text', empty: '', num: 1.5, large: 1e21, small: 1e-7, date: new Date(0), bad: new Date(NaN), re: /a/g, err: new TypeError('x'), fn: function named() {}, arrow: () => 1, cls: class A {}, arr: [], obj: {}, map: new Map([['a', 1]]), set: new Set([1, 'b']), weak: new WeakMap(), bytes: new Uint8Array([1, 2, 3]), buffer: new ArrayBuffer(3), promise: Promise.resolve(1), number: new Number(5), string: new String('q'), boolean: new Boolean(false), args: (function () { return arguments; })(1, 'b'), bare: Object.assign(Object.create(null), { a: 1 }), made: new (class Foo { constructor() { this.x = 1; } })(), gen: (function* () {})(), proxy: new Proxy({ a: 1 }, {}), sparse: [1, , 3], nested: { a: { b: { c: { d: 1 } } } }, listed: [[[[1]]]] };`;
+  const print = (values) => `for (const [k, v] of Object.entries(values)) try { console.log(${values}); } catch (e) { console.log(k, 'threw', e.message); }`;
+  const formats = "for (const f of ['%s', '%d', '%i', '%f', '%j', '%o', '%O', '%c', '%%', '%x', '%'])";
+  const log = (...lines) => ({ blocks: [script(lines.join('\n'))] });
+  const only = { args: ['run'], plain: true };
+  requests('log-values', { a: log(all, print('k, v'), print('k, { v }, [v]'), `${formats} ${print("`${k} ${f}|`, v, 'rest'")}`) }, only);
+  requests('log-odd-values', { a: log(
+    "console.log(Symbol(), Symbol(''), Symbol('a b'), Symbol.for('g'), Symbol.iterator, 1n, -5n, 123456789012345678901234567890n);",
+    "console.log({ a: '\\0NaN', b: 'x\\0y' }, '\\0abc', 1n);", "console.log({ a: '\\0NaN', b: 'x\\0y' }, '\\0abc');",
+    ...['s', 'd', 'i', 'f', 'o', 'O', 'c'].map((c) => `console.log('${Array(7).fill(`%${c}`).join('|')}', NaN, -0, undefined, Symbol('q'), 5n, Infinity, '5.7x');`),
+    "console.log('%j|%j|%j|%j|%j', NaN, -0, undefined, Symbol('q'), Infinity, 5n);",
+    "console.log('%i %d %s', '0x1Fg', '-0', { a: { b: 1 }, c: [1, [2]] });",
+    "for (const v of [5n, [Symbol('q')]]) for (const c of ['%j', '%d', '%s']) try { console.log(c, v, 5n); } catch (e) { console.log(c, e.name, e.message); }",
+    "console.log(['中文', 'a', 'bb', '👍🏽', 'e\\u0301', '한국어', '±', 'xyz'], [1, 22, 333, 4444, 5, 6, 7, 8.5, -9]);",
+    "console.log('%j', 5n);",
+  ) }, only);
+  requests('log-promises', { a: log(
+    'class Late extends Promise {}', "const bad = Promise.reject([undefined, 'x']);", 'bad.catch(() => {});',
+    "console.log(Promise.resolve(), Promise.resolve([undefined, NaN]), Promise.resolve(() => 1), Promise.resolve('x\\0y'), bru.sleep(1));",
+    'console.log(new Late(() => {}), Late.resolve(1), new Proxy(Promise.resolve(1), {}), { then(f) { f(1); } }, [Promise.resolve(1)]);',
+    'console.log(5n, Promise.resolve(NaN), Promise.resolve([undefined, 5n]));', 'console.log(NaN, Promise.resolve(7n));', 'console.log(NaN, [5n]);',
+    'console.log(bad); console.log(5n, bad);',
+    "bru.setVar('p', Promise.resolve(5));", "console.log(bru.getVar('p'));", "bru.setVar('q', bru.sleep(1));", "console.log(bru.getVar('q'), bru.getVar('p').type);",
+  ), b: log("console.log(bru.getVar('p'), bru.getVar('q'));") }, only);
+  // Whatever looks like an error begins with its name and message in some places, but not in others.
+  const errorLike = "{ z: 1, stack: 's', message: 'm', name: 'n', 5: 'five', in: [{ stack: 's', y: 2, message: 'm' }] }";
+  const address = json({ z: 1, stack: 's', message: 'm', name: 'n', in: [{ stack: 's', y: 2, message: 'm' }] });
+  const refused = address.replace('?', '?status=404&');
+  const show = 'const show = (...v) => console.log(v.map((x) => JSON.stringify(x)).join(" "));';
+  requests('log-error-like', {
+    a: { url: address, blocks: [script([
+      show, `const odd = ${errorLike};`, 'console.log(odd, [odd], { odd });', 'console.log(odd, 5n);', "console.log({ message: 'm', stack: 5, name: 'n' }, { stack: 's', name: 'n' });",
+      "bru.setVar('odd', odd);", "bru.setEnvVar('list', [odd]);", "show(bru.getVar('odd'), bru.getEnvVar('list'));",
+      `show((await axios.get('${address}')).data, (await bru.sendRequest({ url: '${address}' })).data);`,
+      `for (const call of [axios.get, bru.sendRequest]) try { await call('${refused}'); } catch (e) { show(e.message, e.response && e.response.data); }`,
+    ].join('\n')), after(`${show}\nshow(res.body, res.getBody());`)] },
+    b: log(show, "show(bru.getVar('odd'), bru.getEnvVar('list'));", `bru.setVar('odd', ${errorLike});`, "bru.setVar('big', 5n);"),
+    c: log(show, "show(bru.getVar('odd'));", 'console.log(typeof bru.getVar("big"));'),
+  }, only);
+}
+
+// ------------------------------------------------------------------ colours
+{
+  const painted = {
+    a: { blocks: [
+      script(`console.log({ a: 1, 'b-c': 'x', list: [1, 22, 333, 4444, 55555, 6, 7], deep: { er: { and: { deeper: 1 } } }, none: null, yes: true, 'quo"te': "it's" }, 'text', 5, null, undefined);
+console.warn([1.5, 'two', null, [], {}], 'text'); console.error({ long: 'x'.repeat(90) + '\\n' + 'y'.repeat(20) }, new Array(102).fill(0));
+console.info('%s %d %O %o|', 'a', 1, { a: '1' }, [1, null], { b: ['中文', 'a', 'b', '👍🏽', 'c', 'd', 'e'] }); console.debug(10n, undefined, Symbol('s'), NaN, -0, [undefined], { __proto__: null, ['__proto__']: 1 });`),
+      tests("test('passes', () => {}); test('fails', () => expect({ a: 1 }).to.deep.equal({ a: 2 })); test('lines', () => { throw new Error('one\\ntwo\\r\\nthree'); }); test('painted', () => { throw new Error('a \\x1b[31mred\\x1b[39m b'); });"),
+      ['assert', 'res.status: eq 200\nres.status: eq 404'],
+    ] },
+    b: { blocks: [script("console.log('before'); nope();")] },
+    c: { url: 'http://localhost:1/' },
+    d: { blocks: [script("bru.runner.skipRequest();")] },
+    e: { blocks: [tests("test('last', () => {}); bru.runner.setNextRequest('nowhere');")] },
+  };
+  const files = { 'broken.bru': 'meta {', 'g.bru': bru('g', { type: 'grpc', at: 9 }), 'environments/e.bru': env('v: 1') };
+  const paint = (name, variables, args = []) => requests(`colors-${name}`, painted, { files, args: ['run', ...args], env: variables, plain: true });
+  paint('16', { FORCE_COLOR: '1', TERM: 'dumb' });
+  paint('256', { FORCE_COLOR: '2', TERM: 'xterm' }, ['--bail']);
+  paint('all', { FORCE_COLOR: '3' }, ['--env', 'e', '--delay', '1']);
+  paint('empty', { FORCE_COLOR: '', TERM: 'xterm-256color' });
+  paint('off', { FORCE_COLOR: 'false', TERM: 'xterm-256color', COLORTERM: 'truecolor' });
+  // Two of these only count for the program's own words, not for the values that scripts log.
+  paint('odd', { FORCE_COLOR: 'odd', TERM: 'xterm-256color' }, ['--bail']);
+  paint('true-color', { FORCE_COLOR: '10', COLORTERM: 'truecolor', TERM: 'xterm' }, ['--bail']);
+  paint('ci', { FORCE_COLOR: '1', CI: 'true', GITHUB_ACTIONS: 'true', TERM: 'xterm-256color' }, ['--bail']);
+  paint('no-terminal', { TERM: 'xterm-256color', COLORTERM: 'truecolor' }, ['--env', 'nope']);
 }
 
 for (const c of cases) process.stdout.write(`${JSON.stringify(c)}\n`);

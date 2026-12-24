@@ -1,0 +1,29 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22z%22%3A1%2C%22stack%22%3A%22s%22%2C%22message%22%3A%22m%22%2C%22name%22%3A%22n%22%2C%22in%22%3A%5B%7B%22stack%22%3A%22s%22%2C%22y%22%3A2%2C%22message%22%3A%22m%22%7D%5D%7D
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const show = (...v) => console.log(v.map((x) => JSON.stringify(x)).join(" "));
+  const odd = { z: 1, stack: 's', message: 'm', name: 'n', 5: 'five', in: [{ stack: 's', y: 2, message: 'm' }] };
+  console.log(odd, [odd], { odd });
+  console.log(odd, 5n);
+  console.log({ message: 'm', stack: 5, name: 'n' }, { stack: 's', name: 'n' });
+  bru.setVar('odd', odd);
+  bru.setEnvVar('list', [odd]);
+  show(bru.getVar('odd'), bru.getEnvVar('list'));
+  show((await axios.get('http://localhost:18099/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22z%22%3A1%2C%22stack%22%3A%22s%22%2C%22message%22%3A%22m%22%2C%22name%22%3A%22n%22%2C%22in%22%3A%5B%7B%22stack%22%3A%22s%22%2C%22y%22%3A2%2C%22message%22%3A%22m%22%7D%5D%7D')).data, (await bru.sendRequest({ url: 'http://localhost:18099/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22z%22%3A1%2C%22stack%22%3A%22s%22%2C%22message%22%3A%22m%22%2C%22name%22%3A%22n%22%2C%22in%22%3A%5B%7B%22stack%22%3A%22s%22%2C%22y%22%3A2%2C%22message%22%3A%22m%22%7D%5D%7D' })).data);
+  for (const call of [axios.get, bru.sendRequest]) try { await call('http://localhost:18099/reply?status=404&h=Content-Type%3A%20application%2Fjson&body=%7B%22z%22%3A1%2C%22stack%22%3A%22s%22%2C%22message%22%3A%22m%22%2C%22name%22%3A%22n%22%2C%22in%22%3A%5B%7B%22stack%22%3A%22s%22%2C%22y%22%3A2%2C%22message%22%3A%22m%22%7D%5D%7D'); } catch (e) { show(e.message, e.response && e.response.data); }
+}
+
+script:post-response {
+  const show = (...v) => console.log(v.map((x) => JSON.stringify(x)).join(" "));
+  show(res.body, res.getBody());
+}

@@ -5,17 +5,23 @@
 pub struct Fault {
     pub code: Option<&'static str>,
     pub message: &'static str,
+    /// What OpenSSL noted before that, the last note first.
+    pub earlier: &'static [&'static str],
 }
 
 pub type Result<T> = std::result::Result<T, Fault>;
 
 impl Fault {
     pub const fn new(code: &'static str, message: &'static str) -> Fault {
-        Fault { code: Some(code), message }
+        Fault { code: Some(code), message, earlier: &[] }
     }
 
     pub const fn unnamed(message: &'static str) -> Fault {
-        Fault { code: None, message }
+        Fault { code: None, message, earlier: &[] }
+    }
+
+    pub const fn after(self, earlier: &'static [&'static str]) -> Fault {
+        Fault { earlier, ..self }
     }
 
     /// Only the reason, which some errors consist of.
@@ -26,7 +32,10 @@ impl Fault {
 
 const NO_HEADER: Fault =
     Fault::new("ERR_OSSL_ASN1_HEADER_TOO_LONG", "error:0680007B:asn1 encoding routines::header too long");
-const CUT_OFF: Fault = Fault::new("ERR_OSSL_ASN1_TOO_LONG", "error:0680009B:asn1 encoding routines::too long");
+pub const CUT_OFF: Fault = Fault::new("ERR_OSSL_ASN1_TOO_LONG", "error:0680009B:asn1 encoding routines::too long");
+/// What OpenSSL notes about a value that is cut off, each time further out.
+pub const BAD_HEADER: &str = "error:06800066:asn1 encoding routines::bad object header";
+pub const NESTED: &str = "error:0688010A:asn1 encoding routines::nested asn1 error";
 pub const WRONG_TAG: Fault = Fault::new("ERR_OSSL_ASN1_WRONG_TAG", "error:068000A8:asn1 encoding routines::wrong tag");
 
 pub const SEQUENCE: u8 = 0x30;

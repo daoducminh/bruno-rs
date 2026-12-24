@@ -4,10 +4,11 @@
 
 use std::path::Path;
 
+use bruno_core::inspect::{self, Look};
 use bruno_core::query::{self, Arg};
-use bruno_core::{auth, cookies::Jar, inspect, jwt, yaml, yml};
+use bruno_core::{auth, cookies::Jar, jwt, regex, yaml, yml};
 use bruno_lang::js;
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 
 /// The time that the original is recorded at.
 const NOW: i64 = 1700000000123;
@@ -18,7 +19,10 @@ fn clean(v: Value) -> Value {
         Value::Array(a) => a.into_iter().map(clean).collect(),
         Value::Object(o) => {
             let is_empty = |v: &Value| v.is_null() || v.as_array().is_some_and(Vec::is_empty);
-            let mut kept: Vec<_> = o.into_iter().filter(|(k, v)| k != "uid" && !is_empty(v)).collect();
+            let mut kept: Vec<_> = o
+                .into_iter()
+                .filter(|(k, v)| k != "uid" && !is_empty(v))
+                .collect();
             kept.sort_by(|(a, _), (b, _)| a.encode_utf16().cmp(b.encode_utf16()));
             let kept: Map<_, _> = kept.into_iter().map(|(k, v)| (k, clean(v))).collect();
             js::order_keys(kept).into()
@@ -45,7 +49,9 @@ pub fn read_folder(text: String) -> Result<Value, String> {
 }
 pub fn read_collection(text: String) -> Result<Value, String> {
     let (config, root) = yml::parse_collection(&text)?;
-    Ok(clean(json!({"brunoConfig": config, "collectionRoot": root})))
+    Ok(clean(
+        json!({"brunoConfig": config, "collectionRoot": root}),
+    ))
 }
 pub fn read_environment(text: String) -> Result<Value, String> {
     yml::parse_environment(&text).map(clean)
@@ -59,7 +65,9 @@ pub fn parse_json(text: String) -> Result<Value, String> {
 pub fn interpolate(text: String, variables: Value) -> Result<String, String> {
     let none = Map::new();
     let variables = variables.as_object().unwrap_or(&none);
-    Ok(bruno_core::interpolate::interpolate(&text, variables, false))
+    Ok(bruno_core::interpolate::interpolate(
+        &text, variables, false,
+    ))
 }
 pub fn query(data: Value, path: String, filters: Vec<Value>) -> Result<Vec<Value>, String> {
     let args: Vec<_> = filters
@@ -78,10 +86,27 @@ pub fn query(data: Value, path: String, filters: Vec<Value>) -> Result<Vec<Value
         }))
     };
     let found = query::get(given(&data).cloned(), Some(&path.into()), &args, &mut call);
-    found.map(Vec::from_iter).map_err(|e| text(&e["message"]).into())
+    found
+        .map(Vec::from_iter)
+        .map_err(|e| text(&e["message"]).into())
 }
-pub fn format_log(values: Vec<Value>) -> Result<String, String> {
-    Ok(inspect::format(&values))
+pub fn format_log(mut values: Vec<Value>, colors: bool) -> Result<String, String> {
+    let mut raw = false;
+    values.iter_mut().for_each(|v| unnamed(v, &mut raw));
+    inspect::format(&values, Look { colors, raw }).map_err(String::from)
+}
+/// Values that JSON has no form for are given by name, such as `$NaN`. The port knows them by a NUL.
+fn unnamed(v: &mut Value, found: &mut bool) {
+    let odd = regex!(r"^\$(?:undefined|NaN|-?Infinity|-0|(?:0|-?[1-9][0-9]*)n|Symbol\([a-z ]*\))$");
+    match v {
+        Value::Array(a) => a.iter_mut().for_each(|v| unnamed(v, found)),
+        Value::Object(o) => o.values_mut().for_each(|v| unnamed(v, found)),
+        Value::String(s) if odd.is_match(s) => {
+            s.replace_range(..1, "\0");
+            *found = true;
+        }
+        _ => {}
+    }
 }
 pub fn send_cookies(received: Vec<Value>, urls: Vec<String>) -> Result<Vec<String>, String> {
     let mut jar = Jar::default();
@@ -94,9 +119,21 @@ pub fn sign_o_auth1(mut request: Value) -> Result<Value, String> {
     auth::oauth1(&mut request, Path::new("."))?;
     Ok(request)
 }
-pub async fn sign_digest(url: String, method: String, login: Value, challenge: String) -> Result<String, String> {
+pub async fn sign_digest(
+    url: String,
+    method: String,
+    login: Value,
+    challenge: String,
+) -> Result<String, String> {
     let random = "01".repeat(24);
-    let answer = auth::digest(&login, &method, &url, &challenge, Some(&random), &mut |_| {})?;
+    let answer = auth::digest(
+        &login,
+        &method,
+        &url,
+        &challenge,
+        Some(&random),
+        &mut |_| {},
+    )?;
     Ok(answer.unwrap_or_default())
 }
 pub async fn sign_edge_grid(config: Value, request: Value) -> Result<String, String> {
@@ -110,13 +147,22 @@ pub async fn sign_aws(
     body: String,
 ) -> Result<Value, String> {
     let given = headers.as_object().into_iter().flatten();
-    let mut all: Vec<_> = given.map(|(k, v)| (k.clone(), text(v).to_string())).collect();
+    let mut all: Vec<_> = given
+        .map(|(k, v)| (k.clone(), text(v).to_string()))
+        .collect();
     let signed = auth::aws(&config, &method, &url, &all, body.as_bytes(), NOW)?;
     all.retain(|(k, _)| !signed.iter().any(|(s, _)| s.eq_ignore_ascii_case(k)));
     all.extend(signed);
-    let mut all: Vec<_> = all.iter().map(|(k, v)| (k.to_lowercase(), js::trim(v))).collect();
+    let mut all: Vec<_> = all
+        .iter()
+        .map(|(k, v)| (k.to_lowercase(), js::trim(v)))
+        .collect();
     all.sort();
-    Ok(all.into_iter().map(|(k, v)| (k, v.into())).collect::<Map<_, _>>().into())
+    Ok(all
+        .into_iter()
+        .map(|(k, v)| (k, v.into()))
+        .collect::<Map<_, _>>()
+        .into())
 }
 pub fn sign_token(payload: Value, secret: Value, options: Value) -> Result<String, String> {
     jwt::sign(given(&payload), given(&secret), &options, seconds())

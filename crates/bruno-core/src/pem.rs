@@ -6,7 +6,7 @@ use base64::Engine as _;
 use md5::{Digest, Md5};
 use pkcs8::{Document, LineEnding};
 
-use crate::der::{Fault, Result};
+use crate::der::{Elements, Fault, Result, BAD_HEADER, CUT_OFF, NESTED};
 use crate::pfx;
 
 pub const NO_START: Fault = Fault::new("ERR_OSSL_PEM_NO_START_LINE", "error:0480006C:PEM routines::no start line");
@@ -20,6 +20,10 @@ const NO_KEY: Fault = Fault::new("ERR_OSSL_UNSUPPORTED", "error:1E08010C:DECODER
 const NO_CIPHER: Fault =
     Fault::new("ERR_OSSL_EVP_UNSUPPORTED", "error:0308010C:digital envelope routines::unsupported");
 const LOCKED: Fault = Fault::new("ERR_OSSL_BAD_DECRYPT", "error:1C800064:Provider routines::bad decrypt");
+/// What else OpenSSL notes when it cannot unlock a key: one with a header, and one in PKCS #8.
+const LOCKED_CONTENT: &[&str] = &["error:04800065:PEM routines::bad decrypt"];
+const LOCKED_KEY: &[&str] = &[LOCKED_END, "error:1C800064:Provider routines::bad decrypt", LOCKED_END];
+const LOCKED_END: &str = "error:11800074:PKCS12 routines::pkcs12 cipherfinal error";
 /// OpenSSL has no words for a block without content. This is what Node.js called then.
 const UNNAMED: Fault = Fault::unnamed("SSL_CTX_use_certificate_chain");
 
@@ -119,7 +123,10 @@ impl Block {
         let kind = self.header.strip_prefix("Proc-Type:").ok_or(NOT_PROC_TYPE)?.trim_start_matches(blank);
         let rest = kind.strip_prefix("4,").and_then(|kind| kind.trim_start_matches(blank).strip_prefix("ENCRYPTED\n"));
         let cipher = rest.ok_or(NOT_ENCRYPTED)?.strip_prefix("DEK-Info:").ok_or(NOT_DEK_INFO)?;
-        unlock_content(cipher, &self.content, passphrase)
+        unlock_content(cipher, &self.content, passphrase).map_err(|fault| match fault {
+            NO_CIPHER | LOCKED => fault.after(LOCKED_CONTENT),
+            _ => fault,
+        })
     }
 }
 
@@ -149,6 +156,7 @@ fn unlock_content(cipher: &str, locked: &[u8], passphrase: &str) -> Result<Vec<u
 pub fn private_key<K>(pem: &str, passphrase: &str, read: impl Fn(&'static str, Vec<u8>) -> Option<K>) -> Result<K> {
     const LABELS: [&str; 5] = [PKCS8, PKCS8_LOCKED, "RSA PRIVATE KEY", "EC PRIVATE KEY", "DSA PRIVATE KEY"];
     let mut fault = None;
+    let mut missing = NO_KEY;
     // Blocks without an end do not count.
     for mut block in Blocks::new(pem).flatten() {
         let mut label = LABELS.into_iter().find(|label| *label == block.label);
@@ -159,8 +167,8 @@ pub fn private_key<K>(pem: &str, passphrase: &str, read: impl Fn(&'static str, V
         let mut key = block.open(passphrase);
         if let (Some(PKCS8_LOCKED), Ok(locked)) = (label, &key) {
             key = match pfx::unlock(locked, passphrase) {
-                Err(pfx::UNSUPPORTED) => Err(NO_CIPHER),
-                Err(pfx::LOCKED) => Err(LOCKED),
+                Err(pfx::UNSUPPORTED) => Err(NO_CIPHER.after(&[NO_CIPHER.message])),
+                Err(pfx::LOCKED) => Err(LOCKED.after(LOCKED_KEY)),
                 Err(_) => continue,
                 key => key,
             };
@@ -173,14 +181,19 @@ pub fn private_key<K>(pem: &str, passphrase: &str, read: impl Fn(&'static str, V
                 fault.get_or_insert(why);
             }
             (Some(_), Err(why)) => return Err(fault.unwrap_or(why)),
-            (Some(label), Ok(key)) => match read(label, key) {
-                Some(key) => return Ok(key),
-                None if fault.is_some() => break,
-                None => {}
-            },
+            (Some(label), Ok(key)) => {
+                if Elements(&key).take().is_err_and(|fault| fault == CUT_OFF) {
+                    missing = NO_KEY.after(&[NESTED, BAD_HEADER, CUT_OFF.message]);
+                }
+                match read(label, key) {
+                    Some(key) => return Ok(key),
+                    None if fault.is_some() => break,
+                    None => {}
+                }
+            }
         }
     }
-    Err(fault.unwrap_or(NO_KEY))
+    Err(fault.unwrap_or(missing))
 }
 
 /// The first private key of a file, if it needs a passphrase, as a file that needs none.

@@ -1,0 +1,16 @@
+meta {
+  name: unknown-digest
+  type: http
+  seq: 7
+}
+
+get {
+  url: http://{{nothing}}/x
+  body: none
+  auth: digest
+}
+
+auth:digest {
+  username: u
+  password: p
+}

@@ -68,7 +68,7 @@
         {
           "description": "ok",
           "status": "pass",
-          "uid": "[..]
+          "uid": "RANDOM"
         }
       ],
       "preRequestTestResults": [],

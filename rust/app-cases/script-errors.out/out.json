@@ -101,7 +101,7 @@
         {
           "description": "still",
           "status": "pass",
-          "uid": "[..]"
+          "uid": "RANDOM"
         }
       ],
       "preRequestTestResults": [],
@@ -167,7 +167,7 @@
         {
           "description": "first",
           "status": "pass",
-          "uid": "[..]"
+          "uid": "RANDOM"
         },
         {
           "status": "fail",
@@ -487,7 +487,7 @@
       "status": "pass",
       "assertionResults": [
         {
-          "uid": "[..]",
+          "uid": "RANDOM",
           "lhsExpr": "res.body.a(",
           "rhsExpr": "eq 1",
           "rhsOperand": "1",
@@ -496,7 +496,7 @@
           "error": "expected { name: 'SyntaxError', …(4) } to equal 1"
         },
         {
-          "uid": "[..]",
+          "uid": "RANDOM",
           "lhsExpr": "nope.x",
           "rhsExpr": "eq 1",
           "rhsOperand": "1",

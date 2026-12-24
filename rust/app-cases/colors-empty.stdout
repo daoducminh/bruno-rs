@@ -1,0 +1,80 @@
+parseBruRequest error Error: Line 1, col 7:
+> 1 | meta {
+            ^
+Expected "\n"
+{
+  a: [33m1[39m,
+  [32m'b-c'[39m: [32m'x'[39m,
+  list: [
+       [33m1[39m,    [33m22[39m, [33m333[39m,
+    [33m4444[39m, [33m55555[39m,   [33m6[39m,
+       [33m7[39m
+  ],
+  deep: { er: { and: [36m[Object][39m } },
+  none: [1mnull[22m,
+  yes: [33mtrue[39m,
+  [32m'quo"te'[39m: [32m"it's"[39m
+} text [33m5[39m [1mnull[22m [1mnull[22m
+a 1 { a: [32m'1'[39m } [ [33m1[39m, [1mnull[22m, [length]: [33m2[39m ]| {
+  b: [
+    [32m'中文'[39m, [32m'a'[39m,
+    [32m'b'[39m,    [32m'👍🏽'[39m,
+    [32m'c'[39m,    [32m'd'[39m,
+    [32m'e'[39m
+  ]
+}
+[33m10n[39m [90mundefined[39m [32mSymbol(s)[39m [33mNaN[39m [33m-0[39m [ [1mnull[22m ] { ['__proto__']: [33m1[39m }
+[32ma[39m[2m (200 OK) - 0 ms[22m
+[2mTests[22m
+[31m   ✕ [39m[31mfails[39m
+[31m      expected { a: 1 } to deeply equal { a: 2 }[39m
+[31m   ✕ [39m[31mlines[39m
+[31m      one[39m
+[31mtwo[39m
+[31mthree[39m
+[31m   ✕ [39m[31mpainted[39m
+[31m      a [31mred[39m[31m b[39m
+[32m   ✓ [39m[2mpasses[22m
+[2mAssertions[22m
+[32m   ✓ [39m[2mres.status: eq 200[22m
+[31m   ✕ [39m[31mres.status: eq 404[39m
+[31m      expected 200 to equal 404[39m
+before
+
+File: b.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:pre-request {
+> 14 |    console.log('before'); nope();
+  15 |  }
+  16 |  
+
+ReferenceError: 'nope' is not defined
+    at <anonymous> ([CWD]/b.bru:14)
+    at <anonymous> ([CWD]/b.bru:15)
+
+[31mc[39m[2m (connect ECONNREFUSED 127.0.0.1:1)[22m
+[32me[39m[2m (200 OK) - 0 ms[22m
+[2mTests[22m
+[32m   ✓ [39m[2mlast[22m
+
+[1m📊 Execution Summary[22m
+┌───────────────┬───────────────────────────────────┐
+│ [1mMetric[22m        │              [1mResult[22m               │
+├───────────────┼───────────────────────────────────┤
+│ Status        │              [31m[1m✗ FAIL[22m[39m               │
+├───────────────┼───────────────────────────────────┤
+│ Requests      │ 6 ([32m1 Passed[39m, [31m3 Failed[39m, [35m2 Skipped[39m) │
+├───────────────┼───────────────────────────────────┤
+│ Tests         │                2/5                │
+├───────────────┼───────────────────────────────────┤
+│ Assertions    │                1/2                │
+├───────────────┼───────────────────────────────────┤
+│ Duration (ms) │                                   │
+└───────────────┴───────────────────────────────────┘
+[33mIgnored 1 request. WebSocket and gRPC requests are not supported in CLI[39m
+[33m[39m
+[2m[90mRan all requests - 0 ms[39m[22m

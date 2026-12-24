@@ -11,5 +11,5 @@ get {
 }
 
 script:pre-request {
-  const r = await bru.sendRequest("http://localhost:1/x"); console.log(r.status, r.data);
+  const r = await bru.sendRequest("http://127.0.0.1:1/x"); console.log(r.status, r.data);
 }

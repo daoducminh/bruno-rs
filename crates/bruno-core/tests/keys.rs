@@ -51,13 +51,20 @@ fn opens_locked_keys() {
         })
     };
     assert!(open(&text("key.pem"), "") == Ok(key()));
-    for name in ["locked.pem", "locked-scrypt.pem", "locked-traditional.pem"] {
+    const LOCKED: &str = "error:1C800064:Provider routines::bad decrypt";
+    const END: &str = "error:11800074:PKCS12 routines::pkcs12 cipherfinal error";
+    let files: [(&str, &[&str]); 3] = [
+        ("locked.pem", &[END, LOCKED, END]),
+        ("locked-scrypt.pem", &[END, LOCKED, END]),
+        ("locked-traditional.pem", &["error:04800065:PEM routines::bad decrypt"]),
+    ];
+    for (name, earlier) in files {
         // Text and other blocks can come first, and lines can end in other ways.
         let around = format!("Bag Attributes\n{}{}", text("cert.pem"), text(name)).replace('\n', " \r\n");
         assert!(open(&text(name), "password") == Ok(key()), "{name}");
         assert!(open(&around, "password") == Ok(key()), "{name}");
-        let locked = "error:1C800064:Provider routines::bad decrypt";
-        assert!(open(&text(name), "wrong") == Err(Fault::new("ERR_OSSL_BAD_DECRYPT", locked)), "{name}");
+        let wrong = open(&text(name), "wrong").err();
+        assert!(wrong == Some(Fault::new("ERR_OSSL_BAD_DECRYPT", LOCKED).after(earlier)), "{name}");
     }
 }
 

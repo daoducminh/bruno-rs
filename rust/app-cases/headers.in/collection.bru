@@ -1,15 +1,5 @@
-meta {
-  name: collection
-  type: http
-  seq: 2
-}
-
-get {
-  url: http://localhost:18099/echo
-  body: none
-  auth: none
-}
-
 headers {
-  X-Shared: request
+  X-Shared: collection
+  X-Collection: yes
+  ~X-Off: 1
 }

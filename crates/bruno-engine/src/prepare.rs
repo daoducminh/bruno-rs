@@ -14,7 +14,7 @@ use crate::files::{self, resolve};
 use crate::filestore::or;
 use crate::interpolate::{interpolate, Vars};
 use crate::request::{as_binary, binary, content_type, header_name};
-use crate::{decomment, time};
+use crate::{decomment, style, time};
 
 /// The variable scopes a request can see.
 #[derive(Clone, Default)]
@@ -232,7 +232,7 @@ fn add_auth(request: &Value, out: &mut Value, headers: &mut Map<String, Value>, 
                             set_query(&mut u, &js::to_string(&key), &js::to_string(&value));
                             out["url"] = u.to_string().into();
                         }
-                        Err(_) => warn(format!("Invalid URL: {url} {}", invalid_url(&url))),
+                        Err(_) => warn(format!("Invalid URL: {url} {}", invalid_url(&url).show(style::errors()))),
                     }
                 }
                 _ => {}
@@ -290,7 +290,7 @@ fn add_body(
                         Err(_) if !path.is_file() => {
                             warn(format!("Error reading file: Error: File {} is not a file", path.display()))
                         }
-                        Err(e) => warn(format!("Error reading file: {}", e.printed)),
+                        Err(e) => warn(format!("Error reading file: {}", e.show(style::errors()))),
                     }
                 }
             }

@@ -11,5 +11,5 @@ get {
 }
 
 script:pre-request {
-  const path = require("path"); console.log(path.join("a", "..", "b"), path.basename("/x/y.txt", ".txt"), path.extname("a.b.c"));
+  const path = require("path"); console.log(Object.keys(path), path.resolve("/a", "..", "b"), path.resolve("/x", "./y//z/"), typeof path.join);
 }

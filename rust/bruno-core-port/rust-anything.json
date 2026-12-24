@@ -189,11 +189,17 @@
     {
       "name": "formatLog",
       "file": "parity/adapters/core.ts",
-      "line": 104,
+      "line": 113,
       "params": [
         {
           "name": "values",
           "ts_type": "any[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "colors",
+          "ts_type": "boolean",
           "optional": false,
           "rest": false
         }
@@ -207,7 +213,7 @@
     {
       "name": "sendCookies",
       "file": "parity/adapters/core.ts",
-      "line": 108,
+      "line": 117,
       "params": [
         {
           "name": "received",
@@ -231,7 +237,7 @@
     {
       "name": "signOAuth1",
       "file": "parity/adapters/core.ts",
-      "line": 115,
+      "line": 124,
       "params": [
         {
           "name": "request",
@@ -249,7 +255,7 @@
     {
       "name": "signDigest",
       "file": "parity/adapters/core.ts",
-      "line": 123,
+      "line": 132,
       "params": [
         {
           "name": "url",
@@ -285,7 +291,7 @@
     {
       "name": "signEdgeGrid",
       "file": "parity/adapters/core.ts",
-      "line": 133,
+      "line": 142,
       "params": [
         {
           "name": "config",
@@ -309,7 +315,7 @@
     {
       "name": "signAws",
       "file": "parity/adapters/core.ts",
-      "line": 141,
+      "line": 150,
       "params": [
         {
           "name": "config",
@@ -351,7 +357,7 @@
     {
       "name": "signToken",
       "file": "parity/adapters/core.ts",
-      "line": 150,
+      "line": 159,
       "params": [
         {
           "name": "payload",
@@ -381,7 +387,7 @@
     {
       "name": "verifyToken",
       "file": "parity/adapters/core.ts",
-      "line": 153,
+      "line": 162,
       "params": [
         {
           "name": "token",
@@ -411,7 +417,7 @@
     {
       "name": "decodeToken",
       "file": "parity/adapters/core.ts",
-      "line": 156,
+      "line": 165,
       "params": [
         {
           "name": "token",

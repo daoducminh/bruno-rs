@@ -1,0 +1,35 @@
+meta {
+  name: oauth1
+}
+
+headers {
+  folder: {{?folder}}
+  ~off-folder: {{?off-folder}}
+}
+
+auth {
+  mode: oauth1
+}
+
+auth:oauth1 {
+  consumer_key: {{?consumer_key}}
+  consumer_secret: {{?consumer_secret}}
+  access_token: {{?access_token}}
+  token_secret: {{?token_secret}}
+  callback_url: {{?callback_url}}
+  verifier: {{?verifier}}
+  timestamp: {{?timestamp}}
+  nonce: {{?nonce}}
+  realm: {{?realm}}
+  signature_method: HMAC-SHA1
+  version: 1.0
+  placement: header
+}
+
+vars:pre-request {
+  v-folder: {{?v-folder}}
+  ~o-folder: {{?o-folder}}
+  same: {{?same-folder}}
+  7: {{?seven-folder}}
+  3: {{?three-folder}}
+}

@@ -1,9 +1,9 @@
 {
   "summary": {
     "totalRequests": 15,
-    "passedRequests": 10,
+    "passedRequests": 12,
     "failedRequests": 0,
-    "errorRequests": 5,
+    "errorRequests": 3,
     "skippedRequests": 0,
     "skippedByBail": 0,
     "totalAssertions": 0,
@@ -445,21 +445,41 @@
         "method": "GET",
         "url": "http://localhost:18099/echo",
         "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
           "content-type": null
         }
       },
       "response": {
-        "status": "error",
-        "statusText": null,
-        "headers": null,
-        "data": null,
-        "url": null,
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
         "responseTime": 0,
         "duration": 0,
-        "size": 0
+        "size": 227
       },
-      "error": "Namespace must be array-like (16 iterable integer values, 0-255)",
-      "status": "error",
+      "error": null,
+      "status": "pass",
       "assertionResults": [],
       "testResults": [],
       "preRequestTestResults": [],
@@ -478,21 +498,41 @@
         "method": "GET",
         "url": "http://localhost:18099/echo",
         "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
           "content-type": null
         }
       },
       "response": {
-        "status": "error",
-        "statusText": null,
-        "headers": null,
-        "data": null,
-        "url": null,
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
         "responseTime": 0,
         "duration": 0,
-        "size": 0
+        "size": 227
       },
-      "error": "not a function",
-      "status": "error",
+      "error": null,
+      "status": "pass",
       "assertionResults": [],
       "testResults": [],
       "preRequestTestResults": [],

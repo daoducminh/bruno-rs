@@ -96,3 +96,20 @@ Consequences: The gate says something about the code that was recorded. The rest
 checked by whole runs of the program only. The gate names two recorded texts that the port spells out
 and the original's files do not: the content type of forms and the start of an AWS signature. Both
 come from the npm package `aws4`, which rust-anything does not read.
+
+## ADR-012: Read certificate and key files like OpenSSL
+Status: proposed (2026-12-24), built this way
+Context: The crates for PEM and PKCS #12 files do not read all that OpenSSL reads, such as what
+Firefox exports, and say something else about files that cannot be used.
+Decision: `der.rs`, `pem.rs` and `pfx.rs` in `crates/bruno-core` follow what Node.js does with such
+files, down to the texts. Ciphers and hashes come from crates.
+Consequences: The same files work, with the exceptions in `DIFFERENCES.md`.
+
+## ADR-013: Two rules for colours
+Status: proposed (2026-12-24), built this way
+Context: The original colours its own words with chalk, and the values that scripts log with Node.js.
+Both look at the environment and the terminal, but not in the same way: chalk ignores `NO_COLOR`, and
+counts colours where Node.js only says yes or no.
+Decision: `style.rs` has both rules, and `inspect.rs` the colours of `util.inspect`.
+Consequences: The same output on a terminal, in a CI job and with `FORCE_COLOR`. `NO_COLOR` alone does
+not switch all colours off on a terminal, as in the original. `FORCE_COLOR=0` does.

@@ -550,17 +550,7 @@ impl Runner {
                 }
             }
         }
-        // As at the end of a script.
-        let runtime = &mut self.scopes.runtime;
-        if !runtime.values().filter_map(odd_number).any(|n| n.ends_with('n')) {
-            for v in runtime.values_mut() {
-                match odd_number(v) {
-                    Some(_) => *v = Value::Null,
-                    None if v.as_f64() == Some(0.0) => *v = 0.into(),
-                    None => {}
-                }
-            }
-        }
+        script::tidy_vars(&mut self.scopes.runtime);
         Ok(())
     }
 

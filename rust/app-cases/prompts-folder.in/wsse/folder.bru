@@ -1,0 +1,25 @@
+meta {
+  name: wsse
+}
+
+headers {
+  folder: {{?folder}}
+  ~off-folder: {{?off-folder}}
+}
+
+auth {
+  mode: wsse
+}
+
+auth:wsse {
+  username: {{?username}}
+  password: {{?password}}
+}
+
+vars:pre-request {
+  v-folder: {{?v-folder}}
+  ~o-folder: {{?o-folder}}
+  same: {{?same-folder}}
+  7: {{?seven-folder}}
+  3: {{?three-folder}}
+}

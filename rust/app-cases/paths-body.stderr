@@ -1,0 +1,14 @@
+Error reading file: Error: File [CWD]/b.pem is not a file
+Error reading file: Error: File [CWD]/c/d.pem is not a file
+Error reading file: Error: File [CWD]/e.pem/ is not a file
+Error reading file: Error: File [CWD] is not a file
+Error reading file: Error: File /nope/../x/./y.pem is not a file
+Error reading file: Error: File //nope//x.pem is not a file
+Error reading file: Error: File [CWD]/ up.bin  is not a file
+Error reading file: Error: File [CWD]/up.bin/ is not a file
+Error reading file: Error: File [CWD]/f is not a file
+Error reading file: Error: File [CWD]/f/ is not a file
+Error reading file: Error: File /nope is not a file
+Error reading file: Error: File [CWD]/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx is not a file
+Error reading file: Error: File [CWD]/it's.pem is not a file
+Error reading file: Error: File [CWD]/ü.pem is not a file

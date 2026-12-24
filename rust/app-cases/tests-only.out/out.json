@@ -68,7 +68,7 @@
         {
           "description": "t",
           "status": "pass",
-          "uid": "[..]"
+          "uid": "RANDOM"
         }
       ],
       "preRequestTestResults": [],
@@ -124,7 +124,7 @@
       "status": "pass",
       "assertionResults": [
         {
-          "uid": "[..]",
+          "uid": "RANDOM",
           "lhsExpr": "res.status",
           "rhsExpr": "eq 200",
           "rhsOperand": "200",

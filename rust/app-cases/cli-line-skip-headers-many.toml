@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "a.bru", "--reporter-skip-headers", "X-One", "HOST", "--reporter-skip-headers=x-two", "--reporter-json", "out.json", "--reporter-junit", "out.xml"]
+status.code = 0
+fs.sandbox = true
+fs.base = "cli-line-skip-headers-many.in"

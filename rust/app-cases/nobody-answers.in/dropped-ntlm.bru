@@ -1,0 +1,17 @@
+meta {
+  name: dropped-ntlm
+  type: http
+  seq: 10
+}
+
+get {
+  url: http://localhost:18099/drop
+  body: none
+  auth: ntlm
+}
+
+auth:ntlm {
+  username: u
+  password: p
+  domain: d
+}

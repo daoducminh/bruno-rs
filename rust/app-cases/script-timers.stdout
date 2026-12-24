@@ -1,18 +1,22 @@
+[ 'first', 'early', 'late' ]
+after the script
+all (200 OK) - 0 ms
+never
 
-File: all.bru
+File: cleared.bru
 
    9 |    body: none
   10 |    auth: none
   11 |  }
   12 |  
   13 |  script:pre-request {
-> 14 |    const order = []; setTimeout(() => order.push("late"), 20); setTimeout(() => order.push("early"), 5); const c = setTimeout(() => order.push("never"), 1); clearTimeout(c); await new Promise((r) => setTimeout(r, 40)); console.log(order); setTimeout(() => console.log("after the script"), 1);
+> 14 |    const c = setTimeout(() => console.log("never"), 20); clearTimeout(c);
   15 |  }
   16 |  
 
 ReferenceError: 'clearTimeout' is not defined
-    at <anonymous> ([CWD]/all.bru:14)
-    at <anonymous> ([CWD]/all.bru:15)
+    at <anonymous> ([CWD]/cleared.bru:14)
+    at <anonymous> ([CWD]/cleared.bru:15)
 
 
 File: interval.bru
@@ -32,19 +36,19 @@ ReferenceError: 'setInterval' is not defined
 
 
 📊 Execution Summary
-┌───────────────┬──────────────┐
-│ Metric        │    Result    │
-├───────────────┼──────────────┤
-│ Status        │    ✗ FAIL    │
-├───────────────┼──────────────┤
-│ Requests      │ 2 (2 Failed) │
-├───────────────┼──────────────┤
-│ Tests         │     0/0      │
-├───────────────┼──────────────┤
-│ Assertions    │     0/0      │
-├───────────────┼──────────────┤
-│ Duration (ms) │              │
-└───────────────┴──────────────┘
+┌───────────────┬────────────────────────┐
+│ Metric        │         Result         │
+├───────────────┼────────────────────────┤
+│ Status        │         ✗ FAIL         │
+├───────────────┼────────────────────────┤
+│ Requests      │ 3 (1 Passed, 2 Failed) │
+├───────────────┼────────────────────────┤
+│ Tests         │          0/0           │
+├───────────────┼────────────────────────┤
+│ Assertions    │          0/0           │
+├───────────────┼────────────────────────┤
+│ Duration (ms) │                        │
+└───────────────┴────────────────────────┘
 Ran all requests - 0 ms
 Wrote json results to out.json
 Wrote junit results to out.xml

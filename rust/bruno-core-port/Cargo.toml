@@ -15,6 +15,7 @@ bruno-lang = { path = "../../crates/bruno-lang" }
 napi = { version = "3", features = ["async"] }
 napi-derive = "3"
 futures = "0.3"
+regex = "1"
 serde = "1"
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip", "unbounded_depth"] }
 mimalloc = { version = "0.1", features = ["local_dynamic_tls"] }

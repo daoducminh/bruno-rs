@@ -16,7 +16,8 @@ use sha2::{Digest, Sha256, Sha512};
 use url::Url;
 
 use crate::address::{self, form_encode, invalid_url, media_type, rfc3986, set_query};
-use crate::files::{read_text, resolve, FileError};
+use crate::files::{self, read_text, resolve};
+use crate::inspect::Thrown;
 use crate::regex;
 use crate::request::{as_binary, content_type, header, header_name};
 use crate::{date, mock, time};
@@ -55,7 +56,7 @@ pub fn oauth1(request: &mut Value, collection: &Path) -> Result<(), String> {
     let mut key = get("privateKey").replace("\\n", "\n");
     if !key.is_empty() && get("privateKeyType") == "file" {
         let path = resolve(collection, &get("privateKey"));
-        std::fs::metadata(&path).map_err(|e| FileError::new(&e, "stat", &path).message)?;
+        std::fs::metadata(&path).map_err(|e| files::error(&e, "stat", &path).message)?;
         key = read_text(&path).map_err(|e| e.message)?;
     }
     let signature_method = or("signatureMethod", "HMAC-SHA1");
@@ -369,12 +370,12 @@ pub fn digest(
     url: &str,
     challenge: &str,
     cnonce: Option<&str>,
-    log: &mut dyn FnMut(String),
+    log: &mut dyn FnMut(&[Value]),
 ) -> Result<Option<String>, String> {
     if !js::trim(challenge).to_lowercase().starts_with("digest") {
         return Ok(None);
     }
-    log(format!("Processing Digest Authentication Challenge\n{challenge}"));
+    log(&[format!("Processing Digest Authentication Challenge\n{challenge}").into()]);
     let mut fields = Map::new();
     for pair in challenge.split(',') {
         let at = pair.find('=');
@@ -390,7 +391,7 @@ pub fn digest(
         eprintln!("Missing required auth details (realm or nonce)");
         return Ok(None);
     }
-    log(format!("Auth Details: \n {}", crate::inspect::inspect(&fields)));
+    log(&["Auth Details: \n".into(), fields.clone()]);
     let algorithm = field(&fields, "algorithm");
     if !algorithm.is_empty() && !algorithm.eq_ignore_ascii_case("md5") {
         eprintln!("Unsupported Digest algorithm: {algorithm}");
@@ -406,10 +407,10 @@ pub fn digest(
     let cnonce = cnonce.map_or_else(|| hex::encode(rand::random::<[u8; 24]>()), str::to_string);
     let qop = field(&fields, "qop").split(',').any(|q| q.trim().eq_ignore_ascii_case("auth"));
     let response = if qop {
-        log("Using QOP 'auth' for Digest Authentication".into());
+        log(&["Using QOP 'auth' for Digest Authentication".into()]);
         md5(format!("{ha1}:{nonce}:00000001:{cnonce}:auth:{ha2}"))
     } else {
-        log("No QOP specified, using simple digest".into());
+        log(&["No QOP specified, using simple digest".into()]);
         md5(format!("{ha1}:{nonce}:{ha2}"))
     };
     let quoted = |name: &str, value: &str| format!("{name}=\"{value}\"");
@@ -429,26 +430,17 @@ pub fn digest(
         parts.push(quoted("opaque", &opaque));
     }
     let out = format!("Digest {}", parts.join(", "));
-    log(format!("Authorization: {out}"));
+    log(&[format!("Authorization: {out}").into()]);
     Ok(Some(out))
 }
 
-/// Why a request cannot be signed: the message, and the error as Node.js prints it.
-pub struct Unsigned {
-    pub message: String,
-    pub printed: String,
-}
-
 /// The `Authorization` header of Akamai EdgeGrid.
-pub fn edgegrid(config: &Value, request: &Value) -> Result<String, Unsigned> {
+pub fn edgegrid(config: &Value, request: &Value) -> Result<String, Thrown> {
     let get = |k: &str| text(config, k);
-    let parse = |address: &str| {
-        Url::parse(address).map_err(|_| Unsigned { message: "Invalid URL".into(), printed: invalid_url(address) })
-    };
+    let parse = |address: &str| Url::parse(address).map_err(|_| invalid_url(address));
     for field in ["accessToken", "clientToken", "clientSecret"] {
         if !present(&get(field)) {
-            let message = format!("EdgeGrid: {field} is required");
-            return Err(Unsigned { printed: format!("Error: {message}"), message });
+            return Err(Thrown::new(format!("EdgeGrid: {field} is required")));
         }
     }
     let nonce = Some(get("nonce")).filter(|n| present(n)).unwrap_or_else(mock::uuid);

@@ -1,10 +1,7 @@
 <?xml version="1.0"?>
 <testsuites>
-  <testsuite name="read" file="read.bru" errors="0" failures="1" skipped="0" tests="2" timestamp="" hostname="" time="">
+  <testsuite name="read" file="read.bru" errors="0" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
     <testcase name="status" status="pass" classname="read" time=""/>
-    <testcase name="Post-Response Script Error" status="fail" classname="read" time="">
-      <failure type="failure" message="not a function"/>
-    </testcase>
   </testsuite>
   <testsuite name="change" file="change.bru" errors="0" failures="0" skipped="0" tests="2" timestamp="" hostname="" time="">
     <testcase name="res.body.changed eq true" status="pass" classname="change" time=""/>

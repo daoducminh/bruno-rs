@@ -181,18 +181,23 @@ each(2 * count, (i) => {
   emit('query', i % 2 ? [data(1), { a: [data(1), { b: data(1), id: 1 }], b: data(1) }] : data(0), rnd(3) ? at : at.replace(/^\.+/, ''), some(3, filter));
 });
 
-const words = ['a', 'bb', 'hello', 'content-type', "it's", 'say "x"', '`q`\'"', 'line\nbreak', 'tab\t', 'é', 'x'.repeat(17), 'y'.repeat(60), `${'z'.repeat(90)}\n${'w'.repeat(20)}\n`, '\u000b\u0001', '\\', '', '${x}\'"', 'application/json; charset=utf-8', '1', '42px', '3.5e2x', '-7', 'Infinity'];
+const words = ['a', 'bb', 'hello', 'content-type', "it's", 'say "x"', '`q`\'"', 'line\nbreak', 'tab\t', 'é', 'x'.repeat(17), 'y'.repeat(60), `${'z'.repeat(90)}\n${'w'.repeat(20)}\n`, '\u000b\u0001', '\\', '', '${x}\'"', 'application/json; charset=utf-8', '1', '42px', '3.5e2x', '-7', 'Infinity', ' 0x1Fg', '-0', '中文', '한국어', '👍🏽', '👩‍👧', 'e\u0301\u200b', '±½', '\x1b[1mb'];
+const unnamed = ['$undefined', '$NaN', '$Infinity', '$-Infinity', '$-0', '$5n', '$-12345678901234567890n', '$Symbol(a b)', '$Symbol()'];
+let withUnnamed = false;
 const logged = (depth) => {
   const list = () => {
     const [size, same] = [pick([0, 1, 2, 3, 6, 7, 8, 12, 20, 40, 101, 130]), rnd(3)];
     return Array.from({ length: depth > 1 ? size % 21 : size }, () => (same === 0 ? rnd(10 ** (1 + rnd(4))) : same === 1 ? pick(words) : logged(depth + 1)));
   };
   const object = () => Object.fromEntries(some(5, () => [pick(words).slice(0, 20) + (rnd(2) ? rnd(9) : ''), logged(depth + 1)]));
-  const leaf = [() => pick(words), () => pick(words), () => (rnd(3) ? rnd(100000) : rnd(1000) / 7), () => pick([true, false, null]), () => rnd(10)];
+  const leaf = [() => pick(words), () => pick(words), () => (rnd(3) ? rnd(100000) : rnd(1000) / 7), () => pick([true, false, null]), () => (withUnnamed ? pick(unnamed) : rnd(10))];
   return pick(depth > 4 ? leaf : [...leaf, list, list, object, object, object])();
 };
-const formats = ['%s and %d', '%o', '%O|%j', '100%', '%i %f %%', '%c styled', '%x %s', 'plain', '%s', '%%', '%%s', 'a%'];
-each(2 * count, () => emit('formatLog', rnd(3) ? [logged(1)] : [pick(formats), ...some(3, () => logged(2))]));
+const formats = ['%s and %d', '%o', '%O|%j', '100%', '%i %f %%', '%c styled', '%x %s', 'plain', '%s', '%%', '%%s', 'a%', '%j', '%d|%i|%f|%s'];
+each(3 * count, () => {
+  withUnnamed = !rnd(3);
+  emit('formatLog', rnd(3) ? some(2, () => logged(1)).concat(logged(1)) : [pick(formats), ...some(4, () => logged(2))], !rnd(2));
+});
 
 // ------------------------------------------------------------------ cookies
 const sites = ['http://example.com/', 'https://example.com/a/b', 'https://www.example.com/a', 'http://api.example.com/a/b/c?d', 'http://localhost:8080/a/', 'http://127.0.0.1/x', 'https://example.co.uk/', 'http://other.org/a'];

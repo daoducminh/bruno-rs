@@ -1,0 +1,20 @@
+f/a Skipped: (Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. 
+Prompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, accessKeyId, secretAccessKey, sessionToken, service, region, profileName, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other)
+
+📊 Execution Summary
+┌───────────────┬───────────────┐
+│ Metric        │    Result     │
+├───────────────┼───────────────┤
+│ Status        │    ✓ PASS     │
+├───────────────┼───────────────┤
+│ Requests      │ 1 (1 Skipped) │
+├───────────────┼───────────────┤
+│ Tests         │      0/0      │
+├───────────────┼───────────────┤
+│ Assertions    │      0/0      │
+├───────────────┼───────────────┤
+│ Duration (ms) │               │
+└───────────────┴───────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

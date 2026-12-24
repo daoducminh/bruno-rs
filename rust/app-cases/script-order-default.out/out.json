@@ -70,22 +70,22 @@
         {
           "description": "request",
           "status": "pass",
-          "uid": "[..]
+          "uid": "RANDOM"
         },
         {
           "description": "inner",
           "status": "pass",
-          "uid": "[..]"
+          "uid": "RANDOM"
         },
         {
           "description": "folder",
           "status": "pass",
-          "uid": "[..]
+          "uid": "RANDOM"
         },
         {
           "description": "collection",
           "status": "pass",
-          "uid": "[..]"
+          "uid": "RANDOM"
         }
       ],
       "preRequestTestResults": [],

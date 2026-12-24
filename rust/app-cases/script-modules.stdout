@@ -1,19 +1,21 @@
+8 m false
+local (200 OK) - 0 ms
 
-File: local.bru
+File: data.bru
 
    9 |    body: none
   10 |    auth: none
   11 |  }
   12 |  
   13 |  script:pre-request {
-> 14 |    const m = require("./lib/m"); console.log(m.double(4), m.name, require("./lib/m.js") === m, require("./data.json"));
+> 14 |    require("./data.json")
   15 |  }
   16 |  
 
 SyntaxError: expecting ';'
     at Function (native)
-    at <anonymous> ([CWD]/local.bru:14)
-    at <anonymous> ([CWD]/local.bru:15)
+    at <anonymous> ([CWD]/data.bru:14)
+    at <anonymous> ([CWD]/data.bru:15)
 
 
 File: outside.bru
@@ -82,19 +84,19 @@ Error: while loading
 
 
 📊 Execution Summary
-┌───────────────┬──────────────┐
-│ Metric        │    Result    │
-├───────────────┼──────────────┤
-│ Status        │    ✗ FAIL    │
-├───────────────┼──────────────┤
-│ Requests      │ 5 (5 Failed) │
-├───────────────┼──────────────┤
-│ Tests         │     0/0      │
-├───────────────┼──────────────┤
-│ Assertions    │     0/0      │
-├───────────────┼──────────────┤
-│ Duration (ms) │              │
-└───────────────┴──────────────┘
+┌───────────────┬────────────────────────┐
+│ Metric        │         Result         │
+├───────────────┼────────────────────────┤
+│ Status        │         ✗ FAIL         │
+├───────────────┼────────────────────────┤
+│ Requests      │ 6 (1 Passed, 5 Failed) │
+├───────────────┼────────────────────────┤
+│ Tests         │          0/0           │
+├───────────────┼────────────────────────┤
+│ Assertions    │          0/0           │
+├───────────────┼────────────────────────┤
+│ Duration (ms) │                        │
+└───────────────┴────────────────────────┘
 Ran all requests - 0 ms
 Wrote json results to out.json
 Wrote junit results to out.xml

@@ -31,7 +31,8 @@ fn type_error(message: impl Into<String>) -> Value {
 }
 
 /// `parseInt(text)`, which also knows hexadecimal numbers.
-fn number(text: &str) -> Option<f64> {
+pub fn parse_int(text: &str) -> Option<f64> {
+    let text = js::trim(text);
     let digits = text.trim_start_matches(['+', '-']);
     let Some(hex) = digits.strip_prefix("0x").or(digits.strip_prefix("0X")).filter(|_| text.len() - digits.len() < 2)
     else {
@@ -60,7 +61,7 @@ pub fn get(source: Option<Value>, path: Option<&Value>, args: &[Arg], call: &mut
     parts.push(&path[last..]);
     let tokens = parts.into_iter().filter(|p| !p.is_empty()).map(|p| {
         let text = p.replace(['[', ']'], "");
-        number(&text).map_or(Token::Name(text), Token::Index)
+        parse_int(&text).map_or(Token::Name(text), Token::Index)
     });
 
     let mut at = source;

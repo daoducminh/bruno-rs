@@ -121,7 +121,7 @@
         {
           "description": "var",
           "status": "pass",
-          "uid": "[..]
+          "uid": "RANDOM"
         }
       ],
       "preRequestTestResults": [],

@@ -1,0 +1,29 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  console.log(Symbol(), Symbol(''), Symbol('a b'), Symbol.for('g'), Symbol.iterator, 1n, -5n, 123456789012345678901234567890n);
+  console.log({ a: '\0NaN', b: 'x\0y' }, '\0abc', 1n);
+  console.log({ a: '\0NaN', b: 'x\0y' }, '\0abc');
+  console.log('%s|%s|%s|%s|%s|%s|%s', NaN, -0, undefined, Symbol('q'), 5n, Infinity, '5.7x');
+  console.log('%d|%d|%d|%d|%d|%d|%d', NaN, -0, undefined, Symbol('q'), 5n, Infinity, '5.7x');
+  console.log('%i|%i|%i|%i|%i|%i|%i', NaN, -0, undefined, Symbol('q'), 5n, Infinity, '5.7x');
+  console.log('%f|%f|%f|%f|%f|%f|%f', NaN, -0, undefined, Symbol('q'), 5n, Infinity, '5.7x');
+  console.log('%o|%o|%o|%o|%o|%o|%o', NaN, -0, undefined, Symbol('q'), 5n, Infinity, '5.7x');
+  console.log('%O|%O|%O|%O|%O|%O|%O', NaN, -0, undefined, Symbol('q'), 5n, Infinity, '5.7x');
+  console.log('%c|%c|%c|%c|%c|%c|%c', NaN, -0, undefined, Symbol('q'), 5n, Infinity, '5.7x');
+  console.log('%j|%j|%j|%j|%j', NaN, -0, undefined, Symbol('q'), Infinity, 5n);
+  console.log('%i %d %s', '0x1Fg', '-0', { a: { b: 1 }, c: [1, [2]] });
+  for (const v of [5n, [Symbol('q')]]) for (const c of ['%j', '%d', '%s']) try { console.log(c, v, 5n); } catch (e) { console.log(c, e.name, e.message); }
+  console.log(['中文', 'a', 'bb', '👍🏽', 'e\u0301', '한국어', '±', 'xyz'], [1, 22, 333, 4444, 5, 6, 7, 8.5, -9]);
+  console.log('%j', 5n);
+}

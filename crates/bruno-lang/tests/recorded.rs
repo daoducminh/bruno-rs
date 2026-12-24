@@ -3,6 +3,7 @@
 use bruno_lang::js;
 use serde_json::Value;
 
+#[rustfmt::skip] // It has the format of its own crate.
 #[path = "../../../rust/bruno-lang-port/src/port.rs"]
 mod port;
 

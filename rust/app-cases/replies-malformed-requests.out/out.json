@@ -1,9 +1,9 @@
 {
   "summary": {
-    "totalRequests": 9,
+    "totalRequests": 10,
     "passedRequests": 3,
     "failedRequests": 0,
-    "errorRequests": 6,
+    "errorRequests": 7,
     "skippedRequests": 0,
     "skippedByBail": 0,
     "totalAssertions": 0,
@@ -198,6 +198,37 @@
         "filename": "5.bru"
       },
       "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/5",
+      "name": "r5",
+      "path": "5.bru"
+    },
+    {
+      "test": {
+        "filename": "6.bru"
+      },
+      "request": {
         "method": "GET",
         "url": "http://localhost:18099/raw?b64=SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LUxlbmd0aDogMg0KDQpoaSB0aGVyZQ%3D%3D",
         "headers": {
@@ -227,13 +258,13 @@
       "postResponseTestResults": [],
       "shouldStopRunnerExecution": false,
       "runDuration": 0,
-      "suitename": "[CWD]/5",
-      "name": "r5",
-      "path": "5.bru"
+      "suitename": "[CWD]/6",
+      "name": "r6",
+      "path": "6.bru"
     },
     {
       "test": {
-        "filename": "6.bru"
+        "filename": "7.bru"
       },
       "request": {
         "method": "GET",
@@ -269,13 +300,13 @@
       "postResponseTestResults": [],
       "shouldStopRunnerExecution": false,
       "runDuration": 0,
-      "suitename": "[CWD]/6",
-      "name": "r6",
-      "path": "6.bru"
+      "suitename": "[CWD]/7",
+      "name": "r7",
+      "path": "7.bru"
     },
     {
       "test": {
-        "filename": "7.bru"
+        "filename": "8.bru"
       },
       "request": {
         "method": "GET",
@@ -310,13 +341,13 @@
       "postResponseTestResults": [],
       "shouldStopRunnerExecution": false,
       "runDuration": 0,
-      "suitename": "[CWD]/7",
-      "name": "r7",
-      "path": "7.bru"
+      "suitename": "[CWD]/8",
+      "name": "r8",
+      "path": "8.bru"
     },
     {
       "test": {
-        "filename": "8.bru"
+        "filename": "9.bru"
       },
       "request": {
         "method": "GET",
@@ -348,9 +379,9 @@
       "postResponseTestResults": [],
       "shouldStopRunnerExecution": false,
       "runDuration": 0,
-      "suitename": "[CWD]/8",
-      "name": "r8",
-      "path": "8.bru"
+      "suitename": "[CWD]/9",
+      "name": "r9",
+      "path": "9.bru"
     }
   ]
 }

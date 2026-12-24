@@ -11,5 +11,5 @@ get {
 }
 
 script:pre-request {
-  const uuid = require("uuid"); console.log(uuid.v4().length, uuid.validate("x"), uuid.v5("a", uuid.v5.URL));
+  const uuid = require("uuid"); console.log(uuid.v4().length, uuid.validate("x"), uuid.v5("a", "6ba7b811-9dad-11d1-80b4-00c04fd430c8"), uuid.v5.URL, uuid.NIL);
 }

@@ -1,14 +1,19 @@
 //! The collection tree: loading, inheritance and script wrapping.
 
+use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::LazyLock;
 
 use bruno_lang::{js, json};
+use icu_collator::{options::CollatorOptions, Collator, CollatorBorrowed};
+use icu_locale_core::Locale;
 use serde_json::{json, Map, Value};
 
-use crate::files::{read_text, FileError};
+use crate::files::{self, read_text};
 use crate::filestore::{self, normalize_tags, or, Format};
+use crate::sort::sort;
 use crate::yml;
 
 pub struct Item {
@@ -89,7 +94,7 @@ impl Collection {
     }
 
     fn walk(&mut self, dir: &Path, warn: &mut dyn FnMut(&Path, &str)) -> Result<Vec<Rc<Item>>, Unreadable> {
-        let entries = std::fs::read_dir(dir).map_err(|e| FileError::new(&e, "scandir", dir).message)?;
+        let entries = std::fs::read_dir(dir).map_err(|e| files::error(&e, "scandir", dir).message)?;
         let mut names: Vec<_> = entries.flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
         names.sort_unstable();
         let (mut folders, mut requests) = (Vec::new(), Vec::new());
@@ -98,7 +103,7 @@ impl Collection {
             if self.ignores(&path) {
                 continue;
             }
-            let Ok(info) = std::fs::symlink_metadata(&path) else { continue };
+            let info = std::fs::symlink_metadata(&path).map_err(|e| files::error(&e, "lstat", &path).message)?;
             if info.is_dir() {
                 let reserved = dir == self.path && matches!(name.as_str(), "environments" | "mocks");
                 if reserved || matches!(name.as_str(), ".git" | "node_modules") {
@@ -137,10 +142,11 @@ impl Collection {
                 }
             }
         }
-        requests.sort_by(|a, b| {
-            let seq = |i: &Item| i.data.get("seq").and_then(Value::as_f64);
-            seq(a).zip(seq(b)).and_then(|(a, b)| a.partial_cmp(&b)).unwrap_or(std::cmp::Ordering::Equal)
-        });
+        let seq = |request: &Item| match &request.data["seq"] {
+            Value::Null => f64::NAN,
+            seq => js::to_number(&js::to_string(seq)),
+        };
+        sort(&mut requests, |a, b| seq(a) - seq(b) < 0.0);
         let mut items = sort_folders(folders);
         items.extend(requests);
         Ok(items)
@@ -414,36 +420,21 @@ fn sort_folders(mut folders: Vec<Rc<Item>>) -> Vec<Rc<Item>> {
     slots.into_iter().flatten().collect()
 }
 
-/// An approximation of `localeCompare`: punctuation, digits, then letters
-/// ignoring case, with lowercase first on ties.
-pub fn compare_names(a: &str, b: &str) -> std::cmp::Ordering {
-    let key = |s: &str| -> Vec<(u8, char)> {
-        s.chars()
-            .map(|c| {
-                let class = if c.is_alphabetic() {
-                    2
-                } else if c.is_numeric() {
-                    1
-                } else {
-                    0
-                };
-                let rank = match c {
-                    // The order the Unicode collation gives common punctuation.
-                    '_' => '\u{1}',
-                    '-' => '\u{2}',
-                    ',' => '\u{3}',
-                    ';' => '\u{4}',
-                    ':' => '\u{5}',
-                    '!' => '\u{6}',
-                    '?' => '\u{7}',
-                    '.' => '\u{8}',
-                    c => c.to_lowercase().next().unwrap_or(c),
-                };
-                (class, rank)
-            })
-            .collect()
-    };
-    key(a).cmp(&key(b)).then_with(|| b.cmp(a))
+/// Compares names like `localeCompare` in Node.js: in the order of the user's language.
+pub fn compare_names(a: &str, b: &str) -> Ordering {
+    static COLLATOR: LazyLock<CollatorBorrowed> = LazyLock::new(|| {
+        Collator::try_new(language().into(), CollatorOptions::default()).expect("the crate contains its data")
+    });
+    COLLATOR.compare(a, b)
+}
+
+/// The language of the environment. Every other one has the order of English.
+fn language() -> Locale {
+    let set = |name: &str| std::env::var(name).ok().filter(|value| !value.is_empty());
+    let name = ["LC_ALL", "LC_MESSAGES", "LANG"].into_iter().find_map(set).unwrap_or_default();
+    // `vi_VN.UTF-8@variant`
+    let name = name.split(['.', '@', ':']).next().unwrap_or_default().replace('_', "-");
+    name.parse().unwrap_or(Locale::UNKNOWN)
 }
 
 /// Applies `--tags` and `--exclude-tags`.

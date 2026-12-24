@@ -26,12 +26,12 @@
       },
       "request": {
         "method": "GET",
-        "url": "http://localhost:1/",
+        "url": "http://127.0.0.1:1/",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "User-Agent": "bruno-runtime/1.16.0",
           "Accept-Encoding": "gzip, compress, deflate, br",
-          "Host": "localhost:1",
+          "Host": "127.0.0.1:1",
           "Connection": "keep-alive",
           "content-type": null
         }

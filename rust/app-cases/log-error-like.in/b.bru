@@ -1,0 +1,18 @@
+meta {
+  name: b
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const show = (...v) => console.log(v.map((x) => JSON.stringify(x)).join(" "));
+  show(bru.getVar('odd'), bru.getEnvVar('list'));
+  bru.setVar('odd', { z: 1, stack: 's', message: 'm', name: 'n', 5: 'five', in: [{ stack: 's', y: 2, message: 'm' }] });
+  bru.setVar('big', 5n);
+}

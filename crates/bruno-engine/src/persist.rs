@@ -7,7 +7,7 @@ use bruno_lang::js;
 use serde_json::{json, Map, Value};
 
 use crate::collection::Collection;
-use crate::files::{read_text, FileError};
+use crate::files::{self, read_text};
 use crate::filestore::{self, Format};
 use crate::interpolate::{odd_number, Vars};
 
@@ -133,7 +133,7 @@ fn write_if_changed(path: &Path, content: &str, existing: &str) -> Result<(), St
     if content == existing {
         return Ok(());
     }
-    std::fs::write(path, content).map_err(|e| FileError::new(&e, "open", path).message)
+    std::fs::write(path, content).map_err(|e| files::error(&e, "open", path).message)
 }
 
 pub fn save_environment(file: &EnvFile, vars: &Vars) -> Result<(), String> {

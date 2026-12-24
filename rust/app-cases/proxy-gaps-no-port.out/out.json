@@ -47,7 +47,7 @@
         "duration": 0,
         "size": 0
       },
-      "error": "connect ECONNREFUSED 127.0.0.1:80",
+      "error": "connect ENETUNREACH 255.255.255.255:80 - Local (0.0.0.0:0)",
       "status": "error",
       "assertionResults": [],
       "testResults": [],
@@ -80,7 +80,7 @@
         "duration": 0,
         "size": 0
       },
-      "error": "connect ECONNREFUSED 127.0.0.1:80",
+      "error": "connect ENETUNREACH 255.255.255.255:80 - Local (0.0.0.0:0)",
       "status": "error",
       "assertionResults": [],
       "testResults": [],

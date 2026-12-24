@@ -17,6 +17,7 @@ pub mod report;
 pub mod runner;
 pub mod script;
 mod send;
+pub mod sort;
 pub mod style;
 mod tls;
 mod unpack;

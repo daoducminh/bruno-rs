@@ -1,16 +1,3 @@
-meta {
-  name: collection
-  type: http
-  seq: 3
-}
-
-get {
-  url: http://localhost:18099/echo
-  body: none
-  auth: none
-}
-
-script:pre-request {
-  const t = (name, f) => { try { console.log(name, f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
-  t("all", () => bru.getAllCollectionVars?.()); t("has", () => [bru.hasCollectionVar("one"), bru.hasCollectionVar("no")]); t("set", () => bru.setCollectionVar("two", { a: 1 })); t("empty", () => bru.setCollectionVar("", 1)); t("get", () => [bru.getCollectionVar("one"), bru.getCollectionVar("two")]); t("delete", () => bru.deleteCollectionVar("one")); t("delete none", () => bru.deleteCollectionVar("no")); t("after", () => [bru.hasCollectionVar("one"), bru.getCollectionVar("one"), bru.interpolate("{{one}} {{two}}")]); t("clear", () => bru.deleteAllCollectionVars()); t("cleared", () => [bru.hasCollectionVar("two"), bru.interpolate("{{two}}")]); t("again", () => bru.deleteAllCollectionVars());
+vars:pre-request {
+  one: 1
 }

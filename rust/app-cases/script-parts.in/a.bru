@@ -1,0 +1,30 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: json
+  auth: none
+}
+
+body:json {
+  {"a": 1}
+}
+
+script:pre-request {
+  for (const [name, v] of Object.entries({ req, headers: req.headerList, bru, cookies: bru.cookies, jar: bru.cookies.jar(), runner: bru.runner, console, axios: require("axios"), uuid: require("uuid"), test })) console.log(name, typeof v, Object.keys(v).filter((k) => !k.startsWith("_")).join());
+  console.log(req);
+}
+
+script:post-response {
+  for (const [name, v] of Object.entries({ res, headers: res.headerList, req })) console.log(name, typeof v, Object.keys(v).filter((k) => !k.startsWith("_")).join());
+  console.log(res);
+}
+
+tests {
+  for (const [name, v] of Object.entries({ res, req, expect })) console.log(name, typeof v, Object.keys(v).filter((k) => !k.startsWith("_")).join());
+  test("x", () => {});
+}

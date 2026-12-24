@@ -1,0 +1,59 @@
+meta {
+  name: a
+  type: http
+  seq: 6
+}
+
+post {
+  url: http://127.0.0.1:1/{{?url}}/:pa?q={{?query}}
+  body: json
+  auth: apikey
+}
+
+params:query {
+  q: {{?query}}
+  ~z: {{?off-query}}
+}
+
+params:path {
+  pa: {{?path}}
+}
+
+headers {
+  request: {{?request}}
+  ~off-request: {{?off-request}}
+}
+
+auth:apikey {
+  key: {{?key}}
+  value: {{?value}}
+  placement: header
+}
+
+body:json {
+  {"a": "{{?body}}"}
+}
+
+vars:pre-request {
+  v-request: {{?v-request}}
+  ~o-request: {{?o-request}}
+  same: {{?same-request}}
+  7: {{?seven-request}}
+  3: {{?three-request}}
+}
+
+assert {
+  res.status: eq {{?assert}}
+}
+
+script:pre-request {
+  // {{?script}}
+}
+
+tests {
+  // {{?tests}}
+}
+
+docs {
+  {{?docs}}
+}

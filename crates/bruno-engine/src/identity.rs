@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::sync::{Arc, OnceLock};
 
-use bruno_core::der::{self, Elements, Fault, SEQUENCE};
+use bruno_core::der::{self, Elements, Fault, BAD_HEADER, CUT_OFF, NESTED, SEQUENCE};
 use bruno_core::pem::{self, Blocks};
 use bruno_lang::js;
 use regex::Regex;
@@ -14,8 +14,9 @@ use rustls::sign::SigningKey;
 use serde_json::Value;
 use x509_parser::prelude::{FromDer, SubjectPublicKeyInfo, X509Certificate};
 
-use crate::files::{self, FileError};
+use crate::files;
 use crate::http::Error;
+use crate::inspect::Thrown;
 use crate::pfx;
 
 /// A client certificate in the settings of a collection, with its variables filled in.
@@ -25,7 +26,7 @@ pub struct Setting(pub Value);
 /// Which files cannot be read, and why.
 pub struct Unread {
     pub files: &'static str,
-    pub error: FileError,
+    pub error: Thrown,
 }
 
 impl Setting {
@@ -54,13 +55,12 @@ impl Setting {
         };
         let path = |name: &str| match self.0.get(name) {
             v if by_script && !v.is_some_and(js::truthy) => {
-                let message = format!("{name} is required for {kind} type");
-                Err(FileError { printed: format!("Error: {message}"), message })
+                Err(Thrown::new(format!("{name} is required for {kind} type")))
             }
             Some(Value::String(path)) => Ok(files::resolve(collection, path)),
             v => {
                 let message = format!("The \"path\" argument must be of type string. Received {}", js::received(v));
-                Err(FileError::of_type("ERR_INVALID_ARG_TYPE", message))
+                Err(Thrown::of_type("ERR_INVALID_ARG_TYPE", message))
             }
         };
         let mut read = || {
@@ -161,7 +161,7 @@ fn relation(certificate: &CertificateDer, key: &dyn SigningKey) -> Relation {
 
 impl From<Fault> for Error {
     fn from(fault: Fault) -> Self {
-        Error { code: fault.code, ..Error::new(fault.message) }
+        Error { code: fault.code, earlier: fault.earlier, ..Error::new(fault.message) }
     }
 }
 
@@ -174,7 +174,12 @@ pub fn certificates(file: &[u8]) -> Result<Vec<CertificateDer<'static>>, Error> 
         if is_trusted || matches!(&*block.label, "CERTIFICATE" | "X509 CERTIFICATE") {
             let mut der = block.open("")?;
             let rest = X509Certificate::from_der(&der).map(|(rest, _)| rest.len());
-            let rest = rest.or_else(|_| der::check(&der).and(Err(der::WRONG_TAG)))?;
+            let rest = rest.or_else(|_| {
+                if Elements(&der).take().is_err_and(|fault| fault == CUT_OFF) {
+                    return Err(CUT_OFF.after(&["error:0488000D:PEM routines::ASN1 lib", NESTED, BAD_HEADER]));
+                }
+                der::check(&der).and(Err(der::WRONG_TAG))
+            })?;
             // The first one can have more after it, which says whom to trust.
             if found.is_empty() && rest > 0 {
                 Elements(&der[der.len() - rest..]).take()?.inside(SEQUENCE)?;

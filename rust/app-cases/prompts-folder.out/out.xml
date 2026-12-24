@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="a" file="apikey/a.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request Skipped"/>
+  </testsuite>
+  <testsuite name="a" file="aws/a.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request Skipped"/>
+  </testsuite>
+  <testsuite name="a" file="basic/a.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request Skipped"/>
+  </testsuite>
+  <testsuite name="a" file="bearer/a.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request Skipped"/>
+  </testsuite>
+  <testsuite name="a" file="client/a.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request Skipped"/>
+  </testsuite>
+  <testsuite name="a" file="code/a.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request Skipped"/>
+  </testsuite>
+  <testsuite name="a" file="digest/a.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request Skipped"/>
+  </testsuite>
+  <testsuite name="a" file="edgegrid/a.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request Skipped"/>
+  </testsuite>
+  <testsuite name="a" file="implicit/a.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request Skipped"/>
+  </testsuite>
+  <testsuite name="a" file="ntlm/a.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request Skipped"/>
+  </testsuite>
+  <testsuite name="a" file="oauth1/a.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request Skipped"/>
+  </testsuite>
+  <testsuite name="a" file="password/a.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request Skipped"/>
+  </testsuite>
+  <testsuite name="a" file="wsse/a.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request Skipped"/>
+  </testsuite>
+</testsuites>

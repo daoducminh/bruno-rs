@@ -1,8 +1,8 @@
 {
   "summary": {
     "totalRequests": 3,
-    "passedRequests": 2,
-    "failedRequests": 1,
+    "passedRequests": 3,
+    "failedRequests": 0,
     "errorRequests": 0,
     "skippedRequests": 0,
     "skippedByBail": 0,
@@ -70,18 +70,11 @@
         {
           "description": "status",
           "status": "pass",
-          "uid": "[..]
+          "uid": "RANDOM"
         }
       ],
       "preRequestTestResults": [],
-      "postResponseTestResults": [
-        {
-          "status": "fail",
-          "description": "Post-Response Script Error",
-          "error": "not a function",
-          "isScriptError": true
-        }
-      ],
+      "postResponseTestResults": [],
       "shouldStopRunnerExecution": false,
       "runDuration": 0,
       "suitename": "[CWD]/read",
@@ -124,7 +117,7 @@
       "status": "pass",
       "assertionResults": [
         {
-          "uid": "[..]",
+          "uid": "RANDOM",
           "lhsExpr": "res.body.changed",
           "rhsExpr": "eq true",
           "rhsOperand": "true",
@@ -136,7 +129,7 @@
         {
           "description": "changed",
           "status": "pass",
-          "uid": "[..]"
+          "uid": "RANDOM"
         }
       ],
       "preRequestTestResults": [],

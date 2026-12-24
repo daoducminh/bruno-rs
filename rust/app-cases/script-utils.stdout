@@ -1,0 +1,97 @@
+slept
+true slept slept slept slept
+sleep (200 OK) - 0 ms
+all { one: '1' }
+has [ true, false ]
+set null
+empty threw Creating a variable without specifying a name is not allowed.
+get [ '1', { a: 1 } ]
+delete null
+delete none null
+after [ false, null, '{{one}} {"a":1}' ]
+clear null
+cleared [ false, '{{two}}' ]
+again null
+shared (200 OK) - 0 ms
+name Global
+all { g: 'global' }
+has [ true, false, false ]
+reserved null
+empty threw Creating a env variable without specifying a name is not allowed.
+bad threw Variable name: "a b" contains invalid characters! Names must only contain alpha-numeric characters, "-", "_", "."
+set null
+get [ 'global', [ 1 ] ]
+delete null
+delete none [ null, null ]
+after { h: [ 1 ] }
+clear null
+cleared [ {}, 'Global' ]
+again null
+global (200 OK) - 0 ms
+name e
+all { e: 'env' }
+has [ true, false, true ]
+reserved e
+reserved set null
+set null
+persist null
+get [ 'env', { a: 'env' }, 'env {"a":"env"}' ]
+delete null
+delete none [ null, null ]
+after { f: { a: '{{e}}' }, p: 5 }
+clear null
+cleared [ {}, 'x' ]
+again null
+environment (200 OK) - 0 ms
+reserved null
+undefined null
+function null
+date null
+nested null
+all {
+  __name__: 1,
+  fn: '() => 1',
+  d: '[..]',
+  n: { a: { b: [Array] } }
+}
+types [ 'undefined', 'string', 'string', 'object' ]
+in text {{u}}|() => 1|[..]|{"a":{"b":[1,"{{u}}"]}}|1|{{u}}
+delete none null
+secret threw bru.getSecretVar is not a function
+folder null
+request own
+runtime (200 OK) - 0 ms
+oauth2 (200 OK) - 0 ms
+token token-650e83bd87c3eb1b
+in text token-650e83bd87c3eb1b
+none null
+reset "credentials" null
+reset "none" null
+reset "" threw credentialId must be a non-empty string
+reset undefined threw credentialId must be a non-empty string
+reset null threw credentialId must be a non-empty string
+reset 5 threw credentialId must be a non-empty string
+gone null
+all null
+oauth2-again (200 OK) - 0 ms
+bearer
+Tests
+   ✓ token
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 7 (7 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     1/1      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

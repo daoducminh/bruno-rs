@@ -1,9 +1,9 @@
-far (connect ECONNREFUSED 127.0.0.1:80)
+far (connect ENETUNREACH 255.255.255.255:80 - Local (0.0.0.0:0))
 
-connect ECONNREFUSED 127.0.0.1:80
-Error: connect ECONNREFUSED 127.0.0.1:80
-Error: connect ECONNREFUSED 127.0.0.1:80
-Caused by: Error: connect ECONNREFUSED 127.0.0.1:80
+connect ENETUNREACH 255.255.255.255:80 - Local (0.0.0.0:0)
+Error: connect ENETUNREACH 255.255.255.255:80 - Local (0.0.0.0:0)
+Error: connect ENETUNREACH 255.255.255.255:80 - Local (0.0.0.0:0)
+Caused by: Error: connect ENETUNREACH 255.255.255.255:80 - Local (0.0.0.0:0)
 
 
 📊 Execution Summary

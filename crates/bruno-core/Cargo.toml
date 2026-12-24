@@ -24,6 +24,8 @@ cbc = { version = "0.1", features = ["alloc"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 des = "0.8"
 hmac = "0.12"
+icu_normalizer = "2"
+icu_properties = "2"
 md4 = "0.10"
 p256 = { version = "0.13", features = ["pem"] }
 p384 = { version = "0.13", features = ["pem"] }

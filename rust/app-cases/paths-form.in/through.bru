@@ -1,0 +1,15 @@
+meta {
+  name: through
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  f: @file(a/../b.pem)
+}

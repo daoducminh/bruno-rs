@@ -6,22 +6,23 @@ use std::ffi::CStr;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::mpsc;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use base64::prelude::{Engine, BASE64_STANDARD as B64};
 use bruno_core::date;
 use bruno_lang::js;
 use rquickjs::context::EvalOptions;
-use rquickjs::{CatchResultExt, Context, Ctx, Function, Runtime, Value as JsValue};
+use rquickjs::{CatchResultExt, Context, Ctx, Function, IntoJs, Runtime, Value as JsValue};
 use serde_json::{json, Map, Value};
 use sha2::Digest;
 
 use crate::compiled::BuiltIn;
 use crate::cookies::Jar;
 use crate::files::{normalize, read_text};
-use crate::interpolate::interpolate;
+use crate::inspect::{self, Look};
+use crate::interpolate::{interpolate, odd_number, Vars};
 use crate::network::Network;
-use crate::{axios, inspect, jwt, mock, query};
+use crate::{axios, jwt, mock, query, style, time};
 
 macro_rules! built_in {
     ($path:literal, $file:literal) => {
@@ -195,10 +196,83 @@ fn parse_args(json: &str) -> Vec<Value> {
 fn failure(op: &str, message: &str) -> String {
     let name = match message {
         _ if op == "parseJson" => "SyntaxError",
-        "Invalid URL" | "e.startsWith is not a function" => "TypeError",
+        "Invalid URL" | "e.startsWith is not a function" | inspect::NO_BIG_INTEGERS | inspect::NO_SYMBOLS => {
+            "TypeError"
+        }
         _ => "Error",
     };
     format!("!{}", json_text(&json!({"name": name, "message": message})))
+}
+
+/// Prints the arguments of a `console` function. They follow its name, and the word whether they are
+/// what the script gave, or what JSON makes of that.
+fn console(mut args: Vec<Value>) -> Result<(), &'static str> {
+    let is_error = matches!(args[0].as_str(), Some("warn" | "error"));
+    let raw = args[2] == true;
+    let mut values = args[1].take();
+    if !raw {
+        tidy(&mut values);
+    }
+    let look = if is_error { style::errors() } else { style::output() };
+    let line = inspect::format(values.as_array().map_or(&[], Vec::as_slice), Look { raw, ..look })?;
+    if is_error {
+        eprintln!("{line}");
+    } else {
+        println!("{line}");
+    }
+    Ok(())
+}
+
+/// Bruno copies much of what leaves a script. The copy of anything that looks like an error begins with
+/// its name and message.
+fn tidy(v: &mut Value) {
+    match v {
+        Value::Array(items) => items.iter_mut().for_each(tidy),
+        Value::Object(fields) => tidy_fields(fields),
+        _ => {}
+    }
+}
+
+fn tidy_fields(fields: &mut Map<String, Value>) {
+    if ["message", "stack"].iter().all(|k| fields.get(*k).is_some_and(Value::is_string)) {
+        let place = |(k, _): &(String, Value)| match k.as_str() {
+            k if js::array_index_key(k).is_some() => 0,
+            "name" => 1,
+            "message" => 2,
+            _ => 3,
+        };
+        let mut all: Vec<_> = std::mem::take(fields).into_iter().collect();
+        all.sort_by_key(place);
+        fields.extend(all);
+    }
+    fields.values_mut().for_each(tidy);
+}
+
+/// Bruno also copies variables that were changed, through JSON. It gives up on that when one is a big
+/// integer.
+pub fn tidy_vars(vars: &mut Vars) {
+    if vars.values().filter_map(odd_number).any(|name| name.ends_with('n')) {
+        return;
+    }
+    for v in vars.values_mut() {
+        match odd_number(v) {
+            Some(_) => *v = Value::Null,
+            None if v.as_f64() == Some(0.0) => *v = 0.into(),
+            None => {}
+        }
+    }
+    tidy_fields(vars);
+}
+
+/// How a promise stands: its state, and what it holds.
+fn promise_state<'js>(ctx: Ctx<'js>, v: JsValue<'js>) -> rquickjs::Result<Option<Vec<JsValue<'js>>>> {
+    let Some(promise) = v.as_promise() else { return Ok(None) };
+    let state = |name: &str| name.into_js(&ctx);
+    Ok(Some(match promise.result::<JsValue>() {
+        None => vec![state("pending")?],
+        Some(Ok(value)) => vec![state("fulfilled")?, value],
+        Some(Err(_)) => vec![state("rejected")?, ctx.catch()],
+    }))
 }
 
 fn install(ctx: &Ctx, cwd: &Path, cookies: &Rc<RefCell<Jar>>, started: &Started) -> rquickjs::Result<()> {
@@ -207,14 +281,7 @@ fn install(ctx: &Ctx, cwd: &Path, cookies: &Rc<RefCell<Jar>>, started: &Started)
     let host = Function::new(ctx.clone(), move |op: String, args: String| -> String {
         let args = parse_args(&args);
         if op == "console" {
-            let level = args.first().and_then(Value::as_str).unwrap_or("log");
-            let line = inspect::format(args.get(1).and_then(Value::as_array).map_or(&[][..], |a| a));
-            if matches!(level, "warn" | "error") {
-                eprintln!("{line}")
-            } else {
-                println!("{line}")
-            }
-            return "=".into();
+            return console(args).map_or_else(|e| failure(&op, e), |()| "=".into());
         }
         match answer(&op, &args, &dir, &jar) {
             Ok(v) => format!("={}", json_text(&v)),
@@ -230,6 +297,7 @@ fn install(ctx: &Ctx, cwd: &Path, cookies: &Rc<RefCell<Jar>>, started: &Started)
     })?;
     globals.set("__start", start)?;
     globals.set("__loadLib", Function::new(ctx.clone(), load_lib)?)?;
+    globals.set("__promise", Function::new(ctx.clone(), promise_state)?)?;
     let find = Function::new(ctx.clone(), |data: String, path: String, args: Vec<String>, call: Function| -> String {
         let args: Vec<_> = args
             .iter()
@@ -351,16 +419,20 @@ fn run_inner(code: &str, file: &str, state: &Value, host: Host) -> Result<Outcom
             let text = |i: usize| args.get(i).and_then(Value::as_str).unwrap_or_default();
             match op.as_str() {
                 "sleep" => {
-                    let ms = js::to_number(text(0)).max(1.0).min(i32::MAX as f64);
-                    let ms = if ms.is_nan() { 1.0 } else { ms };
-                    timers.push((Instant::now() + Duration::from_secs_f64(ms / 1000.0), id));
+                    timers.push((Instant::now() + time::timer(js::to_number(text(0))), id));
                 }
                 "http" => {
                     let (send, network) = (send.clone(), host.network.clone());
                     let (kind, config) = (text(0).to_string(), args.get(1).cloned().unwrap_or(Value::Null));
                     in_flight += 1;
                     std::thread::spawn(move || {
-                        let _ = send.send((id, axios::send(&config, &network, kind != "axios")));
+                        let mut result = axios::send(&config, &network, kind != "axios");
+                        match &mut result {
+                            Ok(reply) if kind == "axios" => tidy(reply),
+                            Ok(_) => {}
+                            Err(error) => tidy(error),
+                        }
+                        let _ = send.send((id, result));
                     });
                 }
                 "runRequest" => {
@@ -403,7 +475,12 @@ fn run_inner(code: &str, file: &str, state: &Value, host: Host) -> Result<Outcom
         let ended: Option<String> = ctx.globals().get("__outcome").map_err(|e| e.to_string())?;
         let ended = ended.and_then(|t| read(&t));
         let error = early.or_else(|| ended?.get("error").cloned());
-        Ok(Outcome { state: bruno_lang::json::parse(&state)?, error: error.as_ref().map(as_error) })
+        let mut state = bruno_lang::json::parse(&state)?;
+        for scope in ["env", "global", "collection", "runtime"] {
+            let is_changed = js::get(&state, &format!("dirty.{scope}")).is_some_and(js::truthy);
+            state[scope].as_object_mut().filter(|_| is_changed).map(tidy_vars);
+        }
+        Ok(Outcome { state, error: error.as_ref().map(as_error) })
     })
 }
 

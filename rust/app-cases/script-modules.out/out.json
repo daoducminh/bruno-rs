@@ -1,7 +1,7 @@
 {
   "summary": {
-    "totalRequests": 5,
-    "passedRequests": 0,
+    "totalRequests": 6,
+    "passedRequests": 1,
     "failedRequests": 0,
     "errorRequests": 5,
     "skippedRequests": 0,
@@ -28,6 +28,59 @@
         "method": "GET",
         "url": "http://localhost:18099/echo",
         "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/local",
+      "name": "local",
+      "path": "local.bru"
+    },
+    {
+      "test": {
+        "filename": "data.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
           "content-type": null
         }
       },
@@ -49,9 +102,9 @@
       "postResponseTestResults": [],
       "shouldStopRunnerExecution": false,
       "runDuration": 0,
-      "suitename": "[CWD]/local",
-      "name": "local",
-      "path": "local.bru"
+      "suitename": "[CWD]/data",
+      "name": "data",
+      "path": "data.bru"
     },
     {
       "test": {

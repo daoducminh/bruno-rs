@@ -464,6 +464,9 @@ pub fn send(config: &Value, network: &Network, bru: bool) -> Result<Value, Value
             let code = e.code.filter(|code| !code.starts_with("ERR_OSSL_") && !code.starts_with("ERR_CRYPTO_"));
             let code = code.map_or(String::new(), |code| format!(" [{code}]"));
             out = json!({"name": e.name, "message": e.message, "stack": format!("{}{code}: {}", e.name, e.message)});
+            if !e.earlier.is_empty() {
+                out["opensslErrorStack"] = e.earlier.into();
+            }
             if let ["error", _, library, _, reason] = e.message.split(':').collect::<Vec<_>>()[..] {
                 (out["library"], out["reason"]) = (library.into(), reason.into());
             }

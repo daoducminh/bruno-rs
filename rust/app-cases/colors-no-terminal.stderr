@@ -1,0 +1,6 @@
+Warning: Skipping invalid file [CWD]/broken.bru
+Error: Line 1, col 7:
+> 1 | meta {
+            ^
+Expected "\n"
+Environment file not found: environments/nope.bru

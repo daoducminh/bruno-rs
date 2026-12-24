@@ -1,1 +1,1 @@
-{"enabled":true,"certs":[{"domain":"local*","type":"pfx","pfxFilePath":"{{folder}}/none.pfx","passphrase":"x"}]}
+{"enabled":true,"certs":[{"domain":"127.*","type":"pfx","pfxFilePath":"{{folder}}/none.pfx","passphrase":"x"}]}

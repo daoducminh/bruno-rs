@@ -171,7 +171,7 @@ impl Network {
         }
         let (identity, unread) = self.identity(url, true);
         if let Some(Unread { files, error }) = unread {
-            eprintln!("Error reading {files} file {}", error.printed);
+            eprintln!("Error reading {files} file {}", error.show(style::errors()));
             return Err(Error::new(format!("Error reading {files} file: {error}")).into());
         }
         let protocol = if url.is_empty() || url.starts_with("https:") { "https" } else { "http" };

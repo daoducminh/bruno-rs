@@ -1,0 +1,16 @@
+headers {
+  collection: {{?collection}}
+  ~off-collection: {{?off-collection}}
+}
+
+auth {
+  mode: none
+}
+
+vars:pre-request {
+  v-collection: {{?v-collection}}
+  ~o-collection: {{?o-collection}}
+  same: {{?same-collection}}
+  7: {{?seven-collection}}
+  3: {{?three-collection}}
+}

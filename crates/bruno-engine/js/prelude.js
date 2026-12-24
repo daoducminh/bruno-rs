@@ -97,6 +97,10 @@
     odd ||= isOdd(v);
     if (typeof v === 'string' && v.includes(NUL)) return v.slice(0, v.indexOf(NUL));
     if (v === null || (typeof v !== 'object' && typeof v !== 'function')) return v;
+    // Of a promise, the host sees how it stands.
+    const [type, held] = G.__promise(v) ?? [];
+    if (type === 'pending') return { type };
+    if (type) return { type, [type === 'fulfilled' ? 'value' : 'error']: copy(held) };
     let s;
     try {
       s = text(v);
@@ -285,34 +289,36 @@
       return found.findLast((i) => !i.disabled) ?? found.at(-1);
     };
     const list = {
-      one: (name) => entry(last(name)),
       get: (name) => given(last(name)?.value),
-      all: () => entry(items()),
-      idx: (i) => entry(items()[i]),
-      toJSON: () => list.all(),
+      has: (x, value) => {
+        const name = x && typeof x === 'object' ? x.key : x;
+        return items().some((i) => matches(i.key, name) && (value === undefined || i.value === value));
+      },
       count: () => items().length,
       indexOf: (x) => {
         if (typeof x === 'string') return items().findIndex((i) => matches(i.key, x));
         if (!x || typeof x !== 'object') return -1;
         return items().findIndex((i) => matches(i.key, x.key) && i.value === x.value);
       },
-      has: (x, value) => {
-        const name = x && typeof x === 'object' ? x.key : x;
-        return items().some((i) => matches(i.key, name) && (value === undefined || i.value === value));
-      },
       toObject: () => Object.fromEntries(items().map((i) => [i.key, given(i.value)])),
       toString: () => items().map((i) => `${i.key}=${i.value}`).join('; '),
-      each: (fn, ctx) => list.all().forEach(bound(fn, ctx)),
-      filter: (fn, ctx) => list.all().filter(bound(fn, ctx)),
-      find: (fn, ctx) => list.all().find(bound(fn, ctx)),
-      map: (fn, ctx) => list.all().map(bound(fn, ctx)),
-      reduce: (fn, ...rest) => {
-        const b = bound(fn, rest[1]);
-        return rest.length ? list.all().reduce(b, rest[0]) : list.all().reduce(b);
-      }
+      one: (name) => entry(last(name)),
+      all: () => entry(items()),
+      idx: (i) => entry(items()[i]),
+      toJSON: () => list.all()
     };
     return list;
   };
+  const iterable = (list) => Object.assign(list, {
+    each: (fn, ctx) => list.all().forEach(bound(fn, ctx)),
+    filter: (fn, ctx) => list.all().filter(bound(fn, ctx)),
+    find: (fn, ctx) => list.all().find(bound(fn, ctx)),
+    map: (fn, ctx) => list.all().map(bound(fn, ctx)),
+    reduce: (fn, ...rest) => {
+      const b = bound(fn, rest[1]);
+      return rest.length ? list.all().reduce(b, rest[0]) : list.all().reduce(b);
+    }
+  });
 
   const sameHeader = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase();
 
@@ -447,7 +453,7 @@
       return out;
     };
     list.toString = () => items().filter((e) => !e.disabled).map((e) => `${e.key}: ${e.value}\n`).join('');
-    return list;
+    return iterable(list);
   };
 
   // Lets a promise-returning call also take a Node-style callback.
@@ -525,10 +531,12 @@
       append: set,
       upsert: set,
       remove,
-      delete: remove,
       clear: writer(async () => {
         if (url()) await run('deleteCookies', url());
       }),
+      delete: remove
+    });
+    return Object.assign(iterable(list), {
       jar: () => {
         const at = (u) => copy(interpolate(copy(u)));
         return {
@@ -553,7 +561,6 @@
         };
       }
     });
-    return list;
   };
 
   // --------------------------------------------------------------------- bru
@@ -642,6 +649,17 @@
         }
         return answer.response;
       },
+      sleep: (ms) => later('sleep', String(ms)),
+      cookies: cookieApi(),
+      runner: {
+        skipRequest: () => {
+          S.skipRequest = true;
+        },
+        stopExecution: () => {
+          S.stopExecution = true;
+        },
+        setNextRequest: setNext
+      },
       sendRequest: async (config, callback) => {
         const send = () => later('http', 'sendRequest', copy(config));
         if (!callback) return await send();
@@ -654,17 +672,6 @@
         }
         await callback(null, response);
         return response;
-      },
-      sleep: (ms) => later('sleep', String(ms)),
-      cookies: cookieApi(),
-      runner: {
-        skipRequest: () => {
-          S.skipRequest = true;
-        },
-        stopExecution: () => {
-          S.stopExecution = true;
-        },
-        setNextRequest: setNext
       }
     };
     strictly(bru.runner);
@@ -721,9 +728,6 @@
       },
       getQueryString: () => urlPart('queryString'),
       getMethod: () => r.method,
-      setMethod: (method) => {
-        r.method = copy(method);
-      },
       getAuthMode: () => {
         const auth = r.headers?.Authorization;
         if (r.oauth2) return 'oauth2';
@@ -739,6 +743,9 @@
       },
       getName: () => r.name,
       getPathParams: () => given(params()),
+      setMethod: (method) => {
+        r.method = copy(method);
+      },
       getHeaders: () => fields(r.headers),
       setHeaders: (headers) => {
         r.headers = copy(headers);
@@ -753,14 +760,6 @@
         if (options.raw || !isJson(r.headers)) return given(r.data);
         return given(tryParse(r.data), odd || (typeof r.data === 'string' && r.data.includes('-0')));
       },
-      setBody: (data, options = {}) => {
-        if (data instanceof Uint8Array && data._isBuffer) {
-          r.data = host('hexToBinary', hex(data));
-          return;
-        }
-        data = copy(data);
-        r.data = !options?.raw && isJson(r.headers) && data !== null && typeof data === 'object' ? text(data) : data;
-      },
       setMaxRedirects: (n) => {
         r.maxRedirects = copy(n);
       },
@@ -772,7 +771,15 @@
         r.__brunoDisableParsingResponseJson = true;
       },
       getExecutionMode: () => r.__bruno__executionMode,
-      getTags: () => given(r.tags || [])
+      getTags: () => given(r.tags || []),
+      setBody: (data, options = {}) => {
+        if (data instanceof Uint8Array && data._isBuffer) {
+          r.data = host('hexToBinary', hex(data));
+          return;
+        }
+        data = copy(data);
+        r.data = !options?.raw && isJson(r.headers) && data !== null && typeof data === 'object' ? text(data) : data;
+      }
     };
     const snapshot = {
       url: r.url,
@@ -816,6 +823,7 @@
       url: r.url,
       headers: given(headers)
     });
+    if (!plain) res.headerList = headerList(null, Object.entries(headers).map(([key, value]) => ({ key, value })));
     const calls = {
       getStatusText: () => r.statusText,
       getStatus: () => r.status,
@@ -843,7 +851,6 @@
       };
       res[name] = native(name, strict(fn.length, plain ? missing : fn));
     }
-    if (!plain) res.headerList = headerList(null, Object.entries(headers).map(([key, value]) => ({ key, value })));
     return res;
   };
 
@@ -862,12 +869,25 @@
     if (kind === 'Set' || kind === 'Map') return { __brunoType: kind, __brunoValue: copy(Array.from(v)) };
     return copy(v);
   };
+  // Bruno prints what JSON makes of the values. JSON refuses big integers: with one of them, also in a
+  // promise, all values are printed as they are.
+  const isBig = (v) => typeof v === 'bigint' || (isMap(v) && (isBig(v.value) || isBig(v.error)));
+  const raw = (v) => {
+    if (typeof v === 'string') return v.startsWith(NUL) ? NUL + v : v;
+    if (typeof v === 'symbol') return `${NUL}Symbol(${v.description})`;
+    if (v === undefined || isOdd(v)) return NUL + name(v);
+    if (v === null || typeof v !== 'object') return v;
+    return Array.isArray(v) ? v.map(raw) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, raw(x)]));
+  };
+  const print = (level, values) => {
+    const big = values.some(isBig);
+    const answer = G.__host('console', text([level, big ? values.map(raw) : values, big]));
+    if (answer[0] === '!') throw fail(answer.slice(1));
+  };
   const makeConsole = () => {
     const out = {};
     for (const level of ['log', 'debug', 'info', 'warn', 'error']) {
-      out[level] = native(level, (...args) => {
-        G.__host('console', text([level, args.map(printable).map((v) => (typeof v === 'bigint' ? `${v}n` : v))]));
-      });
+      out[level] = native(level, (...args) => print(level, args.map(printable)));
     }
     return out;
   };
@@ -876,9 +896,10 @@
   const makeAxios = () => {
     const send = (config) => later('http', 'axios', copy(config));
     const axios = (a, b) => send(typeof a === 'string' ? { ...copy(b), url: a } : a);
-    for (const method of ['get', 'delete']) axios[method] = (url, config) => send({ ...copy(config), url, method });
-    for (const method of ['post', 'put', 'patch']) {
-      axios[method] = (url, data, config) => send({ ...copy(config), url, method, data });
+    for (const method of ['get', 'post', 'put', 'patch', 'delete']) {
+      axios[method] = ['get', 'delete'].includes(method)
+        ? (url, config) => send({ ...copy(config), url, method })
+        : (url, data, config) => send({ ...copy(config), url, method, data });
     }
     return axios;
   };
@@ -967,7 +988,7 @@
       try {
         callback(...answer);
       } catch (e) {
-        G.__host('console', text(['warn', [`[JWT SHIM][${op}.cb] callback invocation error:`, copy(e)]]));
+        print('warn', [`[JWT SHIM][${op}.cb] callback invocation error:`, copy(e)]);
       }
     };
     return {
@@ -1204,14 +1225,9 @@
     G.test = makeTest();
   };
 
-  // Bruno copies changed variables through JSON, and gives up on that when one is a big integer.
-  const settled = (vars) => (Object.values(vars).some((v) => typeof v === 'bigint') ? vars : parse(text(vars)));
   G.__state = () => {
-    if (odd) {
-      for (const scope of ['env', 'global', 'collection', 'runtime']) if (dirty[scope]) S[scope] = settled(S[scope]);
-      // As a body such a number is sent like `null`.
-      if (isOdd(S.req.data) && S.req.data !== 0) S.req.data = null;
-    }
+    // As a body such a number is sent like `null`.
+    if (odd && isOdd(S.req.data) && S.req.data !== 0) S.req.data = null;
     return pack(state());
   };
 

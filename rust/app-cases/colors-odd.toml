@@ -1,0 +1,7 @@
+bin.name = "bru"
+args = ["run", "--bail"]
+env.add.FORCE_COLOR = "odd"
+env.add.TERM = "xterm-256color"
+status.code = 1
+fs.sandbox = true
+fs.base = "colors-odd.in"

@@ -56,7 +56,7 @@
       "status": "pass",
       "assertionResults": [
         {
-          "uid": "[..]",
+          "uid": "RANDOM",
           "lhsExpr": "res.body.a",
           "rhsExpr": "eq x",
           "rhsOperand": "x",
@@ -64,7 +64,7 @@
           "status": "pass"
         },
         {
-          "uid": "[..]",
+          "uid": "RANDOM",
           "lhsExpr": "res.getBody().a",
           "rhsExpr": "eq x",
           "rhsOperand": "x",
