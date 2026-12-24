@@ -1,7 +1,8 @@
 # Third-party material
 
 bruno-rs is an unofficial port of [Bruno](https://github.com/usebruno/bruno). It is not made or
-endorsed by the Bruno project, and "Bruno" is that project's name.
+endorsed by the Bruno project, and "Bruno" is that project's name. The desktop app here has its own
+mark, colours and words. Nothing of Bruno's pictures, themes or pages is in it.
 
 ## Copied into this repository
 
@@ -12,14 +13,20 @@ endorsed by the Bruno project, and "Bruno" is that project's name.
 | Word lists and patterns of random values, from Faker | `crates/bruno-core/src/words.rs` | MIT, see @faker-js/faker below |
 | JavaScript libraries that scripts can `require`: ajv, ajv-formats, atob, btoa, buffer, chai, chai-string, crypto-js, moment, tv4 and what they depend on | `crates/bruno-engine/js/libs/` | [libs.licenses.txt](crates/bruno-engine/js/libs.licenses.txt) |
 | File extensions and their content types, from mime-db and mime-types | `crates/bruno-engine/js/mime.types` | [libs.licenses.txt](crates/bruno-engine/js/libs.licenses.txt) |
+| The font Inter 4, only some of its characters | `crates/bruno-app/assets/Inter-*.ttf` | SIL Open Font License 1.1, in [Inter.OFL.txt](crates/bruno-app/assets/Inter.OFL.txt) |
+| The font Fira Code, only some of its characters | `crates/bruno-app/assets/FiraCode-Regular.ttf` | SIL Open Font License 1.1, in [FiraCode.OFL.txt](crates/bruno-app/assets/FiraCode.OFL.txt) |
+| Some of the Tabler Icons, as a font | `crates/bruno-app/assets/tabler-icons.ttf` | MIT, Copyright (c) 2020-2026 Paweł Kuna |
 
-`tools/bundle-words.mjs` makes the word lists, and `tools/bundle-libs.mjs` the last two and their
-licence file.
+`tools/bundle-words.mjs` makes the word lists, `tools/bundle-libs.mjs` the libraries, the content types
+and their licence file, and `tools/app-assets.py` the fonts.
 
-The program itself also contains the Rust crates in `Cargo.lock`, each under its own licence. One of
-them is data: the certificates of Mozilla's trusted authorities, from
+The programs also contain the Rust crates in `Cargo.lock`, each under its own licence. Two of them are
+data. The certificates of Mozilla's trusted authorities come from
 [webpki-root-certs](https://github.com/rustls/webpki-roots), under the
-[Community Data License Agreement – Permissive – Version 2.0](https://cdla.dev/permissive-2-0/).
+[Community Data License Agreement – Permissive – Version 2.0](https://cdla.dev/permissive-2-0/). The
+app also has the fonts of [epaint_default_fonts](https://crates.io/crates/epaint_default_fonts) for
+characters that its own fonts lack: Ubuntu Light (Ubuntu Font Licence 1.0), Noto Emoji (SIL Open Font
+License 1.1), Hack (MIT and Bitstream Vera License) and emoji-icon-font (MIT).
 
 ## Followed in the Rust code
 
