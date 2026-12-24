@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/bruno-lang", "crates/bruno-engine", "crates/bruno-cli"]
+members = ["crates/bruno-lang", "crates/bruno-core", "crates/bruno-engine", "crates/bruno-cli"]
 # Made by `rust-anything bridge`; each has its own lock file and builds a module for Node.js.
 exclude = ["rust"]
 
@@ -13,10 +13,22 @@ repository = "https://github.com/daoducminh/bruno-rs"
 
 [workspace.dependencies]
 bruno-lang = { path = "crates/bruno-lang" }
+bruno-core = { path = "crates/bruno-core" }
 bruno-engine = { path = "crates/bruno-engine" }
-serde_json = { version = "1", features = ["preserve_order"] }
-regex = "1"
+base64 = "0.22"
 fancy-regex = "0.14"
+hex = "0.4"
+hostname = "0.4"
+md-5 = "0.10"
+rand = "0.9"
+regex = "1"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-pemfile = "2"
+serde_json = { version = "1", features = ["preserve_order"] }
+sha1 = { version = "0.10", features = ["oid"] }
+sha2 = { version = "0.10", features = ["oid"] }
+url = "2"
+x509-parser = { version = "0.17", features = ["verify"] }
 
 [profile.release]
 lto = "thin"

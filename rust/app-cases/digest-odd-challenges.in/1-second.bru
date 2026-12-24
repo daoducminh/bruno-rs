@@ -1,0 +1,20 @@
+meta {
+  name: 1-second
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:48099/digest?challenge=Basic%20realm%3D%22r%22%2C%20Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22
+  body: none
+  auth: digest
+}
+
+auth:digest {
+  username: user
+  password: pass
+}
+
+script:post-response {
+  console.log(JSON.stringify(res.getBody()));
+}

@@ -12,12 +12,14 @@ use crate::address::{boundary, encode_component, encode_url, form_encode, has_sc
 use crate::collection::{Collection, Item};
 use crate::cookies::Jar;
 use crate::error_format::{self, Kind};
+use crate::files::{node_io_error, resolve};
 use crate::http::{Identity, Proxy, Transport, Unusable};
 use crate::interpolate::{interpolate, interpolate_value, prompt_variables, Vars};
 use crate::persist::{self, EnvFile};
-use crate::prepare::{as_binary, content_type, fill_variables, header_name, prepare, resolve, Scopes};
+use crate::prepare::{fill_variables, prepare, Scopes};
+use crate::request::{as_binary, content_type, header_name};
 use crate::script::{self, Evaluator, Host, Outcome};
-use crate::send::{multipart, save_cookies, Redirects, Sender};
+use crate::send::{multipart, new_boundary, save_cookies, Redirects, Sender};
 use crate::{assertions, auth, axios, style};
 
 #[derive(Default)]
@@ -577,7 +579,7 @@ impl Runner {
             [http, https].into_iter().for_each(|uri| *uri = uri.take().filter(|u| Url::parse(u).is_ok()));
         }
         if let Some((file, Err(e))) = transport.ca_file.as_ref().map(|f| (f, std::fs::read(f))) {
-            let why = script::node_io_error(&e, "open", file);
+            let why = node_io_error(&e, "open", file);
             let message = format!("Unable to load custom CA certificate: {why}");
             eprintln!("Failed to read custom CA certificate from {}: {why}", file.display());
             eprintln!("Error configuring CA certificates: {message}");
@@ -655,7 +657,7 @@ impl Runner {
                 let form = request["data"].take();
                 let mut wire = request.clone();
                 let (bytes, broken) = multipart(&form, &self.collection.path, boundary)?;
-                wire["data"] = crate::prepare::binary(&bytes);
+                wire["data"] = crate::request::binary(&bytes);
                 sender.broken = broken;
                 let without_id = |mut row: Value| {
                     row.as_object_mut().and_then(|r| r.shift_remove("uid"));
@@ -790,8 +792,7 @@ fn encode_body(request: &mut Value) -> Result<Option<String>, String> {
         };
     } else if media.starts_with("multipart/") {
         let own = boundary(&kind);
-        let mark =
-            own.clone().unwrap_or_else(|| format!("{}{}", "-".repeat(26), hex::encode(rand::random::<[u8; 12]>())));
+        let mark = own.clone().unwrap_or_else(new_boundary);
         let full =
             if own.is_some() && kind != "multipart/form-data" { kind } else { format!("{kind}; boundary={mark}") };
         request["headers"]["content-type"] = full.into();
@@ -823,7 +824,7 @@ fn aws_credentials(mut config: Value) -> Option<Value> {
 
 /// The body as text, or as the value it holds when it is JSON.
 fn decode_body(body: &[u8], content_type: &str, raw: bool) -> Value {
-    let label = crate::interpolate::regex!(r#"(?i)charset=([^()<>@,;:"/\[\]?.=\s]*)"#).captures(content_type);
+    let label = bruno_core::regex!(r#"(?i)charset=([^()<>@,;:"/\[\]?.=\s]*)"#).captures(content_type);
     let label = label.map_or(String::new(), |c| c[1].to_lowercase());
     let encoding = match label.replace(['-', '_'], "").as_str() {
         "utf16be" => encoding_rs::UTF_16BE,
@@ -840,14 +841,9 @@ fn decode_body(body: &[u8], content_type: &str, raw: bool) -> Value {
 /// Asks a token endpoint. The answer is its body.
 fn post_form(transport: &Transport, url: &str, headers: Map<String, Value>, body: String) -> Result<Vec<u8>, String> {
     let request = axios::Request {
-        method: "POST".into(),
-        url: axios::destination(url)?,
-        target: None,
         headers,
         body: Some(body.into_bytes()),
-        login: None,
-        timeout: None,
-        redirects: axios::REDIRECTS,
+        ..axios::Request::new("POST".into(), axios::destination(url)?)
     };
     let transport = transport.starting_at(url).map_err(|e| e.to_string())?;
     let reply = request.send(&transport).map_err(|e| e.message)?;

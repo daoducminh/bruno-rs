@@ -70,7 +70,7 @@
         {
           "description": "status",
           "status": "pass",
-          "uid": "[..]
+          "uid": "[..]"
         }
       ],
       "preRequestTestResults": [],

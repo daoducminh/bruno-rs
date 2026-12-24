@@ -7,6 +7,8 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use base64::prelude::{Engine, BASE64_STANDARD as B64};
+use bruno_core::regex;
+use bruno_lang::js;
 use serde_json::{Map, Value};
 use url::{Host, Url};
 
@@ -15,16 +17,21 @@ use crate::tls::{self, ReadWrite as Stream};
 
 #[derive(Debug, Clone)]
 pub struct Error {
+    /// The class of the error that Node.js throws.
+    pub name: &'static str,
     pub message: String,
     pub code: Option<&'static str>,
 }
 
 impl Error {
     pub fn new(message: impl Into<String>) -> Self {
-        Error { message: message.into(), code: None }
+        Error { name: "Error", message: message.into(), code: None }
     }
     pub fn coded(code: &'static str, message: impl Into<String>) -> Self {
-        Error { message: message.into(), code: Some(code) }
+        Error { code: Some(code), ..Error::new(message) }
+    }
+    pub fn of_type(code: &'static str, message: impl Into<String>) -> Self {
+        Error { name: "TypeError", ..Error::coded(code, message) }
     }
 }
 
@@ -97,11 +104,15 @@ pub struct Call {
     pub method: String,
     /// The path and query, if they are not those of the address.
     pub target: Option<String>,
+    /// Where to connect, if not to the host of the address.
+    pub via: Option<Url>,
     pub headers: Headers,
     pub body: Option<Vec<u8>>,
     pub timeout: Option<Duration>,
     /// Leaves out the `Connection` header.
     pub omit_connection: bool,
+    /// Leaves a compressed reply as it is.
+    pub compressed: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -207,7 +218,7 @@ impl Transport {
         let identity = self.identity_for(url).cloned();
         if let Some(Identity { cert, key, pfx, no_path, .. }) = &identity {
             let files = if pfx.is_some() { "pfx" } else { "cert/key" };
-            let unread = |f: &PathBuf| Some(crate::script::node_io_error(&std::fs::read(f).err()?, "open", f));
+            let unread = |f: &PathBuf| Some(crate::files::node_io_error(&std::fs::read(f).err()?, "open", f));
             if let Some(why) = no_path.clone().or_else(|| [cert, key, pfx].into_iter().flatten().find_map(unread)) {
                 return Err(Unusable::Certificate(files, why));
             }
@@ -315,7 +326,8 @@ impl Transport {
 impl Transport {
     /// Opens a connection for a single exchange.
     pub fn call(&self, call: &Call, url: &Url) -> Result<(Reply, Headers), (Error, Headers)> {
-        match self.connect(url, call.timeout) {
+        check(call, url).map_err(|e| (e, Headers::new()))?;
+        match self.connect(call.via.as_ref().unwrap_or(url), call.timeout) {
             Ok(mut connection) => connection.send(call, url),
             Err(e) => {
                 // What would have been sent is shown even when nobody answered.
@@ -328,18 +340,63 @@ impl Transport {
 }
 
 /// The `Proxy-Authorization` value for a proxy address with a user.
-fn credentials(proxy: &Url) -> Option<String> {
+pub fn credentials(proxy: &Url) -> Option<String> {
     let decode = crate::address::decode_component;
     let pair = format!("{}:{}", decode(proxy.username()), decode(proxy.password().unwrap_or_default()));
     (!proxy.username().is_empty() || proxy.password().is_some()).then(|| format!("Basic {}", B64.encode(pair)))
 }
 
-/// Adds the headers that depend on the connection.
+/// Adds one more header line to those that were read before.
+pub fn collect(out: &mut Map<String, Value>, name: String, value: &str) {
+    const ONCE: &[&str] = &[
+        "age",
+        "authorization",
+        "content-length",
+        "content-type",
+        "etag",
+        "expires",
+        "from",
+        "host",
+        "if-modified-since",
+        "if-unmodified-since",
+        "last-modified",
+        "location",
+        "max-forwards",
+        "proxy-authorization",
+        "referer",
+        "retry-after",
+        "server",
+        "user-agent",
+    ];
+    match out.get_mut(&name) {
+        _ if name == "set-cookie" => {
+            if let Value::Array(all) = out.entry(name).or_insert_with(|| Value::Array(Vec::new())) {
+                all.push(value.into());
+            }
+        }
+        Some(Value::String(old)) => {
+            if !ONCE.contains(&name.as_str()) {
+                *old += if name == "cookie" { "; " } else { ", " };
+                *old += value;
+            }
+        }
+        _ => {
+            out.insert(name, value.into());
+        }
+    }
+}
+
+fn has(headers: &Headers, name: &str) -> bool {
+    headers.iter().any(|(k, _)| k.eq_ignore_ascii_case(name))
+}
+
+/// Adds the headers that Node.js adds, which depend on the connection and the body.
 fn complete(call: &Call, url: &Url, proxied: bool, proxy_auth: Option<&str>) -> Headers {
     let mut headers = call.headers.clone();
-    let has = |headers: &Headers, name: &str| headers.iter().any(|(k, _)| k.eq_ignore_ascii_case(name));
-    if !has(&headers, "host") {
-        headers.push(("Host".into(), host_with_port(url)));
+    match headers.iter_mut().find(|(k, _)| k.eq_ignore_ascii_case("host")) {
+        Some((_, host)) if host.is_empty() => *host = host_with_port(url),
+        Some(_) => {}
+        None => headers.push(("Host".into(), host_with_port(url))),
     }
     if let Some(auth) = proxy_auth {
         headers.push(("Proxy-Authorization".into(), auth.into()));
@@ -352,11 +409,44 @@ fn complete(call: &Call, url: &Url, proxied: bool, proxy_auth: Option<&str>) -> 
     }
     let bodyless =
         matches!(call.method.to_uppercase().as_str(), "GET" | "HEAD" | "DELETE" | "OPTIONS" | "TRACE" | "CONNECT");
-    if call.body.is_none() && !bodyless && !has(&headers, "content-length") {
-        headers.push(("Content-Length".into(), "0".into()));
+    if !bodyless && !has(&headers, "content-length") && !has(&headers, "transfer-encoding") {
+        headers.push(match call.body {
+            None if !has(&headers, "trailer") => ("Content-Length".into(), "0".into()),
+            _ => ("Transfer-Encoding".into(), "chunked".into()),
+        });
     }
     headers
 }
+
+/// Whether the body goes out in chunks. Without them Node.js trusts `Content-Length`, right or wrong.
+fn is_chunked(headers: &Headers) -> bool {
+    headers.iter().any(|(k, v)| {
+        k.eq_ignore_ascii_case("transfer-encoding") && regex!("(?i)(^|[^0-9a-z_])chunked([^0-9a-z_]|$)").is_match(v)
+    })
+}
+
+/// What Node.js refuses before it opens a connection.
+pub fn check(call: &Call, url: &Url) -> Result<(), Error> {
+    let is_token =
+        |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(&b));
+    let refused =
+        |what: &str, word: &str| Error::of_type(BAD_TOKEN, format!("{what} must be a valid HTTP token [\"{word}\"]"));
+    if !is_token(&call.method) {
+        return Err(refused("Method", &call.method));
+    }
+    if let Some((name, _)) = call.headers.iter().find(|(name, _)| !is_token(name)) {
+        return Err(refused("Header name", name));
+    }
+    if has(&call.headers, "trailer") && !is_chunked(&complete(call, url, false, None)) {
+        return Err(Error::coded(BAD_TRAILER, "Trailers are invalid with this transfer encoding"));
+    }
+    Ok(())
+}
+
+// What Node.js calls the errors of requests that it refuses to begin.
+pub const BAD_TOKEN: &str = "ERR_INVALID_HTTP_TOKEN";
+pub const BAD_TYPE: &str = "ERR_INVALID_ARG_TYPE";
+pub const BAD_TRAILER: &str = "ERR_HTTP_TRAILER_INVALID";
 
 /// The headers of a body of unknown length.
 pub fn streaming(call: &Call, url: &Url) -> Headers {
@@ -527,46 +617,33 @@ impl Connection {
 
     fn exchange(&mut self, method: &str, call: &Call, url: &Url, headers: &Headers) -> Result<Reply, Error> {
         let target = target(call, url, self.absolute);
-        if method.is_empty() || !method.bytes().all(|b| b.is_ascii_graphic()) {
-            return Err(Error::coded(
-                "ERR_INVALID_HTTP_TOKEN",
-                format!("Method must be a valid HTTP token [\"{method}\"]"),
-            ));
-        }
         let mut head = format!("{method} {target} HTTP/1.1\r\n").into_bytes();
         for (name, value) in headers {
-            if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(&b)) {
-                return Err(Error::coded(
-                    "ERR_INVALID_HTTP_TOKEN",
-                    format!("Header name must be a valid HTTP token [\"{name}\"]"),
-                ));
-            }
-            if value.chars().any(|c| c as u32 > 255 || (c.is_ascii_control() && c != '\t')) {
-                return Err(Error::coded(
-                    "ERR_INVALID_CHAR",
-                    format!("Invalid character in header content [\"{name}\"]"),
-                ));
-            }
             head.extend(name.bytes().chain(*b": "));
+            // Header bytes are Latin-1.
             head.extend(value.chars().map(|c| c as u8));
             head.extend(b"\r\n");
         }
         head.extend(b"\r\n");
+        let mut body = std::borrow::Cow::from(call.body.as_deref().unwrap_or_default());
+        if is_chunked(headers) {
+            let size = if body.is_empty() { String::new() } else { format!("{:x}\r\n", body.len()) };
+            let end = if body.is_empty() { "0\r\n\r\n" } else { "\r\n0\r\n\r\n" };
+            body = [size.as_bytes(), &body, end.as_bytes()].concat().into();
+        }
         let deadline = self.deadline;
         let fail = |e: io::Error| io_error(&e, deadline);
         self.arm()?;
         let stream = self.stream.get_mut();
         stream.write_all(&head).map_err(fail)?;
-        if let Some(body) = &call.body {
-            // A server may answer and close before it has read everything.
-            if let Err(e) = stream.write_all(body) {
-                if !matches!(e.kind(), io::ErrorKind::BrokenPipe | io::ErrorKind::ConnectionReset) {
-                    return Err(fail(e));
-                }
+        // A server may answer and close before it has read everything.
+        if let Err(e) = stream.write_all(&body) {
+            if !matches!(e.kind(), io::ErrorKind::BrokenPipe | io::ErrorKind::ConnectionReset) {
+                return Err(fail(e));
             }
         }
         let _ = stream.flush();
-        let mut reply = self.read_reply(method).map_err(fail)?;
+        let mut reply = self.read_reply(method, call.compressed).map_err(fail)?;
         reply.target = target;
         Ok(reply)
     }
@@ -578,6 +655,7 @@ impl Connection {
                 .filter(|d| !d.is_zero())
                 .ok_or_else(|| timeout_error(total))?;
             let _ = self.socket.set_read_timeout(Some(left));
+            let _ = self.socket.set_write_timeout(Some(left));
         }
         Ok(())
     }
@@ -611,7 +689,7 @@ impl Connection {
         Ok(())
     }
 
-    fn read_reply(&mut self, method: &str) -> io::Result<Reply> {
+    fn read_reply(&mut self, method: &str, compressed: bool) -> io::Result<Reply> {
         let (status, reason, version, mut headers) = loop {
             let line = self.line()?;
             let bad = || io::Error::other(Error::coded("HPE_INVALID_CONSTANT", "Parse Error: Expected HTTP/"));
@@ -667,7 +745,8 @@ impl Connection {
             }
         }
         let encoding = text(&headers, "content-encoding").to_lowercase();
-        if matches!(encoding.as_str(), "gzip" | "x-gzip" | "compress" | "x-compress" | "deflate" | "br") {
+        if !compressed && matches!(encoding.as_str(), "gzip" | "x-gzip" | "compress" | "x-compress" | "deflate" | "br")
+        {
             headers.shift_remove("content-encoding");
             if !body.is_empty() {
                 body = decode(&encoding, &body).map_err(|_| io::Error::other(UNREADABLE))?;
@@ -677,26 +756,6 @@ impl Connection {
     }
 
     fn read_headers(&mut self) -> io::Result<Map<String, Value>> {
-        const ONCE: &[&str] = &[
-            "age",
-            "authorization",
-            "content-length",
-            "content-type",
-            "etag",
-            "expires",
-            "from",
-            "host",
-            "if-modified-since",
-            "if-unmodified-since",
-            "last-modified",
-            "location",
-            "max-forwards",
-            "proxy-authorization",
-            "referer",
-            "retry-after",
-            "server",
-            "user-agent",
-        ];
         let mut out = Map::new();
         loop {
             let line = self.line()?;
@@ -704,23 +763,7 @@ impl Connection {
                 return Ok(out);
             }
             let Some((name, value)) = line.split_once(':') else { continue };
-            let (name, value) = (name.to_lowercase(), value.trim_matches([' ', '\t']));
-            match out.get_mut(&name) {
-                _ if name == "set-cookie" => {
-                    if let Value::Array(all) = out.entry(name).or_insert_with(|| Value::Array(Vec::new())) {
-                        all.push(value.into());
-                    }
-                }
-                Some(Value::String(old)) => {
-                    if !ONCE.contains(&name.as_str()) {
-                        *old += if name == "cookie" { "; " } else { ", " };
-                        *old += value;
-                    }
-                }
-                _ => {
-                    out.insert(name, value.into());
-                }
-            }
+            collect(&mut out, name.to_lowercase(), value.trim_matches([' ', '\t']));
         }
     }
 }
@@ -806,54 +849,104 @@ pub fn basic_login(headers: &mut Headers, url: &Url, login: &str) {
 /// What axios accepts unless it is told otherwise.
 pub const ACCEPT: &str = "application/json, text/plain, */*";
 
-/// Adds the headers axios adds, in the order it sends them.
+/// Headers with the value of each. `None` is one that nobody has set yet; null is one that must not be sent.
+pub type Slots = Vec<(String, Option<Value>)>;
+
+const OWN_NAMES: [&str; 11] = [
+    "clear",
+    "concat",
+    "constructor",
+    "delete",
+    "get",
+    "getSetCookie",
+    "has",
+    "normalize",
+    "set",
+    "toJSON",
+    "toString",
+];
+
+/// The headers axios starts from.
+pub fn axios_defaults() -> Slots {
+    vec![("Accept".into(), Some(ACCEPT.into())), ("Content-Type".into(), None)]
+}
+
+/// Adds the headers axios adds, in the order it sends them. A value can be a list.
 pub fn outgoing_headers(
     method: &str,
+    mut slots: Slots,
     given: &Map<String, Value>,
     body: Option<&[u8]>,
-    omit: &[String],
-    user_agent: Option<&str>,
-) -> Headers {
-    let mut slots: Vec<(String, Option<String>)> =
-        vec![("Accept".into(), Some(ACCEPT.into())), ("Content-Type".into(), None)];
-    slots.extend(user_agent.filter(|ua| *ua != AXIOS).map(|ua| ("User-Agent".to_string(), Some(ua.to_string()))));
-    let mut set = |name: &str, value: Option<String>, keep: bool| match slots
-        .iter_mut()
-        .find(|(k, _)| k.eq_ignore_ascii_case(name))
-    {
-        Some(slot) if keep && slot.1.is_some() => {}
-        Some(slot) => slot.1 = value,
-        None => slots.push((name.into(), value)),
-    };
-    for (name, value) in given {
-        set(
-            name,
-            match value {
-                Value::Null | Value::Bool(false) => None,
-                Value::Array(a) => Some(a.iter().map(bruno_lang::js::to_string).collect::<Vec<_>>().join(", ")),
-                v => Some(bruno_lang::js::to_string(v).trim_matches(['\r', '\n', ' ', '\t']).to_string()),
-            },
-            false,
-        );
+) -> Map<String, Value> {
+    let mut set =
+        |name: &str, value: Value, replace: bool| match slots.iter_mut().find(|(k, _)| k.eq_ignore_ascii_case(name)) {
+            Some(slot) if replace || slot.1.is_none() => slot.1 = Some(value),
+            Some(_) => {}
+            // Names that axios needs for itself start with a capital letter.
+            None if OWN_NAMES.contains(&name) => slots.push((name[..1].to_uppercase() + &name[1..], Some(value))),
+            None => slots.push((name.into(), Some(value))),
+        };
+    let (tidy_names, others): (Vec<_>, Vec<_>) =
+        given.iter().filter(|(name, _)| !js::trim(name).is_empty()).partition(|(name, _)| js::trim(name) == *name);
+    for (name, value) in tidy_names {
+        set(name, tidy(value), true);
     }
-    if matches!(method, "POST" | "PUT" | "PATCH") && !given.keys().any(|k| k.eq_ignore_ascii_case("content-type")) {
-        set("Content-Type", Some("application/x-www-form-urlencoded".into()), false);
+    if matches!(method, "POST" | "PUT" | "PATCH") {
+        set("Content-Type", "application/x-www-form-urlencoded".into(), false);
     }
-    if user_agent == Some(AXIOS) {
-        set("User-Agent", Some(AXIOS.into()), true);
+    // Names with blanks around them are corrected last.
+    for (name, value) in others {
+        set(js::trim(name), tidy(value), true);
     }
+    set("User-Agent", AXIOS.into(), false);
     if let Some(body) = body {
-        set("Content-Length", Some(body.len().to_string()), false);
+        set("Content-Length", body.len().to_string().into(), false);
     }
-    set("Accept-Encoding", Some("gzip, compress, deflate, br".into()), true);
-    let explicit = |name: &str| {
-        given.iter().any(|(k, v)| k.eq_ignore_ascii_case(name) && !v.is_null() && *v != Value::Bool(false))
-    };
-    slots
-        .into_iter()
-        .filter(|(k, _)| explicit(k) || !omit.iter().any(|o| o.eq_ignore_ascii_case(k)))
-        .filter_map(|(k, v)| Some((k, v?)))
-        .collect()
+    set("Accept-Encoding", "gzip, compress, deflate, br".into(), false);
+    let is_sent = |v: &Value| !v.is_null() && *v != Value::Bool(false);
+    slots.into_iter().filter_map(|(k, v)| Some((k, v.filter(is_sent)?))).collect()
+}
+
+/// The text without some characters, and without blanks around it.
+fn strip(value: &Value, is_kept: fn(char) -> bool) -> String {
+    let text: String = js::to_string(value).chars().filter(|c| *c == '\t' || is_kept(*c)).collect();
+    text.trim_matches([' ', '\t']).into()
+}
+
+/// A header value as axios keeps it: without control characters.
+fn tidy(value: &Value) -> Value {
+    match value {
+        Value::Null | Value::Bool(false) => value.clone(),
+        Value::Array(all) => all.iter().map(tidy).collect(),
+        v => strip(v, |c| !c.is_ascii_control()).into(),
+    }
+}
+
+/// A header value as it is sent, where only Latin-1 is possible.
+fn latin(value: &Value) -> String {
+    match value {
+        Value::Array(all) => all.iter().map(latin).collect::<Vec<_>>().join(","),
+        v => strip(v, |c| !c.is_ascii_control() && c <= '\u{ff}'),
+    }
+}
+
+/// The header lines that Node.js writes. Every value of a list gets its own, except in `Cookie`.
+pub fn lines(headers: &Map<String, Value>) -> Result<Headers, Error> {
+    let mut out = Headers::new();
+    for (name, value) in headers {
+        match value {
+            Value::Array(_) if name.eq_ignore_ascii_case("host") => {
+                let why = "The \"options.headers.host\" property must be of type string. Received an instance of Array";
+                return Err(Error::of_type(BAD_TYPE, why));
+            }
+            Value::Array(all) if all.len() > 1 && name.eq_ignore_ascii_case("cookie") => {
+                out.push((name.clone(), all.iter().map(latin).collect::<Vec<_>>().join("; ")));
+            }
+            Value::Array(all) => out.extend(all.iter().map(|v| (name.clone(), latin(v)))),
+            v => out.push((name.clone(), latin(v))),
+        }
+    }
+    Ok(out)
 }
 
 pub fn reason(status: u16) -> &'static str {

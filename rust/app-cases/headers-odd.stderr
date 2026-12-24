@@ -1,0 +1,7 @@
+Warning: Skipping invalid file [CWD]/5-name.bru
+Error: Line 14, col 7:
+  13 | headers {
+> 14 |   bad name: x
+             ^
+  15 | }
+Expected ":"

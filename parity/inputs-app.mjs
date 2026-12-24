@@ -901,4 +901,81 @@ const example = (body) => `${bru('a', { at: 1 })}\n${body}`;
 add('examples', { 'a.bru': example('example {\n  name: One\n  description: d\n\n  request: {\n    url: http://localhost/x\n    method: get\n    mode: none\n  }\n\n  response: {\n    status: {\n      code: 200\n      text: OK\n    }\n\n    body: {\n      type: json\n      content: \'\'\'\n        {}\n      \'\'\'\n    }\n  }\n}\n') });
 add('examples-empty', { 'a.bru': example('example {\n}\n') });
 
+// ------------------------------------------------------------------ unusual requests
+{
+  /** Sends each request and prints what the server got, or how it failed. */
+  const sending = (list) => script(`const list = ${JSON.stringify(list, null, 1)};
+  for (const [name, one] of Object.entries(list)) {
+    try {
+      const { status, data, headers, config } = await bru.sendRequest(typeof one === 'string' ? one : { url: '${HOST}/echo', ...one });
+      const got = data?.method && [data.method, data.url, data.headers.filter((h) => !/^(accept-encoding|connection|host: localhost)/i.test(h)), data.body];
+      console.log(name, status, JSON.stringify(got ?? data), JSON.stringify(config.headers));
+    } catch (e) {
+      console.log(name, e.name, e.code ?? '', e.message, e.status ?? '', Object.keys(e).sort().join());
+    }
+  }`);
+  const named = (list) => Object.fromEntries(list.map((one, i) => [i + 1, one]));
+  const onward = (status, where) => reply({ status, headers: { Location: where } });
+  // (After `Trailer` without chunks the original leaves a connection open and never ends.)
+  add('send-headers', { 'a.bru': bru('a', { blocks: [sending(named([
+    { 'X-A': 1, 'x-a': 2, b: null, c: false, d: true, e: ['1', 2, null, false, ['3', '4']], g: '', h: { a: 1 }, i: [] },
+    { common: { Accept: 'x', B: 1 }, GET: { accept: 'y' }, 'X-A': 1 }, { common: null, a: 1 }, { get: null, put: { a: 1 }, a: 2 },
+    { Accept: null, 'User-Agent': false, 'accept-encoding': 'x' }, { 'X-A': 1, 'x-a': null }, { ' x ': ' a\tb\r\n c ', '': 'x', set: 'y' }, { a: 'é日本😀', b: '日本' },
+    'A: 1\na: 2\r\nset-cookie: x\nSet-Cookie: y\nhost: mine\nhost: other', 'abc', 'Authorization: 1\nauthorization: 2', null, 5, [], [['a', 1], ['a', 2], ['a', 3], ['A', 4]], [['a']], ['ab'], [['Host', 'x']],
+    { 'bad name': 'x' }, { Host: ['a', 'b'] }, { Host: '' }, { Cookie: ['a=1', 'b=2'] }
+  ].map((headers) => ({ headers }))))] }) });
+  // (A body longer than its `Content-Length` makes the answer depend on who is faster.)
+  add('send-framing', { 'a.bru': bru('a', { blocks: [sending(named(['POST', 'GET'].flatMap((method) => ['abc', undefined].flatMap((data) => [
+    { 'Content-Length': null }, { 'Transfer-Encoding': 'chunked' }, { 'transfer-encoding': ['gzip', 'chunked'] }, { 'Transfer-Encoding': 'gzip, chunked', 'content-length': 3 }, { Trailer: 'X', 'Transfer-Encoding': 'chunked' }
+  ].map((headers) => ({ method, data, headers })))).concat([307, 303].flatMap((status) => [
+    { url: onward(status, '/echo'), method: 'POST', data: { a: 1 }, headers: { 'X-A': ['1', '2'], 'Transfer-Encoding': 'chunked' } }, { url: onward(status, '/echo'), method: 'PUT', data: 'x', headers: { 'content-length': null } }
+  ]))))] }) });
+  const nested = { a: [1, 2], b: { c: [3, { d: null, e: true }], 'f{}': { g: 1 } }, 'h{}': [1], 'i[]': [1, [2]], 'j"\n': 'é' };
+  add('send-bodies', { 'a.bru': bru('a', { blocks: [sending(named([
+    ...[nested, {}, [], [1, [2]], 'text', '', 5].map((data) => ({ data, headers: { 'Content-Type': 'multipart/form-data' } })),
+    ...[{ indexes: null }, { indexes: true }, { dots: true }, { metaTokens: false }, {}].map((formSerializer) => ({ data: nested, formSerializer, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })),
+    { data: { a: 1 }, transformRequest: null }, { data: 'abc', transformRequest: [] }, { data: 'abc', maxBodyLength: 3 }, { data: 'abc', maxBodyLength: '2' }, { data: 'abc', maxBodyLength: null }, { method: 'A B' }, { method: 'custom', data: { a: 1 } }
+  ].map((one) => ({ method: 'POST', ...one }))))] }) });
+  add('send-parameters', { 'a.bru': bru('a', { blocks: [sending(named([
+    ...[{ indexes: null }, { indexes: true }, { dots: true, indexes: true }, { metaTokens: false }, {}].map((paramsSerializer) => ({ params: nested, paramsSerializer })),
+    { url: `${HOST}/echo?a#b`, params: { q: "a'b é" } }, { url: `${HOST}/echo?`, params: { q: 1 } }, { params: 'a=1' }, { params: 5 }, { url: `${HOST}/a/../echo?x='&y="`, params: { a: '..' } },
+    { baseURL: `${HOST}/echo/`, url: '/x' }, { baseURL: `${HOST}/echo`, url: '' }, { baseURL: `${HOST}/echo?q=1`, url: 'x' }, { baseURL: `${HOST}/echo`, url: `${HOST}/other`, allowAbsoluteUrls: false }, { baseURL: `${HOST}/echo`, url: '//x' }, { baseURL: 'mailto:x', url: 'y' }
+  ])) ] }) });
+  add('send-odd-addresses', { 'a.bru': bru('a', { blocks: [sending(named(['https:example.com/a', 'http:localhost:48099/echo', 'HTTP://LOCALHOST:48099/echo', 'http:\\\\localhost:48099\\echo', ' http://localhost:48099/echo ', 'http://', 'https://', 'localhost:48099/echo', '//localhost:48099/echo', '/echo', 'http://local host/echo', 'http://[::1/echo', 'http:x?token=abc&api_key=1#frag', 'ftp:x', 'foo-bar://x', '', 'http:é?ü=1']))] }) });
+  add('send-answers', { 'a.bru': bru('a', { blocks: [sending(named([
+    ...['arraybuffer', 'text', 'json', 'odd'].flatMap((responseType) => [{ url: json({ a: 1 }), responseType }, { url: reply({ status: 404, body: 'no' }), responseType }]),
+    ...['utf8', 'UTF-8', 'latin1', 'ascii', 'hex', 'base64', 'base64url', 'utf16le', 'odd'].map((responseEncoding) => ({ url: reply({ b64: Buffer.from('\ufeff\ufeff{"a":"é€"}').toString('base64') }), responseEncoding })),
+    { url: reply({ body: '5' }), transitional: { forcedJSONParsing: false } }, { url: reply({ body: '{"a":}' }), responseType: 'json', transitional: { silentJSONParsing: false } }, { url: json([1]), transformResponse: null }, { url: json([1]), transformResponse: [] },
+    { url: reply({ body: '12345' }), maxContentLength: 5 }, { url: reply({ status: 404, body: '123456' }), maxContentLength: '5' }, { url: reply({ body: '' }), maxContentLength: 0 }, { url: reply({ status: 404, body: 'x' }), validateStatus: null },
+    { url: packed('gzip', zlib.gzipSync('{"a":1}')) }, { url: packed('x-odd', Buffer.from('abc')), decompress: false }, { url: `${HOST}/wait?ms=600`, timeout: 100, timeoutErrorMessage: 'slow' }, { url: `${HOST}/wait?ms=600`, timeout: '100', transitional: { clarifyTimeoutError: true } }
+  ])) ] }) });
+  const proxied = { host: 'localhost', port: 48099 };
+  add('send-through-proxy', { 'a.bru': bru('a', { blocks: [sending(named([
+    { proxy: proxied, params: { a: 1 }, headers: { Host: 'mine' } }, { url: 'http://u:p@nowhere.example:81/a?b=1#c', proxy: { hostname: 'localhost', port: '48099', protocol: 'http:', auth: 'a:b' } }, { url: onward(302, 'http://other.example/x'), proxy: { ...proxied, username: 'ü', password: 'a:b' } },
+    { proxy: { ...proxied, auth: {} } }, { proxy: { ...proxied, auth: { username: 'u' } }, auth: { username: 5, password: 'y' } }, { url: 'https://secure.example/x', proxy: proxied }, { proxy: { host: 'localhost', port: 1 } }, { proxy: false }
+  ])) ] }) });
+  add('send-redirects', { 'a.bru': bru('a', { blocks: [sending(named([0, 1, 2, '1', '0', -1, null, 1.5].map((maxRedirects) => ({ url: onward(302, onward(301, `${HOST}/echo`)), maxRedirects }))))] }) });
+  const seen = after('console.log(JSON.stringify(res.getBody()));');
+  const sentWith = (list) => Object.fromEntries(Object.entries(list).map(([name, blocks], i) => [`${i + 1}-${name}`, { method: 'post', body: 'text', blocks: [...blocks, ['body:text', 'abc'], seen] }]));
+  requests('headers-odd', sentWith({
+    letters: [['headers', 'a: é\nb: 日本\nc: x日y\nd: a\tb\ne: a\u0001b\nf: a\u007fb\nset: g']], chunked: [['headers', 'Transfer-Encoding: chunked']], both: [['headers', 'Transfer-Encoding: gzip, chunked\nContent-Length: 3']], trailer: [['headers', 'Trailer: X']], name: [['headers', 'bad name: x']],
+    lists: [script('req.setHeader("e", ["1", "日2", null, ["x", "y"]]); req.setHeader("Cookie", ["a=1", "b=2"]); req.setHeader("n", 5); req.setHeader("f", false); req.setHeader("o", { a: 1 }); req.setHeader("l", "a\\r\\n b ")')],
+    unsized: [script('req.setHeader("Content-Length", null)')], removed: [script('req.deleteHeader("Content-Length"); req.deleteHeader("Accept")')], encoding: [script('req.setHeader("Accept-Encoding", false); req.setHeader("Host", "")')], host: [script('req.setHeader("Host", ["a", "b"])')]
+  }));
+  const user = ['auth:digest', 'username: user\npassword: pass'];
+  const challenged = (value) => ({ auth: 'digest', url: `${HOST}/digest?challenge=${encodeURIComponent(value)}`, blocks: [user, seen] });
+  requests('digest-odd-challenges', {
+    '1-second': challenged('Basic realm="r", Digest realm="r", nonce="n"'), '2-spaced': challenged('  digest   realm = "r" , nonce = "n" '), '3-word': challenged('Digestive realm="r", nonce="n"'), '4-twice': challenged('Digest realm="r", nonce="n", Digest realm="s", nonce="m"'), '5-only': challenged('Digest'),
+    ...Object.fromEntries(['AUTHORIZATION: x', 'Authorization: x', 'authorization: x', 'Authorization: '].map((own, i) => [`${i + 6}-own`, { auth: 'digest', url: `${HOST}/digest`, blocks: [['headers', own], user] }]))
+  });
+  const jarCalls = ['getCookie(U, "a")', 'getCookies(U)', 'hasCookie(U, "a")', 'setCookie(U, "a", "b")', 'setCookie(U, "__Host-a", "b")', 'setCookie(U, { key: "a", value: "1" })', 'setCookies(U, [{ key: "a", value: "1" }])', 'setCookies(U, [])', 'deleteCookies(U)', 'deleteCookie(U, "a")'];
+  const ownCalls = ['get("a")', 'has("a")', 'toObject()', 'toString()', 'add({ key: "a", value: "1" })', 'remove("a")', 'clear()', 'add({})'];
+  const trying = (calls) => calls.map((call) => `try { console.log(${JSON.stringify(call)}, JSON.stringify(await ${call}, (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log(${JSON.stringify(call)}, e?.name, e?.message ?? e); }`).join('\n');
+  requests('cookies-odd-addresses', {
+    '1-jar': { blocks: [script(['nope', 'http://ex mple.com/', 'file:///x', 'http://a.com/%zz', '//a.com', ' http://a.com/ '].map((u) => `{ const U = ${JSON.stringify(u)}; const jar = bru.cookies.jar(); console.log(U);\n${trying(jarCalls.map((c) => `jar.${c}`))} }`).join('\n'))] },
+    '2-own': { url: 'localhost:48099/echo', blocks: [script(trying(ownCalls.map((c) => `bru.cookies.${c}`)))] }, '3-own': { url: '{{none}}/echo', blocks: [script(trying(ownCalls.map((c) => `bru.cookies.${c}`)))] }
+  });
+  requests('oauth2-odd-addresses', Object.fromEntries(['https:example.com/token', 'http:localhost:48099/token', 'http:u:p@h/x?token=1', 'mailto:x', 'nope', 'http://h h/'].map((address, i) => [`${i + 1}`, { auth: 'oauth2', blocks: [['auth:oauth2', `grant_type: client_credentials\naccess_token_url: ${address}\nclient_id: a\nclient_secret: b\nscope: \ncredentials_placement: body\ncredentials_id: credentials\ntoken_placement: header\ntoken_header_prefix: Bearer\nauto_fetch_token: true\nauto_refresh_token: false`]] }])));
+}
+
 for (const c of cases) process.stdout.write(`${JSON.stringify(c)}\n`);

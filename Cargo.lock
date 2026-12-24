@@ -201,25 +201,20 @@ dependencies = [
 ]
 
 [[package]]
-name = "bruno-engine"
+name = "bruno-core"
 version = "0.1.0"
 dependencies = [
  "aes",
  "base64 0.22.1",
- "brotli-decompressor",
  "bruno-lang",
  "cbc",
  "chrono",
  "des",
- "encoding_rs",
  "fancy-regex",
- "flate2",
  "hex",
  "hmac",
- "hostname",
  "md-5",
  "md4",
- "p12-keystore",
  "p256",
  "p384",
  "p521",
@@ -228,9 +223,34 @@ dependencies = [
  "psl",
  "rand 0.9.5",
  "regex",
+ "rsa",
+ "rustls-pemfile",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "url",
+ "x509-parser 0.17.0",
+]
+
+[[package]]
+name = "bruno-engine"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "brotli-decompressor",
+ "bruno-core",
+ "bruno-lang",
+ "encoding_rs",
+ "fancy-regex",
+ "flate2",
+ "hex",
+ "hostname",
+ "md-5",
+ "p12-keystore",
+ "rand 0.9.5",
+ "regex",
  "ring",
  "rquickjs",
- "rsa",
  "rustls",
  "rustls-native-certs",
  "rustls-pemfile",

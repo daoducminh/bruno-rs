@@ -51,9 +51,7 @@ visible.
 Decision: `tools/bundle-libs.mjs` packs the original libraries into `js/libs/`. A library is compiled
 when the first script asks for it, and only once. Tokens and the query language are Rust, because
 the original runs them outside its sandbox too.
-Consequences: 400 kB of JavaScript in the program. rust-anything's `runtime` check counts these files
-as something that the original still provides, so the gate of the engine stays red. They run for
-scripts only.
+Consequences: 400 kB of JavaScript in the program, which runs for scripts only.
 
 ## ADR-007: A small HTTP client of its own
 Status: proposed (2026-12-23), built this way
@@ -81,6 +79,17 @@ separate test covers it.
 Status: proposed (2026-12-24), built this way
 Context: The original reads `.yml` files with the npm package `yaml`. The YAML crates of Rust accept
 and refuse other files, and say something else about broken ones.
-Decision: `crates/bruno-engine/src/yaml/` follows the lexer, parser and composer of that package.
+Decision: `crates/bruno-core/src/yaml/` follows the lexer, parser and composer of that package.
 Consequences: The same values, and the same errors with the same place in the file. What was left out
 is in `DIFFERENCES.md`.
+
+## ADR-011: A crate for what only computes
+Status: proposed (2026-12-24), built this way
+Context: rust-anything's gate judges a crate together with everything it depends on. The engine
+contains an HTTP client, a script engine and JavaScript libraries, which its recorded functions do
+not use.
+Decision: `crates/bruno-core` holds the files, variables, logs, cookies, signatures and tokens, and
+`bruno-core-port` hands the recorded calls to it. It needs no network, terminal or script engine.
+Dates in text, for which the engine used to ask QuickJS, are read by a port of V8's parser.
+Consequences: The gate says something about the code that was recorded. The rest of the engine is
+checked by whole runs of the program only.

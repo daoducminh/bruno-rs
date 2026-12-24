@@ -1,0 +1,38 @@
+1 Error  Arrays are not supported.  message,name,stack
+2 200 ["POST","/echo",["Accept: application/json, text/plain, */*","Content-Type: multipart/form-data; boundary=--------------------------[..]","User-Agent: axios/1.21.0","Content-Length: 0"],""] {"Accept":"application/json, text/plain, */*","Content-Type":"multipart/form-data; boundary=--------------------------[..]","User-Agent":"axios/1.21.0","Content-Length":"0","Accept-Encoding":"gzip, compress, deflate, br"}
+3 200 ["POST","/echo",["Accept: application/json, text/plain, */*","Content-Type: multipart/form-data; boundary=--------------------------[..]","User-Agent: axios/1.21.0","Content-Length: 0"],""] {"Accept":"application/json, text/plain, */*","Content-Type":"multipart/form-data; boundary=--------------------------[..]","User-Agent":"axios/1.21.0","Content-Length":"0","Accept-Encoding":"gzip, compress, deflate, br"}
+4 200 ["POST","/echo",["Accept: application/json, text/plain, */*","Content-Type: multipart/form-data; boundary=--------------------------[..]","User-Agent: axios/1.21.0","Content-Length: 260"],"----------------------------[..]\r\nContent-Disposition: form-data; name=\"0\"\r\n\r\n1\r\n----------------------------[..]\r\nContent-Disposition: form-data; name=\"1[]\"\r\n\r\n2\r\n----------------------------[..]--\r\n"] {"Accept":"application/json, text/plain, */*","Content-Type":"multipart/form-data; boundary=--------------------------[..]","User-Agent":"axios/1.21.0","Content-Length":"260","Accept-Encoding":"gzip, compress, deflate, br"}
+5 200 ["POST","/echo",["Accept: application/json, text/plain, */*","Content-Type: multipart/form-data","User-Agent: axios/1.21.0","Content-Length: 4"],"text"] {"Accept":"application/json, text/plain, */*","Content-Type":"multipart/form-data","User-Agent":"axios/1.21.0","Content-Length":"4","Accept-Encoding":"gzip, compress, deflate, br"}
+6 200 ["POST","/echo",["Accept: application/json, text/plain, */*","Content-Type: multipart/form-data","User-Agent: axios/1.21.0","Content-Length: 0"],""] {"Accept":"application/json, text/plain, */*","Content-Type":"multipart/form-data","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+7 AxiosError ERR_BAD_REQUEST Data after transformation must be a string, an ArrayBuffer, a Buffer, or a Stream  code,config,message,name,stack
+8 200 ["POST","/echo",["Accept: application/json, text/plain, */*","Content-Type: application/x-www-form-urlencoded","User-Agent: axios/1.21.0","Content-Length: 113"],"a=1&a=2&b%5Bc%5D%5B0%5D=3&b%5Bc%5D%5B1%5D%5Be%5D=true&b%5Bf%7B%7D%5D%5Bg%5D=1&h%7B%7D=%5B1%5D&i=1&i=2&j%22=%C3%A9"] {"Accept":"application/json, text/plain, */*","Content-Type":"application/x-www-form-urlencoded","User-Agent":"axios/1.21.0","Content-Length":"113","Accept-Encoding":"gzip, compress, deflate, br"}
+9 200 ["POST","/echo",["Accept: application/json, text/plain, */*","Content-Type: application/x-www-form-urlencoded","User-Agent: axios/1.21.0","Content-Length: 141"],"a%5B0%5D=1&a%5B1%5D=2&b%5Bc%5D%5B0%5D=3&b%5Bc%5D%5B1%5D%5Be%5D=true&b%5Bf%7B%7D%5D%5Bg%5D=1&h%7B%7D=%5B1%5D&i%5B0%5D=1&i%5B1%5D=2&j%22=%C3%A9"] {"Accept":"application/json, text/plain, */*","Content-Type":"application/x-www-form-urlencoded","User-Agent":"axios/1.21.0","Content-Length":"141","Accept-Encoding":"gzip, compress, deflate, br"}
+10 200 ["POST","/echo",["Accept: application/json, text/plain, */*","Content-Type: application/x-www-form-urlencoded","User-Agent: axios/1.21.0","Content-Length: 102"],"a%5B%5D=1&a%5B%5D=2&b.c.0=3&b.c.1.e=true&b.f%7B%7D.g=1&h%7B%7D=%5B1%5D&i%5B%5D=1&i%5B%5D=2&j%22=%C3%A9"] {"Accept":"application/json, text/plain, */*","Content-Type":"application/x-www-form-urlencoded","User-Agent":"axios/1.21.0","Content-Length":"102","Accept-Encoding":"gzip, compress, deflate, br"}
+11 200 ["POST","/echo",["Accept: application/json, text/plain, */*","Content-Type: application/x-www-form-urlencoded","User-Agent: axios/1.21.0","Content-Length: 131"],"a%5B%5D=1&a%5B%5D=2&b%5Bc%5D%5B0%5D=3&b%5Bc%5D%5B1%5D%5Be%5D=true&b%5Bf%7B%7D%5D%5Bg%5D=1&h=%5B1%5D&i%5B%5D=1&i%5B%5D=2&j%22=%C3%A9"] {"Accept":"application/json, text/plain, */*","Content-Type":"application/x-www-form-urlencoded","User-Agent":"axios/1.21.0","Content-Length":"131","Accept-Encoding":"gzip, compress, deflate, br"}
+12 200 ["POST","/echo",["Accept: application/json, text/plain, */*","Content-Type: application/x-www-form-urlencoded","User-Agent: axios/1.21.0","Content-Length: 137"],"a%5B%5D=1&a%5B%5D=2&b%5Bc%5D%5B0%5D=3&b%5Bc%5D%5B1%5D%5Be%5D=true&b%5Bf%7B%7D%5D%5Bg%5D=1&h%7B%7D=%5B1%5D&i%5B%5D=1&i%5B%5D=2&j%22=%C3%A9"] {"Accept":"application/json, text/plain, */*","Content-Type":"application/x-www-form-urlencoded","User-Agent":"axios/1.21.0","Content-Length":"137","Accept-Encoding":"gzip, compress, deflate, br"}
+13 AxiosError ERR_BAD_REQUEST Data after transformation must be a string, an ArrayBuffer, a Buffer, or a Stream  code,config,message,name,stack
+14 200 ["POST","/echo",["Accept: application/json, text/plain, */*","Content-Type: application/x-www-form-urlencoded","User-Agent: axios/1.21.0","Content-Length: 3"],"abc"] {"Accept":"application/json, text/plain, */*","Content-Type":"application/x-www-form-urlencoded","User-Agent":"axios/1.21.0","Content-Length":"3","Accept-Encoding":"gzip, compress, deflate, br"}
+15 200 ["POST","/echo",["Accept: application/json, text/plain, */*","Content-Type: application/x-www-form-urlencoded","User-Agent: axios/1.21.0","Content-Length: 3"],"abc"] {"Accept":"application/json, text/plain, */*","Content-Type":"application/x-www-form-urlencoded","User-Agent":"axios/1.21.0","Content-Length":"3","Accept-Encoding":"gzip, compress, deflate, br"}
+16 AxiosError ERR_BAD_REQUEST Request body larger than maxBodyLength limit  code,config,message,name,stack
+17 AxiosError ERR_BAD_REQUEST Request body larger than maxBodyLength limit  code,config,message,name,stack
+18 TypeError ERR_INVALID_HTTP_TOKEN Method must be a valid HTTP token ["A B"]  code,message,name,stack
+19 200 ["CUSTOM","/echo",["Accept: application/json, text/plain, */*","Content-Type: application/json","User-Agent: axios/1.21.0","Content-Length: 7"],"{\"a\":1}"] {"Accept":"application/json, text/plain, */*","Content-Type":"application/json","User-Agent":"axios/1.21.0","Content-Length":"7","Accept-Encoding":"gzip, compress, deflate, br"}
+a (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 1 (1 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

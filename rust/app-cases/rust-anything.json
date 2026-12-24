@@ -253,6 +253,18 @@
     "proxy-environment-invalid",
     "empty-url",
     "examples",
-    "examples-empty"
+    "examples-empty",
+    "send-headers",
+    "send-framing",
+    "send-bodies",
+    "send-parameters",
+    "send-odd-addresses",
+    "send-answers",
+    "send-through-proxy",
+    "send-redirects",
+    "headers-odd",
+    "digest-odd-challenges",
+    "cookies-odd-addresses",
+    "oauth2-odd-addresses"
   ]
 }

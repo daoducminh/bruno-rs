@@ -5,18 +5,26 @@ use std::path::Path;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
+use bruno_core::regex;
 use bruno_lang::js;
 use serde_json::{json, Map, Value};
 use url::Url;
 
-use crate::address::{decode_component, same_origin};
+use crate::address::{decode_component, same_origin, Nesting};
 use crate::cookies::Jar;
-use crate::http::{self, outgoing_headers, Call, Headers, Reply, Transport};
-use crate::interpolate::regex;
-use crate::prepare::{as_binary, header_name, resolve};
+use crate::files::{node_io_error, resolve};
+use crate::http::{self, lines, outgoing_headers, Call, Headers, Reply, Slots, Transport};
+use crate::request::{as_binary, header_name};
 use crate::{auth, time};
 
 pub const USER_AGENT: &str = "bruno-runtime/1.16.0";
+
+/// The headers every request starts from.
+fn defaults() -> Slots {
+    let mut slots = http::axios_defaults();
+    slots.push(("User-Agent".into(), Some(USER_AGENT.into())));
+    slots
+}
 
 pub struct Failure {
     pub message: String,
@@ -67,7 +75,7 @@ pub fn body_bytes(data: Option<&Value>, headers: &mut Map<String, Value>) -> Res
         .map_or(String::new(), js::to_string);
     let text = match data {
         Value::Object(_) | Value::Array(_) if kind.contains("application/x-www-form-urlencoded") => {
-            crate::address::nested_form(data)
+            Nesting::new(None).form(data)
         }
         Value::String(s) if kind.contains("application/json") && js::json_parse(s).is_some() => js::trim(s).to_string(),
         Value::String(s) if !kind.contains("application/json") => s.clone(),
@@ -77,9 +85,7 @@ pub fn body_bytes(data: Option<&Value>, headers: &mut Map<String, Value>) -> Res
             }
             js::json_stringify(v, 0)
         }
-        v if js::truthy(v) => {
-            return Err("Data after transformation must be a string, an ArrayBuffer, a Buffer, or a Stream".into())
-        }
+        v if js::truthy(v) => return Err(crate::axios::NO_BODY.into()),
         _ => String::new(),
     };
     Ok(Some(text.into_bytes()).filter(|t| !t.is_empty()))
@@ -92,6 +98,11 @@ fn type_of_file(name: &str) -> &'static str {
     types
         .find_map(|mut words| words.next().filter(|_| words.any(|e| e == extension)))
         .unwrap_or("application/octet-stream")
+}
+
+/// A line that is in no form by chance, like that of the `form-data` package.
+pub fn new_boundary() -> String {
+    format!("{}{}", "-".repeat(26), hex::encode(rand::random::<[u8; 12]>()))
 }
 
 /// Why a form cannot be sent to its end.
@@ -161,7 +172,7 @@ pub fn multipart(data: &Value, collection: &Path, boundary: &str) -> Result<(Vec
                             part(row, Some(&path.file_name().unwrap_or_default().to_string_lossy()), &content)
                         }
                         Err(e) => {
-                            broken.get_or_insert_with(|| Broken::File(crate::script::node_io_error(&e, "open", &path)));
+                            broken.get_or_insert_with(|| Broken::File(node_io_error(&e, "open", &path)));
                         }
                     }
                 }
@@ -182,7 +193,6 @@ impl Sender<'_> {
         let mut address = js::get_str(request, "url").unwrap_or_default().to_string();
         let mut headers = request.get("headers").and_then(Value::as_object).cloned().unwrap_or_default();
         headers.retain(|k, _| !self.deleted.iter().any(|d| d.eq_ignore_ascii_case(k)));
-        let mut body = body_bytes(request.get("data"), &mut headers).map_err(fail)?;
         let gone = |name: &str| {
             let explicit =
                 header_name(&headers, name).is_some_and(|k| !headers[k].is_null() && headers[k] != Value::Bool(false));
@@ -190,11 +200,15 @@ impl Sender<'_> {
             named(&self.deleted) || (named(&self.omit) && !explicit)
         };
         let omit_connection = gone("connection");
-        let omit: Vec<String> = ["user-agent", "accept", "accept-encoding", "content-type", "content-length"]
+        let omit: Vec<&str> = ["user-agent", "accept", "accept-encoding", "content-type", "content-length"]
             .into_iter()
             .filter(|n| gone(n))
-            .map(str::to_string)
             .collect();
+        let has_type = header_name(&headers, "content-type").is_some();
+        let mut body = body_bytes(request.get("data"), &mut headers).map_err(fail)?;
+        if !has_type && omit.contains(&"content-type") {
+            headers.shift_remove("Content-Type");
+        }
 
         let (mut hops, mut spent) = (0, Duration::ZERO);
         let (mut digest, mut aws, mut ntlm) = (self.digest.as_ref(), self.aws.as_ref(), self.ntlm.as_ref());
@@ -219,12 +233,18 @@ impl Sender<'_> {
                 headers.insert("Authorization".into(), value.into());
             }
             let url = Url::parse(&address).map_err(|_| fail("Invalid URL".into()))?;
-            if !matches!(url.scheme(), "http" | "https") {
-                return Err(fail(format!("Unsupported protocol {}:", url.scheme())));
+            match url.scheme() {
+                "http" | "https" => {}
+                // axios lets this one pass, Node.js does not.
+                "file" => return Err(fail("Protocol \"file:\" not supported. Expected \"http:\"".into())),
+                scheme => return Err(fail(format!("Unsupported protocol {scheme}:"))),
             }
             if let Some(config) = aws {
                 headers = unsigned.get_or_insert_with(|| headers.clone()).clone();
-                let known = outgoing_headers(&method, &headers, None, &["accept-encoding".into()], None);
+                let mut known = outgoing_headers(&method, defaults(), &headers, None);
+                // This one comes later.
+                known.retain(|k, _| k != "Accept-Encoding" || headers.contains_key(k));
+                let known = lines(&known).map_err(|e| fail(e.message))?;
                 for (name, value) in
                     auth::aws(config, &method, &address, &known, body.as_deref().unwrap_or_default(), time::now_ms())
                         .map_err(fail)?
@@ -238,16 +258,18 @@ impl Sender<'_> {
                 let name = header_name(&headers, "cookie").cloned().unwrap_or_else(|| "cookie".into());
                 headers.insert(name, line.into());
             }
-            let mut out = outgoing_headers(&method, &headers, body.as_deref(), &omit, Some(USER_AGENT));
-            let has_user = !url.username().is_empty() || url.password().is_some();
+            for name in &omit {
+                if header_name(&headers, name).is_none() {
+                    headers.insert(name.to_string(), Value::Null);
+                }
+            }
             // Another request for the same call starts from what this one sends.
-            headers = out
-                .iter()
-                .filter(|(k, _)| !(has_user && k.eq_ignore_ascii_case("authorization")))
-                .map(|(k, v)| (k.clone(), v.clone().into()))
-                .collect();
+            headers = outgoing_headers(&method, defaults(), &headers, body.as_deref());
+            let mut out = lines(&headers).map_err(|e| fail(e.message))?;
+            let has_user = !url.username().is_empty() || url.password().is_some();
             if has_user {
                 // A user in the URL replaces any other authentication.
+                headers.retain(|k, _| !k.eq_ignore_ascii_case("authorization"));
                 let login = format!(
                     "{}:{}",
                     decode_component(url.username()),
@@ -257,11 +279,11 @@ impl Sender<'_> {
             }
             let call = Call {
                 method: method.clone(),
-                target: None,
                 headers: out,
                 body: body.clone(),
                 timeout: self.timeout,
                 omit_connection,
+                ..Call::default()
             };
             match &self.broken {
                 Some(Broken::Value(message)) => return Err(fail(message.clone())),
@@ -333,6 +355,7 @@ impl Sender<'_> {
         url: &Url,
     ) -> Result<(Reply, Headers), (http::Error, Headers)> {
         let Some(config) = ntlm else { return self.transport.call(&call, url) };
+        http::check(&call, url).map_err(|e| (e, Vec::new()))?;
         let mut connection = self.transport.connect(url, self.timeout).map_err(|e| (e, Vec::new()))?;
         let mut last = connection.send(&call, url)?;
         for _ in 0..2 {

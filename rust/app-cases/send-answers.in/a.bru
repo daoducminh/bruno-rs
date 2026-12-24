@@ -1,0 +1,149 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const list = {
+   "1": {
+    "url": "http://localhost:48099/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22a%22%3A1%7D",
+    "responseType": "arraybuffer"
+   },
+   "2": {
+    "url": "http://localhost:48099/reply?status=404&body=no",
+    "responseType": "arraybuffer"
+   },
+   "3": {
+    "url": "http://localhost:48099/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22a%22%3A1%7D",
+    "responseType": "text"
+   },
+   "4": {
+    "url": "http://localhost:48099/reply?status=404&body=no",
+    "responseType": "text"
+   },
+   "5": {
+    "url": "http://localhost:48099/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22a%22%3A1%7D",
+    "responseType": "json"
+   },
+   "6": {
+    "url": "http://localhost:48099/reply?status=404&body=no",
+    "responseType": "json"
+   },
+   "7": {
+    "url": "http://localhost:48099/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22a%22%3A1%7D",
+    "responseType": "odd"
+   },
+   "8": {
+    "url": "http://localhost:48099/reply?status=404&body=no",
+    "responseType": "odd"
+   },
+   "9": {
+    "url": "http://localhost:48099/reply?b64=77u%2F77u%2FeyJhIjoiw6nigqwifQ%3D%3D",
+    "responseEncoding": "utf8"
+   },
+   "10": {
+    "url": "http://localhost:48099/reply?b64=77u%2F77u%2FeyJhIjoiw6nigqwifQ%3D%3D",
+    "responseEncoding": "UTF-8"
+   },
+   "11": {
+    "url": "http://localhost:48099/reply?b64=77u%2F77u%2FeyJhIjoiw6nigqwifQ%3D%3D",
+    "responseEncoding": "latin1"
+   },
+   "12": {
+    "url": "http://localhost:48099/reply?b64=77u%2F77u%2FeyJhIjoiw6nigqwifQ%3D%3D",
+    "responseEncoding": "ascii"
+   },
+   "13": {
+    "url": "http://localhost:48099/reply?b64=77u%2F77u%2FeyJhIjoiw6nigqwifQ%3D%3D",
+    "responseEncoding": "hex"
+   },
+   "14": {
+    "url": "http://localhost:48099/reply?b64=77u%2F77u%2FeyJhIjoiw6nigqwifQ%3D%3D",
+    "responseEncoding": "base64"
+   },
+   "15": {
+    "url": "http://localhost:48099/reply?b64=77u%2F77u%2FeyJhIjoiw6nigqwifQ%3D%3D",
+    "responseEncoding": "base64url"
+   },
+   "16": {
+    "url": "http://localhost:48099/reply?b64=77u%2F77u%2FeyJhIjoiw6nigqwifQ%3D%3D",
+    "responseEncoding": "utf16le"
+   },
+   "17": {
+    "url": "http://localhost:48099/reply?b64=77u%2F77u%2FeyJhIjoiw6nigqwifQ%3D%3D",
+    "responseEncoding": "odd"
+   },
+   "18": {
+    "url": "http://localhost:48099/reply?body=5",
+    "transitional": {
+     "forcedJSONParsing": false
+    }
+   },
+   "19": {
+    "url": "http://localhost:48099/reply?body=%7B%22a%22%3A%7D",
+    "responseType": "json",
+    "transitional": {
+     "silentJSONParsing": false
+    }
+   },
+   "20": {
+    "url": "http://localhost:48099/reply?h=Content-Type%3A%20application%2Fjson&body=%5B1%5D",
+    "transformResponse": null
+   },
+   "21": {
+    "url": "http://localhost:48099/reply?h=Content-Type%3A%20application%2Fjson&body=%5B1%5D",
+    "transformResponse": []
+   },
+   "22": {
+    "url": "http://localhost:48099/reply?body=12345",
+    "maxContentLength": 5
+   },
+   "23": {
+    "url": "http://localhost:48099/reply?status=404&body=123456",
+    "maxContentLength": "5"
+   },
+   "24": {
+    "url": "http://localhost:48099/reply?body=",
+    "maxContentLength": 0
+   },
+   "25": {
+    "url": "http://localhost:48099/reply?status=404&body=x",
+    "validateStatus": null
+   },
+   "26": {
+    "url": "http://localhost:48099/reply?h=Content-Encoding%3A%20gzip&h=Content-Type%3A%20application%2Fjson&b64=H4sIAAAAAAAAA6tWSlSyMqwFAK%2BsG1YHAAAA"
+   },
+   "27": {
+    "url": "http://localhost:48099/reply?h=Content-Encoding%3A%20x-odd&h=Content-Type%3A%20application%2Fjson&b64=YWJj",
+    "decompress": false
+   },
+   "28": {
+    "url": "http://localhost:48099/wait?ms=600",
+    "timeout": 100,
+    "timeoutErrorMessage": "slow"
+   },
+   "29": {
+    "url": "http://localhost:48099/wait?ms=600",
+    "timeout": "100",
+    "transitional": {
+     "clarifyTimeoutError": true
+    }
+   }
+  };
+    for (const [name, one] of Object.entries(list)) {
+      try {
+        const { status, data, headers, config } = await bru.sendRequest(typeof one === 'string' ? one : { url: 'http://localhost:48099/echo', ...one });
+        const got = data?.method && [data.method, data.url, data.headers.filter((h) => !/^(accept-encoding|connection|host: localhost)/i.test(h)), data.body];
+        console.log(name, status, JSON.stringify(got ?? data), JSON.stringify(config.headers));
+      } catch (e) {
+        console.log(name, e.name, e.code ?? '', e.message, e.status ?? '', Object.keys(e).sort().join());
+      }
+    }
+}

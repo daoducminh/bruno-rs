@@ -12,14 +12,14 @@ name = "bru"
 path = "src/main.rs"
 
 [dependencies]
-bruno-engine = { path = "../bruno-engine" }
-bruno-lang = { path = "../bruno-lang" }
-hostname = "0.4"
+bruno-engine.workspace = true
+bruno-lang.workspace = true
+hostname.workspace = true
 regex.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
 rcgen = "0.14"
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls.workspace = true
 tempfile = "3"
 toml = "0.9"

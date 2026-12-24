@@ -1,17 +1,20 @@
 //! Builds the outgoing request from a merged item and fills in variables.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use base64::prelude::{Engine, BASE64_STANDARD as B64};
+use bruno_core::regex;
 use bruno_lang::js;
 use serde_json::{json, Map, Value};
 use sha1::{Digest, Sha1};
 use url::Url;
 
 use crate::address::{invalid_url, media_type, set_query};
+use crate::files::{node_io_error, resolve};
 use crate::filestore::or;
-use crate::interpolate::{interpolate, regex, Vars};
-use crate::{decomment::decomment, time};
+use crate::interpolate::{interpolate, Vars};
+use crate::request::{as_binary, binary, content_type, header_name};
+use crate::{decomment, time};
 
 /// The variable scopes a request can see.
 #[derive(Clone, Default)]
@@ -45,38 +48,6 @@ impl Scopes {
         add(&self.runtime);
         all.insert("process".into(), json!({"env": self.process}));
         all
-    }
-}
-
-/// Bytes inside a JSON value.
-pub fn binary(bytes: &[u8]) -> Value {
-    json!({"$binary": B64.encode(bytes)})
-}
-
-pub fn as_binary(v: &Value) -> Option<Vec<u8>> {
-    let o = v.as_object().filter(|o| o.len() == 1)?;
-    B64.decode(o.get("$binary")?.as_str()?).ok()
-}
-
-pub fn header_name<'a>(headers: &'a Map<String, Value>, name: &str) -> Option<&'a String> {
-    headers.keys().find(|k| k.eq_ignore_ascii_case(name))
-}
-
-pub fn header<'a>(request: &'a Value, name: &str) -> Option<&'a Value> {
-    let headers = request.get("headers")?.as_object()?;
-    headers.get(header_name(headers, name)?)
-}
-
-pub fn content_type(request: &Value) -> String {
-    header(request, "content-type").and_then(Value::as_str).unwrap_or_default().to_string()
-}
-
-pub fn resolve(base: &Path, path: &str) -> PathBuf {
-    let path = Path::new(path);
-    if path.is_absolute() {
-        path.into()
-    } else {
-        base.join(path)
     }
 }
 
@@ -285,10 +256,7 @@ fn add_body(
                         Err(_) if !path.is_file() => {
                             warn(format!("Error reading file: Error: File {} is not a file", path.display()))
                         }
-                        Err(e) => warn(format!(
-                            "Error reading file: Error: {}",
-                            crate::script::node_io_error(&e, "open", &path)
-                        )),
+                        Err(e) => warn(format!("Error reading file: Error: {}", node_io_error(&e, "open", &path))),
                     }
                 }
             }

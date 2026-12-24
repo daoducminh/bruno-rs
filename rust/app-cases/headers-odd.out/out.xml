@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="1-letters" file="1-letters.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="2-chunked" file="2-chunked.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="3-both" file="3-both.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="4-trailer" file="4-trailer.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="4-trailer" time="">
+      <error type="error" message="Trailers are invalid with this transfer encoding"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="6-lists" file="6-lists.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="7-unsized" file="7-unsized.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="8-removed" file="8-removed.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="9-encoding" file="9-encoding.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="10-host" file="10-host.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="10-host" time="">
+      <error type="error" message="The &quot;options.headers.host&quot; property must be of type string. Received an instance of Array"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="5-name.bru" file="5-name.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request Skipped"/>
+  </testsuite>
+</testsuites>

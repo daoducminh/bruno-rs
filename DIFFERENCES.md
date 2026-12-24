@@ -14,6 +14,7 @@ These are the known differences. Any other one is a bug.
 | `--http-version 2` | Not supported: `bru` says so and exits with 1. `auto` uses HTTP/1.1 |
 | Proxy configuration scripts (PAC) and the proxy of the operating system's settings | Not supported. The proxy settings of the collection and the variables `http_proxy`, `https_proxy`, `all_proxy` and `no_proxy` are |
 | Collection variables that scripts change in a collection with `opencollection.yml` | They apply to the run. They are not saved to the file, and a warning says so |
+| `bru.sendRequest` with `httpVersion: 2`, `socketPath` or `responseType: "stream"` | The script gets an error that says so |
 | Tokens signed or checked with RSA-PSS, DSA, Ed25519, Ed448, X25519 or secp256k1 keys | An error says that this kind of key is not supported |
 
 ## On purpose
@@ -28,9 +29,9 @@ These are the known differences. Any other one is a bug.
   Here the script gets an error or an empty result, and the run goes on.
 - A script that calls itself without end crashes the original's script engine. Here it gets a
   `RangeError`.
-- Warnings that Node.js prints for the original's libraries: once for a cookie with an odd date that
-  a script sets, and once for a map or list as a key in a `.yml` file, such as `value: {{name}}`
-  without quotes.
+- bruno-rs does not print the warnings that Node.js prints about the original's libraries: one for a
+  cookie with an odd date that a script sets, and one for a map or list as a key in a `.yml` file,
+  such as `value: {{name}}` without quotes.
 - A broken `example { … }` block makes the original print the state of its parser. bruno-rs does not.
 - `--ignore-truststore` trusts only `--cacert` and `NODE_EXTRA_CA_CERTS`, as the help of the
   original promises. The original still trusts the authorities that come with Node.js.
@@ -67,6 +68,12 @@ bruno-rs uses rustls. It judges certificates like OpenSSL in the original, with 
 - YAML: an alias inside of the value that it stands for is an error. A map or list as a key becomes
   other text if it has comments, tags, empty lines or lines over 80 characters. `%YAML 1.1` and the
   tags `!!binary`, `!!timestamp`, `!!set`, `!!omap` and `!!pairs` have no effect.
+- `bru.sendRequest` refuses `data:` addresses as an unsupported protocol, like any other that is not
+  `http` or `https`. The original reads them, and words the refusal of `file:` differently. The
+  options `adapter`, `family` and `transport` have no effect, and neither have options of a wrong
+  type, such as `method: 5`, which the original refuses.
+- Header names that axios uses for itself: the original never sends one called `constructor`, sends
+  `getAccept` as `GetAccept`, and leaves out its usual headers when a request has one called `common`.
 - Numbers in JSON that are too large for a double become `null`, not `Infinity`.
 - JSON and YAML nested deeper than 1000 levels are refused.
 - Half of a surrogate pair becomes `U+FFFD`.
@@ -79,8 +86,9 @@ bruno-rs uses rustls. It judges certificates like OpenSSL in the original, with 
 - Request files over 10 MB are sent with `Content-Length`, not in chunks.
 - The EdgeGrid signature of a multipart body: the original signs the internal state of a JavaScript
   object, which no server can check.
-- Dates that moment reads and `Date` does not, such as `2031-W01-1`: `jar.getCookie` shows
-  `Infinity` for `expires` where the original shows `{}`.
+- A cookie from a script with a date that moment reads and `Date` does not, such as `2031-W01-1`:
+  `jar.getCookies` shows every field of the cookies then, and `{}` for all of their dates. bruno-rs
+  shows `{}` for this date only.
 - `console.log` of a list with wide characters can align its columns differently.
 - Multipart request data in the JSON report is the rows of the form. The original writes the
   internal state of a JavaScript object there.

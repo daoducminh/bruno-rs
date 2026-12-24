@@ -3,13 +3,13 @@
 use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::ffi::CStr;
-use std::io;
 use std::path::{Component, Path, PathBuf};
 use std::rc::Rc;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 use base64::prelude::{Engine, BASE64_STANDARD as B64};
+use bruno_core::date;
 use bruno_lang::js;
 use rquickjs::context::EvalOptions;
 use rquickjs::{CatchResultExt, Context, Ctx, Function, Runtime, Value as JsValue};
@@ -18,6 +18,7 @@ use sha2::Digest;
 
 use crate::compiled::BuiltIn;
 use crate::cookies::Jar;
+use crate::files::node_io_error;
 use crate::http::Transport;
 use crate::interpolate::interpolate;
 use crate::{axios, inspect, jwt, mock, query};
@@ -62,17 +63,6 @@ const AFTER: &str = "
     ";
 /// How many lines come before the user's own code.
 pub const WRAPPER_LINES: usize = 9;
-
-/// The message Node.js gives for a failed file operation.
-pub fn node_io_error(e: &io::Error, action: &str, path: &Path) -> String {
-    let what = match e.kind() {
-        io::ErrorKind::NotFound => "ENOENT: no such file or directory",
-        io::ErrorKind::PermissionDenied => "EACCES: permission denied",
-        io::ErrorKind::IsADirectory => return "EISDIR: illegal operation on a directory, read".into(),
-        _ => return format!("{e}, {action} '{}'", path.display()),
-    };
-    format!("{what}, {action} '{}'", path.display())
-}
 
 #[derive(Debug, Clone, Default)]
 pub struct ScriptError {
@@ -163,6 +153,7 @@ fn answer(op: &str, args: &[Value], cwd: &Path, cookies: &RefCell<Jar>) -> Resul
             let (host, path, query) = crate::address::split_for_script(text(0)).ok_or("URL is empty")?;
             json!({"host": host, "pathname": path, "queryString": query})
         }
+        "date" => date::parse(text(0)).into(),
         "cookies" => cookies.borrow_mut().list(text(0))?,
         "jar" => cookies.borrow_mut().call(text(0), text(1), args.get(2).unwrap_or(&Value::Null))?,
         "randomBytes" => {
@@ -301,14 +292,6 @@ fn new_runtime() -> Result<Runtime, String> {
     let runtime = Runtime::new().map_err(|e| e.to_string())?;
     runtime.set_max_stack_size(4 << 20);
     Ok(runtime)
-}
-
-/// `new Date(text).getTime()`: only JavaScript knows what it accepts.
-pub fn parse_date(text: &str) -> Option<i64> {
-    let context = Context::full(&new_runtime().ok()?).ok()?;
-    let ms: f64 =
-        context.with(|ctx| eval(&ctx, &format!("new Date({}).getTime()", js::quote(text)), "eval.js")).ok()?;
-    ms.is_finite().then_some(ms as i64)
 }
 
 /// Runs a script to completion, including everything it started but did not wait for.

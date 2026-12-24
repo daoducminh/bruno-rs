@@ -75,7 +75,7 @@
         {
           "description": "inner",
           "status": "pass",
-          "uid": "[..]
+          "uid": "[..]"
         },
         {
           "description": "folder",
@@ -85,7 +85,7 @@
         {
           "description": "collection",
           "status": "pass",
-          "uid": "[..]"
+          "uid": "[..]
         }
       ],
       "preRequestTestResults": [],

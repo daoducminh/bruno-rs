@@ -4,7 +4,7 @@ use bruno_lang::js;
 use serde_json::{json, Map, Value};
 
 use crate::runner::strip_extension;
-use crate::{prepare::as_binary, style, time};
+use crate::{request::as_binary, style, time};
 
 pub const UNSUPPORTED: &str = "WebSocket and gRPC requests are not supported in CLI";
 const LISTS: [(&str, &str); 4] = [

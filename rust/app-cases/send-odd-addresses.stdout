@@ -1,0 +1,36 @@
+1 AxiosError ERR_INVALID_URL Invalid URL "https:example.com/a": missing "//" after protocol  code,config,message,name,stack
+2 AxiosError ERR_INVALID_URL Invalid URL "http:localhost:48099/echo": missing "//" after protocol  code,config,message,name,stack
+3 200 ["GET","/echo",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+4 AxiosError ERR_INVALID_URL Invalid URL "http:\\\\localhost:48099\\echo": missing "//" after protocol  code,config,message,name,stack
+5 200 ["GET","/echo",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+6 TypeError ERR_INVALID_URL Invalid URL  code,input,message,name,stack
+7 TypeError ERR_INVALID_URL Invalid URL  code,input,message,name,stack
+8 AxiosError ERR_BAD_REQUEST Unsupported protocol localhost:  code,config,message,name,stack
+9 TypeError ERR_INVALID_URL Invalid URL  code,input,message,name,stack
+10 TypeError ERR_INVALID_URL Invalid URL  code,input,message,name,stack
+11 TypeError ERR_INVALID_URL Invalid URL  code,input,message,name,stack
+12 TypeError ERR_INVALID_URL Invalid URL  code,input,message,name,stack
+13 AxiosError ERR_INVALID_URL Invalid URL "http:x?token=[REDACTED ****]&api_key=[REDACTED ****]#[REDACTED ****]": missing "//" after protocol  code,config,message,name,stack
+14 AxiosError ERR_BAD_REQUEST Unsupported protocol ftp:  code,config,message,name,stack
+15 AxiosError ERR_BAD_REQUEST Unsupported protocol foo-bar:  code,config,message,name,stack
+16 TypeError ERR_INVALID_URL Invalid URL  code,input,message,name,stack
+17 AxiosError ERR_INVALID_URL Invalid URL "http:é?ü=[REDACTED ****]": missing "//" after protocol  code,config,message,name,stack
+a (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 1 (1 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

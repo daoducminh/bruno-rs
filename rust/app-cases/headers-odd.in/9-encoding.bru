@@ -1,0 +1,23 @@
+meta {
+  name: 9-encoding
+  type: http
+  seq: 9
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: text
+  auth: none
+}
+
+script:pre-request {
+  req.setHeader("Accept-Encoding", false); req.setHeader("Host", "")
+}
+
+body:text {
+  abc
+}
+
+script:post-response {
+  console.log(JSON.stringify(res.getBody()));
+}

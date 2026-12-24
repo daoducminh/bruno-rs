@@ -427,20 +427,25 @@
       const u = url();
       return u ? host('cookies', u).map(({ key, value, domain, path, secure = false, httpOnly = false, expires }) => {
         // A cookie that a script made without a date has the number Infinity there.
-        expires = expires === undefined ? 'Infinity' : expires === 'Infinity' ? null : expires;
+        expires = expires === undefined ? 'Infinity' : expires === 'Infinity' || expires instanceof Object ? null : expires;
         return { key, value, domain, path, secure, httpOnly, expires };
       }) : [];
     };
-    // The date of a cookie from a script counts when moment can read it.
+    // The date of a cookie from a script counts when moment can read it. Both read text like Node.js.
     const dated = (cookie) => {
       if (!cookie || typeof cookie !== 'object') return cookie;
       let { expires } = cookie;
       if (expires) {
         const { moment } = library('moment');
-        const quiet = moment.suppressDeprecationWarnings;
+        const { suppressDeprecationWarnings, createFromInputFallback } = moment;
+        const read = (text) => new Date(host('date', String(text)) ?? NaN);
         moment.suppressDeprecationWarnings = true;
-        expires = moment(expires).isValid() && new Date(expires).getTime();
-        moment.suppressDeprecationWarnings = quiet;
+        moment.createFromInputFallback = (config) => {
+          config._d = read(config._i);
+        };
+        const date = typeof expires === 'number' ? new Date(expires) : read(expires);
+        expires = moment(expires).isValid() && (Number.isNaN(date.getTime()) ? {} : date.getTime());
+        Object.assign(moment, { suppressDeprecationWarnings, createFromInputFallback });
       }
       return { ...cookie, expires: expires || null };
     };

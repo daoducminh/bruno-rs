@@ -1,0 +1,53 @@
+Digest Auth Interceptor Initialized
+1-second (401 Unauthorized) - 0 ms
+"who are you?"
+Digest Auth Interceptor Initialized
+Processing Digest Authentication Challenge
+digest   realm = "r" , nonce = "n"
+2-spaced (401 Unauthorized) - 0 ms
+"who are you?"
+Digest Auth Interceptor Initialized
+Processing Digest Authentication Challenge
+Digestive realm="r", nonce="n"
+3-word (401 Unauthorized) - 0 ms
+"who are you?"
+Digest Auth Interceptor Initialized
+Processing Digest Authentication Challenge
+Digest realm="r", nonce="n", Digest realm="s", nonce="m"
+Auth Details: 
+ { realm: 's', nonce: 'm' }
+No QOP specified, using simple digest
+Authorization: Digest username="user", realm="s", nonce="m", uri="/digest?challenge=Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22%2C%20Digest%20realm%3D%22s%22%2C%20nonce%3D%22m%22", response="582b85fe77f0c65db38c7d00c7e1ac84"
+4-twice (200 OK) - 0 ms
+{"method":"GET","url":"/digest?challenge=Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22%2C%20Digest%20realm%3D%22s%22%2C%20nonce%3D%22m%22","headers":["Accept: application/json, text/plain, */*","User-Agent: bruno-runtime/1.16.0","Accept-Encoding: gzip, compress, deflate, br","Authorization: Digest username=\"user\", realm=\"s\", nonce=\"m\", uri=\"/digest?challenge=Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22%2C%20Digest%20realm%3D%22s%22%2C%20nonce%3D%22m%22\", response=\"582b85fe77f0c65db38c7d00c7e1ac84\"","Host: localhost:48099","Connection: keep-alive"],"body":""}
+Digest Auth Interceptor Initialized
+Processing Digest Authentication Challenge
+Digest
+5-only (401 Unauthorized) - 0 ms
+"who are you?"
+Digest Auth Interceptor Initialized
+6-own (200 OK) - 0 ms
+Digest Auth Interceptor Initialized
+7-own (200 OK) - 0 ms
+Digest Auth Interceptor Initialized
+8-own (200 OK) - 0 ms
+Digest Auth Interceptor Initialized
+9-own (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 9 (9 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

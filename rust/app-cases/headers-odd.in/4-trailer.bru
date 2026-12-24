@@ -1,0 +1,23 @@
+meta {
+  name: 4-trailer
+  type: http
+  seq: 4
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: text
+  auth: none
+}
+
+headers {
+  Trailer: X
+}
+
+body:text {
+  abc
+}
+
+script:post-response {
+  console.log(JSON.stringify(res.getBody()));
+}

@@ -1,0 +1,23 @@
+meta {
+  name: 6-lists
+  type: http
+  seq: 6
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: text
+  auth: none
+}
+
+script:pre-request {
+  req.setHeader("e", ["1", "日2", null, ["x", "y"]]); req.setHeader("Cookie", ["a=1", "b=2"]); req.setHeader("n", 5); req.setHeader("f", false); req.setHeader("o", { a: 1 }); req.setHeader("l", "a\r\n b ")
+}
+
+body:text {
+  abc
+}
+
+script:post-response {
+  console.log(JSON.stringify(res.getBody()));
+}

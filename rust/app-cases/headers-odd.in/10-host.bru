@@ -1,0 +1,23 @@
+meta {
+  name: 10-host
+  type: http
+  seq: 10
+}
+
+post {
+  url: http://localhost:48099/echo
+  body: text
+  auth: none
+}
+
+script:pre-request {
+  req.setHeader("Host", ["a", "b"])
+}
+
+body:text {
+  abc
+}
+
+script:post-response {
+  console.log(JSON.stringify(res.getBody()));
+}

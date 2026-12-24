@@ -1,0 +1,20 @@
+meta {
+  name: 5-only
+  type: http
+  seq: 5
+}
+
+get {
+  url: http://localhost:48099/digest?challenge=Digest
+  body: none
+  auth: digest
+}
+
+auth:digest {
+  username: user
+  password: pass
+}
+
+script:post-response {
+  console.log(JSON.stringify(res.getBody()));
+}

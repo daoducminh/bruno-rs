@@ -1,0 +1,91 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const list = {
+   "1": {
+    "proxy": {
+     "host": "localhost",
+     "port": 48099
+    },
+    "params": {
+     "a": 1
+    },
+    "headers": {
+     "Host": "mine"
+    }
+   },
+   "2": {
+    "url": "http://u:p@nowhere.example:81/a?b=1#c",
+    "proxy": {
+     "hostname": "localhost",
+     "port": "48099",
+     "protocol": "http:",
+     "auth": "a:b"
+    }
+   },
+   "3": {
+    "url": "http://localhost:48099/reply?status=302&h=Location%3A%20http%3A%2F%2Fother.example%2Fx",
+    "proxy": {
+     "host": "localhost",
+     "port": 48099,
+     "username": "ü",
+     "password": "a:b"
+    }
+   },
+   "4": {
+    "proxy": {
+     "host": "localhost",
+     "port": 48099,
+     "auth": {}
+    }
+   },
+   "5": {
+    "proxy": {
+     "host": "localhost",
+     "port": 48099,
+     "auth": {
+      "username": "u"
+     }
+    },
+    "auth": {
+     "username": 5,
+     "password": "y"
+    }
+   },
+   "6": {
+    "url": "https://secure.example/x",
+    "proxy": {
+     "host": "localhost",
+     "port": 48099
+    }
+   },
+   "7": {
+    "proxy": {
+     "host": "localhost",
+     "port": 1
+    }
+   },
+   "8": {
+    "proxy": false
+   }
+  };
+    for (const [name, one] of Object.entries(list)) {
+      try {
+        const { status, data, headers, config } = await bru.sendRequest(typeof one === 'string' ? one : { url: 'http://localhost:48099/echo', ...one });
+        const got = data?.method && [data.method, data.url, data.headers.filter((h) => !/^(accept-encoding|connection|host: localhost)/i.test(h)), data.body];
+        console.log(name, status, JSON.stringify(got ?? data), JSON.stringify(config.headers));
+      } catch (e) {
+        console.log(name, e.name, e.code ?? '', e.message, e.status ?? '', Object.keys(e).sort().join());
+      }
+    }
+}

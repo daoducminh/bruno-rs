@@ -2,16 +2,20 @@
 
 use std::time::{Duration, Instant};
 
-use bruno_lang::js;
+use base64::Engine;
+use bruno_lang::{js, json};
 use serde_json::{json, Map, Value};
 use url::Url;
 
 use crate::address::{
-    check_slashes, decode_component, encode_component, full_address, nested_pairs, parsed, path_and_query, same_origin,
+    check_slashes, decode_component, encode_component, full_address, host_with_port, parsed, path_and_query,
+    same_origin, Nesting,
 };
-use crate::http::{basic_login, outgoing_headers, Call, Error, Headers, Reply, Transport, Unusable, AXIOS};
-use crate::prepare::header_name;
-use crate::send::body_bytes;
+use crate::http::{
+    self, axios_defaults, basic_login, collect, lines, outgoing_headers, Call, Error, Reply, Slots, Transport, Unusable,
+};
+use crate::request::{as_binary, header_name};
+use crate::send::{body_bytes, multipart, new_boundary};
 
 /// A request that follows redirects like the `follow-redirects` package.
 pub struct Request {
@@ -19,47 +23,92 @@ pub struct Request {
     pub url: Url,
     /// The path and query with the parameters that axios adds as they are.
     pub target: Option<String>,
+    /// The headers it starts from.
+    pub defaults: Slots,
     pub headers: Map<String, Value>,
     pub body: Option<Vec<u8>>,
     /// `user:password` for basic authentication.
     pub login: Option<String>,
     pub timeout: Option<Duration>,
-    pub redirects: u64,
+    /// How many redirects may follow each other. Without a number they are returned like any answer.
+    pub redirects: Option<f64>,
+    /// The proxy for this request alone, with its user and password.
+    pub proxy: Option<Url>,
+    /// Leaves a compressed answer as it is.
+    pub compressed: bool,
 }
 
 /// How many redirects `follow-redirects` allows unless told otherwise.
-pub const REDIRECTS: u64 = 21;
+const REDIRECTS: f64 = 21.0;
 
 impl Request {
-    fn outgoing(&self) -> Headers {
-        outgoing_headers(&self.method, &self.headers, self.body.as_deref(), &[], Some(AXIOS))
+    pub fn new(method: String, url: Url) -> Request {
+        Request {
+            method,
+            url,
+            target: None,
+            defaults: axios_defaults(),
+            headers: Map::new(),
+            body: None,
+            login: None,
+            timeout: None,
+            redirects: Some(REDIRECTS),
+            proxy: None,
+            compressed: false,
+        }
+    }
+
+    fn outgoing(&self) -> Map<String, Value> {
+        outgoing_headers(&self.method, self.defaults.clone(), &self.headers, self.body.as_deref())
+    }
+
+    /// The call for the present address, and the connections it needs if a proxy was named.
+    fn call(&mut self, transport: &Transport) -> Result<(Call, Option<Transport>), Error> {
+        let mut call = Call {
+            method: self.method.clone(),
+            target: self.target.take(),
+            headers: lines(&self.outgoing())?,
+            body: self.body.clone(),
+            timeout: self.timeout,
+            compressed: self.compressed,
+            ..Call::default()
+        };
+        let mut named = None;
+        if let Some(proxy) = &self.proxy {
+            let tunnel = http::Proxy { uri: proxy.to_string(), bypass: String::new() };
+            let is_plain = self.url.scheme() == "http";
+            named = Some(Transport { proxy: (!is_plain).then_some(tunnel), system: None, ..transport.clone() });
+            // Plain requests ask the proxy for the whole address.
+            if is_plain {
+                let host = host_with_port(&self.url);
+                let path = call.target.take().unwrap_or_else(|| path_and_query(&self.url));
+                call.target = Some(format!("http://{host}{path}"));
+                call.headers.extend(http::credentials(proxy).map(|login| ("Proxy-Authorization".into(), login)));
+                if !call.headers.iter().any(|(k, _)| k.eq_ignore_ascii_case("host")) {
+                    call.headers.push(("host".into(), host));
+                }
+                call.via = Some(proxy.clone());
+            }
+        }
+        if let Some(login) = &self.login {
+            basic_login(&mut call.headers, &self.url, login);
+        }
+        Ok((call, named))
     }
 
     pub fn send(mut self, transport: &Transport) -> Result<Reply, Error> {
         if self.login.is_none() && (!self.url.username().is_empty() || self.url.password().is_some()) {
             self.login = Some(login(self.url.username(), self.url.password().unwrap_or_default()));
         }
-        let mut hops = 0;
+        let mut hops = 0.0;
         loop {
-            let mut headers = self.outgoing();
-            if let Some(login) = &self.login {
-                basic_login(&mut headers, &self.url, login);
-            }
-            let call = Call {
-                method: self.method.clone(),
-                target: self.target.take(),
-                headers,
-                body: self.body.clone(),
-                timeout: self.timeout,
-                omit_connection: false,
-            };
+            let (call, named) = self.call(transport)?;
+            let transport = named.as_ref().unwrap_or(transport);
             let (reply, _) = transport.call(&call, &self.url).map_err(|(e, _)| e)?;
-            let location = reply
-                .header("location")
-                .filter(|l| !l.is_empty() && self.redirects > 0 && (300..400).contains(&reply.status));
-            let Some(location) = location else { return Ok(reply) };
-            hops += 1;
-            if hops > self.redirects {
+            let location = reply.header("location").filter(|l| !l.is_empty() && (300..400).contains(&reply.status));
+            let (Some(location), Some(most)) = (location, self.redirects) else { return Ok(reply) };
+            hops += 1.0;
+            if hops > most {
                 return Err(Error::coded("ERR_FR_TOO_MANY_REDIRECTS", "Maximum number of redirects exceeded"));
             }
             let refused =
@@ -100,10 +149,179 @@ impl Request {
 }
 
 /// `params` as axios writes them into the address.
-fn query_string(params: &Value) -> String {
+fn query_string(params: &Value, serializer: Option<&Value>) -> String {
     let encode =
         |s: &str| encode_component(s).replace("%3A", ":").replace("%24", "$").replace("%2C", ",").replace("%20", "+");
-    nested_pairs(params).iter().map(|(k, v)| format!("{}={}", encode(k), encode(v))).collect::<Vec<_>>().join("&")
+    let pairs = Nesting::new(serializer).pairs(params);
+    pairs.iter().map(|(k, v)| format!("{}={}", encode(k), encode(&js::to_string(v)))).collect::<Vec<_>>().join("&")
+}
+
+/// The headers that a request starts from and those that its config sets.
+fn headers_of(config: &Value, method: &str) -> Result<(Slots, Map<String, Value>), Error> {
+    const METHODS: [&str; 11] =
+        ["get", "delete", "head", "options", "post", "put", "patch", "purge", "link", "unlink", "query"];
+    let mut own = Map::new();
+    let given = match config.get("headers") {
+        None => return Ok((axios_defaults(), own)),
+        Some(Value::Object(given)) => given,
+        // Anything else replaces the headers of axios.
+        Some(Value::String(text)) => {
+            for (name, value) in text.split('\n').filter_map(|line| line.split_once(':')) {
+                collect(&mut own, js::trim(name).to_lowercase(), js::trim(value));
+            }
+            return Ok((Slots::new(), own));
+        }
+        Some(Value::Array(pairs)) => {
+            for pair in pairs {
+                let pair = pair.as_array();
+                let pair = pair.ok_or_else(|| Error {
+                    name: "TypeError",
+                    ..Error::new("Object iterator must return a key-value pair")
+                })?;
+                let part = |i: usize| pair.get(i).cloned().unwrap_or(Value::Null);
+                let name = js::to_string(&part(0));
+                let value = match own.shift_remove(&name) {
+                    None => part(1),
+                    Some(Value::Array(all)) => all.into_iter().chain([part(1)]).collect(),
+                    Some(first) => json!([first, part(1)]),
+                };
+                own.insert(name, value);
+            }
+            return Ok((Slots::new(), own));
+        }
+        Some(_) => return Ok((Slots::new(), own)),
+    };
+    let group = |name: &str| ["common"].iter().chain(&METHODS).find(|g| g.eq_ignore_ascii_case(name)).copied();
+    // Groups hold headers for every request or for those of one method.
+    let is_group = |name: &str, value: &Value| group(name).is_some() && (value.is_null() || value.is_object());
+    let common = given.iter().find(|(name, _)| group(name) == Some("common")).map(|(_, v)| v);
+    let defaults = if common.is_none_or(Value::is_object) { axios_defaults() } else { Slots::new() };
+    let of_method = given.iter().find(|(name, _)| group(name) == Some(&method.to_lowercase())).map(|(_, v)| v);
+    let grouped = [common, of_method].into_iter().flatten().filter_map(Value::as_object).flatten();
+    for (name, value) in grouped.chain(given.iter().filter(|(name, value)| !is_group(name, value))) {
+        let name = header_name(&own, name).unwrap_or(name).clone();
+        own.insert(name, value.clone());
+    }
+    Ok((defaults, own))
+}
+
+/// The body axios makes of `data`, which can set the content type.
+fn body_of(config: &Value, headers: &mut Map<String, Value>, bru: bool) -> Result<Option<Vec<u8>>, Error> {
+    let kind = header_name(headers, "content-type").map_or(String::new(), |k| js::to_string(&headers[k]));
+    let nesting = Nesting::new(config.get("formSerializer"));
+    let refused = |why: String| Error::coded("ERR_BAD_REQUEST", why);
+    let data = config.get("data");
+    match data {
+        // `bru.sendRequest` leaves text with a JSON content type alone.
+        Some(Value::String(s)) if is_off(config, "transformRequest") || (bru && kind.contains("json")) => {
+            Ok(Some(s.clone().into_bytes()).filter(|s| !s.is_empty()))
+        }
+        Some(Value::Object(_) | Value::Array(_)) if is_off(config, "transformRequest") => Err(refused(NO_BODY.into())),
+        Some(fields @ (Value::Object(_) | Value::Array(_))) if as_binary(fields).is_none() => {
+            if kind.contains("application/x-www-form-urlencoded") {
+                Ok(Some(nesting.form(fields).into_bytes()).filter(|text| !text.is_empty()))
+            } else if kind.contains("multipart/form-data") {
+                let row = |(name, value)| json!({"type": "text", "name": name, "value": [value]});
+                let rows = nesting.pairs(fields).into_iter().map(row).collect();
+                let mark = new_boundary();
+                let name = header_name(headers, "content-type").cloned().unwrap_or_default();
+                headers.insert(name, format!("multipart/form-data; boundary={mark}").into());
+                multipart(&rows, "".as_ref(), &mark).map(|(form, _)| Some(form)).map_err(Error::new)
+            } else {
+                body_bytes(data, headers).map_err(refused)
+            }
+        }
+        _ => body_bytes(data, headers).map_err(refused),
+    }
+}
+
+pub const NO_BODY: &str = "Data after transformation must be a string, an ArrayBuffer, a Buffer, or a Stream";
+
+/// Whether the config turns off one of the steps between the script and the wire.
+fn is_off(config: &Value, step: &str) -> bool {
+    config.get(step).is_some_and(|v| v.is_null() || v.as_array().is_some_and(Vec::is_empty))
+}
+
+/// What a script gets to see of an answer's body.
+fn content(config: &Value, reply: &Reply) -> Result<Value, Error> {
+    let kind = config.get("responseType").filter(|v| js::truthy(v)).map(js::to_string);
+    if kind.as_deref() == Some("arraybuffer") {
+        return Ok(json!({"type": "Buffer", "data": reply.body}));
+    }
+    let encoding = config.get("responseEncoding").map(js::to_string);
+    let body = &reply.body[..];
+    let text = match encoding.as_deref().unwrap_or("utf8").to_lowercase().as_str() {
+        "utf8" | "utf-8" => String::from_utf8_lossy(body).into_owned(),
+        "latin1" | "binary" => body.iter().copied().map(char::from).collect(),
+        "ascii" => body.iter().map(|b| char::from(b & 0x7f)).collect(),
+        "utf16le" | "utf-16le" | "ucs2" | "ucs-2" => {
+            let units: Vec<u16> = body.chunks_exact(2).map(|two| u16::from_le_bytes([two[0], two[1]])).collect();
+            String::from_utf16_lossy(&units)
+        }
+        "hex" => hex::encode(body),
+        "base64" => base64::prelude::BASE64_STANDARD.encode(body),
+        "base64url" => base64::prelude::BASE64_URL_SAFE_NO_PAD.encode(body),
+        _ => {
+            let word = encoding.unwrap_or_default();
+            return Err(Error::of_type("ERR_UNKNOWN_ENCODING", format!("Unknown encoding: {word}")));
+        }
+    };
+    let text = match text.strip_prefix('\u{feff}') {
+        Some(rest) if encoding.is_none_or(|e| e == "utf8") => rest.to_string(),
+        _ => text,
+    };
+    // Everything that looks like JSON is read as JSON, unless that was turned off.
+    let is_on = |name: &str| config.get("transitional").and_then(|all| all.get(name)).is_none_or(js::truthy);
+    let is_json = kind.as_deref() == Some("json");
+    let wants_json = is_json || (kind.is_none() && is_on("forcedJSONParsing"));
+    if text.is_empty() || !wants_json || is_off(config, "transformResponse") {
+        return Ok(text.into());
+    }
+    match json::parse(&text) {
+        Err(why) if is_json && !is_on("silentJSONParsing") => {
+            Err(Error { name: "SyntaxError", ..Error::coded("ERR_BAD_RESPONSE", why) })
+        }
+        parsed => Ok(parsed.unwrap_or_else(|_| text.into())),
+    }
+}
+
+/// The proxy that a config names for its request alone.
+fn proxy_of(config: &Value) -> Result<Option<Url>, Error> {
+    let Some(proxy) = config.get("proxy").filter(|p| p.is_object()) else { return Ok(None) };
+    let of = |v: &Value, name: &str| v.get(name).filter(|v| js::truthy(v)).map_or(String::new(), js::to_string);
+    let get = |name: &str| of(proxy, name);
+    let host = [get("hostname"), get("host"), "localhost".into()].into_iter().find(|h| !h.is_empty());
+    let scheme = [get("protocol"), "http".into()].into_iter().find(|p| !p.is_empty()).unwrap_or_default();
+    let auth = proxy.get("auth").filter(|a| js::truthy(a));
+    let (user, password) = match auth {
+        _ if !get("username").is_empty() => (get("username"), get("password")),
+        Some(Value::String(login)) => {
+            let (user, password) = login.split_once(':').unwrap_or((login, ""));
+            (user.into(), password.into())
+        }
+        Some(auth) => (of(auth, "username"), of(auth, "password")),
+        None => Default::default(),
+    };
+    let mut login = String::new();
+    if auth.is_some() || !user.is_empty() {
+        if user.is_empty() && password.is_empty() {
+            return Err(Error::coded("ERR_BAD_OPTION", "Invalid proxy authorization"));
+        }
+        login = format!("{}:{}@", encode_component(&user), encode_component(&password));
+    }
+    let port = Some(get("port")).filter(|p| !p.is_empty()).map_or(String::new(), |p| format!(":{p}"));
+    let address =
+        format!("{}://{login}{}{port}", scheme.split(':').next().unwrap_or_default(), host.unwrap_or_default());
+    parsed(&address).map(Some).map_err(|why| Error::of_type("ERR_INVALID_URL", why))
+}
+
+/// The number that JavaScript compares with, as in `size > limit`.
+fn number(value: &Value) -> f64 {
+    match value {
+        Value::Null | Value::Bool(false) => 0.0,
+        Value::Bool(true) => 1.0,
+        v => js::to_number(&js::to_string(v)),
+    }
 }
 
 /// How long a request may take; nothing means as long as it needs.
@@ -120,7 +338,12 @@ fn login(user: &str, password: &str) -> String {
 /// The configuration that axios reports with a response or an error.
 fn shown(config: &Value, request: &Request) -> Value {
     let mut out = config.clone();
-    out["headers"] = request.outgoing().into_iter().map(|(k, v)| (k, v.into())).collect::<Map<_, _>>().into();
+    let word = |v: &Value| if v.is_null() { String::new() } else { js::to_string(v) };
+    let joined = |v: Value| match v {
+        Value::Array(all) => all.iter().map(word).collect::<Vec<_>>().join(", ").into(),
+        v => v,
+    };
+    out["headers"] = request.outgoing().into_iter().map(|(k, v)| (k, joined(v))).collect::<Map<_, _>>().into();
     out["method"] = request.method.to_lowercase().into();
     if let Some(body) = &request.body {
         out["data"] = String::from_utf8_lossy(body).into();
@@ -166,13 +389,29 @@ pub fn send(config: &Value, transport: &Transport, bru: bool) -> Result<Value, V
         out
     };
     let fail = |message: String, code: &'static str, config: &Value| failed(&Error::coded(code, message), config, None);
-    let mut headers = config.get("headers").and_then(Value::as_object).cloned().unwrap_or_default();
-    let is_json = header_name(&headers, "content-type").is_some_and(|k| js::to_string(&headers[k]).contains("json"));
-    let body = match config.get("data") {
-        // `bru.sendRequest` leaves text with a JSON content type alone.
-        Some(Value::String(s)) if bru && is_json => Some(s.clone().into_bytes()).filter(|s| !s.is_empty()),
-        data => body_bytes(data, &mut headers).map_err(|m| fail(m, "ERR_BAD_REQUEST", config))?,
+    // An error that comes before axios has anything to say about it.
+    let thrown = |e: &Error| {
+        let mut out = json!({"message": e.message});
+        if bru {
+            let code = e.code.map_or(String::new(), |code| format!(" [{code}]"));
+            out = json!({"name": e.name, "message": e.message, "stack": format!("{}{code}: {}", e.name, e.message)});
+        }
+        out.as_object_mut().map(|out| e.code.map(|code| out.insert("code".into(), code.into())));
+        out
     };
+    let http2 = config.get("httpVersion").filter(|v| number(v) != 1.0);
+    let stream = config.get("responseType").filter(|v| *v == "stream");
+    let socket = config.get("socketPath").filter(|v| js::truthy(v));
+    let unknown = [("httpVersion", http2), ("responseType: stream", stream), ("socketPath", socket)];
+    if let Some((name, _)) = unknown.iter().find(|(_, given)| given.is_some()) {
+        return Err(thrown(&Error::new(format!("bruno-rs does not support the request option `{name}`"))));
+    }
+    let method = Some(get("method").to_uppercase()).filter(|m| !m.is_empty()).unwrap_or_else(|| "GET".into());
+    let (defaults, mut headers) = headers_of(config, &method).map_err(|e| thrown(&e))?;
+    let body = body_of(config, &mut headers, bru).map_err(|e| match e.code {
+        Some(_) => failed(&e, config, None),
+        None => thrown(&e),
+    })?;
     let auth = config.get("auth").filter(|a| js::truthy(a));
     let under_base = config.get("allowAbsoluteUrls") == Some(&Value::Bool(false));
     let address = full_address(get("baseURL"), get("url"), under_base)
@@ -183,6 +422,11 @@ pub fn send(config: &Value, transport: &Transport, bru: bool) -> Result<Value, V
     if !matches!(url.scheme(), "http" | "https") {
         return Err(fail(format!("Unsupported protocol {}:", url.scheme()), "ERR_BAD_REQUEST", config));
     }
+    let limit = |name: &str| config.get(name).map(|v| (number(v), js::to_string(v))).filter(|(most, _)| *most > -1.0);
+    let size = body.as_ref().map_or(0, Vec::len) as f64;
+    if limit("maxBodyLength").is_some_and(|(most, _)| size > most) {
+        return Err(fail("Request body larger than maxBodyLength limit".into(), "ERR_BAD_REQUEST", config));
+    }
     let params = config.get("params").filter(|p| js::truthy(p));
     if params.is_some_and(|p| !p.is_object() && !p.is_array()) {
         let mut error = fail("target must be an object".into(), "ERR_BAD_REQUEST", config);
@@ -190,44 +434,62 @@ pub fn send(config: &Value, transport: &Transport, bru: bool) -> Result<Value, V
             let line = "TypeError: target must be an object";
             (error["name"], error["stack"]) = ("TypeError".into(), format!("{line}\nCaused by: {line}").into());
         }
-        (error["url"], error["exists"]) = (config["url"].clone(), true.into());
         return Err(error);
     }
-    let target = params.map(query_string).filter(|added| !added.is_empty()).map(|added| {
-        let own = path_and_query(&url);
-        format!("{own}{}{added}", if own.contains('?') { '&' } else { '?' })
-    });
+    let added = params.map(|p| query_string(p, config.get("paramsSerializer"))).filter(|added| !added.is_empty());
     let request = Request {
-        method: Some(get("method").to_uppercase()).filter(|m| !m.is_empty()).unwrap_or_else(|| "GET".into()),
-        url,
-        target,
+        target: added.map(|added| {
+            let own = path_and_query(&url);
+            format!("{own}{}{added}", if own.contains('?') { '&' } else { '?' })
+        }),
+        defaults,
         headers,
         body,
         login: auth.map(|a| {
-            format!(
-                "{}:{}",
-                js::get_str(a, "username").unwrap_or_default(),
-                js::get_str(a, "password").unwrap_or_default()
-            )
+            let word = |k: &str| a.get(k).filter(|v| js::truthy(v)).map_or(String::new(), js::to_string);
+            format!("{}:{}", word("username"), word("password"))
         }),
         timeout: timeout(config.get("timeout")).map_err(|m| fail(m, "ERR_BAD_OPTION_VALUE", config))?,
-        redirects: config.get("maxRedirects").and_then(Value::as_u64).unwrap_or(REDIRECTS),
+        redirects: match config.get("maxRedirects") {
+            Some(v) if v.as_f64() == Some(0.0) => None,
+            Some(v) if js::truthy(v) => Some(number(v)).filter(|most| !most.is_nan()).or(Some(f64::INFINITY)),
+            _ => Some(REDIRECTS),
+        },
+        proxy: proxy_of(config).map_err(|e| fail(e.message, "ERR_BAD_OPTION", config))?,
+        compressed: config.get("decompress") == Some(&Value::Bool(false)),
+        ..Request::new(method, url)
     };
     let config = &shown(config, &request);
-    let (method, host) = (request.method.clone(), crate::address::host_with_port(&request.url));
+    let (method, host) = (request.method.clone(), host_with_port(&request.url));
     let start = Instant::now();
     let transport = transport.starting_at(request.url.as_str()).map_err(|e| match e {
         Unusable::Address(uri) => invalid_url(&uri, bru),
-        e => json!({"name": "Error", "message": e.to_string(), "stack": format!("Error: {e}")}),
+        e => thrown(&Error::new(e.to_string())),
     })?;
-    let reply = request.send(&transport).map_err(|e| failed(&e, config, None))?;
+    let reply = request.send(&transport).map_err(|mut e| match e.code {
+        Some(http::BAD_TOKEN | http::BAD_TYPE | http::BAD_TRAILER) => thrown(&e),
+        Some("ECONNABORTED") => {
+            let own = config.get("timeoutErrorMessage").filter(|v| js::truthy(v)).map(js::to_string);
+            e.message = own.unwrap_or_else(|| format!("timeout of {}ms exceeded", js::to_string(&config["timeout"])));
+            if js::get(config, "transitional.clarifyTimeoutError").is_some_and(js::truthy) {
+                e.code = Some("ETIMEDOUT");
+            }
+            failed(&Error { name: "AxiosError", ..e }, config, None)
+        }
+        _ => failed(&e, config, None),
+    })?;
+    if let Some((_, most)) = limit("maxContentLength").filter(|(most, _)| reply.body.len() as f64 > *most) {
+        return Err(fail(format!("maxContentLength size of {most} exceeded"), "ERR_BAD_RESPONSE", config));
+    }
     let millis = start.elapsed().as_millis() as u64;
-    let response = json!({
+    let mut response = json!({
         "status": reply.status, "statusText": reply.reason, "headers": reply.headers, "config": config,
         "request": {"method": method, "path": reply.target, "host": host},
-        "data": parse_data(&reply), "duration": millis, "responseTime": millis,
+        "data": null, "duration": millis, "responseTime": millis,
     });
-    if (200..300).contains(&reply.status) {
+    response["data"] = content(config, &reply).map_err(|e| failed(&e, config, Some(&response)))?;
+    let accepts_all = config.get("validateStatus").is_some_and(|v| !js::truthy(v));
+    if accepts_all || (200..300).contains(&reply.status) {
         return Ok(if bru { response } else { pick(&response, &["status", "headers", "data"]) });
     }
     let code = if (400..500).contains(&reply.status) { "ERR_BAD_REQUEST" } else { "ERR_BAD_RESPONSE" };
@@ -250,20 +512,21 @@ fn invalid_url(input: &str, bru: bool) -> Value {
 fn named(e: &Error) -> (String, String) {
     let name = match e.code {
         Some(code) if code.starts_with("ERR_FR_") => format!("Error [{code}]"),
-        Some("ECONNABORTED" | "ERR_BAD_REQUEST" | "ERR_BAD_RESPONSE" | "ERR_BAD_OPTION_VALUE" | "ERR_INVALID_URL") => {
+        Some(
+            "ECONNABORTED"
+            | "ERR_BAD_REQUEST"
+            | "ERR_BAD_RESPONSE"
+            | "ERR_BAD_OPTION"
+            | "ERR_BAD_OPTION_VALUE"
+            | "ERR_INVALID_URL",
+        ) if e.name == "Error" => {
             return ("AxiosError".into(), format!("AxiosError: {}", e.message));
         }
-        _ => "Error".into(),
+        _ => e.name.into(),
     };
     let line = format!("{name}: {}", e.message);
-    let stack = format!("{line}\nCaused by: {line}");
+    let stack = if e.name == "AxiosError" { line.clone() } else { format!("{line}\nCaused by: {line}") };
     (name, stack)
-}
-
-fn parse_data(reply: &Reply) -> Value {
-    let text = String::from_utf8_lossy(&reply.body);
-    let text = text.trim_start_matches('\u{feff}');
-    js::json_parse(text).unwrap_or_else(|| text.into())
 }
 
 fn pick(v: &Value, keys: &[&str]) -> Value {

@@ -5,6 +5,7 @@ use std::io::{self, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
+use bruno_core::pem::unlock;
 use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
 use rustls::crypto::CryptoProvider;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer, ServerName, UnixTime};
@@ -14,7 +15,6 @@ use x509_parser::prelude::{FromDer, X509Certificate};
 
 use crate::certificate::{Refused, Verifier};
 use crate::http::{Error, Identity, Transport};
-use crate::pem::unlock;
 
 type Boxed = Box<dyn ReadWrite>;
 pub trait ReadWrite: Read + Write + Send {}

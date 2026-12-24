@@ -12,7 +12,7 @@ use bruno_engine::persist::{EnvFile, EnvFormat};
 use bruno_engine::prepare::Scopes;
 use bruno_engine::report::{self, Hide};
 use bruno_engine::runner::{strip_extension, unsupported, Options, Runner};
-use bruno_engine::{script, style, time};
+use bruno_engine::{files, script, style, time};
 use bruno_lang::js;
 use regex::Regex;
 use serde_json::{json, Value};
@@ -448,7 +448,7 @@ pub fn run(args: &Args) -> Result<i32, Stop> {
             "junit" => report::junit_report(&results, &hostname::get().unwrap_or_default().to_string_lossy()),
             _ => report::html_report(&summary, &results, &started, &finished, environment.as_deref()),
         };
-        std::fs::write(&path, text).map_err(|e| general(script::node_io_error(&e, "open", Path::new(&path))))?;
+        std::fs::write(&path, text).map_err(|e| general(files::node_io_error(&e, "open", Path::new(&path))))?;
         println!("{}", style::dim(style::grey(format!("Wrote {kind} results to {path}"))));
     }
     Ok(i32::from(report::has_failures(&summary)))

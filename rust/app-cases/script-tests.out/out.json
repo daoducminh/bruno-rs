@@ -89,7 +89,7 @@
           "description": "type",
           "status": "fail",
           "error": "expected 'text' to be a number",
-          "uid": "[..]"
+          "uid": "[..]
         },
         {
           "description": "include",
@@ -113,7 +113,7 @@
           "description": "assert",
           "status": "fail",
           "error": "expected 1 to equal 2",
-          "uid": "[..]"
+          "uid": "[..]
         },
         {
           "description": "strings",
@@ -158,12 +158,12 @@
         {
           "description": "nested",
           "status": "pass",
-          "uid": "[..]"
+          "uid": "[..]
         },
         {
           "description": "fine",
           "status": "pass",
-          "uid": "[..]"
+          "uid": "[..]
         },
         {
           "description": "async",
@@ -331,7 +331,7 @@
         {
           "description": "post",
           "status": "pass",
-          "uid": "[..]"
+          "uid": "[..]
         }
       ],
       "shouldStopRunnerExecution": false,

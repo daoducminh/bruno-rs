@@ -58,7 +58,7 @@
         {
           "description": "ok",
           "status": "pass",
-          "uid": "[..]
+          "uid": "[..]"
         }
       ],
       "preRequestTestResults": [],

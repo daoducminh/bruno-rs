@@ -1,0 +1,27 @@
+1 200 ["GET","http://localhost:48099/echo?a=1",["Accept: application/json, text/plain, */*","Host: mine","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","Host":"mine","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+2 200 ["GET","http://nowhere.example:81/a?b=1",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0","Proxy-Authorization: Basic YTpi","host: nowhere.example:81","Authorization: Basic dTpw"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+3 200 ["GET","http://localhost:48099/reply?status=302&h=Location%3A%20http%3A%2F%2Fother.example%2Fx",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0","Proxy-Authorization: Basic w7w6YTpi"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+4 AxiosError ERR_BAD_OPTION Invalid proxy authorization  code,config,message,name,stack
+5 200 ["GET","http://localhost:48099/echo",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0","Proxy-Authorization: Basic dTo=","Authorization: Basic NTp5"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+6 AxiosError ERR_BAD_RESPONSE Request failed with status code 502 502 code,config,message,name,stack,status
+7 Error ECONNREFUSED connect ECONNREFUSED 127.0.0.1:1  code,config,message,name,stack
+8 200 ["GET","/echo",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+a (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 1 (1 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

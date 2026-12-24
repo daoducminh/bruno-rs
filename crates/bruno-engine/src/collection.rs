@@ -65,7 +65,7 @@ impl From<String> for Unreadable {
 fn read(path: &Path) -> Result<String, String> {
     std::fs::read(path)
         .map(|b| String::from_utf8_lossy(&b).into_owned())
-        .map_err(|e| crate::script::node_io_error(&e, "open", path))
+        .map_err(|e| crate::files::node_io_error(&e, "open", path))
 }
 
 impl Collection {
@@ -90,7 +90,7 @@ impl Collection {
     }
 
     fn walk(&mut self, dir: &Path, warn: &mut dyn FnMut(&Path, &str)) -> Result<Vec<Rc<Item>>, Unreadable> {
-        let entries = std::fs::read_dir(dir).map_err(|e| crate::script::node_io_error(&e, "scandir", dir))?;
+        let entries = std::fs::read_dir(dir).map_err(|e| crate::files::node_io_error(&e, "scandir", dir))?;
         let mut names: Vec<_> = entries.flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
         names.sort_unstable();
         let (mut folders, mut requests) = (Vec::new(), Vec::new());

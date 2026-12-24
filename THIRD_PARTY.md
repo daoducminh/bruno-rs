@@ -26,7 +26,8 @@ source closely.
 
 | Package | Followed in | Licence and notice |
 | --- | --- | --- |
-| Node.js 22 (`util.inspect`, `url`, error texts) | `inspect.rs`, `address.rs`, `script.rs` | MIT, Copyright Node.js contributors |
+| Node.js 22 (`util.inspect`, `url`, error texts) | `inspect.rs`, `address.rs`, `files.rs` | MIT, Copyright Node.js contributors |
+| V8 12.4 (reading of dates) | `date.rs` | BSD-3-Clause, Copyright 2011 the V8 project authors |
 | ohm-js 16.6.0 | `ohm.rs` | MIT, Copyright (c) 2014-2022 Alessandro Warth and the Ohm project contributors |
 | axios 1.21.0 | `axios.rs`, `send.rs` | MIT, Copyright (c) 2014-present Matt Zabriskie & Collaborators |
 | follow-redirects 1.16.1 | `send.rs` | MIT, Copyright 2014-present Olivier Lalonde, James Talmage, Ruben Verborgh |
@@ -49,7 +50,7 @@ The text of the MIT licence is in [LICENSE](LICENSE). The others follow.
 
 ### BSD licences
 
-tough-cookie, qs and dotenv, whose BSD-2-Clause licence is without the third condition:
+tough-cookie, qs, V8 and dotenv, whose BSD-2-Clause licence is without the third condition:
 
 ```text
 Redistribution and use in source and binary forms, with or without

@@ -33,7 +33,7 @@ fn stem(path: &Path) -> String {
 }
 
 fn parse(path: &Path) -> Result<Value, String> {
-    let text = std::fs::read(path).map_err(|e| crate::script::node_io_error(&e, "open", path))?;
+    let text = std::fs::read(path).map_err(|e| crate::files::node_io_error(&e, "open", path))?;
     let text = String::from_utf8_lossy(&text);
     match format_of(path) {
         EnvFormat::Json => {

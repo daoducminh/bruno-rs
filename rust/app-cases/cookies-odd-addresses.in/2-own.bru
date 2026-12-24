@@ -1,0 +1,22 @@
+meta {
+  name: 2-own
+  type: http
+  seq: 2
+}
+
+get {
+  url: localhost:48099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  try { console.log("bru.cookies.get(\"a\")", JSON.stringify(await bru.cookies.get("a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("bru.cookies.get(\"a\")", e?.name, e?.message ?? e); }
+  try { console.log("bru.cookies.has(\"a\")", JSON.stringify(await bru.cookies.has("a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("bru.cookies.has(\"a\")", e?.name, e?.message ?? e); }
+  try { console.log("bru.cookies.toObject()", JSON.stringify(await bru.cookies.toObject(), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("bru.cookies.toObject()", e?.name, e?.message ?? e); }
+  try { console.log("bru.cookies.toString()", JSON.stringify(await bru.cookies.toString(), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("bru.cookies.toString()", e?.name, e?.message ?? e); }
+  try { console.log("bru.cookies.add({ key: \"a\", value: \"1\" })", JSON.stringify(await bru.cookies.add({ key: "a", value: "1" }), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("bru.cookies.add({ key: \"a\", value: \"1\" })", e?.name, e?.message ?? e); }
+  try { console.log("bru.cookies.remove(\"a\")", JSON.stringify(await bru.cookies.remove("a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("bru.cookies.remove(\"a\")", e?.name, e?.message ?? e); }
+  try { console.log("bru.cookies.clear()", JSON.stringify(await bru.cookies.clear(), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("bru.cookies.clear()", e?.name, e?.message ?? e); }
+  try { console.log("bru.cookies.add({})", JSON.stringify(await bru.cookies.add({}), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("bru.cookies.add({})", e?.name, e?.message ?? e); }
+}

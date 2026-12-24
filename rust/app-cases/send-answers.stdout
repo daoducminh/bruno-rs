@@ -1,0 +1,48 @@
+1 200 {"type":"Buffer","data":[123,34,97,34,58,49,125]} {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+2 AxiosError ERR_BAD_REQUEST Request failed with status code 404 404 code,config,message,name,stack,status
+3 200 "{\"a\":1}" {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+4 AxiosError ERR_BAD_REQUEST Request failed with status code 404 404 code,config,message,name,stack,status
+5 200 {"a":1} {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+6 AxiosError ERR_BAD_REQUEST Request failed with status code 404 404 code,config,message,name,stack,status
+7 200 "{\"a\":1}" {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+8 AxiosError ERR_BAD_REQUEST Request failed with status code 404 404 code,config,message,name,stack,status
+9 200 "﻿{\"a\":\"é€\"}" {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+10 200 "﻿﻿{\"a\":\"é€\"}" {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+11 200 "ï»¿ï»¿{\"a\":\"Ã©â¬\"}" {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+12 200 "o;?o;?{\"a\":\"C)b\u0002,\"}" {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+13 200 "efbbbfefbbbf7b2261223a22c3a9e282ac227d" {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+14 200 "77u/77u/eyJhIjoiw6nigqwifQ==" {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+15 200 "77u_77u_eyJhIjoiw6nigqwifQ" {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+16 200 "믯뾻≻≡∺꧃苢⊬" {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+17 TypeError ERR_UNKNOWN_ENCODING Unknown encoding: odd 200 code,config,message,name,stack,status
+18 200 "5" {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+19 SyntaxError ERR_BAD_RESPONSE Unexpected token '}', "{"a":}" is not valid JSON 200 code,config,message,name,stack,status
+20 200 "[1]" {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+21 200 "[1]" {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+22 200 12345 {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+23 AxiosError ERR_BAD_RESPONSE maxContentLength size of 5 exceeded  code,config,message,name,stack
+24 200 "" {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+25 404 "x" {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+26 200 {"a":1} {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+27 200 "abc" {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+28 AxiosError ECONNABORTED slow  code,config,message,name,stack
+29 AxiosError ETIMEDOUT timeout of 100ms exceeded  code,config,message,name,stack
+a (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 1 (1 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

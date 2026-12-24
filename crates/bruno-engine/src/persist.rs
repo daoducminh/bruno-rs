@@ -132,11 +132,11 @@ fn write_if_changed(path: &Path, content: &str, existing: &str) -> Result<(), St
     if content == existing {
         return Ok(());
     }
-    std::fs::write(path, content).map_err(|e| crate::script::node_io_error(&e, "open", path))
+    std::fs::write(path, content).map_err(|e| crate::files::node_io_error(&e, "open", path))
 }
 
 fn read(path: &Path) -> Result<String, String> {
-    std::fs::read_to_string(path).map_err(|e| crate::script::node_io_error(&e, "open", path))
+    std::fs::read_to_string(path).map_err(|e| crate::files::node_io_error(&e, "open", path))
 }
 
 pub fn save_environment(file: &EnvFile, vars: &Vars) -> Result<(), String> {
