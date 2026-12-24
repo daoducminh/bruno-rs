@@ -596,7 +596,7 @@ impl Runner {
             request["headers"] = json!({});
         }
         if !self.options.disable_cookies {
-            let line = self.cookies.borrow_mut().header(&url);
+            let line = self.cookies.borrow_mut().header(&url)?;
             merge_cookies(&mut request["headers"], &line);
         }
         let rows = encode_body(request)?;
@@ -679,7 +679,7 @@ impl Runner {
             }
         };
         if !self.options.disable_cookies {
-            save_cookies(&self.cookies, js::get_str(request, "url").unwrap_or_default(), &done.reply);
+            save_cookies(&self.cookies, js::get_str(request, "url").unwrap_or_default(), &done.reply)?;
         }
         add_sent_headers(request, &done.sent);
         let reply = &done.reply;
@@ -841,7 +841,8 @@ fn decode_body(body: &[u8], content_type: &str, raw: bool) -> Value {
 fn post_form(transport: &Transport, url: &str, headers: Map<String, Value>, body: String) -> Result<Vec<u8>, String> {
     let request = axios::Request {
         method: "POST".into(),
-        url: Url::parse(url).map_err(|_| "Invalid URL")?,
+        url: axios::destination(url)?,
+        target: None,
         headers,
         body: Some(body.into_bytes()),
         login: None,

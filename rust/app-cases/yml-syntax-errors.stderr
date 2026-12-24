@@ -1,0 +1,138 @@
+Error parsing item: ReferenceError: Unresolved alias (the anchor must be set before the alias): f
+Warning: Skipping invalid file [CWD]/alias.yml
+Error: Unresolved alias (the anchor must be set before the alias): f
+Error parsing item: YAMLParseError: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:
+
+info: [a, b
+http: c
+^
+
+Warning: Skipping invalid file [CWD]/bracket.yml
+Error: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:
+
+info: [a, b
+http: c
+^
+
+Error parsing item: YAMLParseError: All mapping items must start at the same column at line 3, column 1:
+
+  name: c
+ type: http
+^
+
+Warning: Skipping invalid file [CWD]/column.yml
+Error: All mapping items must start at the same column at line 3, column 1:
+
+  name: c
+ type: http
+^
+
+Error parsing item: YAMLParseError: Nested mappings are not allowed in compact mappings at line 1, column 7:
+
+info: name: g
+      ^
+
+Warning: Skipping invalid file [CWD]/compact.yml
+Error: Nested mappings are not allowed in compact mappings at line 1, column 7:
+
+info: name: g
+      ^
+
+Error parsing item: YAMLParseError: Source contains multiple documents; please use YAML.parseAllDocuments() at line 2, column 1:
+
+info: 1
+---
+^
+
+Warning: Skipping invalid file [CWD]/documents.yml
+Error: Source contains multiple documents; please use YAML.parseAllDocuments() at line 2, column 1:
+
+info: 1
+---
+^
+
+Error parsing item: YAMLParseError: Invalid escape sequence \j at line 2, column 10:
+
+  name: "\j"
+         ^
+
+Warning: Skipping invalid file [CWD]/escape.yml
+Error: Invalid escape sequence \j at line 2, column 10:
+
+  name: "\j"
+         ^
+
+Error parsing item: YAMLParseError: Nested mappings are not allowed in compact mappings at line 3, column 7:
+
+docs: long text long text long text long text long text long text long text lon…
+      ^
+
+Warning: Skipping invalid file [CWD]/long.yml
+Error: Nested mappings are not allowed in compact mappings at line 3, column 7:
+
+docs: long text long text long text long text long text long text long text lon…
+      ^
+
+Error parsing item: YAMLParseError: Missing closing "quote at line 4, column 1:
+
+  type: http
+
+^
+
+Warning: Skipping invalid file [CWD]/quote.yml
+Error: Missing closing "quote at line 4, column 1:
+
+  type: http
+
+^
+
+Error parsing item: YAMLParseError: A block sequence may not be used as an implicit map key at line 3, column 1:
+
+  type: http
+  - name: i
+^
+
+Warning: Skipping invalid file [CWD]/start.yml
+Error: A block sequence may not be used as an implicit map key at line 3, column 1:
+
+  type: http
+  - name: i
+^
+
+Error parsing item: YAMLParseError: Tabs are not allowed as indentation at line 2, column 1:
+
+info:
+	name: d
+^
+
+Warning: Skipping invalid file [CWD]/tab.yml
+Error: Tabs are not allowed as indentation at line 2, column 1:
+
+info:
+	name: d
+^
+
+Error parsing item: YAMLParseError: Map keys must be unique at line 3, column 3:
+
+  name: e
+  name: e
+  ^
+
+Warning: Skipping invalid file [CWD]/twice.yml
+Error: Map keys must be unique at line 3, column 3:
+
+  name: e
+  name: e
+  ^
+
+Error parsing item: YAMLParseError: Unexpected scalar at node end at line 8, column 16:
+
+  url: {{host}}/echo
+               ^^^^^
+
+Warning: Skipping invalid file [CWD]/variable.yml
+Error: Unexpected scalar at node end at line 8, column 16:
+
+  url: {{host}}/echo
+               ^^^^^
+

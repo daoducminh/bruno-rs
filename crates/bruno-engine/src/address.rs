@@ -8,6 +8,11 @@ use url::Url;
 
 use crate::interpolate::regex;
 
+/// What `new URL(address)` gives.
+pub fn parsed(address: &str) -> Result<Url, String> {
+    Url::parse(address).map_err(|_| "Invalid URL".into())
+}
+
 /// How Node.js prints the error of `new URL(address)`.
 pub fn invalid_url(address: &str) -> String {
     let input = crate::inspect::inspect(&address.into());
@@ -97,6 +102,33 @@ pub fn has_scheme(url: &str) -> bool {
         let mut scheme = url[..end].chars();
         scheme.next().is_some_and(|c| c.is_ascii_alphabetic())
             && scheme.all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'))
+    })
+}
+
+/// Refuses `http:` without `//` like axios. Whatever may be a secret does not show in the message.
+pub fn check_slashes(url: &str) -> Result<(), String> {
+    const HIDDEN: &str = "[REDACTED ****]";
+    let url = url.trim_start_matches(|c| c <= ' ').replace(['\t', '\n', '\r'], "");
+    if !regex!(r"(?i)^https?:").is_match(&url) || regex!(r"(?i)^https?://").is_match(&url) {
+        return Ok(());
+    }
+    let url = regex!(r"(?i)^(https?:/{0,2})[^/?#]*@").replace(&url, format!("${{1}}{HIDDEN}@"));
+    let (address, fragment) = url.split_at(url.find('#').unwrap_or(url.len()));
+    let shown = regex!(r"([?&][^=&#]*=)[^&#]*").replace_all(address, format!("${{1}}{HIDDEN}")).into_owned()
+        + &regex!(r"(^#|&)([^=&]*=)?[^&]+").replace_all(fragment, format!("${{1}}${{2}}{HIDDEN}"));
+    Err(format!("Invalid URL {}: missing \"//\" after protocol", js::quote(&shown)))
+}
+
+/// The address that axios asks. A whole `url` stands for itself unless `under_base` is set.
+pub fn full_address(base: &str, url: &str, under_base: bool) -> Result<String, String> {
+    check_slashes(url)?;
+    if base.is_empty() || !under_base && (url.starts_with("//") || has_scheme(url)) {
+        return Ok(url.into());
+    }
+    check_slashes(base)?;
+    Ok(match url {
+        "" => base.into(),
+        _ => format!("{}/{}", base.trim_end_matches('/'), url.trim_start_matches('/')),
     })
 }
 
@@ -241,6 +273,11 @@ pub fn split_for_script(url: &str) -> Option<(String, String, String)> {
     Some((host.into(), path.into(), query.into()))
 }
 
+/// `pathname` and `search`.
+pub fn path_and_query(u: &Url) -> String {
+    u.path().to_string() + &u.query().filter(|q| !q.is_empty()).map_or(String::new(), |q| format!("?{q}"))
+}
+
 pub fn host_with_port(u: &Url) -> String {
     match (u.host_str(), u.port()) {
         (Some(h), Some(p)) => format!("{h}:{p}"),
@@ -249,12 +286,11 @@ pub fn host_with_port(u: &Url) -> String {
 }
 
 /// Whether secure cookies may go to this URL.
-pub fn is_trustworthy(url: &str) -> bool {
-    let Ok(u) = Url::parse(url) else { return false };
-    if matches!(u.scheme(), "https" | "wss" | "file") {
+pub fn is_trustworthy(url: &Url) -> bool {
+    if matches!(url.scheme(), "https" | "wss" | "file") {
         return true;
     }
-    match u.host() {
+    match url.host() {
         Some(url::Host::Ipv4(ip)) => ip.is_loopback(),
         Some(url::Host::Ipv6(ip)) => ip.is_loopback(),
         Some(url::Host::Domain(d)) => {

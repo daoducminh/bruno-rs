@@ -47,7 +47,7 @@ fn key(k: &str) -> String {
     }
 }
 
-fn length(s: &str) -> usize {
+pub fn length(s: &str) -> usize {
     s.encode_utf16().count()
 }
 

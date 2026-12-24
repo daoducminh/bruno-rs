@@ -10,7 +10,7 @@ use base64::prelude::{Engine, BASE64_STANDARD as B64};
 use serde_json::{Map, Value};
 use url::{Host, Url};
 
-use crate::address::host_with_port;
+use crate::address::{host_with_port, path_and_query};
 use crate::tls::{self, ReadWrite as Stream};
 
 #[derive(Debug, Clone)]
@@ -95,7 +95,8 @@ pub struct Transport {
 #[derive(Clone, Default)]
 pub struct Call {
     pub method: String,
-    pub url: String,
+    /// The path and query, if they are not those of the address.
+    pub target: Option<String>,
     pub headers: Headers,
     pub body: Option<Vec<u8>>,
     pub timeout: Option<Duration>,
@@ -509,10 +510,9 @@ pub const UNREADABLE: &str =
     "The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined";
 
 /// The path and query as sent on the request line. A proxy gets the whole address.
-fn target(url: &Url, absolute: bool) -> String {
+fn target(call: &Call, url: &Url, absolute: bool) -> String {
     let origin = if absolute { format!("{}://{}", url.scheme(), host_with_port(url)) } else { String::new() };
-    let query = url.query().filter(|q| !q.is_empty()).map_or(String::new(), |q| format!("?{q}"));
-    format!("{origin}{}{query}", url.path())
+    origin + &call.target.clone().unwrap_or_else(|| path_and_query(url))
 }
 
 impl Connection {
@@ -526,7 +526,7 @@ impl Connection {
     }
 
     fn exchange(&mut self, method: &str, call: &Call, url: &Url, headers: &Headers) -> Result<Reply, Error> {
-        let target = target(url, self.absolute);
+        let target = target(call, url, self.absolute);
         if method.is_empty() || !method.bytes().all(|b| b.is_ascii_graphic()) {
             return Err(Error::coded(
                 "ERR_INVALID_HTTP_TOKEN",

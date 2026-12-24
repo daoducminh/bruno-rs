@@ -6,6 +6,7 @@ pub mod auth;
 pub mod axios;
 mod certificate;
 pub mod collection;
+mod compiled;
 pub mod cookies;
 mod decomment;
 pub mod environment;

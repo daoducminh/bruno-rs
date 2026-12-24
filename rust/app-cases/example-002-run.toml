@@ -1,0 +1,4 @@
+bin.name = "bru"
+args = ["run", "users/create.bru", "--env-var", "token=abc", "--reporter-junit", "results.xml"]
+status.code = 4
+fs.sandbox = true

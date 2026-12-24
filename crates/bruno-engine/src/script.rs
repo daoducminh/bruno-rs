@@ -2,6 +2,7 @@
 
 use std::cell::RefCell;
 use std::collections::VecDeque;
+use std::ffi::CStr;
 use std::io;
 use std::path::{Component, Path, PathBuf};
 use std::rc::Rc;
@@ -15,13 +16,31 @@ use rquickjs::{CatchResultExt, Context, Ctx, Function, Runtime, Value as JsValue
 use serde_json::{json, Map, Value};
 use sha2::Digest;
 
+use crate::compiled::BuiltIn;
 use crate::cookies::Jar;
 use crate::http::Transport;
 use crate::interpolate::interpolate;
 use crate::{axios, inspect, jwt, mock, query};
 
-const PRELUDE: &str = include_str!("../js/prelude.js");
-const LIBS: &str = include_str!("../js/libs.js");
+macro_rules! built_in {
+    ($path:literal, $file:literal) => {
+        match CStr::from_bytes_with_nul(concat!(include_str!($path), "\0").as_bytes()) {
+            Ok(code) => BuiltIn::new(code, $file),
+            Err(_) => panic!("a zero byte in the code"),
+        }
+    };
+}
+
+static PRELUDE: BuiltIn = built_in!("../js/prelude.js", c"bruno.js");
+/// By the names that the prelude asks for.
+static LIBS: [(&str, BuiltIn); 6] = [
+    ("ajv", built_in!("../js/libs/ajv.js", c"libs.js")),
+    ("buffer", built_in!("../js/libs/buffer.js", c"libs.js")),
+    ("chai", built_in!("../js/libs/chai.js", c"libs.js")),
+    ("crypto-js", built_in!("../js/libs/crypto-js.js", c"libs.js")),
+    ("moment", built_in!("../js/libs/moment.js", c"libs.js")),
+    ("tv4", built_in!("../js/libs/tv4.js", c"libs.js")),
+];
 
 const BEFORE: &str = "
       (async () => {
@@ -144,7 +163,7 @@ fn answer(op: &str, args: &[Value], cwd: &Path, cookies: &RefCell<Jar>) -> Resul
             let (host, path, query) = crate::address::split_for_script(text(0)).ok_or("URL is empty")?;
             json!({"host": host, "pathname": path, "queryString": query})
         }
-        "cookies" => cookies.borrow_mut().list(text(0)).into(),
+        "cookies" => cookies.borrow_mut().list(text(0))?,
         "jar" => cookies.borrow_mut().call(text(0), text(1), args.get(2).unwrap_or(&Value::Null))?,
         "randomBytes" => {
             let mut b = vec![0u8; args.first().and_then(Value::as_u64).unwrap_or(0) as usize];
@@ -190,7 +209,8 @@ fn parse_args(json: &str) -> Vec<Value> {
 }
 
 fn failure(message: &str) -> String {
-    format!("!{}", json_text(&json!({"name": "Error", "message": message})))
+    let name = if message == "Invalid URL" { "TypeError" } else { "Error" };
+    format!("!{}", json_text(&json!({"name": name, "message": message})))
 }
 
 fn install(ctx: &Ctx, cwd: &Path, cookies: &Rc<RefCell<Jar>>, started: &Started) -> rquickjs::Result<()> {
@@ -221,8 +241,7 @@ fn install(ctx: &Ctx, cwd: &Path, cookies: &Rc<RefCell<Jar>>, started: &Started)
         queue.borrow_mut().push_back((id, op, parse_args(&args)));
     })?;
     globals.set("__start", start)?;
-    let load = Function::new(ctx.clone(), load_libs)?;
-    globals.set("__loadLibs", load)?;
+    globals.set("__loadLib", Function::new(ctx.clone(), load_lib)?)?;
     let find = Function::new(ctx.clone(), |data: String, path: String, args: Vec<String>, call: Function| -> String {
         let args: Vec<_> = args
             .iter()
@@ -242,12 +261,11 @@ fn install(ctx: &Ctx, cwd: &Path, cookies: &Rc<RefCell<Jar>>, started: &Started)
         }
     })?;
     globals.set("__query", find)?;
-    eval::<()>(ctx, PRELUDE, "bruno.js")
+    PRELUDE.run(ctx).map(|_| ())
 }
 
-fn load_libs(ctx: Ctx<'_>) -> rquickjs::Result<rquickjs::Object<'_>> {
-    eval::<()>(&ctx, LIBS, "libs.js")?;
-    ctx.globals().get("__libs")
+fn load_lib(ctx: Ctx<'_>, name: String) -> rquickjs::Result<Option<JsValue<'_>>> {
+    LIBS.iter().find(|(known, _)| *known == name).map(|(_, lib)| lib.run(&ctx)).transpose()
 }
 
 fn eval<'js, V: rquickjs::FromJs<'js>>(ctx: &Ctx<'js>, code: &str, file: &str) -> rquickjs::Result<V> {

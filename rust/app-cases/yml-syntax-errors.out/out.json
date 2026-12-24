@@ -1,0 +1,413 @@
+{
+  "summary": {
+    "totalRequests": 13,
+    "passedRequests": 1,
+    "failedRequests": 0,
+    "errorRequests": 0,
+    "skippedRequests": 12,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "z.yml"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:48099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:48099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:48099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/z",
+      "name": "z",
+      "path": "z.yml"
+    },
+    {
+      "test": {
+        "filename": "alias.yml"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Unresolved alias (the anchor must be set before the alias): f",
+        "data": null,
+        "responseTime": 0
+      },
+      "error": "Unresolved alias (the anchor must be set before the alias): f",
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "alias",
+      "name": "alias.yml",
+      "path": "alias.yml"
+    },
+    {
+      "test": {
+        "filename": "bracket.yml"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\ninfo: [a, b\nhttp: c\n^\n",
+        "data": null,
+        "responseTime": 0
+      },
+      "error": "Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\ninfo: [a, b\nhttp: c\n^\n",
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "bracket",
+      "name": "bracket.yml",
+      "path": "bracket.yml"
+    },
+    {
+      "test": {
+        "filename": "column.yml"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "All mapping items must start at the same column at line 3, column 1:\n\n  name: c\n type: http\n^\n",
+        "data": null,
+        "responseTime": 0
+      },
+      "error": "All mapping items must start at the same column at line 3, column 1:\n\n  name: c\n type: http\n^\n",
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "column",
+      "name": "column.yml",
+      "path": "column.yml"
+    },
+    {
+      "test": {
+        "filename": "compact.yml"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Nested mappings are not allowed in compact mappings at line 1, column 7:\n\ninfo: name: g\n      ^\n",
+        "data": null,
+        "responseTime": 0
+      },
+      "error": "Nested mappings are not allowed in compact mappings at line 1, column 7:\n\ninfo: name: g\n      ^\n",
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "compact",
+      "name": "compact.yml",
+      "path": "compact.yml"
+    },
+    {
+      "test": {
+        "filename": "documents.yml"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Source contains multiple documents; please use YAML.parseAllDocuments() at line 2, column 1:\n\ninfo: 1\n---\n^\n",
+        "data": null,
+        "responseTime": 0
+      },
+      "error": "Source contains multiple documents; please use YAML.parseAllDocuments() at line 2, column 1:\n\ninfo: 1\n---\n^\n",
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "documents",
+      "name": "documents.yml",
+      "path": "documents.yml"
+    },
+    {
+      "test": {
+        "filename": "escape.yml"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Invalid escape sequence \\j at line 2, column 10:\n\n  name: \"\\j\"\n         ^\n",
+        "data": null,
+        "responseTime": 0
+      },
+      "error": "Invalid escape sequence \\j at line 2, column 10:\n\n  name: \"\\j\"\n         ^\n",
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "escape",
+      "name": "escape.yml",
+      "path": "escape.yml"
+    },
+    {
+      "test": {
+        "filename": "long.yml"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Nested mappings are not allowed in compact mappings at line 3, column 7:\n\ndocs: long text long text long text long text long text long text long text lon…\n      ^\n",
+        "data": null,
+        "responseTime": 0
+      },
+      "error": "Nested mappings are not allowed in compact mappings at line 3, column 7:\n\ndocs: long text long text long text long text long text long text long text lon…\n      ^\n",
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "long",
+      "name": "long.yml",
+      "path": "long.yml"
+    },
+    {
+      "test": {
+        "filename": "quote.yml"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Missing closing \"quote at line 4, column 1:\n\n  type: http\n\n^\n",
+        "data": null,
+        "responseTime": 0
+      },
+      "error": "Missing closing \"quote at line 4, column 1:\n\n  type: http\n\n^\n",
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "quote",
+      "name": "quote.yml",
+      "path": "quote.yml"
+    },
+    {
+      "test": {
+        "filename": "start.yml"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "A block sequence may not be used as an implicit map key at line 3, column 1:\n\n  type: http\n  - name: i\n^\n",
+        "data": null,
+        "responseTime": 0
+      },
+      "error": "A block sequence may not be used as an implicit map key at line 3, column 1:\n\n  type: http\n  - name: i\n^\n",
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "start",
+      "name": "start.yml",
+      "path": "start.yml"
+    },
+    {
+      "test": {
+        "filename": "tab.yml"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Tabs are not allowed as indentation at line 2, column 1:\n\ninfo:\n\tname: d\n^\n",
+        "data": null,
+        "responseTime": 0
+      },
+      "error": "Tabs are not allowed as indentation at line 2, column 1:\n\ninfo:\n\tname: d\n^\n",
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "tab",
+      "name": "tab.yml",
+      "path": "tab.yml"
+    },
+    {
+      "test": {
+        "filename": "twice.yml"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Map keys must be unique at line 3, column 3:\n\n  name: e\n  name: e\n  ^\n",
+        "data": null,
+        "responseTime": 0
+      },
+      "error": "Map keys must be unique at line 3, column 3:\n\n  name: e\n  name: e\n  ^\n",
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "twice",
+      "name": "twice.yml",
+      "path": "twice.yml"
+    },
+    {
+      "test": {
+        "filename": "variable.yml"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Unexpected scalar at node end at line 8, column 16:\n\n  url: {{host}}/echo\n               ^^^^^\n",
+        "data": null,
+        "responseTime": 0
+      },
+      "error": "Unexpected scalar at node end at line 8, column 16:\n\n  url: {{host}}/echo\n               ^^^^^\n",
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "variable",
+      "name": "variable.yml",
+      "path": "variable.yml"
+    }
+  ]
+}

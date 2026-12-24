@@ -1,5 +1,6 @@
 //! Saved examples inside a request file.
 
+use crate::grammars;
 use crate::js::{self, merge, trim};
 use crate::ohm::Grammar;
 use crate::parse::{Dialect, Reader};
@@ -7,9 +8,9 @@ use crate::util::*;
 use serde_json::{json, Value};
 use std::sync::LazyLock;
 
-static EXAMPLE: LazyLock<Grammar> = LazyLock::new(|| Grammar::new(include_str!("../grammars/example.ohm")));
-static REQUEST: LazyLock<Grammar> = LazyLock::new(|| Grammar::new(include_str!("../grammars/example-request.ohm")));
-static RESPONSE: LazyLock<Grammar> = LazyLock::new(|| Grammar::new(include_str!("../grammars/example-response.ohm")));
+static EXAMPLE: LazyLock<Grammar> = LazyLock::new(|| Grammar::new(grammars::EXAMPLE));
+static REQUEST: LazyLock<Grammar> = LazyLock::new(|| Grammar::new(grammars::EXAMPLE_REQUEST));
+static RESPONSE: LazyLock<Grammar> = LazyLock::new(|| Grammar::new(grammars::EXAMPLE_RESPONSE));
 
 pub fn parse_example(input: &str) -> Result<Value, String> {
     let m = EXAMPLE.parse(input)?;

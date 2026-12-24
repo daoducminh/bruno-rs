@@ -8,7 +8,6 @@ use bruno_engine::query::{self, Arg};
 use bruno_engine::{auth, cookies::Jar, inspect, jwt, yaml, yml};
 use bruno_lang::js;
 use serde_json::{json, Map, Value};
-use url::Url;
 
 /// The time that the original is recorded at.
 const NOW: i64 = 1700000000123;
@@ -30,16 +29,13 @@ fn clean(v: Value) -> Value {
 fn text(v: &Value) -> &str {
     v.as_str().unwrap_or_default()
 }
-fn address(url: &str) -> Result<Url, String> {
-    Url::parse(url).map_err(|_| "Invalid URL".to_string())
-}
 /// `undefined` as rust-anything writes it.
 fn given(v: &Value) -> Option<&Value> {
     Some(v).filter(|v| v.get("$undefined").is_none())
 }
 
 pub fn read_yaml(text: String) -> Result<Value, String> {
-    yaml::parse(&text).map_err(|_| "not YAML".into())
+    yaml::parse(&text)
 }
 pub fn read_request(text: String) -> Result<Value, String> {
     yml::parse_item(&text).map(clean)
@@ -90,9 +86,9 @@ pub fn format_log(values: Vec<Value>) -> Result<String, String> {
 pub fn send_cookies(received: Vec<Value>, urls: Vec<String>) -> Result<Vec<String>, String> {
     let mut jar = Jar::default();
     for pair in &received {
-        jar.save(text(&pair[0]), text(&pair[1]));
+        jar.save(text(&pair[0]), text(&pair[1]))?;
     }
-    Ok(urls.iter().map(|url| jar.header(url)).collect())
+    urls.iter().map(|url| jar.header(url)).collect()
 }
 pub fn sign_o_auth1(mut request: Value) -> Result<Value, String> {
     auth::oauth1(&mut request, Path::new("."))?;
@@ -100,7 +96,7 @@ pub fn sign_o_auth1(mut request: Value) -> Result<Value, String> {
 }
 pub async fn sign_digest(url: String, method: String, login: Value, challenge: String) -> Result<String, String> {
     let random = "01".repeat(24);
-    let answer = auth::digest(&login, &method, &address(&url)?, &challenge, Some(&random), &mut |_| {});
+    let answer = auth::digest(&login, &method, &url, &challenge, Some(&random), &mut |_| {})?;
     Ok(answer.unwrap_or_default())
 }
 pub async fn sign_edge_grid(config: Value, request: Value) -> Result<String, String> {
@@ -115,7 +111,7 @@ pub async fn sign_aws(
 ) -> Result<Vec<Value>, String> {
     let pair = |p: &Value| (text(&p[0]).to_string(), text(&p[1]).to_string());
     let mut all: Vec<_> = headers.iter().map(pair).collect();
-    let signed = auth::aws(&config, &method, &address(&url)?, &all, body.as_bytes(), NOW)?;
+    let signed = auth::aws(&config, &method, &url, &all, body.as_bytes(), NOW)?;
     all.retain(|(k, _)| !signed.iter().any(|(s, _)| s.eq_ignore_ascii_case(k)));
     all.extend(signed);
     let mut all: Vec<_> = all.iter().map(|(k, v)| (k.to_lowercase(), js::trim(v))).collect();

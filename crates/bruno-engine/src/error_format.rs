@@ -69,15 +69,8 @@ fn block_start(path: &str, kind: Kind) -> Option<usize> {
         Kind::PostResponse => "after-response",
         Kind::Test => "tests",
     };
-    let places = crate::yaml::places(&lines.join("\n"));
-    ["runtime.scripts", "request.scripts"].iter().find_map(|list| {
-        let items =
-            places.iter().filter(|p| p.text == wanted).filter_map(|p| p.path.strip_prefix(list)?.strip_suffix(".type"));
-        items
-            .filter_map(|item| places.iter().find(|p| p.path == format!("{list}{item}.code")))
-            .map(|p| p.line + 1)
-            .next()
-    })
+    let text = std::fs::read_to_string(path).ok()?.replace("\r\n", "\n");
+    crate::yaml::script_line(&text, wanted).map(|line| line + 1)
 }
 
 struct Place {

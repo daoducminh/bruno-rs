@@ -224,11 +224,16 @@ pub fn aws_profile(profile: &str) -> Option<(String, String, Option<String>)> {
 pub fn aws(
     config: &Value,
     method: &str,
-    url: &Url,
+    url: &str,
     headers: &[(String, String)],
     body: &[u8],
     now_ms: i64,
 ) -> Result<Vec<(String, String)>, String> {
+    if url.is_empty() {
+        return Err("No URL present in request config, unable to sign request".into());
+    }
+    address::check_slashes(url)?;
+    let url = &address::parsed(url)?;
     let get = |k: &str| text(config, k);
     let (host_service, host_region) = aws_host(&address::host_with_port(url));
     let or = |given: String, guessed: Option<String>| {
@@ -239,8 +244,7 @@ pub fn aws(
     let service = if service == "email" { "ses".into() } else { service };
     let region = or(get("region"), host_region).unwrap_or_else(|| "us-east-1".into());
     let is_s3 = service == "s3";
-    let mut target =
-        url.path().to_string() + &url.query().filter(|q| !q.is_empty()).map_or(String::new(), |q| format!("?{q}"));
+    let mut target = address::path_and_query(url);
     if !regex!(r"^[0-9A-Za-z;,/?:@&=+$\-_.!~*'()#%]*$").is_match(&target) {
         target = address::encode_uri(&address::strictly_decoded(&target, ";/?:@&=+$,#").ok_or("URI malformed")?);
     }
@@ -362,11 +366,11 @@ fn aws_host(host: &str) -> (Option<String>, Option<String>) {
 pub fn digest(
     config: &Value,
     method: &str,
-    url: &Url,
+    url: &str,
     challenge: &str,
     cnonce: Option<&str>,
     log: &mut dyn FnMut(String),
-) -> Option<String> {
+) -> Result<Option<String>, String> {
     let mut fields = Map::new();
     for pair in challenge.split(',') {
         let at = pair.find('=');
@@ -380,18 +384,19 @@ pub fn digest(
     let field = |f: &Value, k: &str| text(f, k);
     if field(&fields, "realm").is_empty() || field(&fields, "nonce").is_empty() {
         eprintln!("Missing required auth details (realm or nonce)");
-        return None;
+        return Ok(None);
     }
     log(format!("Auth Details: \n {}", crate::inspect::inspect(&fields)));
     let algorithm = field(&fields, "algorithm");
     if !algorithm.is_empty() && !algorithm.eq_ignore_ascii_case("md5") {
         eprintln!("Unsupported Digest algorithm: {algorithm}");
-        return None;
+        return Ok(None);
     }
     fields["algorithm"] = "MD5".into();
     let md5 = |s: String| hex::encode(Md5::digest(s));
     let (user, realm, nonce) = (text(config, "username"), field(&fields, "realm"), field(&fields, "nonce"));
-    let uri = url.query().filter(|q| !q.is_empty()).map_or(url.path().to_string(), |q| format!("{}?{q}", url.path()));
+    let url = address::parsed("http://localhost")?.join(url).map_err(|_| "Invalid URL")?;
+    let uri = address::path_and_query(&url);
     let ha1 = md5(format!("{user}:{realm}:{}", text(config, "password")));
     let ha2 = md5(format!("{}:{uri}", method.to_uppercase()));
     let cnonce = cnonce.map_or_else(|| hex::encode(rand::random::<[u8; 24]>()), str::to_string);
@@ -413,7 +418,7 @@ pub fn digest(
         out += &format!(r#", opaque="{opaque}""#);
     }
     log(format!("Authorization: {out}"));
-    Some(out)
+    Ok(Some(out))
 }
 
 /// Why a request cannot be signed: the message, and the error as Node.js prints it.
@@ -439,16 +444,15 @@ pub fn edgegrid(config: &Value, request: &Value) -> Result<String, Unsigned> {
         let now = time::iso(time::now_ms());
         format!("{}+0000", &now[..19]).replace('-', "")
     });
-    let url = parse(js::get_str(request, "url").unwrap_or_default())?;
+    let mut url = parse(js::get_str(request, "url").unwrap_or_default())?;
     let base = get("baseURL");
     let base = js::trim(&base);
-    let (scheme, host) = if present(base) {
+    if present(base) {
         let full = if address::has_scheme(base) { base.to_string() } else { format!("{}://{base}", url.scheme()) };
-        let b = parse(&full)?;
-        (b.scheme().to_string(), address::host_with_port(&b))
-    } else {
-        (url.scheme().to_string(), address::host_with_port(&url))
-    };
+        let base = parse(&full)?;
+        url =
+            parse(&format!("{}://{}{}", base.scheme(), address::host_with_port(&base), address::path_and_query(&url)))?;
+    }
     let method = js::get_str(request, "method").unwrap_or("GET").to_uppercase();
     // A size that is not a number sets no limit.
     let limit = match config.get("maxBodySize").filter(|size| js::truthy(size)) {
@@ -476,10 +480,9 @@ pub fn edgegrid(config: &Value, request: &Value) -> Result<String, Unsigned> {
         get("clientToken"),
         get("accessToken")
     );
-    let query = url.query().filter(|q| !q.is_empty()).map_or(String::new(), |q| format!("?{q}"));
-    let data = [&method, &scheme, &host, &format!("{}{query}", url.path()), &signed.join("\t"), &hash, &head]
-        .map(String::as_str)
-        .join("\t");
+    let host = address::host_with_port(&url);
+    let data =
+        [&method, url.scheme(), &host, &address::path_and_query(&url), &signed.join("\t"), &hash, &head].join("\t");
     let sign = |data: &str, key: &str| B64.encode(mac::<Hmac<Sha256>>(key.as_bytes(), data.as_bytes()));
     Ok(format!("{head}signature={}", sign(&data, &sign(&timestamp, &get("clientSecret")))))
 }

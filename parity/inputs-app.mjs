@@ -851,6 +851,18 @@ add('yml-bodies', {
   'graphql.yml': `info:\n  name: graphql\n  type: graphql\n  seq: 6\n\ngraphql:\n  method: POST\n  url: ${HOST}/echo\n  body:\n    query: "query { a }"\n    variables: '{"v": 1}'\n`
 });
 add('yml-broken', { 'opencollection.yml': opencollection, 'a.yml': 'info:\n  name: a\n', 'c.yml': 'info:\n  name: c\n  type: other\n', 'b.yml': yml('b', `http:\n  method: GET\n  url: ${HOST}/echo\n`) });
+// Files that are not YAML, and unusual ones that are.
+const wrongYml = {
+  quote: 'info:\n  name: "a\n  type: http\n', variable: yml('b', 'http:\n  method: GET\n  url: {{host}}/echo\n'), column: 'info:\n  name: c\n type: http\n', tab: 'info:\n\tname: d\n', twice: 'info:\n  name: e\n  name: e\n',
+  bracket: 'info: [a, b\nhttp: c\n', documents: 'info: 1\n---\ninfo: 2\n', alias: 'info: *f\n', compact: 'info: name: g\n', long: `info:\n  name: h\ndocs: ${'long text '.repeat(9)}: x${' more'.repeat(9)}\n`, start: 'info:\n  type: http\n  - name: i\n', escape: 'info:\n  name: "\\j"\n'
+};
+add('yml-syntax-errors', { 'opencollection.yml': opencollection, ...Object.fromEntries(Object.entries(wrongYml).map(([name, text]) => [`${name}.yml`, text])), 'z.yml': yml('z', `http:\n  method: GET\n  url: ${HOST}/echo\n`) });
+add('yml-unusual', {
+  'opencollection.yml': `%YAML 1.2\n# first\n---\n${opencollection}...\n`,
+  'a.yml': `{info: {name: 'it''s a', "type": http, seq: 0x1}, http: {method: &m GET, url: "${HOST}/echo\\\n  ?q=\\u00e9", headers: [{name: X-M, value: *m}, {name: X-B, value: a b\n c}]}}`,
+  'b.yml': `# comment\ninfo: # another\n    name: >-\n        folded\n        name\n    type: !!str http\n    seq: 2\n? http\n:   method: POST\n    url: ${HOST}/echo\n    body:\n        type: text\n        data: |2+\n              indented\n            text\n\n\nruntime:\n    variables:\n    - name: plain\n      value: one\n        two\n\n        three\n    - {name: number, value: 1.50}\n    - {name: truth, value: True}\n    - {name: nothing, value: ~}\n    - {name: braces, value: {{braces}}}\n    scripts:\n    -   type: tests\n        code: >\n            console.log(["plain", "number", "truth",\n            "nothing", "braces"].map((n) => bru.getRequestVar(n)))\n`,
+  'c.yml': '\ufeff' + yml('c', `http:\n  method: GET\n  url: ${HOST}/echo\n`, 3).replaceAll('\n', '\r\n')
+});
 add('yml-script-errors', {
   'opencollection.yml': opencollection,
   'before.yml': yml('before', `http:\n  method: GET\n  url: ${HOST}/echo\nruntime:\n  scripts:\n    - type: before-request\n      code: |-\n        const a = 1;\n        nope.call();\n`, 1),
@@ -873,6 +885,9 @@ add('yml-empty-collection', { ...ymlPlain, 'opencollection.yml': '# nothing\n' }
 add('yml-broken-folder', { ...ymlPlain, 'f/folder.yml': 'just text\n' }, ['run', '-r']);
 add('yml-empty-folder', { ...ymlPlain, 'f/folder.yml': '' }, ['run', '-r']);
 add('yml-broken-environment', { ...ymlPlain, 'environments/Test.yml': 'just text\n' }, ['run', '--env', 'Test']);
+add('yml-wrong-collection', { ...ymlPlain, 'opencollection.yml': `${opencollection}  "x: 1\n` });
+add('yml-wrong-folder', { ...ymlPlain, 'f/folder.yml': 'info: {name: F\n' }, ['run', '-r']);
+add('yml-wrong-environment', { ...ymlPlain, 'environments/Test.yml': 'name: Test\nvariables:\n- name: a\n value: b\n' }, ['run', '--env', 'Test']);
 add('yml-empty-environment', { ...ymlPlain, 'environments/Test.yml': '' }, ['run', '--env', 'Test']);
 add('yml-broken-env-file', { ...ymlPlain, 'e.yml': '[1, 2]\n' }, ['run', '--env-file', 'e.yml']);
 const elsewhere = { 'bruno.json': config(), 'a.bru': globalUse };

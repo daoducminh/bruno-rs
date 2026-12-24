@@ -4,7 +4,8 @@
 //!
 //! - times and durations, the day in the scope of an AWS signature and the time in an EdgeGrid one
 //! - stack frames inside Node.js, Bruno's own source and its sandbox, and the column of the others
-//! - what Node.js prints around an uncaught error
+//! - warnings of Node.js, what it prints around an uncaught error, and the properties of errors
+//!   about YAML
 //! - multipart request data in reports, where the original writes the state of a JavaScript object
 
 use std::sync::LazyLock;
@@ -22,18 +23,30 @@ macro_rules! regex {
 pub fn text(output: &str) -> String {
     let mut lines: Vec<String> = Vec::new();
     let mut rest = output.split('\n');
+    // Whether the last error is about the syntax of a YAML file.
+    let mut is_yaml = false;
     while let Some(line) = rest.next() {
+        is_yaml |= line.contains(": YAMLParseError: ");
         if regex!(r"^(/\S+\.js|node:internal/\S+):\d+$").is_match(line) {
             // The place of an uncaught error: file, source line, caret and an empty line.
             rest.by_ref().find(|l| l.is_empty());
+        } else if regex!(r"^\(node:\d+\) |^\(Use `node --trace-").is_match(line) {
+            // A warning, and how to find where it comes from.
         } else if regex!(r"^Node\.js v\d").is_match(line) {
             lines.pop_if(|l| l.is_empty());
         } else if regex!(r"^\s*Host: ").is_match(line) {
             // The error again, with a message that can have several lines, before the frames of the sandbox.
             rest.by_ref().find(|l| l.trim_start().starts_with("at "));
-        } else if regex!(r"^\s+at .*(/reference/bruno/|node:|\(<anonymous>\)$|\(eval\.js:|<input>)").is_match(line) {
+        } else if regex!(r"^\s+at .*(/reference/bruno/|node:|\(<anonymous>\)(?: \{)?$|\(eval\.js:|<input>)")
+            .is_match(line)
+        {
             // The properties of an error begin on the line of its last frame.
-            if let (Some(last), true) = (lines.last_mut(), line.ends_with(" {")) {
+            if !line.ends_with(" {") {
+                continue;
+            }
+            if std::mem::take(&mut is_yaml) {
+                rest.by_ref().find(|l| *l == "}");
+            } else if let Some(last) = lines.last_mut() {
                 last.push_str(" {");
             }
         } else if regex!(r"^\s+at ").is_match(line) {

@@ -1,7 +1,7 @@
 // Prints recording inputs for adapters/engine.ts: YAML files of the Bruno checkout and random
 // values. `RUST_ANYTHING_SEED` changes the random ones and `RUST_ANYTHING_CASES` how many there are.
-// DIFFERENCES.md says what is left out, under "Rare input": broken YAML, half surrogate pairs,
-// numbers that no double can hold, and `..` in addresses.
+// DIFFERENCES.md says what is left out, under "Rare input": maps and lists as keys and aliases of
+// themselves in YAML, half surrogate pairs, numbers that no double can hold, and `..` in addresses.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -60,6 +60,25 @@ const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =
 const documents = walk(path.join(root, 'packages')).sort().map((f) => fs.readFileSync(f, 'utf8'));
 for (const text of samples) emit('readYaml', text);
 each(count, () => emit('readYaml', pick(documents)));
+const broken = [
+  'a: "x', "a: 'x\n", 'a: "\\q"', 'a: [1', 'a: {b: 1', 'a: [1 2]', 'a: [1,, 2]', '[a: b\n: c]', '{a b: c, d}', 'a: b: c', 'a: b\n c: d', 'a:\n  b: 1\n c: 2', ' a: 1\nb: 2', 'a: 1\na: 2', '{a: 1, a: 2}', 'a\nb: 1', 'a: 1\nb', '- a\nb', '- a\n - b\n- c', 'a: - b',
+  'a:\n\tb: 1', '-\t- a', 'a: |x\n  b', 'a: |\n    b\n  c\n', 'a: |\n \n  \n b\n', 'a: @b', 'a: `b`', 'a: %b', 'a: ,', '[|]', 'a: "b"c', 'a: [b]c', 'a: "b"#c', '[a]#b', 'a: *b', 'a: &b *c', 'a: &b &c d', 'a: !b !c d', 'a: &b- c\nd: *b', 'a: &', 'a: *', 'a: !!', 'a: !x!y z', 'a: !<x y',
+  '--- a\n--- b\n', 'a: 1\n---\nb: 2\n', '... \na', '%YAML 1.2\na: 1', '%YAML\n---\na', '%YAML x\n---\na', '%TAG !\n---\na', '--- a: 1', '}', ']', 'a: ]', '? a\nb', '? a\n: b\n c', '"a\nb": c', '[a\n]: b', `${'k'.repeat(1100)}: v`, `a: ${'b'.repeat(90)}: c`, `${'a: 1\n'.repeat(3)}${' '.repeat(70)}"b`, 'a: 1\n\n\n  - b', '{{host}}/a: b', 'url: {{host}}/a',
+  'x: &a [1, 2, 3]\ny: [' + '*a, '.repeat(120) + ']'
+];
+for (const text of broken) emit('readYaml', text);
+const yamlBits = [' ', '  ', '\n', '\n  ', '\n\n', ':', ': ', '- ', '#', ' #', '"', "'", '|', '>', '[', ']', '{', '}', ',', '&a ', '*a', '!', '!!str ', '?', '? ', '%', '@', '`', '\t', '\\', '\r\n', '\r', '---\n', '...\n', '--- ', '~', 'a', '1', '|+\n', '>-\n', '|2-\n', '\u2028', '\ufeff', '😀', '\\x4', '!<', '\n- '];
+/** Whether a map or list is a key, or an alias a part of itself. */
+const isLeftOut = (text) => {
+  let found = false;
+  YAML.visit(YAML.parseDocument(text), { Pair: (_, pair) => { found ||= YAML.isCollection(pair.key); } });
+  try { JSON.stringify(YAML.parse(text, { logLevel: 'error' })); } catch (e) { found ||= /circular/.test(e.message); }
+  return found;
+};
+each(2 * count, (i) => {
+  const text = damage(pick([pick(samples), pick(broken), pick(documents).slice(0, 700)]), yamlBits);
+  if (!isLeftOut(text)) emit(i % 5 ? 'readYaml' : 'readRequest', text);
+});
 const textBits = ['a', 'token', 'http://x.y/z?a=b&c', ' ', '  ', '\n', '\n\n', ': ', ':', '#', ' #', '- ', '-', '"', "'", '\\', '{', '}', '[', ']', '{{v}}', ',', '&', '*', '!', '|', '>', '%', '@', '`', '?', '? ', 'é', '😀', 'true', 'null', '~', '1', '1.5', '0x1f', '1e3', '.5', '.inf', '2020-01-01', '\t', '\r', '\u0001', '\u2028', '\u0085', '---', '...', '=', '<<', 'x'.repeat(90), 'word '.repeat(30), 'yes', '0o7', '012', '+1', '\ufeff', '\u00a0'];
 const str = () => some(4, () => pick(textBits)).join('');
 const tree = (depth) => pick([str, str, str, () => rnd(100) / 4, () => !rnd(2), () => null, () => some(3, () => (depth ? tree(depth - 1) : 'x')), () => Object.fromEntries(some(4, () => [rnd(3) ? pick(['a', 'b', 'c d', '1']) : str(), depth ? tree(depth - 1) : 'x']))])();
@@ -175,21 +194,24 @@ each(2 * count, () => emit('formatLog', rnd(3) ? [logged(1)] : [pick(formats), .
 const sites = ['http://example.com/', 'https://example.com/a/b', 'https://www.example.com/a', 'http://api.example.com/a/b/c?d', 'http://localhost:8080/a/', 'http://127.0.0.1/x', 'https://example.co.uk/', 'http://other.org/a'];
 const attribute = () => pick(['Path=/', 'Path=/a', 'Path=/a/', 'path=a', 'Path=', 'Domain=example.com', 'Domain=.example.com', 'Domain=www.example.com', 'domain=Example.COM', 'Domain=co.uk', 'Domain=com', 'Domain=localhost', 'Domain=127.0.0.1', 'Domain=', 'Secure', 'HttpOnly', 'SameSite=Strict', 'SameSite=x', 'Max-Age=0', 'Max-Age=-5', 'Max-Age=4000000000', 'Max-Age=x', 'Expires=Thu, 01 Jan 2015 00:00:00 GMT', 'Expires=Thu, 01-Jan-2099 00:00:00 GMT', 'expires=1 jan 99 1:2:3', 'Expires=soon', 'odd', '=']);
 const cookie = () => [pick(['a=1', 'a=2', 'b="q r"', 'c', '=v', 'd=', 'a = 3 ', 'é=ü', '1=x', '0=y', '__Secure-s=1', '__Host-h=1', 'e=x=y', '']), ...some(3, attribute)].join(pick(['; ', ';', ' ; ']));
-each(count, () => emit('sendCookies', some(6, () => [pick(sites), cookie()]), some(3, () => pick(sites)).concat(sites[1])));
+const oddAddresses = ['', 'x', '/a?b=c', '?q', '//h/a', 'http://', 'http://ex mple.com/a', 'http://[::1', 'http://h:99999/', 'https:example.com/a', 'mailto:x@y', 'data:x', 'file:///a', ' http://example.com/a ', 'http://example.com/%zz'];
+const site = () => (rnd(30) ? pick(sites) : pick(oddAddresses));
+each(count, () => emit('sendCookies', some(6, () => [site(), cookie()]), some(3, site).concat(sites[1])));
 
 // ------------------------------------------------------------------ signatures
 const urlBits = ['a', 'b', 'Z', '0', '~', '.', '-', '_', '%20', '+', '%2F', '%2f', 'é', '%C3%A9', '*', "'", '(', '!', '%41', ';', ',', ':', '@', '$', '=', '%25', '%', '[', '|', '"', ' ', '`', '{', '..', '%2e'];
 const word = () => some(4, () => (rnd(5) > 1 ? pick(urlBits.slice(0, 8)) : pick(urlBits))).join('');
 const address = (hosts, reserved = 'a') => {
+  if (!rnd(12)) return pick(oddAddresses);
   const pair = () => pick([`${word()}=${word()}`, word(), `a=${word()}`, 'a=1', 'b=2', `${reserved}=1`, '=x', '']);
   const url = `${pick(hosts)}${some(4, () => `/${word()}`).join('')}${pick(['', '/', '//', '?'])}`;
   return url.includes('?') || !rnd(3) ? url : `${url}?${some(4, pair).join('&')}${pick(['', '', '#x'])}`;
 };
 const local = ['http://localhost:8080', 'https://Example.COM', 'http://h:80', 'https://h:443', 'http://[::1]:9', 'http://user:pw@h'];
-const valid = (url) => { try { new URL(url); return !/\/(\.|%2e){1,2}([/?#]|$)/i.test(url); } catch { return false; } };
+const isLeftOutUrl = (url) => /\/(\.|%2e){1,2}([/?#]|$)/i.test(url);
 each(count, () => {
   const url = address(local, 'oauth_x');
-  if (!valid(url)) return;
+  if (isLeftOutUrl(url)) return;
   const form = rnd(5) < 2;
   const headers = form ? { [pick(['Content-Type', 'content-type'])]: pick(['application/x-www-form-urlencoded', 'application/x-www-form-urlencoded; charset=utf-8', 'Application/X-WWW-Form-Urlencoded']) } : maybe({ 'content-type': 'application/json' }) ?? {};
   const content = form ? some(4, () => pick(['b=2', 'c=%20+%C3%A9', 'oauth_y=1', 'oauth_y=2', 'a=1', 'oauth_nonce=body', 'd', '='])).join('&') : pick([undefined, '', '{"a":"é"}', 'text']);
@@ -201,13 +223,13 @@ each(count, () => {
 const challenge = () => `${pick(['Digest', 'digest', 'DIGEST'])} ${some(6, () => pick(['realm="r"', 'realm="a b"', 'nonce="abc"', 'nonce=abc=', 'realm="r"', 'nonce="n"', 'qop="auth"', 'qop=auth', 'qop="auth,auth-int"', 'qop="auth-int"', 'QOP="AUTH"', 'opaque="o"', 'algorithm=MD5', 'algorithm=md5', 'algorithm=SHA-256', 'stale=false', 'odd', 'realm=""'])).join(pick([', ', ',']))}`;
 each(count, () => {
   const url = address(local);
-  if (valid(url)) emit('signDigest', url, pick(['GET', 'post']), { username: pick(['u', 'é', 'a"b']), password: pick(['p', 'é']) }, challenge());
+  if (!isLeftOutUrl(url)) emit('signDigest', url, pick(['GET', 'post']), { username: pick(['u', 'é', 'a"b']), password: pick(['p', 'é']) }, challenge());
 });
 each(count, () => {
   const headers = Object.fromEntries(some(3, () => [pick(['X-A', 'x-b', 'Accept']), pick(['1', ' a  b ', 'é', ''])]));
   const url = address(local);
   const config = { accessToken: rnd(9) ? 'at' : '', clientToken: 'ct', clientSecret: pick(['cs', 'é']), baseURL: pick([undefined, undefined, '', '', 'localhost:6000', 'https://Other.example/x', 'https://o:443', ' http://p ', 'http://']), nonce: 'n', timestamp: '20200101T00:00:00+0000', headersToSign: pick([undefined, '', 'x-a', 'X-B, x-a,accept', ' ,nope,']), maxBodySize: pick([undefined, '', '5', 3, 'x', '0', 1e6]) };
-  if (valid(url)) emit('signEdgeGrid', config, { url, method: pick(['GET', 'post', 'PUT', 'POST']), headers, data: pick([undefined, '', 'body', '{"a":"é"}', 'éééééé']) });
+  if (!isLeftOutUrl(url)) emit('signEdgeGrid', config, { url, method: pick(['GET', 'post', 'PUT', 'POST']), headers, data: pick([undefined, '', 'body', '{"a":"é"}', 'éééééé']) });
 });
 const amazon = ['localhost:8080', 'example.com', 's3.amazonaws.com', 'bucket.s3.amazonaws.com', 'bucket.s3.eu-west-1.amazonaws.com', 's3-eu-west-1.amazonaws.com', 'sqs.us-east-2.amazonaws.com', 'email.us-east-1.amazonaws.com', 'search-x.us-east-1.es.amazonaws.com', 'x.us-east-1.aoss.amazonaws.com', 'iam.amazonaws.com', 'ec2.cn-north-1.amazonaws.com.cn', 'sqs.us-east-2.amazonaws.com:8443', 'amazonaws.com', '[::1]:9000'];
 const signable = [['X-A', 'x-b', 'Range', 'User-Agent', 'X-Amzn-Trace-Id', 'Connection', 'authorization', 'Authorization'], ['1', ' a  b ', 'é', '']];
@@ -223,7 +245,8 @@ each(count, () => {
     if (!headers.some(([k]) => k.toLowerCase() === name.toLowerCase())) headers.push([name, pick(values)]);
   }
   const config = { accessKeyId: 'AKID', secretAccessKey: pick(['SECRET', 'é']), sessionToken: pick(['', 'S', null]), service: pick(['s3', 'execute-api', '', 'email', null]), region: pick(['', 'eu-west-1', null]) };
-  if (valid(url)) emit('signAws', config, pick(['GET', 'POST', 'put', 'DELETE']), url, headers, pick(['', 'x', '{"a":"é"}']));
+  // An address without a host is refused right after it is signed, so nobody sees its signature.
+  if (!isLeftOutUrl(url) && !/^(mailto|data|file):/.test(url)) emit('signAws', config, pick(['GET', 'POST', 'put', 'DELETE']), url, headers, pick(['', 'x', '{"a":"é"}']));
 });
 
 // ------------------------------------------------------------------ tokens

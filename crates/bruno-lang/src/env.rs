@@ -1,5 +1,6 @@
 //! Environment files: `.bru` environments and `.env`.
 
+use crate::grammars;
 use crate::js::{self, merge, trim};
 use crate::ohm::{Grammar, Node};
 use crate::parse::{Dialect, Reader};
@@ -8,7 +9,7 @@ use regex::Regex;
 use serde_json::{json, Map, Value};
 use std::sync::LazyLock;
 
-static GRAMMAR: LazyLock<Grammar> = LazyLock::new(|| Grammar::new(include_str!("../grammars/environment.ohm")));
+static GRAMMAR: LazyLock<Grammar> = LazyLock::new(|| Grammar::new(grammars::ENVIRONMENT));
 
 impl Reader<'_> {
     fn env_rows(&self, block: &Node) -> Vec<Map<String, Value>> {

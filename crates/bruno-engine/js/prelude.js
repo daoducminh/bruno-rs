@@ -153,13 +153,8 @@
   const dirty = {};
 
   // ---------------------------------------------------------------- libraries
-  let libs;
-  const library = () => {
-    if (!libs) {
-      libs = G.__loadLibs();
-    }
-    return libs;
-  };
+  const libs = {};
+  const library = (name) => (libs[name] ??= G.__loadLib(name));
   const lazy = (names) => {
     for (const [name, get] of Object.entries(names)) {
       Object.defineProperty(G, name, {
@@ -441,7 +436,7 @@
       if (!cookie || typeof cookie !== 'object') return cookie;
       let { expires } = cookie;
       if (expires) {
-        const { moment } = library();
+        const { moment } = library('moment');
         const quiet = moment.suppressDeprecationWarnings;
         moment.suppressDeprecationWarnings = true;
         expires = moment(expires).isValid() && new Date(expires).getTime();
@@ -984,7 +979,7 @@
           `Unsupported JSON Schema version: "${schema.$schema}".`
         );
       }
-      const { Ajv, addFormats } = library();
+      const { Ajv, addFormats } = library('ajv');
       const ajv = new Ajv({ allErrors: true, ...options });
       addFormats(ajv);
       let validate;
@@ -1097,21 +1092,21 @@
     G.console = makeConsole();
     const known = {};
     G.requireObject = known;
-    const lib = (name) => () => library()[name];
+    const lib = (file, name) => () => library(file)[name];
     const wanted = {
       chai: () => {
-        const { chai } = library();
+        const { chai } = library('chai');
         extendExpect(chai);
         return { expect: chai.expect, assert: chai.assert };
       },
-      moment: lib('moment'),
+      moment: lib('moment', 'moment'),
       buffer: () => ({ Buffer: G.Buffer }),
-      btoa: lib('btoa'),
-      atob: lib('atob'),
-      'crypto-js': lib('cryptoJs'),
-      tv4: lib('tv4'),
-      ajv: lib('Ajv'),
-      'ajv-formats': lib('addFormats'),
+      btoa: lib('buffer', 'btoa'),
+      atob: lib('buffer', 'atob'),
+      'crypto-js': lib('crypto-js', 'cryptoJs'),
+      tv4: lib('tv4', 'tv4'),
+      ajv: lib('ajv', 'Ajv'),
+      'ajv-formats': lib('ajv', 'addFormats'),
       axios: () => G.axios,
       nanoid: () => G.nanoid,
       uuid: () => G.uuid,
@@ -1136,7 +1131,7 @@
       moment: wanted.moment,
       btoa: wanted.btoa,
       atob: wanted.atob,
-      Buffer: lib('Buffer'),
+      Buffer: lib('buffer', 'Buffer'),
       tv4: wanted.tv4,
       Ajv: wanted.ajv,
       addFormats: wanted['ajv-formats'],
@@ -1189,7 +1184,7 @@
   let chaiForAsserts;
   const assertionChai = () => {
     if (chaiForAsserts) return chaiForAsserts;
-    const { chai, chaiString } = library();
+    const { chai, chaiString } = library('chai');
     chai.use(chaiString);
     chai.use((chai, utils) => {
       const show = utils.inspect;

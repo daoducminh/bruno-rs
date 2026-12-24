@@ -226,14 +226,15 @@ impl Sender<'_> {
                 headers = unsigned.get_or_insert_with(|| headers.clone()).clone();
                 let known = outgoing_headers(&method, &headers, None, &["accept-encoding".into()], None);
                 for (name, value) in
-                    auth::aws(config, &method, &url, &known, body.as_deref().unwrap_or_default(), time::now_ms())
+                    auth::aws(config, &method, &address, &known, body.as_deref().unwrap_or_default(), time::now_ms())
                         .map_err(fail)?
                 {
                     let name = header_name(&headers, &name).cloned().unwrap_or(name);
                     headers.insert(name, value.into());
                 }
             }
-            if let Some(line) = self.cookies.map(|c| c.borrow_mut().header(&address)).filter(|l| !l.is_empty()) {
+            let line = self.cookies.map(|c| c.borrow_mut().header(&address)).transpose().map_err(fail)?;
+            if let Some(line) = line.filter(|l| !l.is_empty()) {
                 let name = header_name(&headers, "cookie").cloned().unwrap_or_else(|| "cookie".into());
                 headers.insert(name, line.into());
             }
@@ -256,7 +257,7 @@ impl Sender<'_> {
             }
             let call = Call {
                 method: method.clone(),
-                url: address.clone(),
+                target: None,
                 headers: out,
                 body: body.clone(),
                 timeout: self.timeout,
@@ -279,12 +280,11 @@ impl Sender<'_> {
                 .flatten()
                 .filter(|_| self.redirects.follow && hops < self.redirects.limit);
             let Some(location) = location else {
-                let answer = digest
-                    .take()
-                    .filter(|_| reply.status == 401)
-                    .and_then(|c| self.answer_digest(c, &reply, &headers, &method, &url));
-                if let Some(answer) = answer {
-                    headers.insert("Authorization".into(), answer.into());
+                let refused = digest.take().filter(|_| reply.status == 401);
+                let answer = refused.map(|config| answer_digest(config, &reply, &headers, &method, &address));
+                if let Some(answer) = answer.transpose().map_err(fail)?.flatten() {
+                    let name = header_name(&headers, "authorization").cloned();
+                    headers.insert(name.unwrap_or_else(|| "Authorization".into()), answer.into());
                     continue;
                 }
                 let millis = (spent.as_secs_f64() * 1000.0).round() as u64;
@@ -298,7 +298,7 @@ impl Sender<'_> {
                     url.join(&location).map_err(|_| fail("Invalid URL".into()))?.to_string()
                 };
             if let Some(jar) = self.cookies {
-                save_cookies(jar, &address, &reply);
+                save_cookies(jar, &address, &reply).map_err(fail)?;
             }
             if reply.status <= 303 && method != "HEAD" {
                 method = "GET".into();
@@ -323,22 +323,6 @@ impl Sender<'_> {
             }
             address = next;
         }
-    }
-
-    fn answer_digest(
-        &self,
-        config: &Value,
-        reply: &Reply,
-        headers: &Map<String, Value>,
-        method: &str,
-        url: &Url,
-    ) -> Option<String> {
-        let challenge = reply.header("www-authenticate").filter(|c| c.to_lowercase().contains("digest"))?;
-        if header_name(headers, "authorization").is_some() {
-            return None;
-        }
-        println!("Processing Digest Authentication Challenge\n{challenge}");
-        auth::digest(config, method, url, challenge, None, &mut |line| println!("{line}"))
     }
 
     /// One request and its answer, plus the extra steps NTLM needs on the same connection.
@@ -381,8 +365,24 @@ impl Sender<'_> {
     }
 }
 
-pub fn save_cookies(jar: &RefCell<Jar>, url: &str, reply: &Reply) {
-    for cookie in reply.set_cookies().filter(|c| !c.is_empty()) {
-        jar.borrow_mut().save(url, cookie);
+/// The `Authorization` header for the next try, if the server asked for one of this kind.
+fn answer_digest(
+    config: &Value,
+    reply: &Reply,
+    headers: &Map<String, Value>,
+    method: &str,
+    url: &str,
+) -> Result<Option<String>, String> {
+    let is_digest = |challenge: &&str| js::trim(challenge).to_lowercase().starts_with("digest");
+    let Some(challenge) = reply.header("www-authenticate").filter(is_digest) else { return Ok(None) };
+    // A header counts in these two spellings only.
+    if ["Authorization", "authorization"].iter().any(|name| headers.get(*name).is_some_and(js::truthy)) {
+        return Ok(None);
     }
+    println!("Processing Digest Authentication Challenge\n{challenge}");
+    auth::digest(config, method, url, challenge, None, &mut |line| println!("{line}"))
+}
+
+pub fn save_cookies(jar: &RefCell<Jar>, url: &str, reply: &Reply) -> Result<(), String> {
+    reply.set_cookies().filter(|c| !c.is_empty()).try_for_each(|cookie| jar.borrow_mut().save(url, cookie))
 }

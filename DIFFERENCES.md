@@ -28,8 +28,9 @@ These are the known differences. Any other one is a bug.
   Here the script gets an error or an empty result, and the run goes on.
 - A script that calls itself without end crashes the original's script engine. Here it gets a
   `RangeError`.
-- When a script sets a cookie with an odd date, a library of the original prints a deprecation
-  warning once. bruno-rs does not.
+- Warnings that Node.js prints for the original's libraries: once for a cookie with an odd date that
+  a script sets, and once for a map or list as a key in a `.yml` file, such as `value: {{name}}`
+  without quotes.
 - A broken `example { … }` block makes the original print the state of its parser. bruno-rs does not.
 - `--ignore-truststore` trusts only `--cacert` and `NODE_EXTRA_CA_CERTS`, as the help of the
   original promises. The original still trusts the authorities that come with Node.js.
@@ -50,22 +51,22 @@ bruno-rs uses rustls. It judges certificates like OpenSSL in the original, with 
 ## Error texts
 
 - The column in stack traces and in the errors of scripts can be another one. Frames inside Node.js
-  and Bruno's own code are left out.
+  and Bruno's own code are left out, and so are the properties that Node.js lists after them for an
+  error in a `.yml` file.
 - A few syntax errors of scripts are worded differently: `Unexpected end of input` instead of
   `expecting ')'`, `not a constructor` instead of `Foo is not a constructor`, and a broken regular
   expression is reported without its position.
 - `JSON.parse` in a script: the position in the error can differ when the text has several lines,
   and a minus sign without a digit is `No number after minus sign`.
-- The wording of YAML syntax errors.
 - When an object that is not an error is thrown, its `stack` has only the first line. The same goes
   for the errors of `bru.sendRequest`, whose `config` holds the request but not the settings that
   axios adds to it.
 
 ## Rare input
 
-- YAML: maps and lists as keys, carriage returns as line breaks, and a file that is one block of
-  text beginning with a tab are read differently. Some broken files are accepted by only one of the
-  two programs, and a few are read differently.
+- YAML: an alias inside of the value that it stands for is an error. A map or list as a key becomes
+  other text if it has comments, tags, empty lines or lines over 80 characters. `%YAML 1.1` and the
+  tags `!!binary`, `!!timestamp`, `!!set`, `!!omap` and `!!pairs` have no effect.
 - Numbers in JSON that are too large for a double become `null`, not `Infinity`.
 - JSON and YAML nested deeper than 1000 levels are refused.
 - Half of a surrogate pair becomes `U+FFFD`.

@@ -7,9 +7,9 @@ endorsed by the Bruno project, and "Bruno" is that project's name.
 
 | What | Where | Licence |
 | --- | --- | --- |
-| The six grammars of the `.bru` language, from Bruno | `crates/bruno-lang/grammars/*.ohm` | MIT, in [LICENSE](LICENSE) |
+| The six grammars of the `.bru` language, from Bruno | `crates/bruno-lang/src/grammars.rs` | MIT, in [LICENSE](LICENSE) |
 | Bruno's own test files, as inputs of the recorded cases | `rust/bruno-lang-port/cases.jsonl` | MIT, in [LICENSE](LICENSE) |
-| JavaScript libraries that scripts can `require`: ajv, ajv-formats, atob, btoa, buffer, chai, chai-string, crypto-js, moment, tv4 and what they depend on | `crates/bruno-engine/js/libs.js` | [libs.licenses.txt](crates/bruno-engine/js/libs.licenses.txt) |
+| JavaScript libraries that scripts can `require`: ajv, ajv-formats, atob, btoa, buffer, chai, chai-string, crypto-js, moment, tv4 and what they depend on | `crates/bruno-engine/js/libs/` | [libs.licenses.txt](crates/bruno-engine/js/libs.licenses.txt) |
 | File extensions and their content types, from mime-db and mime-types | `crates/bruno-engine/js/mime.types` | [libs.licenses.txt](crates/bruno-engine/js/libs.licenses.txt) |
 
 `tools/bundle-libs.mjs` makes the last two and their licence file.
@@ -43,7 +43,7 @@ source closely.
 | tough-cookie 6.0.2 | `cookies.rs` | BSD-3-Clause, Copyright (c) 2015, Salesforce.com, Inc. |
 | qs 6.16.1 | `address.rs` | BSD-3-Clause, Copyright (c) 2014, Nathan LaFreniere and other contributors |
 | dotenv 16.6.1 | `env.rs` | BSD-2-Clause, Copyright (c) 2015, Scott Motte |
-| yaml 2.9.1 | `yaml.rs` | ISC, Copyright Eemeli Aro |
+| yaml 2.9.1 | `yaml.rs`, `yaml/` | ISC, Copyright Eemeli Aro |
 
 The text of the MIT licence is in [LICENSE](LICENSE). The others follow.
 

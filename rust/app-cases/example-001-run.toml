@@ -1,0 +1,4 @@
+bin.name = "bru"
+args = ["run", "--env", "local"]
+status.code = 4
+fs.sandbox = true

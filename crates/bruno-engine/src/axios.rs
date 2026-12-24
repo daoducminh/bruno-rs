@@ -6,7 +6,9 @@ use bruno_lang::js;
 use serde_json::{json, Map, Value};
 use url::Url;
 
-use crate::address::{decode_component, encode_component, has_scheme, nested_pairs, same_origin};
+use crate::address::{
+    check_slashes, decode_component, encode_component, full_address, nested_pairs, parsed, path_and_query, same_origin,
+};
 use crate::http::{basic_login, outgoing_headers, Call, Error, Headers, Reply, Transport, Unusable, AXIOS};
 use crate::prepare::header_name;
 use crate::send::body_bytes;
@@ -15,6 +17,8 @@ use crate::send::body_bytes;
 pub struct Request {
     pub method: String,
     pub url: Url,
+    /// The path and query with the parameters that axios adds as they are.
+    pub target: Option<String>,
     pub headers: Map<String, Value>,
     pub body: Option<Vec<u8>>,
     /// `user:password` for basic authentication.
@@ -43,7 +47,7 @@ impl Request {
             }
             let call = Call {
                 method: self.method.clone(),
-                url: self.url.to_string(),
+                target: self.target.take(),
                 headers,
                 body: self.body.clone(),
                 timeout: self.timeout,
@@ -124,6 +128,16 @@ fn shown(config: &Value, request: &Request) -> Value {
     out
 }
 
+/// Where axios sends a request to.
+pub fn destination(address: &str) -> Result<Url, String> {
+    check_slashes(address)?;
+    let url = parsed(address)?;
+    match url.scheme() {
+        "http" | "https" => Ok(url),
+        scheme => Err(format!("Unsupported protocol {scheme}:")),
+    }
+}
+
 /// Performs a request described by an axios config. Errors are values, as scripts receive them.
 /// `bru` is set for `bru.sendRequest`, whose results have more fields than those of the `axios` library.
 pub fn send(config: &Value, transport: &Transport, bru: bool) -> Result<Value, Value> {
@@ -160,27 +174,33 @@ pub fn send(config: &Value, transport: &Transport, bru: bool) -> Result<Value, V
         data => body_bytes(data, &mut headers).map_err(|m| fail(m, "ERR_BAD_REQUEST", config))?,
     };
     let auth = config.get("auth").filter(|a| js::truthy(a));
-    let mut address = match (get("baseURL"), get("url")) {
-        (base, path) if !base.is_empty() && !has_scheme(path) => {
-            format!("{}/{}", base.trim_end_matches('/'), path.trim_start_matches('/'))
-        }
-        (_, url) => url.to_string(),
-    };
-    let query = config.get("params").map_or(String::new(), query_string);
-    if !query.is_empty() {
-        address.truncate(address.find('#').unwrap_or(address.len()));
-        address += if address.contains('?') { "&" } else { "?" };
-        address += &query;
-    }
+    let under_base = config.get("allowAbsoluteUrls") == Some(&Value::Bool(false));
+    let address = full_address(get("baseURL"), get("url"), under_base)
+        .map_err(|message| fail(message, "ERR_INVALID_URL", config))?;
     let url = Url::parse(&address).map_err(|_| {
         invalid_url(if config.get("url").is_some_and(Value::is_string) { &address } else { "undefined" }, bru)
     })?;
     if !matches!(url.scheme(), "http" | "https") {
         return Err(fail(format!("Unsupported protocol {}:", url.scheme()), "ERR_BAD_REQUEST", config));
     }
+    let params = config.get("params").filter(|p| js::truthy(p));
+    if params.is_some_and(|p| !p.is_object() && !p.is_array()) {
+        let mut error = fail("target must be an object".into(), "ERR_BAD_REQUEST", config);
+        if bru {
+            let line = "TypeError: target must be an object";
+            (error["name"], error["stack"]) = ("TypeError".into(), format!("{line}\nCaused by: {line}").into());
+        }
+        (error["url"], error["exists"]) = (config["url"].clone(), true.into());
+        return Err(error);
+    }
+    let target = params.map(query_string).filter(|added| !added.is_empty()).map(|added| {
+        let own = path_and_query(&url);
+        format!("{own}{}{added}", if own.contains('?') { '&' } else { '?' })
+    });
     let request = Request {
         method: Some(get("method").to_uppercase()).filter(|m| !m.is_empty()).unwrap_or_else(|| "GET".into()),
         url,
+        target,
         headers,
         body,
         login: auth.map(|a| {
@@ -230,7 +250,7 @@ fn invalid_url(input: &str, bru: bool) -> Value {
 fn named(e: &Error) -> (String, String) {
     let name = match e.code {
         Some(code) if code.starts_with("ERR_FR_") => format!("Error [{code}]"),
-        Some("ECONNABORTED" | "ERR_BAD_REQUEST" | "ERR_BAD_RESPONSE" | "ERR_BAD_OPTION_VALUE") => {
+        Some("ECONNABORTED" | "ERR_BAD_REQUEST" | "ERR_BAD_RESPONSE" | "ERR_BAD_OPTION_VALUE" | "ERR_INVALID_URL") => {
             return ("AxiosError".into(), format!("AxiosError: {}", e.message));
         }
         _ => "Error".into(),

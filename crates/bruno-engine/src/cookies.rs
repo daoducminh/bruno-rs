@@ -7,7 +7,10 @@ use serde_json::{json, Map, Value};
 use url::{Host, Url};
 
 use crate::interpolate::regex;
-use crate::{address::is_trustworthy, time};
+use crate::{
+    address::{is_trustworthy, parsed},
+    time,
+};
 
 #[derive(Clone, Debug)]
 struct Cookie {
@@ -210,13 +213,13 @@ impl Cookie {
 }
 
 impl Jar {
-    fn store(&mut self, mut c: Cookie, url: &str) {
-        let Ok(u) = Url::parse(url) else { return };
-        let Some(host) = u.host().map(|h: Host<&str>| h.to_string()) else { return };
+    fn store(&mut self, mut c: Cookie, url: &str) -> Result<(), String> {
+        let u = parsed(url)?;
+        let Some(host) = u.host().map(|h: Host<&str>| h.to_string()) else { return Ok(()) };
         if c.domain.is_empty() {
             (c.domain, c.host_only) = (host, true);
         } else if !domain_matches(&host, &c.domain) || (registrable(&c.domain).is_none() && !c.domain.contains(':')) {
-            return;
+            return Ok(());
         }
         if c.path.is_empty() {
             (c.path, c.path_is_default) = (default_path(&u), true);
@@ -224,7 +227,7 @@ impl Jar {
         let secure_prefix = c.key.starts_with("__Secure-") && !c.secure;
         let host_prefix = c.key.starts_with("__Host-") && !(c.secure && c.host_only && c.path == "/");
         if secure_prefix || host_prefix {
-            return;
+            return Ok(());
         }
         self.counter += 1;
         c.order = self.counter;
@@ -241,16 +244,16 @@ impl Jar {
                 self.cookies.push(c);
             }
         }
+        Ok(())
     }
 
-    pub fn save(&mut self, url: &str, header: &str) {
-        if let Some(c) = Cookie::parse(header) {
-            self.store(c, url);
-        }
+    pub fn save(&mut self, url: &str, header: &str) -> Result<(), String> {
+        Cookie::parse(header).map_or(Ok(()), |c| self.store(c, url))
     }
 
-    fn matching(&mut self, url: &str, secure: bool) -> Vec<Cookie> {
-        let Ok(u) = Url::parse(url) else { return Vec::new() };
+    fn matching(&mut self, url: &str) -> Result<Vec<Cookie>, String> {
+        let u = parsed(url)?;
+        let secure = is_trustworthy(&u);
         let host = u.host().map_or(String::new(), |h| h.to_string());
         let now = time::now_ms();
         self.cookies.retain(|c| c.expiry().is_none_or(|at| at > now));
@@ -267,27 +270,27 @@ impl Jar {
         // The way the original's store is laid out: short domains first, then paths and names as they came.
         let place = |c: &Cookie| self.places.iter().position(|(d, p)| *d == c.domain && *p == c.path);
         found.sort_by_key(|c| (c.domain.len(), place(c), js::array_index_key(&c.key).unwrap_or(u32::MAX), c.order));
-        found
+        Ok(found)
     }
 
-    pub fn list(&mut self, url: &str) -> Vec<Value> {
-        self.matching(url, is_trustworthy(url)).iter().map(Cookie::to_json).collect()
+    pub fn list(&mut self, url: &str) -> Result<Value, String> {
+        Ok(self.matching(url)?.iter().map(Cookie::to_json).collect())
     }
 
     /// The cookies as the script-facing jar returns them: the longest path first, then the oldest.
-    fn sorted(&mut self, url: &str) -> Vec<Cookie> {
-        let mut found = self.matching(url, is_trustworthy(url));
+    fn sorted(&mut self, url: &str) -> Result<Vec<Cookie>, String> {
+        let mut found = self.matching(url)?;
         found.sort_by_key(|c| (Reverse(c.path.len()), c.created, c.order));
-        found
+        Ok(found)
     }
 
     /// The value of the `Cookie` header for a URL.
-    pub fn header(&mut self, url: &str) -> String {
-        let mut cookies = self.matching(url, is_trustworthy(url));
+    pub fn header(&mut self, url: &str) -> Result<String, String> {
+        let mut cookies = self.matching(url)?;
         // Here a date in the past counts even when `Max-Age` says something else.
         cookies.retain(|c| c.expires.is_none_or(|at| at > time::now_ms()));
         let text = |c: &Cookie| if c.key.is_empty() { c.value.clone() } else { format!("{}={}", c.key, c.value) };
-        cookies.iter().map(text).collect::<Vec<_>>().join("; ")
+        Ok(cookies.iter().map(text).collect::<Vec<_>>().join("; "))
     }
 
     /// Runs one operation of the script-facing jar.
@@ -300,11 +303,10 @@ impl Jar {
         match op {
             "getCookies" => {
                 need_url?;
-                Url::parse(url).map_err(|_| "Invalid URL")?;
-                Ok(self.sorted(url).iter().map(Cookie::to_json).collect())
+                Ok(self.sorted(url)?.iter().map(Cookie::to_json).collect())
             }
-            "getCookie" => Ok(self.sorted(url).iter().find(|c| is_named(c)).map_or(Value::Null, Cookie::to_json)),
-            "hasCookie" => Ok(self.sorted(url).iter().any(is_named).into()),
+            "getCookie" => Ok(self.sorted(url)?.iter().find(|c| is_named(c)).map_or(Value::Null, Cookie::to_json)),
+            "hasCookie" => Ok(self.sorted(url)?.iter().any(is_named).into()),
             "setCookies" => {
                 need_url?;
                 let list = arg.as_array().ok_or("setCookies expects an array of cookie objects")?;
@@ -333,13 +335,13 @@ impl Jar {
             }
             "deleteCookies" => {
                 need_url?;
-                for c in self.sorted(url) {
+                for c in self.sorted(url)? {
                     self.cookies.retain(|o| o.order != c.order);
                 }
                 Ok(Value::Null)
             }
             "deleteCookie" => {
-                let found: Vec<_> = self.sorted(url).into_iter().filter(is_named).collect();
+                let found: Vec<_> = self.sorted(url)?.into_iter().filter(is_named).collect();
                 let path = Url::parse(url).map_or(String::new(), |u| u.path().to_string());
                 if let Some(c) = found.iter().find(|c| c.path == path).or(found.first()) {
                     self.cookies.retain(|o| o.order != c.order);
@@ -357,13 +359,12 @@ impl Jar {
             let name = fields.get("name").filter(|n| js::truthy(n)).cloned();
             fields.insert("key".into(), name.ok_or("cookieObject.key (name) is required")?);
         }
-        let host = Url::parse(url).ok().and_then(|u| u.host().map(|h| h.to_string())).ok_or("Invalid URL")?;
+        let host = parsed(url)?.host().map(|h| h.to_string());
         if !js::to_string(&fields["key"]).starts_with("__Host-") {
             fields.entry("domain").or_insert(json!(host));
         }
         let mut cookie = Cookie::from_json(&Value::Object(fields));
         cookie.endless &= endless;
-        self.store(cookie, url);
-        Ok(())
+        self.store(cookie, url)
     }
 }

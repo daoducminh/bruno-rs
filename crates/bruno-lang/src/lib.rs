@@ -2,6 +2,7 @@
 
 mod env;
 mod example;
+mod grammars;
 pub mod js;
 pub mod json;
 mod ohm;

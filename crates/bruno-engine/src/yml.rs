@@ -4,6 +4,7 @@ use bruno_lang::js;
 use serde_json::{json, Map, Value};
 
 use crate::filestore::normalize_tags;
+use crate::interpolate::regex;
 use crate::mock::nanoid;
 use crate::yaml::{self, parse};
 
@@ -12,7 +13,12 @@ type Read<T = Value> = Result<T, String>;
 /// The original prints every failure before it deals with it.
 fn told<T>(what: &str, result: Read<T>) -> Read<T> {
     result.inspect_err(|e| {
-        let kind = if e.starts_with("Cannot ") || e.ends_with(" is not a function") { "TypeError" } else { "Error" };
+        let kind = match e.as_str() {
+            e if e.starts_with("Cannot ") || e.ends_with(" is not a function") => "TypeError",
+            e if e.starts_with("Unresolved alias ") || e.starts_with("Excessive alias ") => "ReferenceError",
+            e if regex!(r" at line [0-9]+, column [0-9]+(?::\n|$)").is_match(e) => "YAMLParseError",
+            _ => "Error",
+        };
         eprintln!("Error parsing {what}: {kind}: {e}");
     })
 }

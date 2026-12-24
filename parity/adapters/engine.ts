@@ -70,11 +70,7 @@ const store = files('./dist/cjs/index.js');
 const yml = { format: 'yml' };
 
 export function readYaml(text: string): any {
-  try {
-    return files('yaml').parse(text, { logLevel: 'error' }) ?? null;
-  } catch {
-    throw new Error('not YAML');
-  }
+  return pinned(() => files('yaml').parse(text, { logLevel: 'error' }) ?? null);
 }
 export function readRequest(text: string): any {
   return pinned(() => clean(store.parseRequest(text, yml)));

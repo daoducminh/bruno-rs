@@ -69,7 +69,7 @@
           "description": "bad",
           "status": "fail",
           "error": "expected 1 to equal 2",
-          "uid": "[..]"
+          "uid": "[..]
         },
         {
           "description": "good",

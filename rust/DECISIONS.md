@@ -31,10 +31,9 @@ Consequences: `DIFFERENCES.md` names the kept behaviour that looks wrong.
 Status: proposed (2026-12-23), built this way
 Context: The `.bru` parsers are ohm-js grammars. What they accept, and the message for what they do
 not, follows from the matching rules of that library.
-Decision: `ohm.rs` is a small engine with the same rules. It reads the six grammar files of Bruno.
-Consequences: A new version of a grammar can be copied over. rust-anything's `runtime` check counts
-files that the crate reads as something the original still provides, so this gate stays red. The
-grammars are text in the program, not JavaScript that runs.
+Decision: `ohm.rs` is a small engine with the same rules. It reads the six grammars of Bruno, which
+are text in `grammars.rs`, as they are text in the original's code.
+Consequences: A new version of a grammar can be copied over.
 
 ## ADR-005: Scripts run in QuickJS
 Status: proposed (2026-12-23), built this way
@@ -49,9 +48,12 @@ errors differ, because this QuickJS is a different branch.
 Status: proposed (2026-12-23), built this way
 Context: Scripts call chai, moment, crypto-js, ajv and others directly, so their exact behaviour is
 visible.
-Decision: `tools/bundle-libs.mjs` packs the original libraries into `js/libs.js`. Tokens and the
-query language are Rust, because the original runs them outside its sandbox too.
-Consequences: 400 kB of JavaScript in the program, loaded only when a script needs it.
+Decision: `tools/bundle-libs.mjs` packs the original libraries into `js/libs/`. A library is compiled
+when the first script asks for it, and only once. Tokens and the query language are Rust, because
+the original runs them outside its sandbox too.
+Consequences: 400 kB of JavaScript in the program. rust-anything's `runtime` check counts these files
+as something that the original still provides, so the gate of the engine stays red. They run for
+scripts only.
 
 ## ADR-007: A small HTTP client of its own
 Status: proposed (2026-12-23), built this way
@@ -74,3 +76,11 @@ Decision: The recorded requests go to `tests/support/server.rs`, which always an
 and shows what it received. It listens on 127.0.0.1:48099, an address that is part of the recordings.
 Consequences: No test needs the internet. TLS is not recorded, because certificates expire. A
 separate test covers it.
+
+## ADR-010: Port the original's YAML reader
+Status: proposed (2026-12-24), built this way
+Context: The original reads `.yml` files with the npm package `yaml`. The YAML crates of Rust accept
+and refuse other files, and say something else about broken ones.
+Decision: `crates/bruno-engine/src/yaml/` follows the lexer, parser and composer of that package.
+Consequences: The same values, and the same errors with the same place in the file. What was left out
+is in `DIFFERENCES.md`.

@@ -8,14 +8,28 @@ use bruno_engine::style;
 
 /// The Bruno CLI version whose behaviour this program follows.
 const BRUNO_VERSION: &str = "1.16.0";
+/// Enough for deeply nested files and scripts. The main thread has only 1 MB on Windows.
+const STACK: usize = 16 << 20;
 
 fn main() {
+    let program = std::thread::Builder::new().name("main".into()).stack_size(STACK).spawn(start);
+    std::process::exit(match program.map(|program| program.join()) {
+        Ok(code) => code.unwrap_or(101),
+        Err(error) => {
+            eprintln!("{error}");
+            1
+        }
+    });
+}
+
+/// Does what the command line says. Gives back the exit code.
+fn start() -> i32 {
     let input: Vec<String> = std::env::args().skip(1).collect();
     let version = format!("bruno-rs {} (compatible with Bru CLI {BRUNO_VERSION})", env!("CARGO_PKG_VERSION"));
     let command = input.iter().position(|a| !a.starts_with('-'));
     let name = command.map(|i| input[i].as_str());
     let has = |flags: &[&str]| input.iter().any(|a| flags.contains(&a.as_str()));
-    let code = match name {
+    match name {
         _ if name != Some("run") && has(&["--version"]) => {
             println!("{version}");
             0
@@ -55,6 +69,5 @@ fn main() {
             eprintln!("{}\nNo command given. Try `bru run`.", args::MAIN_HELP);
             1
         }
-    };
-    std::process::exit(code);
+    }
 }

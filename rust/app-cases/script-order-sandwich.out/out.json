@@ -70,7 +70,7 @@
         {
           "description": "request",
           "status": "pass",
-          "uid": "[..]
+          "uid": "[..]"
         },
         {
           "description": "inner",
@@ -85,7 +85,7 @@
         {
           "description": "collection",
           "status": "pass",
-          "uid": "[..]
+          "uid": "[..]"
         }
       ],
       "preRequestTestResults": [],

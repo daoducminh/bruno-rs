@@ -1,5 +1,6 @@
 //! `.bru` request, folder and collection files to JSON.
 
+use crate::grammars;
 use crate::js::{self, merge, trim};
 use crate::ohm::{Grammar, Match, Node};
 use crate::util::*;
@@ -543,8 +544,8 @@ fn split_content_type(s: &str) -> (&str, &str) {
     (s, "")
 }
 
-static REQUEST: LazyLock<Grammar> = LazyLock::new(|| Grammar::new(include_str!("../grammars/request.ohm")));
-static COLLECTION: LazyLock<Grammar> = LazyLock::new(|| Grammar::new(include_str!("../grammars/collection.ohm")));
+static REQUEST: LazyLock<Grammar> = LazyLock::new(|| Grammar::new(grammars::REQUEST));
+static COLLECTION: LazyLock<Grammar> = LazyLock::new(|| Grammar::new(grammars::COLLECTION));
 
 /// Parses a request file.
 pub fn bru_to_json(input: &str) -> Result<Value, String> {
