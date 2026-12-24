@@ -1375,6 +1375,18 @@
       "digest": "24bc90aa5007b2c3d9c5c7ba898ac582308ed22573619de044b40817f93d69b9",
       "wild": []
     },
+    "yml-persist-collection": {
+      "digest": "734bb149a88734c866f9fc80c7fd1a17f3f33b59abb16b2b5f530580403b5e3e",
+      "wild": []
+    },
+    "yml-persist-collection-delete": {
+      "digest": "5efa9b331247637d32618d54d1270c780d6a84ca23316323c6a1e3ead26b15b3",
+      "wild": []
+    },
+    "yml-persist-collection-new": {
+      "digest": "30368467b4c9adbace1536310cce559041c1dd009c53c12c0c003dc92806cea0",
+      "wild": []
+    },
     "yml-persist-env": {
       "digest": "86525cafbbdc5c23a2feb05ace89a9937991a4e54088b0ec3319da63d1250ebf",
       "wild": []

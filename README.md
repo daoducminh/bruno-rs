@@ -70,9 +70,9 @@ what the original does and replays it against the Rust code.
 
 | Recorded from the original | Cases | Same here |
 | --- | --- | --- |
-| Whole runs of `bru`: exit code, printed text, reports, changed files, and what a server received | 340 | 340 |
+| Whole runs of `bru`: exit code, printed text, reports, changed files, and what a server received | 343 | 343 |
 | Reading and writing `.bru` and `.env` files | 12,138 | 12,138 |
-| YAML files, variables, queries, `console.log`, cookies, signatures and tokens | 6,151 | 6,151 |
+| YAML files, variables, queries, `console.log`, cookies, signatures and tokens | 7,349 | 7,349 |
 
 Random and damaged input went through both as well: 700,000 JSON bodies with comments, 240,000 `.bru`
 files, 240,000 YAML files, 120,000 certificate and key files, 90,000 logged values, 80,000 dates and

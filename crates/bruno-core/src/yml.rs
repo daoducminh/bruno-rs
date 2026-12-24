@@ -1,4 +1,6 @@
-//! Reads OpenCollection (`.yml`) files into the same shape as `.bru` files.
+//! Reads OpenCollection (`.yml`) files into the same shape as `.bru` files, and writes them.
+
+mod write;
 
 use bruno_lang::js;
 use serde_json::{json, Map, Value};
@@ -6,7 +8,9 @@ use serde_json::{json, Map, Value};
 use crate::filestore::normalize_tags;
 use crate::mock::nanoid;
 use crate::regex;
-use crate::yaml::{self, parse};
+use crate::yaml::parse;
+
+pub use write::{write_collection, write_environment, write_folder, write_item};
 
 type Read<T = Value> = Result<T, String>;
 
@@ -643,6 +647,47 @@ fn read_item(source: &str) -> Read {
     if let Some(info) = v.get("info") {
         describe_unless_blank(info, &mut out, "e.trim")?;
     }
+    if section == "http" {
+        out["app"] = v.get("app").filter(|a| js::truthy(a)).map_or(Value::Null, |a| {
+            json!({"enabled": a.get("enabled") == Some(&Value::Bool(true)), "code": either(a.get("code"), Value::Null)})
+        });
+        out["examples"] = each(v.get("examples"), "e.examples.map", example)?;
+    }
+    Ok(out)
+}
+
+/// A request that was saved together with its response.
+fn example(e: &Value) -> Read {
+    let mut out = json!({
+        "uid": uid(), "itemUid": uid(), "name": text(field(e, "name")?, "Untitled Example"),
+        "type": "http-request", "request": null, "response": null,
+    });
+    describe_unless_blank(e, &mut out, "e.description.content?.trim")?;
+    if let Some(request) = e.get("request").filter(|r| js::truthy(r)) {
+        out["request"] = json!({
+            "url": text(request.get("url"), ""),
+            "method": text(request.get("method"), "GET"),
+            "headers": headers(request.get("headers"))?,
+            "params": params(request.get("params"))?,
+            "body": body(request.get("body"))?,
+        });
+    }
+    if let Some(response) = e.get("response").filter(|r| js::truthy(r)) {
+        let status = match response.get("status") {
+            Some(n) if n.is_number() => n.clone(),
+            Some(status) => js::num(js::to_number(&js::to_string(status))),
+            None => Value::Null,
+        };
+        let body = response.get("body").filter(|b| js::truthy(b)).map(
+            |b| json!({"type": either(b.get("type"), "text".into()), "content": either(b.get("data"), "".into())}),
+        );
+        out["response"] = json!({
+            "status": status,
+            "statusText": either(response.get("statusText"), Value::Null),
+            "headers": headers(response.get("headers"))?,
+            "body": body,
+        });
+    }
     Ok(out)
 }
 
@@ -731,13 +776,28 @@ fn read_collection(source: &str) -> Read<(Value, Value)> {
         if let Some(flow @ ("sandwich" | "sequential")) = js::get_str(ext, "scripts.flow") {
             config["scripts"]["flow"] = flow.into();
         }
-    }
-    for (files, first) in [("protoFiles", "path"), ("importPaths", "path")] {
-        match at(&v, &format!("config.protobuf.{files}")) {
-            Some(Value::Array(rows)) => rows.iter().try_for_each(|row| field(row, first).map(drop))?,
-            None | Some(Value::Null) => {}
-            Some(_) => return Err(format!("t.config.protobuf.{files}?.map is not a function")),
+        let entries = open_api_entries(ext.get("openapi"));
+        if !entries.is_empty() {
+            config["openapi"] = entries.into();
         }
+    }
+    if let Some(protobuf) = at(&v, "config.protobuf").filter(|p| js::truthy(p)) {
+        let files = |kind: &str| match protobuf.get(kind) {
+            None | Some(Value::Null) => Ok(json!([])),
+            Some(Value::Array(files)) => {
+                let row = |file: &Value| -> Read {
+                    let path = field(file, "path")?.cloned();
+                    let mut row: Map<String, Value> = path.map(|path| ("path".to_string(), path)).into_iter().collect();
+                    if kind == "importPaths" {
+                        row.insert("enabled".into(), enabled(file).into());
+                    }
+                    Ok(Value::Object(row))
+                };
+                files.iter().map(row).collect()
+            }
+            Some(_) => Err(format!("t.config.protobuf.{kind}?.map is not a function")),
+        };
+        config["protobuf"] = json!({"protoFiles": files("protoFiles")?, "importPaths": files("importPaths")?});
     }
     let nested = |v: &Value| v.is_object() || v.is_array();
     let proxy = at(&v, "config.proxy")
@@ -800,6 +860,34 @@ fn read_collection(source: &str) -> Read<(Value, Value)> {
     Ok((config, json!({"meta": null, "request": request, "docs": either(docs.flatten(), Value::Null)})))
 }
 
+/// The usable entries of the collection's links to OpenAPI documents.
+fn open_api_entries(v: Option<&Value>) -> Vec<Value> {
+    let entry = |e: &Value| {
+        let mut out = json!({"sourceUrl": js::get_str(e, "sourceUrl").filter(|url| !url.is_empty())?});
+        for (name, known) in [
+            ("groupBy", &["tags", "path"][..]),
+            ("authPlacement", &["request", "collection"]),
+            ("requestNameSource", &["summary", "operationId", "description", "path"]),
+        ] {
+            if let Some(value) = js::get_str(e, name).filter(|value| known.contains(value)) {
+                out[name] = value.into();
+            }
+        }
+        for name in ["lastSyncDate", "specHash", "autoCheck", "autoCheckInterval"] {
+            let is_kept = |value: &&Value| match name {
+                "autoCheck" => value.is_boolean(),
+                "autoCheckInterval" => value.is_number(),
+                _ => js::truthy(value),
+            };
+            if let Some(value) = e.get(name).filter(is_kept) {
+                out[name] = value.clone();
+            }
+        }
+        Some(out)
+    };
+    v.and_then(Value::as_array).into_iter().flatten().filter_map(entry).collect()
+}
+
 pub fn parse_environment(source: &str) -> Read {
     told("environment", read_environment(source))
 }
@@ -839,63 +927,4 @@ fn read_environment(source: &str) -> Read {
             json!({"type": text(secrets.get("type"), ""), "variables": variables.collect::<Vec<Value>>()});
     }
     Ok(out)
-}
-
-/// Writes an environment in OpenCollection form.
-pub fn write_environment(env: &Value) -> String {
-    let get = |k: &str| env.get(k).filter(|v| js::truthy(v));
-    let mut out = format!("name: {}\n", yaml::value(&env["name"], 2));
-    match get("extends").and_then(bruno_lang::environment_extends) {
-        Some(Value::Array(names)) => {
-            out += "extends:\n";
-            names.iter().for_each(|name| out += &format!("  - {}\n", yaml::value(name, 4)));
-        }
-        Some(name) => out += &format!("extends: {}\n", yaml::value(&name, 2)),
-        None => {}
-    }
-    if let Some(color) = get("color") {
-        out += &format!("color: {}\n", yaml::value(color, 2));
-    }
-    let rows: Vec<&Value> = list(env, "variables").collect();
-    if !rows.is_empty() {
-        out += "variables:\n";
-    }
-    for row in rows {
-        let kind = row.get("dataType").filter(|k| js::truthy(k) && *k != "string").map(|k| yaml::value(k, 6));
-        let name = format!("name: {}", yaml::value(&text(row.get("name"), ""), 6));
-        let mut fields = Vec::new();
-        if row.get("secret") == Some(&Value::Bool(true)) {
-            fields.extend(["secret: true".into(), name]);
-            fields.extend(kind.map(|kind| format!("type: {kind}")));
-        } else {
-            let data: Value = match row.get("value") {
-                None | Some(Value::Null) => "".into(),
-                Some(v) if v.is_object() || v.is_array() => js::json_stringify(v, 2).into(),
-                Some(v) => js::to_string(v).into(),
-            };
-            fields.push(name);
-            fields.push(match kind {
-                Some(kind) => format!("value:\n      type: {kind}\n      data: {}", yaml::value(&data, 8)),
-                None => format!("value: {}", yaml::value(&data, 6)),
-            });
-        }
-        if row.get("enabled") == Some(&Value::Bool(false)) {
-            fields.push("disabled: true".into());
-        }
-        if let Some(d) = row.get("description").filter(|d| d.as_str().is_some_and(|d| !js::trim(d).is_empty())) {
-            fields.push(format!("description: {}", yaml::value(d, 6)));
-        }
-        out += &format!("  - {}\n", fields.join("\n    "));
-    }
-    if let Some(secrets) = get("externalSecrets") {
-        out += &format!("externalSecrets:\n  type: {}\n", yaml::value(&secrets["type"], 4));
-        let rows: Vec<_> = list(secrets, "variables").filter_map(Value::as_object).collect();
-        out += if rows.is_empty() { "  variables: []\n" } else { "  variables:\n" };
-        for row in rows {
-            let fields: Vec<_> =
-                row.iter().map(|(k, v)| format!("{}: {}", yaml::key(k, 8), yaml::value(v, 8))).collect();
-            out += &format!("    - {}\n", fields.join("\n      "));
-        }
-    }
-    out
 }

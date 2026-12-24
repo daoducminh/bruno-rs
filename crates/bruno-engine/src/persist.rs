@@ -153,19 +153,14 @@ pub fn save_environment(file: &EnvFile, vars: &Vars) -> Result<(), String> {
             let text = if format == Format::Bru { existing.replace("\r\n", "\n") } else { existing.clone() };
             let mut parsed = filestore::parse_environment(&text, format)?;
             parsed["variables"] = merge_environment(&rows(&parsed), vars, file).into();
-            match format {
-                Format::Bru => bruno_lang::env_json_to_bru(&parsed),
-                Format::Yml => crate::yml::write_environment(&parsed),
-            }
+            filestore::stringify_environment(&parsed, format)
         }
     };
     write_if_changed(&file.path, &content, &existing)
 }
 
-/// Updates the collection's own variables in memory and on disk.
-pub fn save_collection(collection: &mut Collection, vars: &Vars) -> Result<(), String> {
-    let path = collection.path.join(collection.format.collection_file());
-    let root = &mut collection.root;
+/// Updates the collection's own variables in its settings.
+pub fn set_collection(root: &mut Value, vars: &Vars) {
     let rows = js::get(root, "request.vars.req").and_then(Value::as_array).cloned().unwrap_or_default();
     for key in [&["request"][..], &["request", "vars"]] {
         let slot = key.iter().fold(&mut *root, |v, k| &mut v[*k]);
@@ -174,12 +169,13 @@ pub fn save_collection(collection: &mut Collection, vars: &Vars) -> Result<(), S
         }
     }
     root["request"]["vars"]["req"] = merge_collection(&rows, vars).into();
-    if collection.format == Format::Yml {
-        return Err(
-            "bruno-rs cannot write collection variables to opencollection.yml yet; they apply to this run only".into(),
-        );
-    }
-    let content = filestore::stringify_bru_collection(root);
+}
+
+/// Updates the collection's own variables in memory and on disk.
+pub fn save_collection(collection: &mut Collection, vars: &Vars) -> Result<(), String> {
+    set_collection(&mut collection.root, vars);
+    let path = collection.path.join(collection.format.collection_file());
+    let content = filestore::stringify_collection(&collection.root, &collection.config, collection.format);
     let existing = std::fs::read_to_string(&path).unwrap_or_default();
     write_if_changed(&path, &content, &existing)
 }

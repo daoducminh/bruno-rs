@@ -70,6 +70,9 @@ const specs = {
   readCollection: [[0], 'json', false],
   readEnvironment: [[0], 'json', false],
   writeEnvironment: [[1], 'raw', false],
+  writeRequest: [[1, 0], 'raw', false],
+  writeFolder: [[1, 0], 'raw', false],
+  writeCollection: [[1, 1, 0], 'raw', false],
   parseJson: [[0], 'json', false],
   interpolate: [[0, 1], 'raw', false],
   query: [[1, 0, 1], 'json', false],
@@ -482,6 +485,109 @@ module.exports.writeEnvironment = { ["writeEnvironment"]: function (a0) {
     throw jsError(e)
   }
 } }["writeEnvironment"]
+}
+
+// `writeRequest`: binary wire; the JSON version handles inputs of other shapes.
+{
+const json = module.exports.writeRequest
+const call = native.writeRequestWire
+const encode = (a0, a1) => {
+at = 0
+if (!wDyn(a0)) return false
+if (typeof a1 !== 'string') return false
+wStr(a1)
+return true
+}
+const decode = () => {
+let t
+t = rStr()
+return t
+}
+module.exports.writeRequest = { ["writeRequest"]: function (a0, a1) {
+  if (illFormed(a1)) throw new TypeError('argument 2 of writeRequest has a lone surrogate, which a Rust String cannot hold')
+  try {
+    if (arguments.length <= 2 && !busy) {
+      busy = true
+      try {
+        if (encode(a0, a1) && wireCall(call)) return decode()
+      } finally {
+        busy = false
+      }
+    }
+    return json(...arguments)
+  } catch (e) {
+    throw jsError(e)
+  }
+} }["writeRequest"]
+}
+
+// `writeFolder`: binary wire; the JSON version handles inputs of other shapes.
+{
+const json = module.exports.writeFolder
+const call = native.writeFolderWire
+const encode = (a0, a1) => {
+at = 0
+if (!wDyn(a0)) return false
+if (typeof a1 !== 'string') return false
+wStr(a1)
+return true
+}
+const decode = () => {
+let t
+t = rStr()
+return t
+}
+module.exports.writeFolder = { ["writeFolder"]: function (a0, a1) {
+  if (illFormed(a1)) throw new TypeError('argument 2 of writeFolder has a lone surrogate, which a Rust String cannot hold')
+  try {
+    if (arguments.length <= 2 && !busy) {
+      busy = true
+      try {
+        if (encode(a0, a1) && wireCall(call)) return decode()
+      } finally {
+        busy = false
+      }
+    }
+    return json(...arguments)
+  } catch (e) {
+    throw jsError(e)
+  }
+} }["writeFolder"]
+}
+
+// `writeCollection`: binary wire; the JSON version handles inputs of other shapes.
+{
+const json = module.exports.writeCollection
+const call = native.writeCollectionWire
+const encode = (a0, a1, a2) => {
+at = 0
+if (!wDyn(a0)) return false
+if (!wDyn(a1)) return false
+if (typeof a2 !== 'string') return false
+wStr(a2)
+return true
+}
+const decode = () => {
+let t
+t = rStr()
+return t
+}
+module.exports.writeCollection = { ["writeCollection"]: function (a0, a1, a2) {
+  if (illFormed(a2)) throw new TypeError('argument 3 of writeCollection has a lone surrogate, which a Rust String cannot hold')
+  try {
+    if (arguments.length <= 3 && !busy) {
+      busy = true
+      try {
+        if (encode(a0, a1, a2) && wireCall(call)) return decode()
+      } finally {
+        busy = false
+      }
+    }
+    return json(...arguments)
+  } catch (e) {
+    throw jsError(e)
+  }
+} }["writeCollection"]
 }
 
 // `parseJson`: binary wire; the JSON version handles inputs of other shapes.

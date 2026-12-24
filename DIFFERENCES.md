@@ -13,7 +13,6 @@ These are the known differences. Any other one is a bug.
 | `--sandbox developer` | Prints a warning and runs the scripts in the safe sandbox. Node.js modules and npm packages are not available |
 | HTTP/2 | Not supported: `--http-version 2` says so and exits with 1, and `auto` uses HTTP/1.1. A collection with the setting `2` runs over HTTP/1.1 after a warning |
 | Proxy configuration scripts (PAC) and the proxy of the operating system's settings | Not supported. The proxy settings of the collection and the variables `http_proxy`, `https_proxy`, `all_proxy` and `no_proxy` are |
-| Collection variables that scripts change in a collection with `opencollection.yml` | They apply to the run. They are not saved to the file, and a warning says so |
 | `bru.sendRequest` with `httpVersion: 2`, `socketPath` or `responseType: "stream"` | The script gets an error that says so |
 | Tokens signed or checked with RSA-PSS, DSA, Ed25519, Ed448, X25519 or secp256k1 keys | An error says that this kind of key is not supported |
 

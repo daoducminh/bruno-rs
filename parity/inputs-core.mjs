@@ -8,7 +8,8 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const root = path.resolve(process.argv[2]);
-const YAML = createRequire(path.join(root, 'packages/bruno-filestore/package.json'))('yaml');
+const files = createRequire(path.join(root, 'packages/bruno-filestore/package.json'));
+const [YAML, store] = [files('yaml'), files('./dist/cjs/index.js')];
 const count = Number(process.env.RUST_ANYTHING_CASES ?? 225);
 
 const encode = (v) => {
@@ -53,12 +54,12 @@ const samples = [
   'url: http://a.b/c?d=e&f#g\ntime: 12:30:45\ndate: 2020-01-01\nv: "{{host}}"\n', '- |\n  a\n   b\n\n\n- >+\n  a\n\n  b\n\n- |2\n    x\n', '"a b": 1\n\'c\': 2\n1: 3\n2.5: 4\ntrue: 5\nnull: 6\n',
   '{a: 1, b: [1, 2, ], "c":3, d: }\n', '', '\n', '# nothing\n', 'text', '5'
 ];
-const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+const walk = (dir, name) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
   if (['node_modules', '.git', 'dist'].includes(e.name)) return [];
   const at = path.join(dir, e.name);
-  return e.isDirectory() ? walk(at) : /\.ya?ml$/.test(e.name) && fs.statSync(at).size < 4000 ? [at] : [];
+  return e.isDirectory() ? walk(at, name) : name.test(e.name) && fs.statSync(at).size < 4000 ? [at] : [];
 });
-const documents = walk(path.join(root, 'packages')).sort().map((f) => fs.readFileSync(f, 'utf8'));
+const documents = walk(path.join(root, 'packages'), /\.ya?ml$/).sort().map((f) => fs.readFileSync(f, 'utf8'));
 for (const text of samples) emit('readYaml', text);
 each(count, () => emit('readYaml', pick(documents)));
 const broken = [
@@ -313,6 +314,51 @@ each(4 * count, () => {
   // A regular expression outside of quotes is taken for a valid one.
   try { decomment(body); } catch (e) { if (/: Invalid regular expression$/.test(e.message)) return; }
   emit('decomment', body);
+});
+
+// ------------------------------------------------------------------ files that the app writes
+const example = () => ({
+  name: maybe('e'), description: described(), request: maybe({ url: 'u', method: maybe('PUT'), headers: some(1, header), params: some(1, () => ({ name: 'p', value: 'v', type: 'query' })), body: body() }),
+  response: maybe({ status: pick([200, '404', undefined]), statusText: maybe('OK'), headers: some(1, () => ({ name: 'h', value: 'v' })), body: maybe({ type: pick(['json', undefined]), data: maybe('{}') }) })
+});
+const openApi = () => ({ sourceUrl: pick(['u', '']), groupBy: pick(['tags', 'x']), authPlacement: maybe('collection'), requestNameSource: maybe('path'), lastSyncDate: maybe('d'), specHash: maybe('h'), autoCheck: maybe(true), autoCheckInterval: maybe(5) });
+/** Documents with the parts that only the app uses. */
+const whole = {
+  readRequest: () => ({ ...make.readRequest(), app: maybe({ enabled: maybe(true), code: maybe('x') }), examples: some(2, example) }),
+  readFolder: make.readFolder,
+  readCollection: () => {
+    const { config, extensions, ...rest } = make.readCollection();
+    const protobuf = maybe({ protoFiles: maybe([{ type: 'file', path: 'a.proto' }]), importPaths: maybe([{ path: 'b', disabled: maybe(true) }]) });
+    return { ...rest, config: { ...config, protobuf }, extensions: { bruno: { ...extensions?.bruno, openapi: maybe([openApi(), 'x']) } } };
+  }
+};
+each(count, () => { for (const fn of ['readRequest', 'readCollection']) emit(fn, YAML.stringify(bend(encode(whole[fn]())))); });
+
+/** What the original reads from a file, without its random ids. Nothing for broken files. */
+const readBack = (read, text, format) => {
+  const saved = ['log', 'warn', 'error'].map((name) => [name, console[name]]);
+  saved.forEach(([name]) => (console[name] = () => {}));
+  try { return JSON.parse(JSON.stringify(read(text, { format }), (k, v) => (['uid', 'itemUid'].includes(k) ? undefined : v))); } catch { return null; } finally { saved.forEach(([name, print]) => (console[name] = print)); }
+};
+const bruFiles = walk(path.join(root, 'packages'), /\.bru$/).filter((f) => !/environments|bruno-lang/.test(f)).sort();
+const bruTexts = (name) => bruFiles.filter((f) => name.test(path.basename(f))).map((f) => fs.readFileSync(f, 'utf8'));
+const texts = { requests: bruTexts(/^(?!(collection|folder)\.bru$)/), folders: bruTexts(/^folder\.bru$/), collections: bruTexts(/^collection\.bru$/) };
+const both = (write) => ['bru', 'yml'].forEach(write);
+/** Texts that need quotes, blocks or escapes, in place of some of the others. */
+const reword = (v) => {
+  if (Array.isArray(v)) return v.map(reword);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, /^(type|mode|grantType|placement|sendIn|dataType|tokenPlacement|method|sourceUrl|seq)$/.test(k) ? x : reword(x)]));
+  return typeof v === 'string' && v && !rnd(3) ? str().toWellFormed() : v;
+};
+each(count, (i) => {
+  const from = (make, all, read) => (i % 3 ? readBack(read, YAML.stringify(encode(make())), 'yml') : readBack(read, pick(all), 'bru'));
+  const item = from(whole.readRequest, texts.requests, store.parseRequest);
+  if (item && typeof (item.fileContent ?? '') === 'string') both((format) => emit('writeRequest', i % 2 ? reword(item) : item, format));
+  if (i % 2) return;
+  const folder = from(whole.readFolder, texts.folders, store.parseFolder);
+  if (folder) both((format) => emit('writeFolder', i % 4 ? reword(folder) : folder, format));
+  const collection = readBack(store.parseCollection, YAML.stringify(encode(whole.readCollection())), 'yml');
+  if (collection) both((format) => emit('writeCollection', reword(collection.collectionRoot), reword(collection.brunoConfig), format));
 });
 
 process.stdout.write([...lines].join('\n') + '\n');

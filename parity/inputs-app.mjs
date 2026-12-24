@@ -983,6 +983,12 @@ add('yml-bodies', {
   'xml.yml': yml('xml', `http:\n  method: POST\n  url: ${HOST}/echo\n  body:\n    type: xml\n    data: <a/>\n`, 5),
   'graphql.yml': `info:\n  name: graphql\n  type: graphql\n  seq: 6\n\ngraphql:\n  method: POST\n  url: ${HOST}/echo\n  body:\n    query: "query { a }"\n    variables: '{"v": 1}'\n`
 });
+// What a collection's own file holds besides the variables that scripts change stays in it.
+const whole = `${opencollection.trimEnd()} # a comment\n  version: "2"\nconfig:\n  proxy:\n    inherit: true\n    config:\n      protocol: http\n      hostname: ""\n      port: ""\n      auth:\n        username: ""\n        password: ""\n      bypassProxy: ""\nrequest:\n  headers:\n    - name: X-Base\n      value: "1"\n  auth:\n    type: bearer\n    token: t\n  variables:\n    - name: old\n      value: a\n    - name: off\n      value: b\n      disabled: true\n  scripts:\n    - type: before-request\n      code: |-\n        const x = 1;\n        // two\ndocs:\n  content: |\n    # Hello\n  type: text/markdown\nbundled: false\nextensions:\n  bruno:\n    ignore:\n      - node_modules\n      - .git\n`;
+const ymlScript = (code) => yml('a', `http:\n  method: GET\n  url: ${HOST}/echo\nruntime:\n  scripts:\n    - type: after-response\n      code: ${JSON.stringify(code)}\n`);
+add('yml-persist-collection', { 'opencollection.yml': whole, 'a.yml': ymlScript('bru.setCollectionVar("old", 5); bru.setCollectionVar("fresh", { a: [1, "x"] }); bru.setCollectionVar("none", null); console.log(bru.getAllCollectionVars())') });
+add('yml-persist-collection-new', { 'opencollection.yml': opencollection, 'a.yml': ymlScript('bru.setCollectionVar("fresh", "yes")') });
+add('yml-persist-collection-delete', { 'opencollection.yml': whole, 'a.yml': ymlScript('bru.deleteAllCollectionVars()') });
 add('yml-broken', { 'opencollection.yml': opencollection, 'a.yml': 'info:\n  name: a\n', 'c.yml': 'info:\n  name: c\n  type: other\n', 'b.yml': yml('b', `http:\n  method: GET\n  url: ${HOST}/echo\n`) });
 // Files that are not YAML, and unusual ones that are.
 const wrongYml = {

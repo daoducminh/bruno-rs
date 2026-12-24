@@ -12,10 +12,10 @@ to the bytes it prints, writes and sends. Bruno itself is only a reference.
 | Unit | Original | State | Checked by |
 | --- | --- | --- | --- |
 | The `.bru` language, `.env` files | `packages/bruno-lang` | done | `bruno-lang-port`: 12,138 cases, gate passed |
-| What the engine only computes: YAML and OpenCollection files, JSON, variables, queries, `console.log`, cookies, signatures, tokens | `packages/bruno-{common,filestore,query,requests,js}` and the packages they use | done | `bruno-core-port`: 6,151 cases, gate passed |
+| What the engine only computes: YAML and OpenCollection files, JSON, variables, queries, `console.log`, cookies, signatures, tokens | `packages/bruno-{common,filestore,query,requests,js}` and the packages they use | done | `bruno-core-port`: 7,349 cases, gate passed |
 | Script runtime | `packages/bruno-js` (QuickJS sandbox) | done | `app-cases` |
 | HTTP client, proxies, TLS, authentication | `packages/bruno-cli/src/runner`, `packages/bruno-requests`, axios | done | `app-cases`; TLS in `crates/bruno-cli/tests/cli.rs` |
-| `bru run`: options, order, variables, reports | `packages/bruno-cli` | done | `app-cases`: 340 cases |
+| `bru run`: options, order, variables, reports | `packages/bruno-cli` | done | `app-cases`: 343 cases |
 
 The port crates only hand each call to `crates/bruno-lang` and `crates/bruno-core`, so what is
 checked is the code of the program. There is no front door: the program never calls the original.
