@@ -16,7 +16,7 @@ use sha2::{Digest, Sha256, Sha512};
 use url::Url;
 
 use crate::address::{self, form_encode, invalid_url, media_type, rfc3986, set_query};
-use crate::files::{node_io_error, resolve};
+use crate::files::{read_text, resolve, FileError};
 use crate::regex;
 use crate::request::{as_binary, content_type, header, header_name};
 use crate::{date, mock, time};
@@ -55,7 +55,8 @@ pub fn oauth1(request: &mut Value, collection: &Path) -> Result<(), String> {
     let mut key = get("privateKey").replace("\\n", "\n");
     if !key.is_empty() && get("privateKeyType") == "file" {
         let path = resolve(collection, &get("privateKey"));
-        key = std::fs::read_to_string(&path).map_err(|e| node_io_error(&e, "stat", &path))?;
+        std::fs::metadata(&path).map_err(|e| FileError::new(&e, "stat", &path).message)?;
+        key = read_text(&path).map_err(|e| e.message)?;
     }
     let signature_method = or("signatureMethod", "HMAC-SHA1");
     let mut oauth: Vec<(String, String)> = vec![

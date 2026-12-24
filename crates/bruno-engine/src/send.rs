@@ -13,8 +13,9 @@ use url::Url;
 use crate::address::{decode_component, same_origin, Nesting};
 use crate::axios::header_lines;
 use crate::cookies::Jar;
-use crate::files::{node_io_error, resolve};
-use crate::http::{self, lines, outgoing_headers, Call, Headers, Reply, Slots, Transport};
+use crate::files::{self, resolve, FileError};
+use crate::http::{self, lines, outgoing_headers, Call, Headers, Reply, Slots};
+use crate::network::Transport;
 use crate::request::{as_binary, header_name};
 use crate::{auth, time};
 
@@ -112,8 +113,9 @@ pub fn new_boundary() -> String {
 pub enum Broken {
     /// A value that no stream takes, noticed before anything is sent.
     Value(String),
-    /// A file that cannot be read, noticed after the headers.
-    File(String),
+    /// A file that cannot be read, noticed after the headers. They have the size of the form,
+    /// unless a file is missing.
+    File { why: FileError, size: Option<u64> },
 }
 
 /// A `multipart/form-data` body from the rows of the form, and what goes wrong when it is sent.
@@ -121,6 +123,7 @@ pub enum Broken {
 pub fn multipart(data: &Value, collection: &Path, boundary: &str) -> Result<(Vec<u8>, Option<Broken>), String> {
     let mut out = Vec::new();
     let mut broken = None;
+    let mut unread = Some(0);
     let mut part = |row: &Value, file: Option<&str>, content: &[u8]| {
         let word = |k: &str| row.get(k).map_or("undefined".into(), js::to_string);
         let quoted = |s: &str| s.replace('\r', "%0D").replace('\n', "%0A").replace('"', "%22");
@@ -170,14 +173,16 @@ pub fn multipart(data: &Value, collection: &Path, boundary: &str) -> Result<(Vec
                         Value::Null => return Err("Cannot read properties of null (reading 'trim')".into()),
                         _ => return Err("filePath.trim is not a function".into()),
                     };
-                    match std::fs::read(&path) {
-                        Ok(content) => {
-                            part(row, Some(&path.file_name().unwrap_or_default().to_string_lossy()), &content)
+                    let name = path.file_name().unwrap_or_default().to_string_lossy();
+                    let content = files::read(&path).or_else(|why| {
+                        if name.contains('\0') {
+                            return Err(why.message);
                         }
-                        Err(e) => {
-                            broken.get_or_insert_with(|| Broken::File(node_io_error(&e, "open", &path)));
-                        }
-                    }
+                        unread = unread.zip(std::fs::metadata(&path).ok()).map(|(sum, file)| sum + file.len());
+                        broken.get_or_insert(Broken::File { why, size: None });
+                        Ok(Vec::new())
+                    })?;
+                    part(row, Some(&name), &content);
                 }
             }
             _ => {}
@@ -185,6 +190,9 @@ pub fn multipart(data: &Value, collection: &Path, boundary: &str) -> Result<(Vec
     }
     if !out.is_empty() {
         out.extend(format!("--{boundary}--\r\n").bytes());
+    }
+    if let Some(Broken::File { size, .. }) = &mut broken {
+        *size = unread.map(|unread| unread + out.len() as u64);
     }
     Ok((out, broken))
 }
@@ -298,8 +306,8 @@ impl Sender<'_> {
             };
             match &self.broken {
                 Some(Broken::Value(message)) => return Err(fail(message.clone())),
-                Some(Broken::File(message)) => {
-                    return Err(Failure { message: message.clone(), sent: http::streaming(&call, &url) })
+                Some(Broken::File { why, size }) => {
+                    return Err(Failure { message: why.message.clone(), sent: http::announced(&call, &url, *size) })
                 }
                 None => {}
             }
@@ -369,8 +377,10 @@ impl Sender<'_> {
         url: &Url,
     ) -> Result<(Reply, Headers), (http::Error, Headers)> {
         let Some(config) = ntlm else { return self.transport.call(&call, url) };
-        http::check(&call, url).map_err(|e| (e, Vec::new()))?;
-        let mut connection = self.transport.connect(url, self.timeout).map_err(|e| (e, Vec::new()))?;
+        self.transport.check(&call, url).map_err(|e| (e, Vec::new()))?;
+        let connect =
+            |call: &Call| self.transport.connect(url, self.timeout).map_err(|e| (e, self.transport.unsent(call, url)));
+        let mut connection = connect(&call)?;
         let mut last = connection.send(&call, url)?;
         for _ in 0..2 {
             let challenge = last.0.header("www-authenticate").unwrap_or_default().to_string();
@@ -391,7 +401,7 @@ impl Sender<'_> {
                 call.headers.push(("X-retry".into(), "false".into()));
             }
             if last.0.header("connection").is_some_and(|c| c.eq_ignore_ascii_case("close")) {
-                connection = self.transport.connect(url, self.timeout).map_err(|e| (e, Vec::new()))?;
+                connection = connect(&call)?;
             }
             last = connection.send(&call, url)?;
             if !hello {

@@ -8,7 +8,8 @@ const BREAK: usize = 80;
 const MAX_ITEMS: usize = 100;
 const MAX_STRING: usize = 10_000;
 
-fn quoted(s: &str) -> String {
+/// A text in quotes.
+pub fn quoted(s: &str) -> String {
     let quote = if !s.contains('\'') {
         '\''
     } else if !s.contains('"') {

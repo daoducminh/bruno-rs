@@ -6,6 +6,7 @@ use bruno_lang::js;
 use serde_json::{json, Value};
 
 use crate::collection::{inherit_environment, variables_map};
+use crate::files::read_text;
 use crate::filestore::{self, Format};
 use crate::interpolate::Vars;
 use crate::persist::{parse_json_environment, EnvFormat};
@@ -33,8 +34,7 @@ fn stem(path: &Path) -> String {
 }
 
 fn parse(path: &Path) -> Result<Value, String> {
-    let text = std::fs::read(path).map_err(|e| crate::files::node_io_error(&e, "open", path))?;
-    let text = String::from_utf8_lossy(&text);
+    let text = read_text(path).map_err(|e| e.message)?;
     match format_of(path) {
         EnvFormat::Json => {
             let parsed = parse_json_environment(&text)?;

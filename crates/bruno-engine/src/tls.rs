@@ -1,29 +1,28 @@
 //! TLS setup: which certificates are trusted and sent, and readable errors.
 
-use std::collections::BTreeMap;
-use std::io::{self, BufReader, Read, Write};
-use std::path::{Path, PathBuf};
+use std::io::{self, Read, Write};
+use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use bruno_core::pem::unlock;
 use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
 use rustls::crypto::CryptoProvider;
-use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer, ServerName, UnixTime};
+use rustls::pki_types::pem::PemObject;
+use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
 use rustls::sign::{CertifiedKey, SingleCertAndKey};
 use rustls::{CertificateError, ClientConfig, ClientConnection, DigitallySignedStruct, SignatureScheme, StreamOwned};
-use x509_parser::prelude::{FromDer, X509Certificate};
 
 use crate::certificate::{Refused, Verifier};
-use crate::http::{Error, Identity, Transport};
+use crate::http::Error;
+use crate::network::{Transport, Trust};
 
 type Boxed = Box<dyn ReadWrite>;
 pub trait ReadWrite: Read + Write + Send {}
 impl<T: Read + Write + Send + ?Sized> ReadWrite for T {}
 
-pub fn wrap<S: Read + Write + Send + 'static>(t: &Transport, host: &str, socket: S) -> Result<Boxed, Error> {
+pub fn wrap(config: &Arc<ClientConfig>, host: &str, socket: Boxed) -> Result<Boxed, Error> {
     let name = ServerName::try_from(host.trim_matches(['[', ']']).to_string())
         .map_err(|_| Error::new("Invalid server name"))?;
-    let connection = ClientConnection::new(Arc::new(config(t)?), name).map_err(|e| describe(&e))?;
+    let connection = ClientConnection::new(config.clone(), name).map_err(|e| describe(&e))?;
     let mut stream = StreamOwned::new(connection, socket);
     // Handshake now, so certificate problems surface before anything is sent.
     while stream.conn.is_handshaking() {
@@ -32,98 +31,71 @@ pub fn wrap<S: Read + Write + Send + 'static>(t: &Transport, host: &str, socket:
     Ok(Box::new(stream))
 }
 
-fn read_certs(path: &Path) -> io::Result<Vec<CertificateDer<'static>>> {
-    rustls_pemfile::certs(&mut BufReader::new(std::fs::File::open(path)?)).collect()
+/// The certificates in a file, up to the first one that is broken.
+fn read_certificates(file: &Path) -> Vec<CertificateDer<'static>> {
+    let pem = std::fs::read(file).unwrap_or_default();
+    CertificateDer::pem_slice_iter(&pem).map_while(Result::ok).collect()
 }
 
-/// By certificate file, and whether everyone's authorities count too.
-type Verifiers = BTreeMap<(Option<PathBuf>, bool), Arc<Verifier>>;
+/// By whom they trust, and the authorities from the file of a client certificate.
+type Verifiers = Vec<(Trust, Vec<CertificateDer<'static>>, Arc<Verifier>)>;
 
 /// Reading all trusted certificates takes a few milliseconds, so it happens once for each choice.
-static VERIFIERS: Mutex<Verifiers> = Mutex::new(BTreeMap::new());
+static VERIFIERS: Mutex<Verifiers> = Mutex::new(Vec::new());
 
-fn verifier(provider: &Arc<CryptoProvider>, t: &Transport) -> Result<Arc<Verifier>, Error> {
-    let everyone = t.ca_file.is_none() || !t.ignore_truststore;
+fn verifier(provider: &Arc<CryptoProvider>, trust: &Trust, more: &[CertificateDer<'static>]) -> Arc<Verifier> {
     let mut verifiers = VERIFIERS.lock().unwrap_or_else(PoisonError::into_inner);
-    let choice = (t.ca_file.clone(), everyone);
-    if let Some(verifier) = verifiers.get(&choice) {
-        return Ok(verifier.clone());
+    if let Some((_, _, verifier)) = verifiers.iter().find(|(whom, authorities, _)| whom == trust && authorities == more)
+    {
+        return verifier.clone();
     }
+    let asks_system = std::env::var_os("NODE_USE_SYSTEM_CA").is_some_and(|on| on == "1");
     let mut trusted = Vec::new();
-    if everyone {
+    if matches!(trust, Trust::System(_)) || *trust == Trust::Bundled && asks_system {
         trusted.extend(rustls_native_certs::load_native_certs().certs);
+    }
+    if !matches!(trust, Trust::File(_)) {
         trusted.extend(webpki_root_certs::TLS_SERVER_ROOT_CERTS.iter().cloned());
     }
-    if let Some(file) = &t.ca_file {
-        trusted.extend(
-            read_certs(file).map_err(|e| Error::new(format!("Invalid CA certificate file {}: {e}", file.display())))?,
-        );
+    trusted.extend(trust.file().map(|file| read_certificates(file)).unwrap_or_default());
+    if let Some(file) = std::env::var_os("NODE_EXTRA_CA_CERTS") {
+        trusted.extend(read_certificates(Path::new(&file)));
     }
-    if let Some(extra) = std::env::var_os("NODE_EXTRA_CA_CERTS") {
-        trusted.extend(read_certs(Path::new(&extra)).unwrap_or_default());
-    }
+    trusted.extend(more.iter().cloned());
     let verifier = Arc::new(Verifier::new(provider.clone(), trusted));
-    verifiers.insert(choice, verifier.clone());
-    Ok(verifier)
+    verifiers.push((trust.clone(), more.to_vec(), verifier.clone()));
+    verifier
 }
 
-fn config(t: &Transport) -> Result<ClientConfig, Error> {
+/// What the other end has to show, and what this one shows when it is asked.
+pub fn config(t: &Transport) -> Result<Arc<ClientConfig>, Error> {
     // ring builds everywhere; its missing post-quantum key exchange does not matter here.
     #[allow(deprecated)]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let builder = ClientConfig::builder_with_provider(provider.clone())
         .with_safe_default_protocol_versions()
         .map_err(|e| describe(&e))?;
-    let verifier: Arc<dyn ServerCertVerifier> =
-        if t.insecure { Arc::new(AcceptAny(provider.clone())) } else { verifier(&provider, t)? };
-    let builder = builder.dangerous().with_custom_certificate_verifier(verifier);
-    let mut config = match &t.identity {
-        Some(id) if id.cert.is_some() || id.pfx.is_some() => match identity(id, &provider)? {
-            Some(own) => builder.with_client_cert_resolver(Arc::new(own)),
-            None => builder.with_no_client_auth(),
-        },
-        _ => builder.with_no_client_auth(),
+    let own = t.identity.as_ref().map(|identity| identity.own()).transpose()?;
+    let more = own.map_or(&[][..], |own| &own.authorities);
+    let verifier = match t.insecure {
+        true => Arc::new(Verifier::new(provider.clone(), more.iter().cloned())),
+        false => verifier(&provider, &t.trust, more),
+    };
+    let shown = own.and_then(|own| {
+        let certificates = match own.certificates.as_slice() {
+            [alone] => verifier.issuers(alone),
+            all => all.to_vec(),
+        };
+        Some(SingleCertAndKey::from(CertifiedKey::new(certificates, own.key.clone()?)))
+    });
+    let check: Arc<dyn ServerCertVerifier> = if t.insecure { Arc::new(AcceptAny(provider)) } else { verifier };
+    let builder = builder.dangerous().with_custom_certificate_verifier(check);
+    let mut config = match shown {
+        Some(shown) => builder.with_client_cert_resolver(Arc::new(shown)),
+        None => builder.with_no_client_auth(),
     };
     config.alpn_protocols = vec![b"http/1.1".to_vec()];
-    Ok(config)
-}
-
-/// The certificate to show a server that asks for one. With a key of another kind than the
-/// certificate's there is none.
-fn identity(id: &Identity, provider: &CryptoProvider) -> Result<Option<SingleCertAndKey>, Error> {
-    let read = |p: &Path| std::fs::read(p).map_err(|e| Error::new(format!("{}: {e}", p.display())));
-    let (certs, key): (_, PrivateKeyDer) = if let Some(pfx) = &id.pfx {
-        let store = p12_keystore::KeyStore::from_pkcs12(&read(pfx)?, &id.passphrase)
-            .map_err(|_| Error::new("mac verify failure"))?;
-        let (_, chain) = store.private_key_chain().ok_or_else(|| Error::new("The pfx file holds no private key"))?;
-        let certs = chain.chain().iter().map(|c| CertificateDer::from(c.as_der().to_vec())).collect();
-        (certs, PrivatePkcs8KeyDer::from(chain.key().to_vec()).into())
-    } else {
-        let (Some(cert), Some(key)) = (&id.cert, &id.key) else {
-            return Err(Error::new("Incomplete client certificate"));
-        };
-        let certs = read_certs(cert).ok().filter(|certs| !certs.is_empty());
-        let mut pem = String::from_utf8_lossy(&read(key)?).into_owned();
-        if pem.contains("ENCRYPTED") {
-            pem = unlock(&pem, &id.passphrase)
-                .ok_or_else(|| Error::new("error:1C800064:Provider routines::bad decrypt"))?;
-        }
-        let key = rustls_pemfile::private_key(&mut pem.as_bytes()).ok().flatten();
-        let certs = certs.ok_or_else(|| Error::new("error:0480006C:PEM routines::no start line"))?;
-        (certs, key.ok_or_else(|| Error::new("error:1E08010C:DECODER routines::unsupported"))?)
-    };
-    let kind = |spki: &[u8]| spki.get(..24).map(<[u8]>::to_vec);
-    let own = CertifiedKey::new(certs, provider.key_provider.load_private_key(key).map_err(|e| describe(&e))?);
-    let key = own.key.public_key();
-    let certificate =
-        own.cert.first().and_then(|c| X509Certificate::from_der(c).ok()).map(|(_, c)| c.public_key().raw.to_vec());
-    match (key, certificate) {
-        (Some(key), Some(certificate)) if key.as_ref() != certificate => match kind(&key) == kind(&certificate) {
-            true => Err(Error::new("error:05800074:x509 certificate routines::key values mismatch")),
-            false => Ok(None),
-        },
-        _ => Ok(Some(own.into())),
-    }
+    Ok(Arc::new(config))
 }
 
 pub fn error(e: &io::Error) -> Error {

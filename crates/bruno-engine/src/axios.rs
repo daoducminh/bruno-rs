@@ -12,10 +12,8 @@ use crate::address::{
     check_slashes, decode_component, encode_component, full_address, host_with_port, parsed, path_and_query,
     same_origin, Nesting,
 };
-use crate::http::{
-    self, axios_defaults, basic_login, collect, lines, outgoing_headers, Call, Error, Proxy, Reply, Slots, Transport,
-    Unusable,
-};
+use crate::http::{self, axios_defaults, basic_login, collect, lines, outgoing_headers, Call, Error, Reply, Slots};
+use crate::network::{Network, Proxy, Transport, Unusable};
 use crate::request::{as_binary, header_name};
 use crate::send::{body_bytes, multipart, new_boundary};
 
@@ -110,8 +108,12 @@ impl Request {
             self.login = Some(login(self.url.username(), self.url.password().unwrap_or_default()));
         }
         let mut hops = 0.0;
+        let by_itself = Transport::default();
         loop {
-            let (call, named) = self.call(transport)?;
+            let transport = if transport.is_for(&self.url) { transport } else { &by_itself };
+            let (mut call, named) = self.call(transport)?;
+            // Only Bruno's own connections put up with both kinds of length.
+            call.is_strict |= transport.only.is_none();
             let transport = named.as_ref().unwrap_or(transport);
             let (reply, _) = transport.call(&call, &self.url).map_err(|(e, _)| e)?;
             let location = reply.header("location").filter(|l| !l.is_empty() && (300..400).contains(&reply.status));
@@ -428,7 +430,7 @@ pub fn destination(address: &str) -> Result<Url, String> {
 
 /// Performs a request described by an axios config. Errors are values, as scripts receive them.
 /// `bru` is set for `bru.sendRequest`, whose results have more fields than those of the `axios` library.
-pub fn send(config: &Value, transport: &Transport, bru: bool) -> Result<Value, Value> {
+pub fn send(config: &Value, network: &Network, bru: bool) -> Result<Value, Value> {
     let config = &if config.is_object() { config.clone() } else { json!({"url": config}) };
     let get = |k: &str| js::get_str(config, k).unwrap_or_default();
     let failed = |e: &Error, config: &Value, response: Option<&Value>| {
@@ -458,11 +460,23 @@ pub fn send(config: &Value, transport: &Transport, bru: bool) -> Result<Value, V
     let thrown = |e: &Error| {
         let mut out = json!({"message": e.message});
         if bru {
-            let code = e.code.map_or(String::new(), |code| format!(" [{code}]"));
+            // Those from OpenSSL are not named in the stack.
+            let code = e.code.filter(|code| !code.starts_with("ERR_OSSL_") && !code.starts_with("ERR_CRYPTO_"));
+            let code = code.map_or(String::new(), |code| format!(" [{code}]"));
             out = json!({"name": e.name, "message": e.message, "stack": format!("{}{code}: {}", e.name, e.message)});
+            if let ["error", _, library, _, reason] = e.message.split(':').collect::<Vec<_>>()[..] {
+                (out["library"], out["reason"]) = (library.into(), reason.into());
+            }
         }
         out.as_object_mut().map(|out| e.code.map(|code| out.insert("code".into(), code.into())));
         out
+    };
+    let transport = match bru {
+        true => network.for_script(get("url")).map_err(|e| match e {
+            Unusable::Address(uri) => invalid_url(&uri, true),
+            Unusable::Because(e) => thrown(&e),
+        })?,
+        false => Transport { system: network.system.clone(), ..Transport::default() },
     };
     let http2 = config.get("httpVersion").filter(|v| number(v) != 1.0);
     let stream = config.get("responseType").filter(|v| *v == "stream");
@@ -569,10 +583,6 @@ pub fn send(config: &Value, transport: &Transport, bru: bool) -> Result<Value, V
     };
     let (method, host) = (request.method.clone(), host_with_port(&request.url));
     let start = Instant::now();
-    let transport = transport.starting_at(request.url.as_str()).map_err(|e| match e {
-        Unusable::Address(uri) => invalid_url(&uri, bru),
-        e => thrown(&Error::new(e.to_string())),
-    })?;
     let reply = request.send(&transport).map_err(|mut e| match e.code {
         Some(http::BAD_TOKEN | http::BAD_TYPE | http::BAD_TRAILER) => thrown(&e),
         Some("ECONNABORTED") => {

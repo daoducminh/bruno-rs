@@ -1,7 +1,6 @@
 //! Runs one request from start to finish: scripts, sending, variables, assertions and tests.
 
 use std::cell::RefCell;
-use std::path::PathBuf;
 use std::rc::Rc;
 
 use bruno_lang::js;
@@ -12,9 +11,10 @@ use crate::address::{boundary, encode_component, encode_url, form_encode, has_sc
 use crate::collection::{Collection, Item};
 use crate::cookies::Jar;
 use crate::error_format::{self, Kind};
-use crate::files::{node_io_error, resolve};
-use crate::http::{Identity, Proxy, Transport, Unusable};
-use crate::interpolate::{interpolate, interpolate_value, odd_number, prompt_variables, Vars};
+use crate::files::normalize;
+use crate::identity::Setting;
+use crate::interpolate::{interpolate_value, odd_number, prompt_variables, Vars};
+use crate::network::{Network, Proxy, SystemProxies, Transport, Trust};
 use crate::persist::{self, EnvFile};
 use crate::prepare::{fill_variables, prepare, Scopes};
 use crate::request::{as_binary, content_type, header_name};
@@ -25,12 +25,11 @@ use crate::{assertions, auth, axios, style};
 #[derive(Default)]
 pub struct Options {
     pub insecure: bool,
-    pub ca_file: Option<PathBuf>,
-    pub ignore_truststore: bool,
+    pub trust: Trust,
     pub disable_cookies: bool,
     pub no_proxy: bool,
     /// Proxies from the environment: for http, for https, and the no_proxy list.
-    pub system_proxy: Option<(Option<String>, Option<String>, String)>,
+    pub system_proxy: Option<SystemProxies>,
     pub safe: bool,
 }
 
@@ -143,8 +142,7 @@ impl Runner {
     /// `bru.runRequest`: the response of another request, run with the caller's variables.
     fn nested(&mut self, path: &str, state: &Value) -> Result<(Value, Value), String> {
         let extension = format!(".{}", self.collection.format.extension());
-        let mut file =
-            script::normalize(&self.collection.path, &[path.trim_start_matches('/')]).to_string_lossy().into_owned();
+        let mut file = normalize(&self.collection.path, &[path.trim_start_matches('/')]).to_string_lossy().into_owned();
         if !file.ends_with(&extension) {
             file += &extension;
         }
@@ -201,12 +199,11 @@ impl Runner {
     ) -> Outcome {
         let state = self.state(request, response.as_deref(), assertions);
         let vars = self.scopes.combined(request);
-        let (cwd, cookies, transport) =
-            (self.collection.path.clone(), self.cookies.clone(), self.transport(&vars, false));
+        let (cwd, cookies, network) = (self.collection.path.clone(), self.cookies.clone(), self.network(&vars, false));
         let file = item.path.to_string_lossy().into_owned();
         let outcome = {
             let mut run_request = |path: &str, state: &Value| self.nested(path, state);
-            script::run(code, &file, &state, Host { cwd, cookies, transport, run_request: &mut run_request })
+            script::run(code, &file, &state, Host { cwd, cookies, network, run_request: &mut run_request })
         };
         let state = &outcome.state;
         self.take_scopes(state);
@@ -269,37 +266,23 @@ impl Runner {
         Some(Some(error.message.clone()).filter(|m| !m.is_empty()).unwrap_or_else(fallback))
     }
 
-    fn transport(&self, vars: &Vars, own: bool) -> Transport {
-        let config = &self.collection.config;
-        let fill = |v: Option<&Value>| interpolate(v.and_then(Value::as_str).unwrap_or_default(), vars, false);
-        let certs = js::get(config, "clientCertificates.certs").and_then(Value::as_array);
-        let identities =
-            certs.into_iter().flatten().filter(|c| !c.get("disabled").is_some_and(js::truthy)).filter_map(|c| {
-                let domain = Some(fill(c.get("domain"))).filter(|d| !d.is_empty())?;
-                let file = |k: &str| Some(resolve(&self.collection.path, &fill(c.get(k))));
-                let passphrase = fill(c.get("passphrase"));
-                let (files, identity) = match js::get_str(c, "type").filter(|t| !t.is_empty()).unwrap_or("cert") {
-                    "cert" => (
-                        &["certFilePath", "keyFilePath"][..],
-                        Identity { cert: file("certFilePath"), key: file("keyFilePath"), ..Default::default() },
-                    ),
-                    "pfx" => (&["pfxFilePath"][..], Identity { pfx: file("pfxFilePath"), ..Default::default() }),
-                    _ => (&[][..], Identity::default()),
-                };
-                let no_path = files.iter().map(|k| c.get(*k)).find(|v| !v.is_some_and(Value::is_string));
-                let no_path = no_path
-                    .map(|v| format!("The \"path\" argument must be of type string. Received {}", js::received(v)));
-                Some((domain, Identity { passphrase, no_path, ..identity }))
-            });
+    /// The client certificates in the settings, with these variables, and whatever they are filled into.
+    fn certificates<'a>(&'a self, vars: &'a Vars) -> impl Iterator<Item = (&'a Value, Setting)> {
+        let all = js::get(&self.collection.config, "clientCertificates.certs").and_then(Value::as_array);
+        let used = all.into_iter().flatten().filter(|c| !c.get("disabled").is_some_and(js::truthy));
+        used.map(move |c| (c, Setting(interpolate_value(c, vars))))
+    }
+
+    fn network(&self, vars: &Vars, own: bool) -> Network {
         let (proxy, system) = self.proxy(vars, own);
-        Transport {
-            insecure: self.options.insecure,
-            ca_file: self.options.ca_file.clone().filter(|_| !self.options.insecure),
-            ignore_truststore: self.options.ignore_truststore,
-            identity: None,
-            identities: identities.collect(),
+        let options = &self.options;
+        Network {
+            insecure: options.insecure,
+            trust: options.trust.clone(),
+            certificates: self.certificates(vars).map(|(_, setting)| setting).collect(),
+            folder: self.collection.path.clone(),
             proxy,
-            system: if system { self.options.system_proxy.clone() } else { None },
+            system: options.system_proxy.clone().filter(|_| system),
         }
     }
 
@@ -362,17 +345,11 @@ impl Runner {
         for (_, v) in request.as_object().into_iter().flatten().filter(|(k, _)| !hidden.contains(&k.as_str())) {
             prompt_variables(v, &mut found);
         }
-        prompt_variables(&self.scopes.combined(request).into(), &mut found);
+        prompt_variables(&self.scopes.for_prompts(request).into(), &mut found);
         let vars = self.scopes.combined(&Value::Null);
         let url = js::get_str(request, "url").unwrap_or_default();
-        for cert in
-            js::get(&self.collection.config, "clientCertificates.certs").and_then(Value::as_array).into_iter().flatten()
-        {
-            let domain = interpolate(js::get_str(cert, "domain").unwrap_or_default(), &vars, false);
-            let one = Transport { identities: vec![(domain.clone(), Identity::default())], ..Default::default() };
-            if !cert.get("disabled").is_some_and(js::truthy) && !domain.is_empty() && one.identity_for(url).is_some() {
-                prompt_variables(cert, &mut found);
-            }
+        for (certificate, _) in self.certificates(&vars).filter(|(_, setting)| setting.is_for(url, false)) {
+            prompt_variables(certificate, &mut found);
         }
         found
     }
@@ -590,27 +567,8 @@ impl Runner {
     /// Turns the prepared request into bytes and sends it. The inner error is a failed exchange.
     fn exchange(&mut self, request: &mut Value) -> Result<Result<(Value, usize), String>, String> {
         let url = js::get_str(request, "url").unwrap_or_default().to_string();
-        let mut transport = self.transport(&self.scopes.combined(&Value::Null), true);
-        // Only here does the original go on without a proxy whose address it cannot read.
-        if let Some((http, https, _)) = &mut transport.system {
-            [http, https].into_iter().for_each(|uri| *uri = uri.take().filter(|u| Url::parse(u).is_ok()));
-        }
-        if let Some((file, Err(e))) = transport.ca_file.as_ref().map(|f| (f, std::fs::read(f))) {
-            let why = node_io_error(&e, "open", file);
-            let message = format!("Unable to load custom CA certificate: {why}");
-            eprintln!("Failed to read custom CA certificate from {}: {why}", file.display());
-            eprintln!("Error configuring CA certificates: {message}");
-            return Err(message);
-        }
-        let transport = match transport.starting_at(&url) {
-            Ok(transport) => transport,
-            Err(Unusable::Certificate(files, why)) => {
-                println!("{} {}", style::red(format!("Error reading {files} file")), style::red(why));
-                transport
-            }
-            Err(problem) => return Err(problem.to_string()),
-        };
-        Url::parse(&url).map_err(|_| "Invalid URL")?;
+        let network = self.network(&self.scopes.combined(&Value::Null), true);
+        let transport = network.for_request(&url).map_err(|e| e.message)?;
         if !request["headers"].is_object() {
             request["headers"] = json!({});
         }
@@ -723,11 +681,14 @@ impl Runner {
     fn fetch_token(&mut self, request: &mut Value) {
         let Some(config) = request.get("oauth2").filter(|c| js::truthy(c)).cloned() else { return };
         let text = |k: &str| js::get_str(&config, k).unwrap_or_default().to_string();
-        let transport = self.transport(&self.scopes.combined(request), false);
-        let mut post =
-            |url: String, headers: Map<String, Value>, body: String| post_form(&transport, &url, headers, body);
-        if !text("accessTokenUrl").is_empty() || !text("refreshTokenUrl").is_empty() {
-            match self.tokens.token(&config, &mut post) {
+        let network = self.network(&self.scopes.combined(request), false);
+        let address = [text("accessTokenUrl"), text("refreshTokenUrl")].into_iter().find(|url| !url.is_empty());
+        if let Some(address) = address {
+            let token = network.for_script(&address).map_err(|e| e.to_string()).and_then(|transport| {
+                let mut post = |url: String, headers, body: String| post_form(&transport, &url, headers, body);
+                self.tokens.token(&config, &mut post)
+            });
+            match token {
                 Ok(Some(token)) if !token.is_empty() => {
                     let placement = config.get("tokenPlacement").and_then(Value::as_str).unwrap_or("header");
                     if placement == "header" {
@@ -866,8 +827,7 @@ fn post_form(transport: &Transport, url: &str, headers: Map<String, Value>, body
         body: Some(body.into_bytes()),
         ..axios::Request::new("POST".into(), axios::destination(url)?)
     };
-    let transport = transport.starting_at(url).map_err(|e| e.to_string())?;
-    let reply = request.send(&transport).map_err(|e| e.message)?;
+    let reply = request.send(transport).map_err(|e| e.message)?;
     match reply.status {
         _ if reply.broken.is_some() => Err(reply.broken.map(|e| e.message).unwrap_or_default()),
         200..=299 => Ok(reply.body),

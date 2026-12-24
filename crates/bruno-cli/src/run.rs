@@ -6,13 +6,15 @@ use std::time::{Duration, Instant};
 
 use bruno_engine::collection::{detect, tags_included, Collection, Item, Unreadable};
 use bruno_engine::environment;
+use bruno_engine::files::FileError;
 use bruno_engine::filestore::Format;
 use bruno_engine::interpolate::Vars;
+use bruno_engine::network::{SystemProxies, Trust};
 use bruno_engine::persist::{EnvFile, EnvFormat};
 use bruno_engine::prepare::Scopes;
 use bruno_engine::report::{self, Hide};
 use bruno_engine::runner::{strip_extension, unsupported, Options, Runner};
-use bruno_engine::{files, script, style, time};
+use bruno_engine::{script, style, time};
 use bruno_lang::js;
 use regex::Regex;
 use serde_json::{json, Value};
@@ -193,7 +195,7 @@ fn client_certificates(path: &str, config: &mut Value) -> Result<(), Stop> {
 }
 
 /// Proxies from the environment; lowercase names win.
-fn system_proxy() -> Option<(Option<String>, Option<String>, String)> {
+fn system_proxy() -> Option<SystemProxies> {
     let var = |name: &str| {
         [name.to_string(), name.to_uppercase()].iter().find_map(|n| std::env::var(n).ok().filter(|v| !v.is_empty()))
     };
@@ -415,8 +417,10 @@ pub fn run(args: &Args) -> Result<i32, Stop> {
 
     let options = Options {
         insecure,
-        ca_file: ca_file.map(PathBuf::from),
-        ignore_truststore: args.flag("ignore-truststore"),
+        trust: match ca_file.map(PathBuf::from) {
+            Some(file) if args.flag("ignore-truststore") => Trust::File(file),
+            file => Trust::System(file),
+        },
         disable_cookies: args.flag("disable-cookies"),
         no_proxy: args.flag("noproxy"),
         system_proxy: if args.flag("noproxy") { None } else { system_proxy() },
@@ -449,7 +453,7 @@ pub fn run(args: &Args) -> Result<i32, Stop> {
                 .or_else(|why| stop(1, why, ""))?,
             _ => report::html_report(&summary, &results, &started, &finished, environment.as_deref()),
         };
-        std::fs::write(&path, text).map_err(|e| general(files::node_io_error(&e, "open", Path::new(&path))))?;
+        std::fs::write(&path, text).map_err(|e| general(FileError::new(&e, "open", Path::new(&path)).message))?;
         println!("{}", style::dim(style::grey(format!("Wrote {kind} results to {path}"))));
     }
     Ok(i32::from(report::has_failures(&summary)))

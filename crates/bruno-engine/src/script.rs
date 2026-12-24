@@ -3,7 +3,7 @@
 use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::ffi::CStr;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
@@ -18,9 +18,9 @@ use sha2::Digest;
 
 use crate::compiled::BuiltIn;
 use crate::cookies::Jar;
-use crate::files::node_io_error;
-use crate::http::Transport;
+use crate::files::{normalize, read_text};
 use crate::interpolate::interpolate;
+use crate::network::Network;
 use crate::{axios, inspect, jwt, mock, query};
 
 macro_rules! built_in {
@@ -84,26 +84,11 @@ pub type RunRequest<'a> = dyn FnMut(&str, &Value) -> Result<(Value, Value), Stri
 pub struct Host<'a> {
     pub cwd: PathBuf,
     pub cookies: Rc<RefCell<Jar>>,
-    pub transport: Transport,
+    pub network: Network,
     pub run_request: &'a mut RunRequest<'a>,
 }
 
 type Started = Rc<RefCell<VecDeque<(u32, String, Vec<Value>)>>>;
-
-/// `path.resolve` without touching the disk.
-pub fn normalize(base: &Path, parts: &[&str]) -> PathBuf {
-    let mut out = PathBuf::new();
-    for part in base.components().chain(parts.iter().flat_map(|p| Path::new(p).components())) {
-        match part {
-            Component::CurDir => {}
-            Component::ParentDir => {
-                out.pop();
-            }
-            c => out.push(c),
-        }
-    }
-    out
-}
 
 /// `path.resolve(base, path)`.
 pub fn resolve_path(base: &Path, path: &str) -> PathBuf {
@@ -122,8 +107,7 @@ fn read_module(cwd: &Path, name: &str) -> Result<String, String> {
     if !path.starts_with(&root) {
         return Err("Access to files outside of the collectionPath is not allowed.".into());
     }
-    let bytes = std::fs::read(&path).map_err(|e| node_io_error(&e, "open", &path))?;
-    Ok(String::from_utf8_lossy(&bytes).into_owned())
+    read_text(&path).map_err(|e| e.message)
 }
 
 /// `jwt.sign`, `jwt.verify` and `jwt.decode`; what a script left out is missing from `args`.
@@ -372,16 +356,11 @@ fn run_inner(code: &str, file: &str, state: &Value, host: Host) -> Result<Outcom
                     timers.push((Instant::now() + Duration::from_secs_f64(ms / 1000.0), id));
                 }
                 "http" => {
-                    let (send, transport) = (send.clone(), host.transport.clone());
+                    let (send, network) = (send.clone(), host.network.clone());
                     let (kind, config) = (text(0).to_string(), args.get(1).cloned().unwrap_or(Value::Null));
                     in_flight += 1;
                     std::thread::spawn(move || {
-                        let result = if kind == "axios" {
-                            axios::send(&config, &Transport { system: transport.system, ..Default::default() }, false)
-                        } else {
-                            axios::send(&config, &transport, true)
-                        };
-                        let _ = send.send((id, result));
+                        let _ = send.send((id, axios::send(&config, &network, kind != "axios")));
                     });
                 }
                 "runRequest" => {

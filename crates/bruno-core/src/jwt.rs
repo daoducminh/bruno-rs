@@ -12,7 +12,7 @@ use rsa::traits::PublicKeyParts;
 use rsa::{Pkcs1v15Sign, Pss, RsaPrivateKey, RsaPublicKey};
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256, Sha384, Sha512};
-use x509_parser::prelude::{FromDer, X509Certificate};
+use x509_parser::pem::Pem;
 
 use crate::pem::unlock;
 use crate::regex;
@@ -145,8 +145,8 @@ fn other_key(pem: &str) -> Option<Key> {
 
 /// The public key inside a certificate.
 fn certificate_key(pem: &str) -> Option<String> {
-    let certificate = rustls_pemfile::certs(&mut pem.as_bytes()).next()?.ok()?;
-    let (_, certificate) = X509Certificate::from_der(&certificate).ok()?;
+    let block = Pem::iter_from_buffer(pem.as_bytes()).flatten().find(|block| block.label == "CERTIFICATE")?;
+    let certificate = block.parse_x509().ok()?;
     pkcs8::Document::try_from(certificate.public_key().raw).ok()?.to_pem("PUBLIC KEY", pkcs8::LineEnding::LF).ok()
 }
 

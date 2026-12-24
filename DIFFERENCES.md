@@ -46,8 +46,6 @@ These are the known differences. Any other one is a bug.
 - A broken `example { … }` block makes the original print the state of its parser. bruno-rs does not.
 - `--ignore-truststore` trusts only `--cacert` and `NODE_EXTRA_CA_CERTS`, as the help of the
   original promises. The original still trusts the authorities that come with Node.js.
-- Names that end in `.localhost` lead to this machine for `bru.sendRequest` and tokens too, not only
-  for the requests of the collection.
 
 ## TLS
 

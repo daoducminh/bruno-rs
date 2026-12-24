@@ -10,7 +10,7 @@ use sha1::{Digest, Sha1};
 use url::Url;
 
 use crate::address::{invalid_url, media_type, set_query};
-use crate::files::{node_io_error, resolve};
+use crate::files::{self, resolve};
 use crate::filestore::or;
 use crate::interpolate::{interpolate, Vars};
 use crate::request::{as_binary, binary, content_type, header_name};
@@ -37,15 +37,31 @@ impl Scopes {
 
     /// All variables in one map, later scopes winning.
     pub fn combined(&self, request: &Value) -> Vars {
-        let mut all = self.global.clone();
-        let mut add = |vars: &Vars| all.extend(vars.iter().map(|(k, v)| (k.clone(), v.clone())));
         let of = |name: &str| request.get(name).and_then(Value::as_object).cloned().unwrap_or_default();
-        add(&of("collectionVariables"));
-        add(&self.env_resolved());
-        add(&of("folderVariables"));
-        add(&of("requestVariables"));
-        add(&of("oauth2CredentialVariables"));
-        add(&self.runtime);
+        self.merged([
+            of("collectionVariables"),
+            self.env_resolved(),
+            of("folderVariables"),
+            of("requestVariables"),
+            of("oauth2CredentialVariables"),
+        ])
+    }
+
+    /// The same as the original puts it together to look for prompts: the collection wins over the environment.
+    pub fn for_prompts(&self, request: &Value) -> Vars {
+        let of = |name: &str| request.get(name).and_then(Value::as_object).cloned().unwrap_or_default();
+        js::order_keys(self.merged([
+            self.env.clone(),
+            of("collectionVariables"),
+            of("folderVariables"),
+            of("requestVariables"),
+        ]))
+    }
+
+    fn merged(&self, between: impl IntoIterator<Item = Vars>) -> Vars {
+        let mut all = self.global.clone();
+        between.into_iter().for_each(|vars| all.extend(vars));
+        all.extend(self.runtime.clone());
         all.insert("process".into(), json!({"env": self.process}));
         all
     }
@@ -71,18 +87,21 @@ pub fn prepare(
         entries.push(json!({"key": name, "value": value}));
         headers.insert(name.into(), value);
     }
+    // Prompts are listed in the order of these keys.
     let mut out = json!({
         "method": or(request, "method", Value::Null),
         "url": or(request, "url", Value::Null),
+        "headers": {},
+        "headerEntries": entries,
         "name": or(item, "name", Value::Null),
         "pathname": path.to_string_lossy(),
         "tags": tags,
-        "settings": or(item, "settings", Value::Null),
-        "mode": or(request, "body.mode", Value::Null),
     });
     if let Some(params) = request.get("params").and_then(Value::as_array) {
         out["pathParams"] = params.iter().filter(|p| js::get_str(p, "type") == Some("path")).cloned().collect();
     }
+    out["settings"] = or(item, "settings", Value::Null);
+    out["mode"] = or(request, "body.mode", Value::Null);
     let has_type = header_name(&headers, "content-type").is_some();
     add_auth(request, &mut out, &mut headers, warn);
     add_body(request, collection, has_type, &mut out, &mut headers, warn)?;
@@ -101,7 +120,6 @@ pub fn prepare(
         }
     }
     out["headers"] = js::order_keys(headers).into();
-    out["headerEntries"] = entries.into();
     Ok(out)
 }
 
@@ -176,12 +194,28 @@ fn add_auth(request: &Value, out: &mut Value, headers: &mut Map<String, Value>, 
             );
         }
         "oauth2" => {
-            // Grants that need a browser are left alone.
-            if let Some("client_credentials" | "password") = js::get_str(auth, "oauth2.grantType") {
-                out["oauth2"] = auth["oauth2"].clone();
-                // The original's CLI forgets this setting, so the token is always the access token.
-                out["oauth2"].as_object_mut().and_then(|o| o.shift_remove("tokenSource"));
-            }
+            // Grants that need a browser are left alone. The original's CLI forgets `tokenSource`,
+            // so the token is always the access token.
+            let user: &[&str] = match js::get_str(auth, "oauth2.grantType") {
+                Some("client_credentials") => &[],
+                Some("password") => &["username", "password"],
+                _ => return,
+            };
+            let rest = [
+                "clientId",
+                "clientSecret",
+                "scope",
+                "credentialsPlacement",
+                "credentialsId",
+                "tokenPlacement",
+                "tokenHeaderPrefix",
+                "tokenQueryKey",
+                "autoFetchToken",
+                "autoRefreshToken",
+                "additionalParameters",
+            ];
+            let fields = [&["grantType", "accessTokenUrl", "refreshTokenUrl"], user, &rest].concat();
+            out["oauth2"] = of("oauth2", &fields);
         }
         "apikey" => {
             let key = js::get(auth, "apikey.key").cloned().unwrap_or(Value::Null);
@@ -251,12 +285,12 @@ fn add_body(
                 headers.insert("content-type".into(), or(file, "contentType", Value::Null));
                 if let Some(name) = js::get_str(file, "filePath").filter(|p| !p.is_empty()) {
                     let path = resolve(collection, name);
-                    match std::fs::read(&path) {
+                    match files::read(&path) {
                         Ok(bytes) => out["data"] = binary(&bytes),
                         Err(_) if !path.is_file() => {
                             warn(format!("Error reading file: Error: File {} is not a file", path.display()))
                         }
-                        Err(e) => warn(format!("Error reading file: Error: {}", node_io_error(&e, "open", &path))),
+                        Err(e) => warn(format!("Error reading file: {}", e.printed)),
                     }
                 }
             }

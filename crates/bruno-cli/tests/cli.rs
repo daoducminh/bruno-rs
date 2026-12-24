@@ -10,6 +10,7 @@ use std::net::TcpListener;
 use std::path::Path;
 use std::process::Command;
 
+use serde_json::json;
 use tempfile::TempDir;
 
 struct Done {
@@ -140,6 +141,7 @@ mod tls {
         date_time_ymd, BasicConstraints, CertificateParams, CustomExtension, DnType, ExtendedKeyUsagePurpose, IsCa,
         Issuer, KeyPair, KeyUsagePurpose,
     };
+    use rustls::pki_types::pem::PemObject;
     use rustls::pki_types::{CertificateDer, PrivatePkcs8KeyDer};
     use rustls::server::WebPkiClientVerifier;
     use rustls::sign::{CertifiedKey, SingleCertAndKey};
@@ -326,5 +328,51 @@ mod tls {
         assert_eq!(bru(folder.path(), &["run", "--cacert", "ca.pem"]).code, Some(1));
         let done = bru(folder.path(), &["run", "--cacert", "ca.pem", "--client-cert-config", "certs.json"]);
         assert_eq!(done.code, Some(0), "{}{}", done.out, done.err);
+    }
+
+    #[test]
+    fn shows_the_certificate_of_a_pfx_file() {
+        let keys = Path::new(env!("CARGO_MANIFEST_DIR")).join("../bruno-core/tests/keys");
+        let known = fs::read_to_string(keys.join("cert.pem")).unwrap();
+        let known = CertificateDer::from_pem_slice(known.as_bytes()).unwrap();
+        let known = Certificate { pem: String::new(), key_pem: String::new(), der: known, key: Vec::new() };
+        let url = serve(&signed(named("any", &["localhost"]), None), Some(&known));
+        let certificate = |file: &str, passphrase: &str| {
+            let file = keys.join(file);
+            json!({"enabled": true, "certs": [{"domain": "localhost:*", "type": "pfx", "pfxFilePath": file, "passphrase": passphrase}]})
+        };
+        let folder = collection(&[("a.bru", &request(&url, ""))]);
+        for (file, passphrase, expected) in [
+            ("openssl.pfx", "password", "(200 OK)"),
+            ("java.pfx", "password", "(200 OK)"),
+            ("openssl.pfx", "wrong", "(mac verify failure)"),
+            ("rc2.pfx", "password", "(Unsupported PKCS12 PFX data)"),
+        ] {
+            fs::write(folder.path().join("certs.json"), certificate(file, passphrase).to_string()).unwrap();
+            let done = bru(folder.path(), &["run", "--insecure", "--client-cert-config", "certs.json"]);
+            assert!(done.out.contains(expected), "{file}: {}{}", done.out, done.err);
+        }
+    }
+
+    /// In the original these requests leave the agent that has the settings. Node.js makes them by itself.
+    #[test]
+    fn scripts_lose_their_settings_with_the_protocol() {
+        let target = serve(&signed(named("any", &["localhost"]), None), None);
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let start = format!("http://localhost:{}/", listener.local_addr().unwrap().port());
+        let answer = format!("HTTP/1.1 302 Found\r\nLocation: {target}\r\nContent-Length: 0\r\n\r\n");
+        std::thread::spawn(move || {
+            for mut socket in listener.incoming().flatten() {
+                let _ = socket.read(&mut [0; 4096]);
+                let _ = socket.write_all(answer.as_bytes());
+            }
+        });
+        let script = format!(
+            "for (const url of ['{target}', '{start}']) await bru.sendRequest(url).then((r) => console.log(r.status), (e) => console.log(e.message));"
+        );
+        let file = request(&target, &format!("script:pre-request {{\n  {script}\n}}\n"));
+        let done = bru(collection(&[("a.bru", &file)]).path(), &["run", "--insecure"]);
+        assert!(done.out.contains("200\nself-signed certificate\n"), "{}{}", done.out, done.err);
+        assert!(done.out.contains("(200 OK)"), "{}", done.out);
     }
 }

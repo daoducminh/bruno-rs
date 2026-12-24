@@ -184,8 +184,17 @@ impl Verifier {
         self.trusted.get(name.as_raw()).map_or(&[], Vec::as_slice)
     }
 
-    /// The certificates from the server's own towards its root, as far as they are known, and
-    /// whether the last one is trusted.
+    /// A certificate and its issuers, as far as they are known.
+    pub fn issuers(&self, der: &CertificateDer<'static>) -> Vec<CertificateDer<'static>> {
+        let chain = self.chain(der, &[]).map(|(chain, _)| chain).unwrap_or_default();
+        let known = |c: &X509Certificate| {
+            self.named(c.subject()).iter().find(|der| read(der).is_some_and(|other| other == *c)).cloned()
+        };
+        [der.clone()].into_iter().chain(chain.iter().skip(1).filter_map(known)).collect()
+    }
+
+    /// The certificates from the given one towards its root, as far as they are known, and whether
+    /// the last one is trusted.
     fn chain<'a>(
         &'a self,
         der: &'a CertificateDer,

@@ -3,7 +3,6 @@
 use std::fmt;
 use std::io::{self, BufReader, Read, Write};
 use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
-use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use base64::prelude::{Engine, BASE64_STANDARD as B64};
@@ -13,6 +12,7 @@ use serde_json::{Map, Value};
 use url::{Host, Url};
 
 use crate::address::{host_with_port, path_and_query};
+use crate::network::Transport;
 use crate::reply;
 use crate::tls::{self, ReadWrite as Stream};
 
@@ -45,62 +45,6 @@ impl fmt::Display for Error {
 impl std::error::Error for Error {}
 
 pub type Headers = Vec<(String, String)>;
-
-#[derive(Clone, Default, Debug)]
-pub struct Proxy {
-    /// Empty when the settings name no protocol or no host.
-    pub uri: String,
-    /// Hosts that are reached directly.
-    pub bypass: String,
-    /// `user:password`, if they are not in the address.
-    pub login: Option<String>,
-}
-
-/// A client certificate, as PEM files or as one pfx file.
-#[derive(Clone, Default, Debug)]
-pub struct Identity {
-    pub cert: Option<PathBuf>,
-    pub key: Option<PathBuf>,
-    pub pfx: Option<PathBuf>,
-    pub passphrase: String,
-    /// What Node.js says about a path that is not a text.
-    pub no_path: Option<String>,
-}
-
-/// Why a request cannot begin.
-pub enum Unusable {
-    /// Which files of its client certificate cannot be read, and why.
-    Certificate(&'static str, String),
-    /// What is wrong with the proxy.
-    Proxy(String),
-    /// The address of the proxy, which is not a URL.
-    Address(String),
-}
-
-impl std::fmt::Display for Unusable {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        match self {
-            Unusable::Certificate(files, why) => write!(f, "Error reading {files} file: {why}"),
-            Unusable::Proxy(why) => f.write_str(why),
-            Unusable::Address(_) => f.write_str("Invalid URL"),
-        }
-    }
-}
-
-/// How connections are made: trust, client certificates and proxies.
-#[derive(Clone, Default, Debug)]
-pub struct Transport {
-    pub insecure: bool,
-    pub ca_file: Option<PathBuf>,
-    pub ignore_truststore: bool,
-    /// The client certificate of this request, see `starting_at`.
-    pub identity: Option<Identity>,
-    /// Client certificates by domain; `*` in a domain matches anything.
-    pub identities: Vec<(String, Identity)>,
-    pub proxy: Option<Proxy>,
-    /// Proxies from the environment: for http, for https, and the no_proxy list.
-    pub system: Option<(Option<String>, Option<String>, String)>,
-}
 
 #[derive(Clone, Default)]
 pub struct Call {
@@ -189,95 +133,35 @@ pub fn default_port(scheme: &str) -> u16 {
     }
 }
 
-/// The `no_proxy` rules of the `proxy-from-env` package.
-pub fn should_use_proxy(url: &Url, bypass: &str) -> bool {
-    if bypass == "*" {
-        return false;
-    }
-    let host = url.host_str().unwrap_or_default();
-    let port = url.port().unwrap_or(default_port(url.scheme()));
-    bypass.split(|c: char| c == ',' || c == ';' || c.is_whitespace()).filter(|s| !s.is_empty()).all(|rule| {
-        let (name, rule_port) = match rule.rsplit_once(':') {
-            Some((n, p)) if !n.is_empty() && !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()) => {
-                (n, p.parse().unwrap_or(0))
-            }
-            _ => (rule, 0),
-        };
-        if rule_port != 0 && rule_port != port {
-            return true;
-        }
-        if !name.starts_with(['.', '*']) {
-            return host != name;
-        }
-        !host.ends_with(name.strip_prefix('*').unwrap_or(name))
-    })
-}
-
 impl Transport {
-    /// The first certificate whose domain matches an `https` URL.
-    pub fn identity_for(&self, url: &str) -> Option<&Identity> {
-        let matches = |domain: &str| {
-            let pattern = domain.split('*').map(regex::escape).collect::<Vec<_>>().join(".*");
-            regex::Regex::new(&format!("^https://{pattern}")).is_ok_and(|r| r.is_match(url))
-        };
-        self.identities.iter().find(|(domain, _)| matches(domain)).map(|(_, i)| i)
-    }
-
-    /// The transport for a request that begins at `url`. Redirects keep its client certificate.
-    pub fn starting_at(&self, url: &str) -> Result<Transport, Unusable> {
-        let identity = self.identity_for(url).cloned();
-        if let Some(Identity { cert, key, pfx, no_path, .. }) = &identity {
-            let files = if pfx.is_some() { "pfx" } else { "cert/key" };
-            let unread = |f: &PathBuf| Some(crate::files::node_io_error(&std::fs::read(f).err()?, "open", f));
-            if let Some(why) = no_path.clone().or_else(|| [cert, key, pfx].into_iter().flatten().find_map(unread)) {
-                return Err(Unusable::Certificate(files, why));
-            }
-        }
-        if let Ok(target) = Url::parse(url) {
-            let uri = self.proxy_for(&target).filter(|uri| Url::parse(uri).is_err());
-            let name = if target.scheme() == "https" { "https_proxy" } else { "http_proxy" };
-            match (uri, &self.proxy) {
-                (None, _) => {}
-                (Some(_), None) => return Err(Unusable::Proxy(format!("Invalid system {name}"))),
-                (Some(uri), _) if uri.is_empty() => {
-                    return Err(Unusable::Proxy(
-                        "Proxy protocol and hostname are required when proxy is enabled".into(),
-                    ))
-                }
-                (Some(uri), _) => return Err(Unusable::Address(uri)),
-            }
-        }
-        Ok(Transport { identity, ..self.clone() })
-    }
-
-    fn proxy_for(&self, url: &Url) -> Option<String> {
-        if let Some(p) = &self.proxy {
-            return should_use_proxy(url, &p.bypass).then(|| p.uri.clone());
-        }
-        let (http, https, none) = self.system.as_ref()?;
-        let uri = if url.scheme() == "https" { https } else { http };
-        uri.clone().filter(|_| should_use_proxy(url, none))
-    }
-
     pub fn connect(&self, url: &Url, timeout: Option<Duration>) -> Result<Connection, Error> {
         let deadline = timeout.map(|t| (Instant::now() + t, t));
         let secure = url.scheme() == "https";
         let host = url.host_str().unwrap_or_default().to_string();
         let port = url.port().unwrap_or(default_port(url.scheme()));
-        let Some(uri) = self.proxy_for(url) else {
+        let proxy =
+            self.proxy_for(url).map(|uri| Url::parse(&uri)).transpose().map_err(|_| Error::new("Invalid URL"))?;
+        // Errors in the client certificate come first.
+        let tls = match secure || proxy.as_ref().is_some_and(|proxy| proxy.scheme() == "https") {
+            true => Some(tls::config(self)?),
+            false => None,
+        };
+        let wrap = |host: &str, socket: Box<dyn Stream>| match &tls {
+            Some(config) => tls::wrap(config, host, socket),
+            None => Ok(socket),
+        };
+        let open = |stream: Box<dyn Stream>, socket| Connection {
+            stream: BufReader::new(stream),
+            socket,
+            deadline,
+            absolute: false,
+            proxy_auth: None,
+        };
+        let Some(proxy) = proxy else {
             let socket = dial(url.host().map(|h| h.to_owned()), &host, port, deadline)?;
             let clone = clone_socket(&socket)?;
-            let stream: Box<dyn Stream> =
-                if secure { tls::wrap(self, &host, Box::new(socket))? } else { Box::new(socket) };
-            return Ok(Connection {
-                stream: BufReader::new(stream),
-                socket: clone,
-                deadline,
-                absolute: false,
-                proxy_auth: None,
-            });
+            return Ok(open(wrap(&host, Box::new(socket))?, clone));
         };
-        let proxy = Url::parse(&uri).map_err(|_| Error::new("Invalid URL"))?;
         let proxy_host = proxy.host_str().unwrap_or_default().to_string();
         let socks = proxy.scheme().starts_with("socks");
         let proxy_port = proxy.port().unwrap_or(if socks { 1080 } else { default_port(proxy.scheme()) });
@@ -287,66 +171,62 @@ impl Transport {
         let clone = clone_socket(&socket)?;
         if socks {
             socks_handshake(&mut socket, proxy.scheme(), &user, &password, &host, port)?;
-            let stream: Box<dyn Stream> =
-                if secure { tls::wrap(self, &host, Box::new(socket))? } else { Box::new(socket) };
-            return Ok(Connection {
-                stream: BufReader::new(stream),
-                socket: clone,
-                deadline,
-                absolute: false,
-                proxy_auth: None,
-            });
+            return Ok(open(wrap(&host, Box::new(socket))?, clone));
         }
         let login = self.proxy.as_ref().and_then(|p| p.login.as_deref());
         let auth = login.map(basic).or_else(|| credentials(&proxy));
-        let mut stream: Box<dyn Stream> =
-            if proxy.scheme() == "https" { tls::wrap(self, &proxy_host, Box::new(socket))? } else { Box::new(socket) };
-        if secure {
-            let line = auth.map_or(String::new(), |a| format!("Proxy-Authorization: {a}\r\n"));
-            let hello = format!(
-                "CONNECT {host}:{port} HTTP/1.1\r\n{line}Host: {host}:{port}\r\nProxy-Connection: close\r\n\r\n"
-            );
-            stream.write_all(hello.as_bytes()).and_then(|()| stream.flush()).map_err(|e| io_error(&e, deadline))?;
-            let mut head = Vec::new();
-            let mut byte = [0];
-            while !head.ends_with(b"\r\n\r\n") {
-                match stream.read(&mut byte) {
-                    Ok(0) => return Err(Error::new("Proxy connection ended before receiving CONNECT response")),
-                    Ok(_) => head.push(byte[0]),
-                    Err(e) => return Err(io_error(&e, deadline)),
-                }
-            }
-            let opened = String::from_utf8_lossy(&head).split(' ').nth(1) == Some("200");
-            let stream: Box<dyn Stream> = if opened {
-                tls::wrap(self, &host, stream)?
-            } else {
-                Box::new(Refusal { head: io::Cursor::new(head), rest: stream })
-            };
-            return Ok(Connection {
-                stream: BufReader::new(stream),
-                socket: clone,
-                deadline,
-                absolute: false,
-                proxy_auth: None,
-            });
+        let mut stream: Box<dyn Stream> = Box::new(socket);
+        if proxy.scheme() == "https" {
+            stream = wrap(&proxy_host, stream)?;
         }
-        Ok(Connection { stream: BufReader::new(stream), socket: clone, deadline, absolute: true, proxy_auth: auth })
+        if !secure {
+            return Ok(Connection { absolute: true, proxy_auth: auth, ..open(stream, clone) });
+        }
+        let line = auth.map_or(String::new(), |a| format!("Proxy-Authorization: {a}\r\n"));
+        let hello =
+            format!("CONNECT {host}:{port} HTTP/1.1\r\n{line}Host: {host}:{port}\r\nProxy-Connection: close\r\n\r\n");
+        stream.write_all(hello.as_bytes()).and_then(|()| stream.flush()).map_err(|e| io_error(&e, deadline))?;
+        let mut head = Vec::new();
+        let mut byte = [0];
+        while !head.ends_with(b"\r\n\r\n") {
+            match stream.read(&mut byte) {
+                Ok(0) => return Err(Error::new("Proxy connection ended before receiving CONNECT response")),
+                Ok(_) => head.push(byte[0]),
+                Err(e) => return Err(io_error(&e, deadline)),
+            }
+        }
+        let opened = String::from_utf8_lossy(&head).split(' ').nth(1) == Some("200");
+        let refusal = |stream| Box::new(Refusal { head: io::Cursor::new(head), rest: stream });
+        Ok(open(if opened { wrap(&host, stream)? } else { refusal(stream) }, clone))
     }
 }
 
 impl Transport {
     /// Opens a connection for a single exchange.
     pub fn call(&self, call: &Call, url: &Url) -> Result<(Reply, Headers), (Error, Headers)> {
-        check(call, url).map_err(|e| (e, Headers::new()))?;
+        self.check(call, url).map_err(|e| (e, Headers::new()))?;
         match self.connect(call.via.as_ref().unwrap_or(url), call.timeout) {
             Ok(mut connection) => connection.send(call, url),
-            Err(e) => {
-                // What would have been sent is shown even when nobody answered.
-                let proxy = self.proxy_for(url).filter(|p| url.scheme() == "http" && !p.starts_with("socks"));
-                let auth = proxy.as_deref().and_then(|p| Url::parse(p).ok()).and_then(|p| credentials(&p));
-                Err((e, masked(complete(call, url, proxy.is_some(), auth.as_deref()))))
-            }
+            Err(e) => Err((e, self.unsent(call, url))),
         }
+    }
+
+    /// What Node.js refuses before it has a request whose headers could be shown.
+    pub fn check(&self, call: &Call, url: &Url) -> Result<(), Error> {
+        check(call, url)?;
+        let is_own = url.scheme() == "https" && self.proxy_for(url).is_none();
+        if is_own {
+            self.check_identity()
+        } else {
+            Ok(())
+        }
+    }
+
+    /// What would have been sent, which is shown even when nobody answered.
+    pub fn unsent(&self, call: &Call, url: &Url) -> Headers {
+        let proxy = self.proxy_for(url).filter(|p| url.scheme() == "http" && !p.starts_with("socks"));
+        let auth = proxy.as_deref().and_then(|p| Url::parse(p).ok()).and_then(|p| credentials(&p));
+        masked(complete(call, url, proxy.is_some(), auth.as_deref()))
     }
 }
 
@@ -436,8 +316,7 @@ fn is_chunked(headers: &Headers) -> bool {
     })
 }
 
-/// What Node.js refuses before it opens a connection.
-pub fn check(call: &Call, url: &Url) -> Result<(), Error> {
+fn check(call: &Call, url: &Url) -> Result<(), Error> {
     let is_token =
         |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(&b));
     let refused =
@@ -459,11 +338,19 @@ pub const BAD_TOKEN: &str = "ERR_INVALID_HTTP_TOKEN";
 pub const BAD_TYPE: &str = "ERR_INVALID_ARG_TYPE";
 pub const BAD_TRAILER: &str = "ERR_HTTP_TRAILER_INVALID";
 
-/// The headers of a body of unknown length.
-pub fn streaming(call: &Call, url: &Url) -> Headers {
+/// The headers of a body that cannot be read, by its size if that is known.
+pub fn announced(call: &Call, url: &Url, size: Option<u64>) -> Headers {
     let mut headers = complete(call, url, false, None);
-    headers.retain(|(k, _)| !k.eq_ignore_ascii_case("content-length"));
-    headers.push(("Transfer-Encoding".into(), "chunked".into()));
+    let is_length = |name: &str| name.eq_ignore_ascii_case("content-length");
+    match size {
+        Some(size) => {
+            headers.iter_mut().filter(|(k, _)| is_length(k)).for_each(|(_, v)| *v = size.to_string());
+        }
+        None => {
+            headers.retain(|(k, _)| !is_length(k));
+            headers.push(("Transfer-Encoding".into(), "chunked".into()));
+        }
+    }
     headers
 }
 
@@ -486,12 +373,6 @@ fn dial(host: Option<Host>, name: &str, port: u16, deadline: Deadline) -> Result
     let found: Vec<SocketAddr> = match host {
         Some(Host::Ipv4(ip)) => vec![(ip, port).into()],
         Some(Host::Ipv6(ip)) => vec![(ip, port).into()],
-        // Resolvers may not know subdomains of localhost, which always mean this machine.
-        Some(Host::Domain(d))
-            if d.to_lowercase().ends_with(".localhost") && (d.as_str(), port).to_socket_addrs().is_err() =>
-        {
-            vec![([127, 0, 0, 1], port).into()]
-        }
         _ => (name, port).to_socket_addrs().map_err(|_| unknown())?.collect(),
     };
     reach(found, deadline)?.ok_or_else(unknown)

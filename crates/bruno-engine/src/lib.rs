@@ -8,6 +8,8 @@ mod compiled;
 pub mod environment;
 mod error_format;
 pub mod http;
+pub mod identity;
+pub mod network;
 pub mod persist;
 pub mod prepare;
 mod reply;
@@ -20,6 +22,6 @@ mod tls;
 mod unpack;
 
 pub use bruno_core::{
-    address, auth, cookies, decomment, files, filestore, inspect, interpolate, jwt, mock, query, request, time, yaml,
-    yml,
+    address, auth, cookies, decomment, files, filestore, inspect, interpolate, jwt, mock, pfx, query, request, time,
+    yaml, yml,
 };

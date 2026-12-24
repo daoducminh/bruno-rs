@@ -7,6 +7,7 @@ use bruno_lang::js;
 use serde_json::{json, Map, Value};
 
 use crate::collection::Collection;
+use crate::files::{read_text, FileError};
 use crate::filestore::{self, Format};
 use crate::interpolate::{odd_number, Vars};
 
@@ -132,18 +133,14 @@ fn write_if_changed(path: &Path, content: &str, existing: &str) -> Result<(), St
     if content == existing {
         return Ok(());
     }
-    std::fs::write(path, content).map_err(|e| crate::files::node_io_error(&e, "open", path))
-}
-
-fn read(path: &Path) -> Result<String, String> {
-    std::fs::read_to_string(path).map_err(|e| crate::files::node_io_error(&e, "open", path))
+    std::fs::write(path, content).map_err(|e| FileError::new(&e, "open", path).message)
 }
 
 pub fn save_environment(file: &EnvFile, vars: &Vars) -> Result<(), String> {
     if !file.path.exists() {
         return Ok(());
     }
-    let existing = read(&file.path)?;
+    let existing = read_text(&file.path).map_err(|e| e.message)?;
     let rows = |v: &Value| v.get("variables").and_then(Value::as_array).cloned().unwrap_or_default();
     let content = match file.format {
         EnvFormat::Json => {
