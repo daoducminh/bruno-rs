@@ -499,39 +499,39 @@
       "wild": []
     },
     "colors-16": {
-      "digest": "1e7ce5e054fd050a138151cd6b3600f2fd1c57398f62db7523bb0c433972bb7c",
+      "digest": "50d64abdbd57ddb070b781f15d710d5991b070af6c11433aeefebf602f4542c8",
       "wild": []
     },
     "colors-256": {
-      "digest": "d04ea070fdcb4b607a723b17f1164d3f2d02c2557a9bdb4ca71fe3e49a9c9ce0",
+      "digest": "a9e245425eda8eb6eb6020809b6c2fcd93ac38a3880887814e0b09edc7152280",
       "wild": []
     },
     "colors-all": {
-      "digest": "93965a4667977d92f308e742128eccd8564166a993b47a6a0c3f5f035f4de6fb",
+      "digest": "581b733eee25e6060e7c8efa2a3b9dd837b8cae210950d7f66f689f45993ab4f",
       "wild": []
     },
     "colors-ci": {
-      "digest": "ebc0892d842c08c0902bb6f3ab6948f878585aa61b72d3ff35d624da41c6384c",
+      "digest": "8f9bbeff0d2df8da053c53de03f6247fcd63a5cb9a6fcfb9c7363969c9e1c728",
       "wild": []
     },
     "colors-empty": {
-      "digest": "a367b432d9d24d0f9fc6dcf568edd9641fbfa8bf86cf1e04f11664331c93b369",
+      "digest": "22a0550435098c301e448f02c5406b87b82293f72ae694eee79aa6ddd587ff05",
       "wild": []
     },
     "colors-no-terminal": {
-      "digest": "601268e55dfde5670b78910cae62c73c93ad5bdb57d1c5a91612cf264359022a",
+      "digest": "88c6e450b8e1408bc1ed407dc5aaccfe93a9b669b3ffa7828aa3d8e3de571705",
       "wild": []
     },
     "colors-odd": {
-      "digest": "38c1f609d7422fa2d8c10b93dcedcc40fd5174c6d23c65291ab7313882122ec4",
+      "digest": "52d6af2c0d91d04b3d7aae8a7b37395c24f631263af1a4497ce887a02758774e",
       "wild": []
     },
     "colors-off": {
-      "digest": "adac46c34a548b6488438878e1408a6fb45398537964fb7a52178ec10970d4df",
+      "digest": "b3487b5cfc776772a23f270ba716ea64bdb4c0c2528f16d9c4900967748e731e",
       "wild": []
     },
     "colors-true-color": {
-      "digest": "ce62ccb496620f96c6a94c0590182cb276d22a7f693e4aad119013af64ce96fe",
+      "digest": "6f3e03806dd717b149a35d157e8dddfffe897ee32b8ba01c3b663d0545e573b4",
       "wild": []
     },
     "cookies": {
@@ -1078,7 +1078,7 @@
       "wild": []
     },
     "script-cookie-list": {
-      "digest": "e5c5727fdaf716637dc040783be5a168a70935e5d1b33301c931d1a86fc7e7d4",
+      "digest": "37a757fc489f23287009127fce83df893acb5159a4acfd9e693d599a23cdca09",
       "wild": []
     },
     "script-errors": {
@@ -1154,11 +1154,11 @@
       "wild": []
     },
     "script-tests": {
-      "digest": "660aa14ec2474e5168d673728d424c0c1ce46b9abd791f6a099c1c0cfac80e61",
+      "digest": "114c1600d93331f43a8f70a4b2cf74532afabd9ad8245ed2f57e374703ba5886",
       "wild": []
     },
     "script-timers": {
-      "digest": "62638114e9151ecfb97a768de6f9d7102435cebdceeafce695912c771ed24f47",
+      "digest": "6f048683ea3d137b88b387cf5db9dd48c4c336cd587741922e7a3bf7adfb720e",
       "wild": []
     },
     "script-utils": {

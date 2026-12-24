@@ -20,7 +20,7 @@ const rnd = (n) => {
 const mutate = (s) => {
   const lines = s.split('\n');
   const i = rnd(lines.length);
-  switch (rnd(8)) {
+  switch (rnd(10)) {
     case 0: lines.splice(i, 1); break;
     case 1: lines.splice(i, 0, lines[rnd(lines.length)]); break;
     case 2: lines[i] = lines[i].slice(0, rnd(lines[i].length + 1)); break;
@@ -28,6 +28,9 @@ const mutate = (s) => {
     case 4: return s.replace(/\n/g, '\r\n');
     case 5: { const p = rnd(s.length); return s.slice(0, p) + '{}[]:~@"\'\n \\é😀'[rnd(15)] + s.slice(p); }
     case 6: lines[i] = lines[i].replace(/[:{}[\]"']/, ''); break;
+    case 7: lines.splice(i, 1 + rnd(10)); break;
+    // A text that ends early, sometimes inside a block that is closed.
+    case 8: return s.slice(0, rnd(s.length)) + ['', '\n}\n', '\n  }\n}\n'][rnd(3)];
     default: lines[i] = lines[i].replace(/^(\s*)/, '$1~');
   }
   return lines.join('\n');
@@ -68,7 +71,7 @@ for (const f of walk(path.join(root, 'packages'))) {
   if (!f.endsWith('.bru')) continue;
   const text = fs.readFileSync(f, 'utf8');
   const kind = /environments[\\/]/.test(f) ? environment : /^(collection|folder)\.bru$/.test(base) ? collection : request;
-  [text, mutate(text), mutate(text)].forEach(kind);
+  [text, mutate(text), mutate(text), mutate(text)].forEach(kind);
 }
 for (const f of walk(path.join(root, 'packages/bruno-lang')).filter((f) => f.endsWith('.spec.js'))) {
   const src = fs.readFileSync(f, 'utf8');
@@ -82,6 +85,8 @@ for (const f of walk(path.join(root, 'packages/bruno-lang')).filter((f) => f.end
   }
 }
 for (const b of blocks) for (const t of [b + '\n', mutate(b)]) { request(t); collection(t); }
+for (const part of ['request', 'response', 'request: {\n  url: a\n}\nresponse'])
+  for (const end of ['', '\n', ' ', '\n}\n', ' }']) request(`example {\n  name: a\n  ${part}: {${end}\n}\n`);
 request(blocks.join('\n\n'));
 collection(blocks.join('\n\n'));
 for (const t of ['', '\n', 'A=1', ' export B = two # c', 'C="x\\ny"\nD=\'q # z\'\nE=`b`\nF: yes', 'G="a\nb"\r\nH=1\r\n', 'I="un\nJ=2', 'K==a=b', 'bad line\nL=ok', 'M=a#b', 'N="a" trailing', '2=b\n1=a\nz=c'])

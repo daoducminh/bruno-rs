@@ -37,11 +37,11 @@
     "LC_MESSAGES": null,
     "LANG": null
   },
-  "cases": 11130,
-  "cases_hash": "f2e83be1c22918f9",
+  "cases": 12138,
+  "cases_hash": "a5a0fc35ebcc35ed",
   "coverage": {
     "lines": 4694,
-    "reached": 4460,
+    "reached": 4464,
     "files": [
       {
         "file": "parity/adapters/lang.ts",
@@ -58,14 +58,14 @@
       {
         "file": "reference/bruno/packages/bruno-lang/v2/src/bruToJson.js",
         "lines": 1231,
-        "reached": 1210,
-        "missed": "234-235, 382-383, 488-489, 491-492, 494-495, 497-498, 500-501, 503-504, 509-510, 1302-1304"
+        "reached": 1214,
+        "missed": "488-489, 491-492, 494-495, 497-498, 500-501, 503-504, 509-510, 1302-1304"
       },
       {
         "file": "reference/bruno/packages/bruno-lang/v2/src/collectionBruToJson.js",
         "lines": 707,
         "reached": 680,
-        "missed": "169-170, 241-243, 267-268, 271-272, 283-284, 286-287, 289-290, 292-297, 299-300, 302-303, 305-306"
+        "missed": "154-155, 241-243, 267-268, 271-272, 283-284, 286-287, 289-290, 292-297, 299-300, 302-303, 305-306"
       },
       {
         "file": "reference/bruno/packages/bruno-lang/v2/src/common/attributes.js",
@@ -141,7 +141,7 @@
       }
     ]
   },
-  "generated": 11130,
+  "generated": 12138,
   "dropped": 0,
   "inapplicable": 0,
   "explored": [],

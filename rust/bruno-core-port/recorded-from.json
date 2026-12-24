@@ -43,7 +43,7 @@
     "LANG": null
   },
   "cases": 4917,
-  "cases_hash": "c55677f33c68256b",
+  "cases_hash": "8e595a723868dff6",
   "coverage": {
     "lines": 4821,
     "reached": 1254,
@@ -191,7 +191,7 @@
       "--count",
       "0",
       "--inputs",
-      "/tmp/claude-0/s/909852752472/scratchpad/core-inputs.jsonl",
+      "target/parity/core.jsonl",
       "--messages"
     ],
     "cwd": "../.."

@@ -12,5 +12,5 @@ get {
 
 script:pre-request {
   const a = async (name, f) => { try { console.log(name, await f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
-  const soon = new Date(Date.now() + 250); await bru.cookies.add({ key: "soon", value: "1", expires: soon }); console.log(bru.cookies.has("soon")); await bru.sleep(400); console.log(bru.cookies.has("soon"));
+  const soon = new Date(Date.now() + 1000); await bru.cookies.add({ key: "soon", value: "1", expires: soon }); console.log(bru.cookies.has("soon")); await bru.sleep(1200); console.log(bru.cookies.has("soon"));
 }

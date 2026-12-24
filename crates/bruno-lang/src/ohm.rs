@@ -404,7 +404,7 @@ impl<'a> State<'a> {
             desc(format!("({})", parts.join(sep)))
         };
         match e {
-            Expr::Any => desc("any object".into()),
+            Expr::Any => desc("any character".into()),
             Expr::End => desc("end of input".into()),
             Expr::Space => Failure { text: "\"\\u0000\"..\" \"".into(), string: false },
             Expr::Digit => desc("\"0\"..\"9\"".into()),
@@ -422,7 +422,6 @@ impl<'a> State<'a> {
                     }
                 })
             }
-            Expr::Not(inner) if matches!(**inner, Expr::Any) => desc("nothing".into()),
             Expr::Not(inner) => desc(format!("not {}", self.describe(inner).display())),
             Expr::Alt(v) => list(v, " or "),
             Expr::Seq(v) => list(v, " "),

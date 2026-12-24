@@ -720,7 +720,7 @@ await a("set callback", () => jar.setCookie("${HOST}", "e", "5", (...x) => conso
   '8-dates': { blocks: [script(`${attempts}await bru.cookies.clear(); const dates = [new Date("2099-01-01T03:04:05.678Z"), "2099-01-01T03:04:05Z", "2099-01-01", "Thu, 01 Jan 2099 03:04:05 GMT", "01 Jan 2099 03:04:05 +0200", "2099", "2099-13-45", "", null, 0, 1, -1, 4070908800000, 1e20, "2001-01-01"];
 for (let i = 0; i < dates.length; i++) await a(JSON.stringify(dates[i]), async () => { const key = "k" + i; await bru.cookies.add({ key, value: "v", expires: dates[i] }); return [bru.cookies.one(key)?.expires, (await bru.cookies.jar().getCookie("${HOST}/echo", key))?.expires]; });
 const jar = bru.cookies.jar(); await jar.setCookies("${HOST}/echo", [{ key: "last", value: "1", creation: "2098-01-01T00:00:00Z" }, { key: "first", value: "2", creation: "2001-01-01T00:00:00Z", lastAccessed: "2001-01-01T00:00:00Z" }, { key: "text", value: "3", expires: "2098-02-03T04:05:06Z" }]); console.log((await jar.getCookies("${HOST}/echo")).map((c) => c.key).join(" "));`)] },
-  '9-expired': { blocks: [script(`${attempts}const soon = new Date(Date.now() + 250); await bru.cookies.add({ key: "soon", value: "1", expires: soon }); console.log(bru.cookies.has("soon")); await bru.sleep(400); console.log(bru.cookies.has("soon"));`)] },
+  '9-expired': { blocks: [script(`${attempts}const soon = new Date(Date.now() + 1000); await bru.cookies.add({ key: "soon", value: "1", expires: soon }); console.log(bru.cookies.has("soon")); await bru.sleep(1200); console.log(bru.cookies.has("soon"));`)] },
   '91-variable-url': { url: '{{base}}/echo', blocks: [['vars:pre-request', `base: ${HOST}`], script('console.log(bru.cookies.all().map((c) => c.key), bru.cookies.count());')] }
 });
 requests('script-utils', {
@@ -783,7 +783,7 @@ test("type", () => expect(res.body.s).to.be.a("number"));
 test("include", () => expect(res.body.l).to.include(9));
 test("message", () => expect(1, "why").to.equal(2));
 test("throws", () => { throw new Error("plain"); });
-test("async", async () => { await new Promise((r) => setTimeout(r, 5)); expect(true).to.be.false; });
+test("async", async () => { await new Promise((r) => setTimeout(r, 200)); expect(true).to.be.false; });
 test("fine", async () => { await bru.sleep(1); });
 test("assert", () => assert.strictEqual(1, 2));
 test("strings", () => expect("abc").to.startWith("b"));
@@ -828,7 +828,7 @@ requests('script-parts', { a: { method: 'post', body: 'json', blocks: [
   ['body:json', '{"a": 1}'], script(`${parts('{ req, headers: req.headerList, bru, cookies: bru.cookies, jar: bru.cookies.jar(), runner: bru.runner, console, axios: require("axios"), uuid: require("uuid"), test }')}\nconsole.log(req);`),
   after(`${parts('{ res, headers: res.headerList, req }')}\nconsole.log(res);`), tests(`${parts('{ res, req, expect }')}\ntest("x", () => {});`),
 ] } });
-requests('script-timers', { all: { blocks: [script('const order = []; setTimeout(() => order.push("late"), 20); setTimeout(() => order.push("early"), 5); setTimeout(() => order.push("first"), 1); await new Promise((r) => setTimeout(r, 60)); console.log(order); setTimeout(() => console.log("after the script"), 1);')] }, cleared: { blocks: [script('const c = setTimeout(() => console.log("never"), 20); clearTimeout(c);')] }, interval: { blocks: [script('setInterval(() => {}, 5)')] } });
+requests('script-timers', { all: { blocks: [script('const order = []; setTimeout(() => order.push("late"), 200); setTimeout(() => order.push("early"), 100); setTimeout(() => order.push("first"), 1); await new Promise((r) => setTimeout(r, 400)); console.log(order); setTimeout(() => console.log("after the script"), 1);')] }, cleared: { blocks: [script('const c = setTimeout(() => console.log("never"), 20); clearTimeout(c);')] }, interval: { blocks: [script('setInterval(() => {}, 5)')] } });
 requests('script-onfail', { refused: { url: 'http://127.0.0.1:1/', blocks: [script('req.onFail((e) => { console.log("failed", e.message); bru.setVar("failed", "yes") })'), tests('test("never", () => {})')] }, next: { url: show(['failed']) }, bad: { blocks: [script('req.onFail("no function")')] } });
 requests('script-globals', { all: { blocks: [script(`console.log(typeof process, typeof global, typeof globalThis, typeof window, typeof fetch, typeof URL, typeof URLSearchParams, typeof TextEncoder, typeof structuredClone, typeof crypto, typeof __dirname, typeof module, typeof exports, typeof eval, typeof WebAssembly, typeof queueMicrotask, typeof setImmediate, typeof Intl);
 console.log(new Date(Date.UTC(2020, 0, 2)).toISOString(), (1234.5).toLocaleString(), [3, 1, 2].toSorted?.(), "abc".at(-1), Object.groupBy ? "groupBy" : "none");
@@ -1258,7 +1258,7 @@ console.info('%s %d %O %o|', 'a', 1, { a: '1' }, [1, null], { b: ['中文', 'a',
       ['assert', 'res.status: eq 200\nres.status: eq 404'],
     ] },
     b: { blocks: [script("console.log('before'); nope();")] },
-    c: { url: 'http://localhost:1/' },
+    c: { url: 'http://127.0.0.1:1/' },
     d: { blocks: [script("bru.runner.skipRequest();")] },
     e: { blocks: [tests("test('last', () => {}); bru.runner.setNextRequest('nowhere');")] },
   };

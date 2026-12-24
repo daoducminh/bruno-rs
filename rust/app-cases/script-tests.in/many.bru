@@ -17,7 +17,7 @@ tests {
   test("include", () => expect(res.body.l).to.include(9));
   test("message", () => expect(1, "why").to.equal(2));
   test("throws", () => { throw new Error("plain"); });
-  test("async", async () => { await new Promise((r) => setTimeout(r, 5)); expect(true).to.be.false; });
+  test("async", async () => { await new Promise((r) => setTimeout(r, 200)); expect(true).to.be.false; });
   test("fine", async () => { await bru.sleep(1); });
   test("assert", () => assert.strictEqual(1, 2));
   test("strings", () => expect("abc").to.startWith("b"));
