@@ -1,0 +1,12 @@
+Error parsing collection: YAMLParseError: Implicit keys need to be on a single line at line 4, column 3:
+
+  name: parity-yml
+  "x: 1
+  ^
+
+Implicit keys need to be on a single line at line 4, column 3:
+
+  name: parity-yml
+  "x: 1
+  ^
+

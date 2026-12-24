@@ -1,0 +1,15 @@
+meta {
+  name: names
+  type: http
+  seq: 6
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: text
+  auth: none
+}
+
+script:pre-request {
+  req.setBody([{ type: "text", value: "v" }, { name: 5, type: "text", value: "v", contentType: 7 }]);
+}

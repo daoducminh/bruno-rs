@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="0-application-json" file="0-application-json.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="1-application-x-www-form-urlencoded" file="1-application-x-www-form-urlencoded.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="2-multipart-form-data" file="2-multipart-form-data.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="3-multipart-mixed-boundary-XX" file="3-multipart-mixed-boundary-XX.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="4-multipart-related" file="4-multipart-related.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="5-text-plain" file="5-text-plain.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="6-application-vnd-api-json-charset-utf-8" file="6-application-vnd-api-json-charset-utf-8.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="7-APPLICATION-JSON" file="7-APPLICATION-JSON.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="8-odd" file="8-odd.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+</testsuites>

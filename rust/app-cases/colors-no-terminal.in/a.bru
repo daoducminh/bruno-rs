@@ -1,0 +1,26 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  console.log({ a: 1, 'b-c': 'x', list: [1, 22, 333, 4444, 55555, 6, 7], deep: { er: { and: { deeper: 1 } } }, none: null, yes: true, 'quo"te': "it's" }, 'text', 5, null, undefined);
+  console.warn([1.5, 'two', null, [], {}], 'text'); console.error({ long: 'x'.repeat(90) + '\n' + 'y'.repeat(20) }, new Array(102).fill(0));
+  console.info('%s %d %O %o|', 'a', 1, { a: '1' }, [1, null], { b: ['中文', 'a', 'b', '👍🏽', 'c', 'd', 'e'] }); console.debug(10n, undefined, Symbol('s'), NaN, -0, [undefined], { __proto__: null, ['__proto__']: 1 });
+}
+
+tests {
+  test('passes', () => {}); test('fails', () => expect({ a: 1 }).to.deep.equal({ a: 2 })); test('lines', () => { throw new Error('one\ntwo\r\nthree'); }); test('painted', () => { throw new Error('a \x1b[31mred\x1b[39m b'); });
+}
+
+assert {
+  res.status: eq 200
+  res.status: eq 404
+}

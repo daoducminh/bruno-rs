@@ -1,0 +1,9 @@
+name: Global
+variables:
+  - name: g
+    value: global
+  - name: shared
+    value: global
+  - name: off
+    value: x
+    disabled: true

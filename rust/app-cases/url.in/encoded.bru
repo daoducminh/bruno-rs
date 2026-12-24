@@ -1,0 +1,19 @@
+meta {
+  name: encoded
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:18099/echo?a=x y&b=%20&c={{v}}
+  body: none
+  auth: none
+}
+
+settings {
+  encodeUrl: true
+}
+
+vars:pre-request {
+  v: é&=/
+}

@@ -1,0 +1,15 @@
+meta {
+  name: 4-uncaught
+  type: http
+  seq: 6
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const r = await bru.sendRequest("http://127.0.0.1:1/x"); console.log(r.status, r.data);
+}

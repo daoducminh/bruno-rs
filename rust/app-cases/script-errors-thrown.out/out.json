@@ -1,0 +1,1047 @@
+{
+  "summary": {
+    "totalRequests": 22,
+    "passedRequests": 0,
+    "failedRequests": 11,
+    "errorRequests": 11,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "before-0.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "An error occurred while executing the pre-request script.",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/before-0",
+      "name": "before-0",
+      "path": "before-0.bru"
+    },
+    {
+      "test": {
+        "filename": "tests-0.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [
+        {
+          "status": "fail",
+          "description": "Test Script Error",
+          "error": "An error occurred while executing the test script.",
+          "isScriptError": true
+        }
+      ],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/tests-0",
+      "name": "tests-0",
+      "path": "tests-0.bru"
+    },
+    {
+      "test": {
+        "filename": "before-1.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "5",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/before-1",
+      "name": "before-1",
+      "path": "before-1.bru"
+    },
+    {
+      "test": {
+        "filename": "tests-1.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [
+        {
+          "status": "fail",
+          "description": "Test Script Error",
+          "error": "5",
+          "isScriptError": true
+        }
+      ],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/tests-1",
+      "name": "tests-1",
+      "path": "tests-1.bru"
+    },
+    {
+      "test": {
+        "filename": "before-2.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "null",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/before-2",
+      "name": "before-2",
+      "path": "before-2.bru"
+    },
+    {
+      "test": {
+        "filename": "tests-2.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [
+        {
+          "status": "fail",
+          "description": "Test Script Error",
+          "error": "null",
+          "isScriptError": true
+        }
+      ],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/tests-2",
+      "name": "tests-2",
+      "path": "tests-2.bru"
+    },
+    {
+      "test": {
+        "filename": "before-3.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "undefined",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/before-3",
+      "name": "before-3",
+      "path": "before-3.bru"
+    },
+    {
+      "test": {
+        "filename": "tests-3.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [
+        {
+          "status": "fail",
+          "description": "Test Script Error",
+          "error": "undefined",
+          "isScriptError": true
+        }
+      ],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/tests-3",
+      "name": "tests-3",
+      "path": "tests-3.bru"
+    },
+    {
+      "test": {
+        "filename": "before-4.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "() => 1",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/before-4",
+      "name": "before-4",
+      "path": "before-4.bru"
+    },
+    {
+      "test": {
+        "filename": "tests-4.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [
+        {
+          "status": "fail",
+          "description": "Test Script Error",
+          "error": "() => 1",
+          "isScriptError": true
+        }
+      ],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/tests-4",
+      "name": "tests-4",
+      "path": "tests-4.bru"
+    },
+    {
+      "test": {
+        "filename": "before-5.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "m",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/before-5",
+      "name": "before-5",
+      "path": "before-5.bru"
+    },
+    {
+      "test": {
+        "filename": "tests-5.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [
+        {
+          "status": "fail",
+          "description": "Test Script Error",
+          "error": "m",
+          "isScriptError": true
+        }
+      ],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/tests-5",
+      "name": "tests-5",
+      "path": "tests-5.bru"
+    },
+    {
+      "test": {
+        "filename": "before-6.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "m",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/before-6",
+      "name": "before-6",
+      "path": "before-6.bru"
+    },
+    {
+      "test": {
+        "filename": "tests-6.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [
+        {
+          "status": "fail",
+          "description": "Test Script Error",
+          "error": "m",
+          "isScriptError": true
+        }
+      ],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/tests-6",
+      "name": "tests-6",
+      "path": "tests-6.bru"
+    },
+    {
+      "test": {
+        "filename": "before-7.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "5",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/before-7",
+      "name": "before-7",
+      "path": "before-7.bru"
+    },
+    {
+      "test": {
+        "filename": "tests-7.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [
+        {
+          "status": "fail",
+          "description": "Test Script Error",
+          "error": "5",
+          "isScriptError": true
+        }
+      ],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/tests-7",
+      "name": "tests-7",
+      "path": "tests-7.bru"
+    },
+    {
+      "test": {
+        "filename": "before-8.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "1,2",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/before-8",
+      "name": "before-8",
+      "path": "before-8.bru"
+    },
+    {
+      "test": {
+        "filename": "tests-8.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [
+        {
+          "status": "fail",
+          "description": "Test Script Error",
+          "error": "1,2",
+          "isScriptError": true
+        }
+      ],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/tests-8",
+      "name": "tests-8",
+      "path": "tests-8.bru"
+    },
+    {
+      "test": {
+        "filename": "before-9.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "x",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/before-9",
+      "name": "before-9",
+      "path": "before-9.bru"
+    },
+    {
+      "test": {
+        "filename": "tests-9.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [
+        {
+          "status": "fail",
+          "description": "Test Script Error",
+          "error": "x",
+          "isScriptError": true
+        }
+      ],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/tests-9",
+      "name": "tests-9",
+      "path": "tests-9.bru"
+    },
+    {
+      "test": {
+        "filename": "before-10.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "x",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/before-10",
+      "name": "before-10",
+      "path": "before-10.bru"
+    },
+    {
+      "test": {
+        "filename": "tests-10.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [
+        {
+          "status": "fail",
+          "description": "Test Script Error",
+          "error": "x",
+          "isScriptError": true
+        }
+      ],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/tests-10",
+      "name": "tests-10",
+      "path": "tests-10.bru"
+    }
+  ]
+}

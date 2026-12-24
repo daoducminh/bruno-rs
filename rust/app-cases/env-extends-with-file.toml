@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "a.bru", "--env", "Test", "--env-file", "other.bru", "--reporter-json", "out.json", "--reporter-junit", "out.xml"]
+status.code = 0
+fs.sandbox = true
+fs.base = "env-extends-with-file.in"

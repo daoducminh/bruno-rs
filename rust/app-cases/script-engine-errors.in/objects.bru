@@ -1,0 +1,72 @@
+meta {
+  name: objects
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const frozen = Object.freeze({ a: 1 });
+  const line = (label, e) => {
+    if (e === null || typeof e !== "object") return console.log(label, "!", String(e));
+    const { stack, ...rest } = e;
+    console.log(label, "!", JSON.stringify(rest), Object.prototype.toString.call(e), e instanceof TypeError, e instanceof Error, Object.getOwnPropertyNames(e).join(), String(e));
+  };
+  try { console.log("(() => { \"use strict\"; frozen.a = 2; })()", "=>", JSON.stringify(await ((() => { "use strict"; frozen.a = 2; })()))); } catch (e) { line("(() => { \"use strict\"; frozen.a = 2; })()", e); }
+  try { console.log("(() => { \"use strict\"; delete frozen.a; })()", "=>", JSON.stringify(await ((() => { "use strict"; delete frozen.a; })()))); } catch (e) { line("(() => { \"use strict\"; delete frozen.a; })()", e); }
+  try { console.log("(() => { \"use strict\"; frozen.b = 2; })()", "=>", JSON.stringify(await ((() => { "use strict"; frozen.b = 2; })()))); } catch (e) { line("(() => { \"use strict\"; frozen.b = 2; })()", e); }
+  try { console.log("Object.defineProperty({}, \"a\", { get() {}, value: 1 })", "=>", JSON.stringify(await (Object.defineProperty({}, "a", { get() {}, value: 1 })))); } catch (e) { line("Object.defineProperty({}, \"a\", { get() {}, value: 1 })", e); }
+  try { console.log("Object.defineProperty({}, \"a\", 5)", "=>", JSON.stringify(await (Object.defineProperty({}, "a", 5)))); } catch (e) { line("Object.defineProperty({}, \"a\", 5)", e); }
+  try { console.log("Object.defineProperty({}, \"a\", { get: 5 })", "=>", JSON.stringify(await (Object.defineProperty({}, "a", { get: 5 })))); } catch (e) { line("Object.defineProperty({}, \"a\", { get: 5 })", e); }
+  try { console.log("Object.defineProperty({}, \"a\", { set: 5 })", "=>", JSON.stringify(await (Object.defineProperty({}, "a", { set: 5 })))); } catch (e) { line("Object.defineProperty({}, \"a\", { set: 5 })", e); }
+  try { console.log("Object.create(5)", "=>", JSON.stringify(await (Object.create(5)))); } catch (e) { line("Object.create(5)", e); }
+  try { console.log("Object.setPrototypeOf({}, 5)", "=>", JSON.stringify(await (Object.setPrototypeOf({}, 5)))); } catch (e) { line("Object.setPrototypeOf({}, 5)", e); }
+  try { console.log("Object.setPrototypeOf(Object.prototype, {})", "=>", JSON.stringify(await (Object.setPrototypeOf(Object.prototype, {})))); } catch (e) { line("Object.setPrototypeOf(Object.prototype, {})", e); }
+  try { console.log("Object.assign(null)", "=>", JSON.stringify(await (Object.assign(null)))); } catch (e) { line("Object.assign(null)", e); }
+  try { console.log("Object.fromEntries(5)", "=>", JSON.stringify(await (Object.fromEntries(5)))); } catch (e) { line("Object.fromEntries(5)", e); }
+  try { console.log("Object.fromEntries([5])", "=>", JSON.stringify(await (Object.fromEntries([5])))); } catch (e) { line("Object.fromEntries([5])", e); }
+  try { console.log("({}).x()", "=>", JSON.stringify(await (({}).x()))); } catch (e) { line("({}).x()", e); }
+  try { console.log("5()", "=>", JSON.stringify(await (5()))); } catch (e) { line("5()", e); }
+  try { console.log("({ ...null })", "=>", JSON.stringify(await (({ ...null })))); } catch (e) { line("({ ...null })", e); }
+  try { console.log("\"x\" in 5", "=>", JSON.stringify(await ("x" in 5))); } catch (e) { line("\"x\" in 5", e); }
+  try { console.log("({}) instanceof 5", "=>", JSON.stringify(await (({}) instanceof 5))); } catch (e) { line("({}) instanceof 5", e); }
+  try { console.log("Symbol() + \"\"", "=>", JSON.stringify(await (Symbol() + ""))); } catch (e) { line("Symbol() + \"\"", e); }
+  try { console.log("class A { constructor() { this.x = 1; } }\n&& A()", "=>", JSON.stringify(await (class A { constructor() { this.x = 1; } }
+  && A()))); } catch (e) { line("class A { constructor() { this.x = 1; } }\n&& A()", e); }
+  try { console.log("[].reduce((a) => a)", "=>", JSON.stringify(await ([].reduce((a) => a)))); } catch (e) { line("[].reduce((a) => a)", e); }
+  try { console.log("new Array(-1)", "=>", JSON.stringify(await (new Array(-1)))); } catch (e) { line("new Array(-1)", e); }
+  try { console.log("Array.from(5)", "=>", JSON.stringify(await (Array.from(5)))); } catch (e) { line("Array.from(5)", e); }
+  try { console.log("\"a\".repeat(-1)", "=>", JSON.stringify(await ("a".repeat(-1)))); } catch (e) { line("\"a\".repeat(-1)", e); }
+  try { console.log("(5).toFixed(101)", "=>", JSON.stringify(await ((5).toFixed(101)))); } catch (e) { line("(5).toFixed(101)", e); }
+  try { console.log("(5).toString(1)", "=>", JSON.stringify(await ((5).toString(1)))); } catch (e) { line("(5).toString(1)", e); }
+  try { console.log("\"a\".normalize(\"x\")", "=>", JSON.stringify(await ("a".normalize("x")))); } catch (e) { line("\"a\".normalize(\"x\")", e); }
+  try { console.log("1n + 1", "=>", JSON.stringify(await (1n + 1))); } catch (e) { line("1n + 1", e); }
+  try { console.log("BigInt(1.5)", "=>", JSON.stringify(await (BigInt(1.5)))); } catch (e) { line("BigInt(1.5)", e); }
+  try { console.log("BigInt(\"x\")", "=>", JSON.stringify(await (BigInt("x")))); } catch (e) { line("BigInt(\"x\")", e); }
+  try { console.log("JSON.stringify({ a: 1n })", "=>", JSON.stringify(await (JSON.stringify({ a: 1n })))); } catch (e) { line("JSON.stringify({ a: 1n })", e); }
+  try { console.log("JSON.parse(\"{a}\")", "=>", JSON.stringify(await (JSON.parse("{a}")))); } catch (e) { line("JSON.parse(\"{a}\")", e); }
+  try { console.log("JSON.parse(\"[1,]\")", "=>", JSON.stringify(await (JSON.parse("[1,]")))); } catch (e) { line("JSON.parse(\"[1,]\")", e); }
+  try { console.log("JSON.parse(\"\")", "=>", JSON.stringify(await (JSON.parse("")))); } catch (e) { line("JSON.parse(\"\")", e); }
+  try { console.log("decodeURIComponent(\"%\")", "=>", JSON.stringify(await (decodeURIComponent("%")))); } catch (e) { line("decodeURIComponent(\"%\")", e); }
+  try { console.log("new RegExp(\"(\")", "=>", JSON.stringify(await (new RegExp("(")))); } catch (e) { line("new RegExp(\"(\")", e); }
+  try { console.log("new RegExp(\"a\", \"gg\")", "=>", JSON.stringify(await (new RegExp("a", "gg")))); } catch (e) { line("new RegExp(\"a\", \"gg\")", e); }
+  try { console.log("\"a\".matchAll(/a/)", "=>", JSON.stringify(await ("a".matchAll(/a/)))); } catch (e) { line("\"a\".matchAll(/a/)", e); }
+  try { console.log("new Map([1])", "=>", JSON.stringify(await (new Map([1])))); } catch (e) { line("new Map([1])", e); }
+  try { console.log("new Set(5)", "=>", JSON.stringify(await (new Set(5)))); } catch (e) { line("new Set(5)", e); }
+  try { console.log("new Set([1]).union(5)", "=>", JSON.stringify(await (new Set([1]).union(5)))); } catch (e) { line("new Set([1]).union(5)", e); }
+  try { console.log("new Set([1]).union({})", "=>", JSON.stringify(await (new Set([1]).union({})))); } catch (e) { line("new Set([1]).union({})", e); }
+  try { console.log("new WeakMap().set(1, 1)", "=>", JSON.stringify(await (new WeakMap().set(1, 1)))); } catch (e) { line("new WeakMap().set(1, 1)", e); }
+  try { console.log("new Proxy({}, null)", "=>", JSON.stringify(await (new Proxy({}, null)))); } catch (e) { line("new Proxy({}, null)", e); }
+  try { console.log("new Uint8Array(-1)", "=>", JSON.stringify(await (new Uint8Array(-1)))); } catch (e) { line("new Uint8Array(-1)", e); }
+  try { console.log("structuredClone({})", "=>", JSON.stringify(await (structuredClone({})))); } catch (e) { line("structuredClone({})", e); }
+  try { console.log("nope", "=>", JSON.stringify(await (nope))); } catch (e) { line("nope", e); }
+  try { console.log("nope()", "=>", JSON.stringify(await (nope()))); } catch (e) { line("nope()", e); }
+  try { console.log("Promise()", "=>", JSON.stringify(await (Promise()))); } catch (e) { line("Promise()", e); }
+  try { console.log("new Promise()", "=>", JSON.stringify(await (new Promise()))); } catch (e) { line("new Promise()", e); }
+  try { console.log("Reflect.ownKeys(5)", "=>", JSON.stringify(await (Reflect.ownKeys(5)))); } catch (e) { line("Reflect.ownKeys(5)", e); }
+}

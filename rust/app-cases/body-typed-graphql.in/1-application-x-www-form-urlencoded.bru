@@ -1,0 +1,23 @@
+meta {
+  name: 1-application-x-www-form-urlencoded
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: graphql
+  auth: none
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+}
+
+body:graphql {
+  query { a(v: "{{v}}") }
+}
+
+vars:pre-request {
+  v: "é"
+}

@@ -1,0 +1,23 @@
+meta {
+  name: 1-application-x-www-form-urlencoded
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: text
+  auth: none
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded
+}
+
+body:text {
+  a={{v}}&b=x y
+}
+
+vars:pre-request {
+  v: "é"
+}

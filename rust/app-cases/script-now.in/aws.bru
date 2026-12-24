@@ -1,0 +1,26 @@
+meta {
+  name: aws
+  type: http
+  seq: 8
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: awsv4
+}
+
+auth:awsv4 {
+  accessKeyId: AK
+  secretAccessKey: SK
+  sessionToken: 
+  service: s3
+  region: eu-west-1
+  profileName:
+}
+
+script:post-response {
+  const CryptoJS = require("crypto-js"), near = (ms) => Math.abs(ms - Date.now()) < 30000, header = (name) => res.getBody().headers.find((line) => line.toLowerCase().startsWith(name + ": ")).slice(name.length + 2); const sent = header("authorization"), date = header("x-amz-date"), day = date.slice(0, 8), names = sent.match(/SignedHeaders=([^,]+)/)[1], { SHA256, HmacSHA256 } = CryptoJS;
+  const request = ["GET", "/echo", "", ...names.split(";").map((k) => k + ":" + header(k)), "", names, SHA256("")].join("\n"), key = [day, "eu-west-1", "s3", "aws4_request"].reduce((key, part) => HmacSHA256(part, key), "AWS4SK");
+  console.log(near(Date.parse(date.replace(/(....)(..)(..T..)(..)/, "$1-$2-$3:$4:"))), names, sent.endsWith("Signature=" + HmacSHA256(["AWS4-HMAC-SHA256", date, day + "/eu-west-1/s3/aws4_request", SHA256(request)].join("\n"), key)));
+}

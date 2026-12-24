@@ -1,0 +1,16 @@
+meta {
+  name: multipart
+  type: http
+  seq: 12
+}
+
+post {
+  url: http://localhost:18099/reply?status=308&h=Location%3A%20http%3A%2F%2Flocalhost%3A18099%2Freply%3Fstatus%3D307%26h%3DLocation%253A%2520http%253A%252F%252F127.0.0.1%253A18099%252Fecho
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  a: b
+  f: @file(up.bin)
+}

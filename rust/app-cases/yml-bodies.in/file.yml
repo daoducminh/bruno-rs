@@ -1,0 +1,14 @@
+info:
+  name: file
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: http://localhost:18099/echo
+  body:
+    type: file
+    data:
+      - filePath: up.txt
+        contentType: text/plain
+        selected: true

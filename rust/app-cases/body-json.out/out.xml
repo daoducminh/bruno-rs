@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="comments" file="comments.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="broken" file="broken.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="variables" file="variables.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="big" file="big.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="scalar" file="scalar.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="empty" file="empty.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="typed" file="typed.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+</testsuites>

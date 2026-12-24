@@ -1,0 +1,561 @@
+{
+  "summary": {
+    "totalRequests": 1,
+    "passedRequests": 0,
+    "failedRequests": 1,
+    "errorRequests": 0,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 57,
+    "passedAssertions": 38,
+    "failedAssertions": 19,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "all.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22n%22%3A5%2C%22s%22%3A%22text%22%2C%22t%22%3Atrue%2C%22f%22%3Afalse%2C%22z%22%3Anull%2C%22l%22%3A%5B1%2C2%2C3%5D%2C%22o%22%3A%7B%22k%22%3A%22v%22%7D%2C%22e%22%3A%22%22%2C%22el%22%3A%5B%5D%2C%22eo%22%3A%7B%7D%2C%22j%22%3A%22%7B%5C%22a%5C%22%3A1%7D%22%2C%22d%22%3A%2212%22%7D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "120"
+        },
+        "data": {
+          "n": 5,
+          "s": "text",
+          "t": true,
+          "f": false,
+          "z": null,
+          "l": [
+            1,
+            2,
+            3
+          ],
+          "o": {
+            "k": "v"
+          },
+          "e": "",
+          "el": [],
+          "eo": {},
+          "j": "{\"a\":1}",
+          "d": "12"
+        },
+        "url": "http://localhost/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22n%22%3A5%2C%22s%22%3A%22text%22%2C%22t%22%3Atrue%2C%22f%22%3Afalse%2C%22z%22%3Anull%2C%22l%22%3A%5B1%2C2%2C3%5D%2C%22o%22%3A%7B%22k%22%3A%22v%22%7D%2C%22e%22%3A%22%22%2C%22el%22%3A%5B%5D%2C%22eo%22%3A%7B%7D%2C%22j%22%3A%22%7B%5C%22a%5C%22%3A1%7D%22%2C%22d%22%3A%2212%22%7D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 120
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.n",
+          "rhsExpr": "eq 5",
+          "rhsOperand": "5",
+          "operator": "eq",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.n",
+          "rhsExpr": "neq 5",
+          "rhsOperand": "5",
+          "operator": "neq",
+          "status": "fail",
+          "error": "expected 5 to not equal 5"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.n",
+          "rhsExpr": "gt 4",
+          "rhsOperand": "4",
+          "operator": "gt",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.n",
+          "rhsExpr": "gte 5",
+          "rhsOperand": "5",
+          "operator": "gte",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.n",
+          "rhsExpr": "lt 4",
+          "rhsOperand": "4",
+          "operator": "lt",
+          "status": "fail",
+          "error": "expected 5 to be below 4"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.n",
+          "rhsExpr": "lte 5",
+          "rhsOperand": "5",
+          "operator": "lte",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.n",
+          "rhsExpr": "in 1,5",
+          "rhsOperand": "1,5",
+          "operator": "in",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.n",
+          "rhsExpr": "in [1, 5]",
+          "rhsOperand": "[1, 5]",
+          "operator": "in",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.s",
+          "rhsExpr": "notIn a,b",
+          "rhsOperand": "a,b",
+          "operator": "notIn",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.s",
+          "rhsExpr": "contains ex",
+          "rhsOperand": "ex",
+          "operator": "contains",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.s",
+          "rhsExpr": "notContains ex",
+          "rhsOperand": "ex",
+          "operator": "notContains",
+          "status": "fail",
+          "error": "expected 'text' to not include 'ex'"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.l",
+          "rhsExpr": "length 3",
+          "rhsOperand": "3",
+          "operator": "length",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.s",
+          "rhsExpr": "length 3",
+          "rhsOperand": "3",
+          "operator": "length",
+          "status": "fail",
+          "error": "expected 'text' to have a length of 3 but got 4"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.s",
+          "rhsExpr": "matches ^t.*t$",
+          "rhsOperand": "^t.*t$",
+          "operator": "matches",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.s",
+          "rhsExpr": "matches /TEXT/i",
+          "rhsOperand": "/TEXT/i",
+          "operator": "matches",
+          "status": "fail",
+          "error": "expected 'text' to match /\\/TEXT\\/i/"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.s",
+          "rhsExpr": "notMatches x",
+          "rhsOperand": "x",
+          "operator": "notMatches",
+          "status": "fail",
+          "error": "expected 'text' not to match /x/"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.s",
+          "rhsExpr": "startsWith te",
+          "rhsOperand": "te",
+          "operator": "startsWith",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.s",
+          "rhsExpr": "endsWith te",
+          "rhsOperand": "te",
+          "operator": "endsWith",
+          "status": "fail",
+          "error": "expected text to end with te"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.n",
+          "rhsExpr": "between 1,6",
+          "rhsOperand": "1,6",
+          "operator": "between",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.n",
+          "rhsExpr": "between 6,9",
+          "rhsOperand": "6,9",
+          "operator": "between",
+          "status": "fail",
+          "error": "expected 5 to be within 6..9"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.e",
+          "rhsExpr": "isEmpty",
+          "rhsOperand": "",
+          "operator": "isEmpty",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.s",
+          "rhsExpr": "isEmpty",
+          "rhsOperand": "",
+          "operator": "isEmpty",
+          "status": "fail",
+          "error": "expected 'text' to be empty"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.el",
+          "rhsExpr": "isEmpty",
+          "rhsOperand": "",
+          "operator": "isEmpty",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.eo",
+          "rhsExpr": "isNotEmpty",
+          "rhsOperand": "",
+          "operator": "isNotEmpty",
+          "status": "fail",
+          "error": "expected {} not to be empty"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.z",
+          "rhsExpr": "isNull",
+          "rhsOperand": "",
+          "operator": "isNull",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.s",
+          "rhsExpr": "isNull",
+          "rhsOperand": "",
+          "operator": "isNull",
+          "status": "fail",
+          "error": "expected 'text' to be null"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.none",
+          "rhsExpr": "isUndefined",
+          "rhsOperand": "",
+          "operator": "isUndefined",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.n",
+          "rhsExpr": "isUndefined",
+          "rhsOperand": "",
+          "operator": "isUndefined",
+          "status": "fail",
+          "error": "expected 5 to be undefined"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.n",
+          "rhsExpr": "isDefined",
+          "rhsOperand": "",
+          "operator": "isDefined",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.t",
+          "rhsExpr": "isTruthy",
+          "rhsOperand": "",
+          "operator": "isTruthy",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.f",
+          "rhsExpr": "isTruthy",
+          "rhsOperand": "",
+          "operator": "isTruthy",
+          "status": "fail",
+          "error": "expected false to be true"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.f",
+          "rhsExpr": "isFalsy",
+          "rhsOperand": "",
+          "operator": "isFalsy",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.o",
+          "rhsExpr": "isJson",
+          "rhsOperand": "",
+          "operator": "isJson",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.j",
+          "rhsExpr": "isJson",
+          "rhsOperand": "",
+          "operator": "isJson",
+          "status": "fail",
+          "error": "expected '{\"a\":1}' to be JSON"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.n",
+          "rhsExpr": "isNumber",
+          "rhsOperand": "",
+          "operator": "isNumber",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.d",
+          "rhsExpr": "isNumber",
+          "rhsOperand": "",
+          "operator": "isNumber",
+          "status": "fail",
+          "error": "expected '12' to be a number"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.s",
+          "rhsExpr": "isString",
+          "rhsOperand": "",
+          "operator": "isString",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.t",
+          "rhsExpr": "isBoolean",
+          "rhsOperand": "",
+          "operator": "isBoolean",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.l",
+          "rhsExpr": "isArray",
+          "rhsOperand": "",
+          "operator": "isArray",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.o",
+          "rhsExpr": "isArray",
+          "rhsOperand": "",
+          "operator": "isArray",
+          "status": "fail",
+          "error": "expected { k: 'v' } to be an array"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.status",
+          "rhsExpr": "200",
+          "rhsOperand": "200",
+          "operator": "eq",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.status",
+          "rhsExpr": "nonsense 200",
+          "rhsOperand": "nonsense 200",
+          "operator": "eq",
+          "status": "fail",
+          "error": "expected 200 to equal 'nonsense 200'"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.s",
+          "rhsExpr": "eq \"text\"",
+          "rhsOperand": "\"text\"",
+          "operator": "eq",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.s",
+          "rhsExpr": "eq 'text'",
+          "rhsOperand": "'text'",
+          "operator": "eq",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.t",
+          "rhsExpr": "eq true",
+          "rhsOperand": "true",
+          "operator": "eq",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.z",
+          "rhsExpr": "eq null",
+          "rhsOperand": "null",
+          "operator": "eq",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.none",
+          "rhsExpr": "eq undefined",
+          "rhsOperand": "undefined",
+          "operator": "eq",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.n",
+          "rhsExpr": "eq {{five}}",
+          "rhsOperand": "{{five}}",
+          "operator": "eq",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.x.y",
+          "rhsExpr": "eq 1",
+          "rhsOperand": "1",
+          "operator": "eq",
+          "status": "fail",
+          "error": "expected { name: 'TypeError', …(2) } to equal 1"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.o",
+          "rhsExpr": "eq v",
+          "rhsOperand": "v",
+          "operator": "eq",
+          "status": "fail",
+          "error": "expected { k: 'v' } to equal 'v'"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res(\"l[1]\")",
+          "rhsExpr": "eq 2",
+          "rhsOperand": "2",
+          "operator": "eq",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.headers[\"content-type\"]",
+          "rhsExpr": "eq application/json",
+          "rhsOperand": "application/json",
+          "operator": "eq",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "req.method",
+          "rhsExpr": "eq GET",
+          "rhsOperand": "GET",
+          "operator": "eq",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "bru.getVar(\"five\")",
+          "rhsExpr": "eq 5",
+          "rhsOperand": "5",
+          "operator": "eq",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.responseTime",
+          "rhsExpr": "lt 5000",
+          "rhsOperand": "5000",
+          "operator": "lt",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.l[0] + 1",
+          "rhsExpr": "eq 2",
+          "rhsOperand": "2",
+          "operator": "eq",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.l.map(x => x * 2)",
+          "rhsExpr": "contains 4",
+          "rhsOperand": "4",
+          "operator": "contains",
+          "status": "pass"
+        }
+      ],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/all",
+      "name": "all",
+      "path": "all.bru"
+    }
+  ]
+}

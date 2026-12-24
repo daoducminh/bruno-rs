@@ -1,0 +1,28 @@
+{ type: 'fulfilled' } { type: 'fulfilled', value: [ null, null ] } { type: 'fulfilled', value: '() => 1' } { type: 'fulfilled', value: 'x' } { type: 'pending' }
+{ type: 'pending' } { type: 'fulfilled', value: 1 } {} {} [ {} ]
+5n { type: 'fulfilled', value: NaN } { type: 'fulfilled', value: ',5' }
+NaN { type: 'fulfilled', value: 7n }
+null 5
+{ type: 'rejected', error: [ null, 'x' ] }
+5n { type: 'rejected', error: [ null, 'x' ] }
+{ type: 'fulfilled', value: 5 }
+{ type: 'pending' } fulfilled
+a (200 OK) - 0 ms
+{ type: 'fulfilled', value: 5 } { type: 'pending' }
+b (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 2 (2 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms

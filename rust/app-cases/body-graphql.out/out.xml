@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="plain" file="plain.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="variables" file="variables.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="broken" file="broken.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="broken" time="">
+      <error type="error" message="Failed to parse GraphQL variables: Expected property name or '}' in JSON at position 2 (line 1 column 3)"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="get" file="get.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+</testsuites>

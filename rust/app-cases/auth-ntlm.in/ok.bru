@@ -1,0 +1,17 @@
+meta {
+  name: ok
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/ntlm
+  body: none
+  auth: ntlm
+}
+
+auth:ntlm {
+  username: user
+  password: pass
+  domain: PARITY
+}

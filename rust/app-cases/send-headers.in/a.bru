@@ -1,0 +1,186 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const list = {
+   "1": {
+    "headers": {
+     "X-A": 1,
+     "x-a": 2,
+     "b": null,
+     "c": false,
+     "d": true,
+     "e": [
+      "1",
+      2,
+      null,
+      false,
+      [
+       "3",
+       "4"
+      ]
+     ],
+     "g": "",
+     "h": {
+      "a": 1
+     },
+     "i": []
+    }
+   },
+   "2": {
+    "headers": {
+     "common": {
+      "Accept": "x",
+      "B": 1
+     },
+     "GET": {
+      "accept": "y"
+     },
+     "X-A": 1
+    }
+   },
+   "3": {
+    "headers": {
+     "common": null,
+     "a": 1
+    }
+   },
+   "4": {
+    "headers": {
+     "get": null,
+     "put": {
+      "a": 1
+     },
+     "a": 2
+    }
+   },
+   "5": {
+    "headers": {
+     "Accept": null,
+     "User-Agent": false,
+     "accept-encoding": "x"
+    }
+   },
+   "6": {
+    "headers": {
+     "X-A": 1,
+     "x-a": null
+    }
+   },
+   "7": {
+    "headers": {
+     " x ": " a\tb\r\n c ",
+     "": "x",
+     "set": "y"
+    }
+   },
+   "8": {
+    "headers": {
+     "a": "é日本😀",
+     "b": "日本"
+    }
+   },
+   "9": {
+    "headers": "A: 1\na: 2\r\nset-cookie: x\nSet-Cookie: y\nhost: mine\nhost: other"
+   },
+   "10": {
+    "headers": "abc"
+   },
+   "11": {
+    "headers": "Authorization: 1\nauthorization: 2"
+   },
+   "12": {
+    "headers": null
+   },
+   "13": {
+    "headers": 5
+   },
+   "14": {
+    "headers": []
+   },
+   "15": {
+    "headers": [
+     [
+      "a",
+      1
+     ],
+     [
+      "a",
+      2
+     ],
+     [
+      "a",
+      3
+     ],
+     [
+      "A",
+      4
+     ]
+    ]
+   },
+   "16": {
+    "headers": [
+     [
+      "a"
+     ]
+    ]
+   },
+   "17": {
+    "headers": [
+     "ab"
+    ]
+   },
+   "18": {
+    "headers": [
+     [
+      "Host",
+      "x"
+     ]
+    ]
+   },
+   "19": {
+    "headers": {
+     "bad name": "x"
+    }
+   },
+   "20": {
+    "headers": {
+     "Host": [
+      "a",
+      "b"
+     ]
+    }
+   },
+   "21": {
+    "headers": {
+     "Host": ""
+    }
+   },
+   "22": {
+    "headers": {
+     "Cookie": [
+      "a=1",
+      "b=2"
+     ]
+    }
+   }
+  };
+    for (const [name, one] of Object.entries(list)) {
+      try {
+        const { status, data, headers, config } = await bru.sendRequest(typeof one === 'string' ? one : { url: 'http://localhost:18099/echo', ...one });
+        const got = data?.method && [data.method, data.url, data.headers.filter((h) => !/^(accept-encoding|connection|host: localhost)/i.test(h)), data.body];
+        console.log(name, status, JSON.stringify(got ?? data), JSON.stringify(config.headers));
+      } catch (e) {
+        console.log(name, e.name, e.code ?? '', e.message, e.status ?? '', Object.keys(e).sort().join(), JSON.stringify(e.config?.headers));
+      }
+    }
+}

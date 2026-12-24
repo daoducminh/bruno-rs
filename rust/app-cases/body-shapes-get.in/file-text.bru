@@ -1,0 +1,15 @@
+meta {
+  name: file-text
+  type: http
+  seq: 7
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  req.setBody([{ name: "f", type: "file", value: "up.bin" }]);
+}

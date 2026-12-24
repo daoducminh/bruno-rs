@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "--reporter-junit", "no/where/r.xml"]
+status.code = 2
+fs.sandbox = true
+fs.base = "cli-reporter-missing-folder.in"

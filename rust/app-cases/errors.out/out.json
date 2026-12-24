@@ -1,0 +1,229 @@
+{
+  "summary": {
+    "totalRequests": 5,
+    "passedRequests": 1,
+    "failedRequests": 0,
+    "errorRequests": 4,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "refused.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:1/",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "127.0.0.1:1",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "connect ECONNREFUSED 127.0.0.1:1",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/refused",
+      "name": "refused",
+      "path": "refused.bru"
+    },
+    {
+      "test": {
+        "filename": "dropped.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/drop",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "socket hang up",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/dropped",
+      "name": "dropped",
+      "path": "dropped.bru"
+    },
+    {
+      "test": {
+        "filename": "slow.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/wait?ms=400",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "timeout of 50ms exceeded",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/slow",
+      "name": "slow",
+      "path": "slow.bru"
+    },
+    {
+      "test": {
+        "filename": "patient.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/wait?ms=20",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "233"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/wait?ms=20",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/wait?ms=20",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 233
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/patient",
+      "name": "patient",
+      "path": "patient.bru"
+    },
+    {
+      "test": {
+        "filename": "tested.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:1/",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "127.0.0.1:1",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "connect ECONNREFUSED 127.0.0.1:1",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/tested",
+      "name": "tested",
+      "path": "tested.bru"
+    }
+  ]
+}

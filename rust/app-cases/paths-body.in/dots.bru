@@ -1,0 +1,15 @@
+meta {
+  name: dots
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: file
+  auth: none
+}
+
+body:file {
+  file: @file(./c//d.pem) @contentType(text/plain)
+}

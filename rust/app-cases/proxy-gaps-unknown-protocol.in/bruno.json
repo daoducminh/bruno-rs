@@ -1,0 +1,17 @@
+{
+  "version": "1",
+  "name": "parity",
+  "type": "collection",
+  "proxy": {
+    "inherit": false,
+    "config": {
+      "protocol": "gopher",
+      "hostname": "localhost",
+      "port": 18099,
+      "auth": {
+        "disabled": true
+      },
+      "bypassProxy": ""
+    }
+  }
+}

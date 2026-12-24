@@ -1,0 +1,16 @@
+meta {
+  name: settings
+  type: http
+  seq: 5
+}
+
+get {
+  url: http://localhost:18099/reply?status=302&h=Location%3A%20%2Fecho
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const t = (name, f) => { try { console.log(name, f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  for (const v of [0, "3", -1, null, undefined, "x"]) t("redirects " + v, () => req.setMaxRedirects(v)); t("timeout", () => req.getTimeout()); req.setMaxRedirects(0); for (const v of [1500, 0, null, undefined]) { req.setTimeout(v); t("timeout " + v, () => req.getTimeout()); }
+}

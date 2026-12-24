@@ -1,0 +1,23 @@
+meta {
+  name: 8-removed
+  type: http
+  seq: 8
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: text
+  auth: none
+}
+
+script:pre-request {
+  req.deleteHeader("Content-Length"); req.deleteHeader("Accept")
+}
+
+body:text {
+  abc
+}
+
+script:post-response {
+  console.log(JSON.stringify(res.getBody()));
+}

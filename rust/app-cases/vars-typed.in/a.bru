@@ -1,0 +1,25 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: json
+  auth: none
+}
+
+body:json {
+  { "n": {{n}}, "b": {{b}}, "s": "{{n}}", "o": {{o}} }
+}
+
+vars:pre-request {
+  @number
+  x: 1.50
+  y: 2
+}
+
+script:pre-request {
+  console.log(bru.getEnvVar("n"), bru.getEnvVar("b"), bru.getEnvVar("o"), bru.getEnvVar("bad"), bru.getRequestVar("x"), bru.getRequestVar("y"))
+}

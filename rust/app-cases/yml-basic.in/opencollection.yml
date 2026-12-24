@@ -1,0 +1,17 @@
+opencollection: "1.0.0"
+info:
+  name: parity-yml
+request:
+  headers:
+    - name: X-Collection
+      value: "1"
+  auth:
+    type: basic
+    username: u
+    password: p
+  variables:
+    - name: v
+      value: collection
+  scripts:
+    - type: before-request
+      code: console.log("collection")

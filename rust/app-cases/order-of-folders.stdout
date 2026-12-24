@@ -1,0 +1,53 @@
+#1/r (connect ECONNREFUSED 127.0.0.1:1)
+~x/r (connect ECONNREFUSED 127.0.0.1:1)
+$/r (connect ECONNREFUSED 127.0.0.1:1)
+02 second/r (connect ECONNREFUSED 127.0.0.1:1)
+10 last/r (connect ECONNREFUSED 127.0.0.1:1)
+9 before/r (connect ECONNREFUSED 127.0.0.1:1)
+aker/r (connect ECONNREFUSED 127.0.0.1:1)
+åker/r (connect ECONNREFUSED 127.0.0.1:1)
+Alpha/r (connect ECONNREFUSED 127.0.0.1:1)
+alpha (copy)/r (connect ECONNREFUSED 127.0.0.1:1)
+alpha [old]/r (connect ECONNREFUSED 127.0.0.1:1)
+Alpha 10/r (connect ECONNREFUSED 127.0.0.1:1)
+alpha 2/r (connect ECONNREFUSED 127.0.0.1:1)
+alpha_2/r (connect ECONNREFUSED 127.0.0.1:1)
+alpha-2/r (connect ECONNREFUSED 127.0.0.1:1)
+alpha, 3/r (connect ECONNREFUSED 127.0.0.1:1)
+alpha.2/r (connect ECONNREFUSED 127.0.0.1:1)
+alpha's/r (connect ECONNREFUSED 127.0.0.1:1)
+alpha+4/r (connect ECONNREFUSED 127.0.0.1:1)
+alpha2/r (connect ECONNREFUSED 127.0.0.1:1)
+beta/r (connect ECONNREFUSED 127.0.0.1:1)
+dang ky/r (connect ECONNREFUSED 127.0.0.1:1)
+đăng ký/r (connect ECONNREFUSED 127.0.0.1:1)
+Đăng nhập/r (connect ECONNREFUSED 127.0.0.1:1)
+dz/r (connect ECONNREFUSED 127.0.0.1:1)
+ete/r (connect ECONNREFUSED 127.0.0.1:1)
+été/r (connect ECONNREFUSED 127.0.0.1:1)
+etf/r (connect ECONNREFUSED 127.0.0.1:1)
+odla/r (connect ECONNREFUSED 127.0.0.1:1)
+ödla/r (connect ECONNREFUSED 127.0.0.1:1)
+Straße/r (connect ECONNREFUSED 127.0.0.1:1)
+strasse 2/r (connect ECONNREFUSED 127.0.0.1:1)
+zebra/r (connect ECONNREFUSED 127.0.0.1:1)
+ω/r (connect ECONNREFUSED 127.0.0.1:1)
+Абзац/r (connect ECONNREFUSED 127.0.0.1:1)
+страница/r (connect ECONNREFUSED 127.0.0.1:1)
+用户/r (connect ECONNREFUSED 127.0.0.1:1)
+
+📊 Execution Summary
+┌───────────────┬────────────────┐
+│ Metric        │     Result     │
+├───────────────┼────────────────┤
+│ Status        │     ✗ FAIL     │
+├───────────────┼────────────────┤
+│ Requests      │ 37 (37 Failed) │
+├───────────────┼────────────────┤
+│ Tests         │      0/0       │
+├───────────────┼────────────────┤
+│ Assertions    │      0/0       │
+├───────────────┼────────────────┤
+│ Duration (ms) │                │
+└───────────────┴────────────────┘
+Ran all requests - 0 ms

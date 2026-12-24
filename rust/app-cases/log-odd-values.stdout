@@ -1,0 +1,60 @@
+Symbol(undefined) Symbol() Symbol(a b) Symbol(g) Symbol(Symbol.iterator) 1n -5n 123456789012345678901234567890n
+{ a: '\x00NaN', b: 'x\x00y' }  1n
+{ a: '\x00NaN', b: 'x\x00y' } 
+NaN|-0|undefined|Symbol(q)|5n|Infinity|5.7x
+NaN|-0|NaN|NaN|5n|Infinity|NaN
+NaN|0|NaN|NaN|5n|NaN|5
+NaN|0|NaN|NaN|5|Infinity|5.7
+NaN|-0|undefined|Symbol(q)|5n|Infinity|'5.7x'
+NaN|-0|undefined|Symbol(q)|5n|Infinity|'5.7x'
+||||||
+null|0|undefined|undefined|null 5n
+31 -0 { a: [Object], c: [Array] }
+"TypeError" Do not know how to serialize a BigInt
+5n 5n
+5n 5n
+[null] 5n
+0 5n
+[ null ] 5n
+[
+  '中文', 'a',
+  'bb',   '👍🏽',
+  'é',    '한국어',
+  '±',    'xyz'
+] [
+   1, 22, 333, 4444,
+   5,  6,   7,  8.5,
+  -9
+]
+
+File: a.bru
+
+  23 |    console.log('%c|%c|%c|%c|%c|%c|%c', NaN, -0, undefined, Symbol('q'), 5n, Infinity, '5.7x');
+  24 |    console.log('%j|%j|%j|%j|%j', NaN, -0, undefined, Symbol('q'), Infinity, 5n);
+  25 |    console.log('%i %d %s', '0x1Fg', '-0', { a: { b: 1 }, c: [1, [2]] });
+  26 |    for (const v of [5n, [Symbol('q')]]) for (const c of ['%j', '%d', '%s']) try { console.log(c, v, 5n); } catch (e) { console.log(c, e.name, e.message); }
+  27 |    console.log(['中文', 'a', 'bb', '👍🏽', 'e\u0301', '한국어', '±', 'xyz'], [1, 22, 333, 4444, 5, 6, 7, 8.5, -9]);
+> 28 |    console.log('%j', 5n);
+  29 |  }
+  30 |  
+
+TypeError: Do not know how to serialize a BigInt
+    at <anonymous> ([CWD]/a.bru:28)
+    at <anonymous> ([CWD]/a.bru:29)
+
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✗ FAIL    │
+├───────────────┼──────────────┤
+│ Requests      │ 1 (1 Failed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms

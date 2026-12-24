@@ -1,0 +1,897 @@
+{
+  "summary": {
+    "totalRequests": 17,
+    "passedRequests": 13,
+    "failedRequests": 0,
+    "errorRequests": 4,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "header.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo?b=2&a=x y",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null,
+          "Authorization": "OAuth realm=\"here\", oauth_consumer_key=\"ck\", oauth_nonce=\"fixed\", oauth_signature=\"xbWEwRdzz4OpCEOhhOSToFNfSsM%3D\", oauth_signature_method=\"HMAC-SHA1\", oauth_timestamp=\"1700000000\", oauth_token=\"at\", oauth_version=\"1.0\""
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "492"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo?b=2&a=x%20y",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: OAuth realm=\"here\", oauth_consumer_key=\"ck\", oauth_nonce=\"fixed\", oauth_signature=\"xbWEwRdzz4OpCEOhhOSToFNfSsM%3D\", oauth_signature_method=\"HMAC-SHA1\", oauth_timestamp=\"1700000000\", oauth_token=\"at\", oauth_version=\"1.0\"",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo?b=2&a=x%20y",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 492
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/header",
+      "name": "header",
+      "path": "header.bru"
+    },
+    {
+      "test": {
+        "filename": "sha256.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null,
+          "Authorization": "OAuth oauth_callback=\"http%3A%2F%2Fexample.com%2Fcb\", oauth_consumer_key=\"ck\", oauth_nonce=\"fixed\", oauth_signature=\"r%2FrwMbevGvmqNnSbLAj4UKCHuJWYlfXLvm7Qjs4Mud8%3D\", oauth_signature_method=\"HMAC-SHA256\", oauth_timestamp=\"1700000000\", oauth_token=\"at\", oauth_verifier=\"v\", oauth_version=\"1.0\""
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "556"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: OAuth oauth_callback=\"http%3A%2F%2Fexample.com%2Fcb\", oauth_consumer_key=\"ck\", oauth_nonce=\"fixed\", oauth_signature=\"r%2FrwMbevGvmqNnSbLAj4UKCHuJWYlfXLvm7Qjs4Mud8%3D\", oauth_signature_method=\"HMAC-SHA256\", oauth_timestamp=\"1700000000\", oauth_token=\"at\", oauth_verifier=\"v\", oauth_version=\"1.0\"",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 556
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/sha256",
+      "name": "sha256",
+      "path": "sha256.bru"
+    },
+    {
+      "test": {
+        "filename": "sha512.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null,
+          "Authorization": "OAuth oauth_consumer_key=\"ck\", oauth_nonce=\"fixed\", oauth_signature=\"vkqtgJZ2nMUqeSUJ6LavLeflIfxDsovHT11O43LtjM88mtm0wF3CTIizpKqiYRqJNKDefSi%2F9%2ByLJb3b2V2P2g%3D%3D\", oauth_signature_method=\"HMAC-SHA512\", oauth_timestamp=\"1700000000\", oauth_token=\"at\", oauth_version=\"1.0\""
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "532"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: OAuth oauth_consumer_key=\"ck\", oauth_nonce=\"fixed\", oauth_signature=\"vkqtgJZ2nMUqeSUJ6LavLeflIfxDsovHT11O43LtjM88mtm0wF3CTIizpKqiYRqJNKDefSi%2F9%2ByLJb3b2V2P2g%3D%3D\", oauth_signature_method=\"HMAC-SHA512\", oauth_timestamp=\"1700000000\", oauth_token=\"at\", oauth_version=\"1.0\"",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 532
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/sha512",
+      "name": "sha512",
+      "path": "sha512.bru"
+    },
+    {
+      "test": {
+        "filename": "plaintext.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null,
+          "Authorization": "OAuth oauth_consumer_key=\"ck\", oauth_nonce=\"fixed\", oauth_signature=\"c%2526s%26ts\", oauth_signature_method=\"PLAINTEXT\", oauth_timestamp=\"1700000000\", oauth_token=\"at\", oauth_version=\"1.0\""
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "446"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: OAuth oauth_consumer_key=\"ck\", oauth_nonce=\"fixed\", oauth_signature=\"c%2526s%26ts\", oauth_signature_method=\"PLAINTEXT\", oauth_timestamp=\"1700000000\", oauth_token=\"at\", oauth_version=\"1.0\"",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 446
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/plaintext",
+      "name": "plaintext",
+      "path": "plaintext.bru"
+    },
+    {
+      "test": {
+        "filename": "query.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo?a=1&oauth_consumer_key=ck&oauth_nonce=fixed&oauth_signature_method=HMAC-SHA1&oauth_timestamp=1700000000&oauth_version=1.0&oauth_token=at&oauth_signature=lSRbibJKWL0%2Bmj6PDHHqaiRpG8s%3D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "413"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo?a=1&oauth_consumer_key=ck&oauth_nonce=fixed&oauth_signature_method=HMAC-SHA1&oauth_timestamp=1700000000&oauth_version=1.0&oauth_token=at&oauth_signature=lSRbibJKWL0%2Bmj6PDHHqaiRpG8s%3D",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo?a=1&oauth_consumer_key=ck&oauth_nonce=fixed&oauth_signature_method=HMAC-SHA1&oauth_timestamp=1700000000&oauth_version=1.0&oauth_token=at&oauth_signature=lSRbibJKWL0%2Bmj6PDHHqaiRpG8s%3D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 413
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/query",
+      "name": "query",
+      "path": "query.bru"
+    },
+    {
+      "test": {
+        "filename": "body.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Content-Length": "189",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "data": "x=1&y=a+b&oauth_consumer_key=ck&oauth_nonce=fixed&oauth_signature_method=HMAC-SHA1&oauth_timestamp=1700000000&oauth_version=1.0&oauth_token=at&oauth_signature=Kmwe9fvlt0BEaKcnX1kLXXuX3aY%3D"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "489"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: application/x-www-form-urlencoded",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Content-Length: 189",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": "x=1&y=a+b&oauth_consumer_key=ck&oauth_nonce=fixed&oauth_signature_method=HMAC-SHA1&oauth_timestamp=1700000000&oauth_version=1.0&oauth_token=at&oauth_signature=Kmwe9fvlt0BEaKcnX1kLXXuX3aY%3D"
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 489
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/body",
+      "name": "body",
+      "path": "body.bru"
+    },
+    {
+      "test": {
+        "filename": "body-json.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Content-Length": "185",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "data": "oauth_consumer_key=ck&oauth_nonce=fixed&oauth_signature_method=HMAC-SHA1&oauth_timestamp=1700000000&oauth_version=1.0&oauth_token=at&oauth_signature=yTAwiA1sh6F%2Bjn65vpOK2%2F%2F6FW4%3D"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "485"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: application/x-www-form-urlencoded",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Content-Length: 185",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": "oauth_consumer_key=ck&oauth_nonce=fixed&oauth_signature_method=HMAC-SHA1&oauth_timestamp=1700000000&oauth_version=1.0&oauth_token=at&oauth_signature=yTAwiA1sh6F%2Bjn65vpOK2%2F%2F6FW4%3D"
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 485
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/body-json",
+      "name": "body-json",
+      "path": "body-json.bru"
+    },
+    {
+      "test": {
+        "filename": "hash-file.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Content-Length": "10",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": "application/x-thing",
+          "Authorization": "OAuth oauth_body_hash=\"XaD4IV%2Fl1DrWC8qLA1rEHzdafjY%3D\", oauth_consumer_key=\"ck\", oauth_nonce=\"fixed\", oauth_signature=\"HL%2FcUOHbS26Y6t50%2Bf5fpOPa%2FoU%3D\", oauth_signature_method=\"HMAC-SHA1\", oauth_timestamp=\"1700000000\", oauth_token=\"at\", oauth_version=\"1.0\""
+        },
+        "data": {
+          "type": "Buffer",
+          "data": [
+            115,
+            111,
+            109,
+            101,
+            32,
+            98,
+            121,
+            116,
+            101,
+            115
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "592"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: application/x-thing",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: OAuth oauth_body_hash=\"XaD4IV%2Fl1DrWC8qLA1rEHzdafjY%3D\", oauth_consumer_key=\"ck\", oauth_nonce=\"fixed\", oauth_signature=\"HL%2FcUOHbS26Y6t50%2Bf5fpOPa%2FoU%3D\", oauth_signature_method=\"HMAC-SHA1\", oauth_timestamp=\"1700000000\", oauth_token=\"at\", oauth_version=\"1.0\"",
+            "Content-Length: 10",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": "some bytes"
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 592
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/hash-file",
+      "name": "hash-file",
+      "path": "hash-file.bru"
+    },
+    {
+      "test": {
+        "filename": "hash-none.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "Content-Length": "0",
+          "content-type": null,
+          "Authorization": "OAuth oauth_body_hash=\"2jmj7l5rSw0yVb%2FvlWAYkK%2FYBwk%3D\", oauth_consumer_key=\"ck\", oauth_nonce=\"fixed\", oauth_signature=\"59uKjbjv0DDbzF1%2FmKeXy3ngRQY%3D\", oauth_signature_method=\"HMAC-SHA1\", oauth_timestamp=\"1700000000\", oauth_token=\"at\", oauth_version=\"1.0\""
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "543"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: OAuth oauth_body_hash=\"2jmj7l5rSw0yVb%2FvlWAYkK%2FYBwk%3D\", oauth_consumer_key=\"ck\", oauth_nonce=\"fixed\", oauth_signature=\"59uKjbjv0DDbzF1%2FmKeXy3ngRQY%3D\", oauth_signature_method=\"HMAC-SHA1\", oauth_timestamp=\"1700000000\", oauth_token=\"at\", oauth_version=\"1.0\"",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive",
+            "Content-Length: 0"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 543
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/hash-none",
+      "name": "hash-none",
+      "path": "hash-none.bru"
+    },
+    {
+      "test": {
+        "filename": "hash.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Content-Length": "7",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": "application/json",
+          "Authorization": "OAuth oauth_body_hash=\"n4nHQM60bXQYySSnisV5QdXpZSA%3D\", oauth_consumer_key=\"ck\", oauth_nonce=\"fixed\", oauth_signature=\"cuzz129RGuO4HmCljPe7Ydu5KfM%3D\", oauth_signature_method=\"HMAC-SHA1\", oauth_timestamp=\"1700000000\", oauth_token=\"at\", oauth_version=\"1.0\""
+        },
+        "data": "{\"a\":1}"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "579"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: application/json",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: OAuth oauth_body_hash=\"n4nHQM60bXQYySSnisV5QdXpZSA%3D\", oauth_consumer_key=\"ck\", oauth_nonce=\"fixed\", oauth_signature=\"cuzz129RGuO4HmCljPe7Ydu5KfM%3D\", oauth_signature_method=\"HMAC-SHA1\", oauth_timestamp=\"1700000000\", oauth_token=\"at\", oauth_version=\"1.0\"",
+            "Content-Length: 7",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": "{\"a\":1}"
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 579
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/hash",
+      "name": "hash",
+      "path": "hash.bru"
+    },
+    {
+      "test": {
+        "filename": "generated.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null,
+          "Authorization": "OAuth oauth_consumer_key=\"ck\", oauth_nonce=\"[..]\", oauth_signature=\"cs%26ts\", oauth_signature_method=\"PLAINTEXT\", oauth_timestamp=\"[..]\", oauth_token=\"at\", oauth_version=\"1.0\""
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "468"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: OAuth oauth_consumer_key=\"ck\", oauth_nonce=\"[..]\", oauth_signature=\"cs%26ts\", oauth_signature_method=\"PLAINTEXT\", oauth_timestamp=\"[..]\", oauth_token=\"at\", oauth_version=\"1.0\"",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 468
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/generated",
+      "name": "generated",
+      "path": "generated.bru"
+    },
+    {
+      "test": {
+        "filename": "rsa.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "OAuth1 signing failed: error:1E08010C:DECODER routines::unsupported",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/rsa",
+      "name": "rsa",
+      "path": "rsa.bru"
+    },
+    {
+      "test": {
+        "filename": "minimal.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null,
+          "Authorization": "OAuth oauth_consumer_key=\"ck\", oauth_nonce=\"fixed\", oauth_signature=\"W4tq932vm7LtnNRppkHM2wyYAVg%3D\", oauth_signature_method=\"HMAC-SHA1\", oauth_timestamp=\"1700000000\", oauth_version=\"1.0\""
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "444"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: OAuth oauth_consumer_key=\"ck\", oauth_nonce=\"fixed\", oauth_signature=\"W4tq932vm7LtnNRppkHM2wyYAVg%3D\", oauth_signature_method=\"HMAC-SHA1\", oauth_timestamp=\"1700000000\", oauth_version=\"1.0\"",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 444
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/minimal",
+      "name": "minimal",
+      "path": "minimal.bru"
+    },
+    {
+      "test": {
+        "filename": "rsa-no-key.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "OAuth1 signing failed: Private key is required for RSA-SHA256 signature method",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/rsa-no-key",
+      "name": "rsa-no-key",
+      "path": "rsa-no-key.bru"
+    },
+    {
+      "test": {
+        "filename": "rsa-file.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "OAuth1 signing failed: ENOENT: no such file or directory, stat '[CWD]/none.pem'",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/rsa-file",
+      "name": "rsa-file",
+      "path": "rsa-file.bru"
+    },
+    {
+      "test": {
+        "filename": "unknown.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "OAuth1 signing failed: Unsupported OAuth1 signature method: HMAC-MD5",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/unknown",
+      "name": "unknown",
+      "path": "unknown.bru"
+    },
+    {
+      "test": {
+        "filename": "no-consumer.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null,
+          "Authorization": "OAuth oauth_consumer_key=\"\", oauth_nonce=\"fixed\", oauth_signature=\"fWFlwkyFcT1Fq%2BqU3TpKlqMbBqk%3D\", oauth_signature_method=\"HMAC-SHA1\", oauth_timestamp=\"1700000000\", oauth_token=\"at\", oauth_version=\"1.0\""
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "464"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: OAuth oauth_consumer_key=\"\", oauth_nonce=\"fixed\", oauth_signature=\"fWFlwkyFcT1Fq%2BqU3TpKlqMbBqk%3D\", oauth_signature_method=\"HMAC-SHA1\", oauth_timestamp=\"1700000000\", oauth_token=\"at\", oauth_version=\"1.0\"",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 464
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/no-consumer",
+      "name": "no-consumer",
+      "path": "no-consumer.bru"
+    }
+  ]
+}

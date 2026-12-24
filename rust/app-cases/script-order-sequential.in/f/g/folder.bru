@@ -1,0 +1,15 @@
+meta {
+  name: g
+}
+
+script:pre-request {
+  console.log("inner before", req.getHeader("x-by")); req.setHeader("X-By", "inner")
+}
+
+script:post-response {
+  console.log("inner after", res.getStatus())
+}
+
+tests {
+  test("inner", () => expect(res.status).to.equal(200)); console.log("inner tests")
+}

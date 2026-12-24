@@ -1,0 +1,585 @@
+1-set (200 OK) - 0 ms
+count 4
+all [
+  {
+    key: 'a',
+    value: '1',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: 'Infinity'
+  },
+  {
+    key: 'b',
+    value: '2',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: true,
+    expires: 'Infinity'
+  },
+  {
+    key: 'x-a',
+    value: '1',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: 'Infinity'
+  },
+  {
+    key: 'secure',
+    value: '4',
+    domain: 'localhost',
+    path: '/',
+    secure: true,
+    httpOnly: false,
+    expires: 'Infinity'
+  }
+]
+toJSON [
+  {
+    key: 'a',
+    value: '1',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: 'Infinity'
+  },
+  {
+    key: 'b',
+    value: '2',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: true,
+    expires: 'Infinity'
+  },
+  {
+    key: 'x-a',
+    value: '1',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: 'Infinity'
+  },
+  {
+    key: 'secure',
+    value: '4',
+    domain: 'localhost',
+    path: '/',
+    secure: true,
+    httpOnly: false,
+    expires: 'Infinity'
+  }
+]
+toObject { a: '1', b: '2', 'x-a': '1', secure: '4' }
+toString a=1; b=2; x-a=1; secure=4
+get "x-a" 1
+has "x-a" true
+one "x-a" {
+  key: 'x-a',
+  value: '1',
+  domain: 'localhost',
+  path: '/',
+  secure: false,
+  httpOnly: false,
+  expires: 'Infinity'
+}
+indexOf "x-a" 2
+get "X-A" null
+has "X-A" false
+one "X-A" null
+indexOf "X-A" -1
+get "x-off" null
+has "x-off" false
+one "x-off" null
+indexOf "x-off" -1
+get "none" null
+has "none" false
+one "none" null
+indexOf "none" -1
+get "" null
+has "" false
+one "" null
+indexOf "" -1
+get undefined null
+has undefined false
+one undefined null
+indexOf undefined -1
+get null null
+has null false
+one null null
+indexOf null -1
+get 5 null
+has 5 false
+one 5 null
+indexOf 5 -1
+get {} null
+has {} false
+one {} null
+indexOf {} -1
+get {"key":"X-A"} null
+has {"key":"X-A"} false
+one {"key":"X-A"} null
+indexOf {"key":"X-A"} -1
+get {"key":"x-a","value":"1"} null
+has {"key":"x-a","value":"1"} true
+one {"key":"x-a","value":"1"} null
+indexOf {"key":"x-a","value":"1"} 2
+get {"key":"X-A","value":"2"} null
+has {"key":"X-A","value":"2"} false
+one {"key":"X-A","value":"2"} null
+indexOf {"key":"X-A","value":"2"} -1
+has value [ false, false, false, false ]
+idx 0 {
+  key: 'a',
+  value: '1',
+  domain: 'localhost',
+  path: '/',
+  secure: false,
+  httpOnly: false,
+  expires: 'Infinity'
+}
+idx 1 {
+  key: 'b',
+  value: '2',
+  domain: 'localhost',
+  path: '/',
+  secure: false,
+  httpOnly: true,
+  expires: 'Infinity'
+}
+idx -1 null
+idx 99 null
+idx 0 {
+  key: 'a',
+  value: '1',
+  domain: 'localhost',
+  path: '/',
+  secure: false,
+  httpOnly: false,
+  expires: 'Infinity'
+}
+idx x null
+idx undefined null
+idx null null
+idx 0.5 null
+0 a
+1 b
+2 x-a
+3 secure
+each null
+1 a
+1 b
+1 x-a
+1 secure
+each this null
+filter [
+  {
+    key: 'a',
+    value: '1',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: 'Infinity'
+  },
+  {
+    key: 'x-a',
+    value: '1',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: 'Infinity'
+  }
+]
+find {
+  key: 'a',
+  value: '1',
+  domain: 'localhost',
+  path: '/',
+  secure: false,
+  httpOnly: false,
+  expires: 'Infinity'
+}
+find none null
+map [ 'a', 'b', 'x-a', 'secure' ]
+reduce abx-asecure
+reduce bare string
+each nothing threw not a function
+map text threw not a function
+2-read (200 OK) - 0 ms
+add {"key":"c","value":"3"} null
+add {"key":"a","value":"changed"} null
+add {"name":"n","value":"by name"} null
+add {"key":"p","value":"p","path":"/echo"} null
+add {"key":"h","value":"h","httpOnly":true,"secure":true} null
+add {"key":"novalue"} null
+add {} threw cookieObject.key (name) is required
+add null threw cookieObj must be a non-null object
+add 5 threw cookieObj must be a non-null object
+add "text=1" threw cookieObj must be a non-null object
+[
+  {
+    key: 'a',
+    value: 'changed',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: null
+  },
+  {
+    key: 'b',
+    value: '2',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: true,
+    expires: 'Infinity'
+  },
+  {
+    key: 'x-a',
+    value: '1',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: 'Infinity'
+  },
+  {
+    key: 'secure',
+    value: '4',
+    domain: 'localhost',
+    path: '/',
+    secure: true,
+    httpOnly: false,
+    expires: 'Infinity'
+  },
+  {
+    key: 'c',
+    value: '3',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: null
+  },
+  {
+    key: 'n',
+    value: 'by name',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: null
+  },
+  {
+    key: 'h',
+    value: 'h',
+    domain: 'localhost',
+    path: '/',
+    secure: true,
+    httpOnly: true,
+    expires: null
+  },
+  {
+    key: 'novalue',
+    value: '',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: null
+  },
+  {
+    key: 'p',
+    value: 'p',
+    domain: 'localhost',
+    path: '/echo',
+    secure: false,
+    httpOnly: false,
+    expires: null
+  }
+]
+append null
+upsert null
+called [ null, null ]
+callback null
+callback fails threw in callback
+[
+  {
+    key: 'a',
+    value: 'changed',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: null
+  },
+  {
+    key: 'b',
+    value: '2',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: true,
+    expires: 'Infinity'
+  },
+  {
+    key: 'x-a',
+    value: '1',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: 'Infinity'
+  },
+  {
+    key: 'secure',
+    value: '4',
+    domain: 'localhost',
+    path: '/',
+    secure: true,
+    httpOnly: false,
+    expires: 'Infinity'
+  },
+  {
+    key: 'c',
+    value: '3',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: null
+  },
+  {
+    key: 'n',
+    value: 'by name',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: null
+  },
+  {
+    key: 'h',
+    value: 'h',
+    domain: 'localhost',
+    path: '/',
+    secure: true,
+    httpOnly: true,
+    expires: null
+  },
+  {
+    key: 'novalue',
+    value: '',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: null
+  },
+  {
+    key: 'ap',
+    value: '2',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: null
+  },
+  {
+    key: 'cb',
+    value: '1',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: null
+  },
+  {
+    key: 'cb2',
+    value: '1',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: null
+  },
+  {
+    key: 'p',
+    value: 'p',
+    domain: 'localhost',
+    path: '/echo',
+    secure: false,
+    httpOnly: false,
+    expires: null
+  }
+]
+remove null
+remove none null
+remove object null
+delete null
+called [ null, null ]
+delete callback null
+[
+  {
+    key: 'x-a',
+    value: '1',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: 'Infinity'
+  },
+  {
+    key: 'secure',
+    value: '4',
+    domain: 'localhost',
+    path: '/',
+    secure: true,
+    httpOnly: false,
+    expires: 'Infinity'
+  },
+  {
+    key: 'c',
+    value: '3',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: null
+  },
+  {
+    key: 'n',
+    value: 'by name',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: null
+  },
+  {
+    key: 'h',
+    value: 'h',
+    domain: 'localhost',
+    path: '/',
+    secure: true,
+    httpOnly: true,
+    expires: null
+  },
+  {
+    key: 'novalue',
+    value: '',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: null
+  },
+  {
+    key: 'cb',
+    value: '1',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: null
+  },
+  {
+    key: 'cb2',
+    value: '1',
+    domain: 'localhost',
+    path: '/',
+    secure: false,
+    httpOnly: false,
+    expires: null
+  },
+  {
+    key: 'p',
+    value: 'p',
+    domain: 'localhost',
+    path: '/echo',
+    secure: false,
+    httpOnly: false,
+    expires: null
+  }
+]
+3-write (200 OK) - 0 ms
+4-sent (200 OK) - 0 ms
+clear null
+[] 0
+called [ null, null ]
+clear callback null
+5-clear (200 OK) - 0 ms
+set null
+get 1
+has true
+called null 1
+callback null
+called [ null, null ]
+set callback null
+called null [ 'e' ]
+cookies callback null
+delete all null
+left 0
+clear null
+called [ null, null ]
+clear callback null
+called [ null, null ]
+delete callback null
+6-jar (200 OK) - 0 ms
+set null
+7-own (200 OK) - 0 ms
+"[..]" [ '[..]', '[..]' ]
+"[..]" [ '[..]', '[..]' ]
+"2099-01-01" [ '[..]', '[..]' ]
+"Thu, 01 Jan 2099 [..] GMT" [ '[..]', '[..]' ]
+"01 Jan 2099 [..] +0200" [ '[..]', '[..]' ]
+"2099" [ '[..]', '[..]' ]
+"2099-13-45" [ null, 'Infinity' ]
+"" [ null, 'Infinity' ]
+null [ null, 'Infinity' ]
+0 [ null, 'Infinity' ]
+1 [ null, null ]
+-1 [ null, null ]
+4070908800000 [ '[..]', '[..]' ]
+100000000000000000000 [ null, 'Infinity' ]
+"2001-01-01" [ null, null ]
+k0 k1 k2 k3 k4 k5 k6 k7 k8 k9 k12 k13 last first text
+8-dates (200 OK) - 0 ms
+true
+false
+9-expired (200 OK) - 0 ms
+[
+  'k0',   'k1',    'k2',
+  'k3',   'k4',    'k5',
+  'k6',   'k7',    'k8',
+  'k9',   'k12',   'k13',
+  'last', 'first', 'text'
+] 15
+91-variable-url (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬────────────────┐
+│ Metric        │     Result     │
+├───────────────┼────────────────┤
+│ Status        │     ✓ PASS     │
+├───────────────┼────────────────┤
+│ Requests      │ 10 (10 Passed) │
+├───────────────┼────────────────┤
+│ Tests         │      0/0       │
+├───────────────┼────────────────┤
+│ Assertions    │      0/0       │
+├───────────────┼────────────────┤
+│ Duration (ms) │                │
+└───────────────┴────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

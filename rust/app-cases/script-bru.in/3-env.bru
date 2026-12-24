@@ -1,0 +1,15 @@
+meta {
+  name: 3-env
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  for (const f of [() => bru.setEnvVar("", 1), () => bru.setEnvVar("a b", 1), () => bru.setEnvVar("x", 1), () => bru.setGlobalEnvVar("x", 1), () => bru.setCollectionVar("bad name", 1)]) { try { console.log(f()) } catch (e) { console.log(e.message) } } console.log(bru.getEnvVar("x"), bru.getGlobalEnvVar("x"), bru.getAllEnvVars())
+}

@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "-r", "--env", "Test", "--env-var", "f=override", "--env-var", "g=a=b", "--reporter-json", "out.json", "--reporter-junit", "out.xml"]
+status.code = 0
+fs.sandbox = true
+fs.base = "vars-precedence.in"

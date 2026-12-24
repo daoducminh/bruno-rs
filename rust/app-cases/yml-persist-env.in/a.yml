@@ -1,0 +1,12 @@
+info:
+  name: a
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://localhost:18099/echo?a={{a}}
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setEnvVar("a", "two"); bru.setEnvVar("b", "three")

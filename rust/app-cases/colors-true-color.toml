@@ -1,0 +1,8 @@
+bin.name = "bru"
+args = ["run", "--bail"]
+env.add.COLORTERM = "truecolor"
+env.add.FORCE_COLOR = "10"
+env.add.TERM = "xterm"
+status.code = 1
+fs.sandbox = true
+fs.base = "colors-true-color.in"

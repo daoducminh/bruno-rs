@@ -1,0 +1,27 @@
+undefined null string http://localhost:18099/echo url,method,body,timeout,name,pathParams,tags,headers,headerList
+a (200 OK) - 0 ms
+undefined null string http://localhost:18099/echo url,method,body,timeout,name,pathParams,tags,headers,headerList
+b (200 OK) - 0 ms
+Tests
+   ✕ no
+      expected 1 to equal 2
+c (200 OK) - 0 ms
+d (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬────────────────────────┐
+│ Metric        │         Result         │
+├───────────────┼────────────────────────┤
+│ Status        │         ✗ FAIL         │
+├───────────────┼────────────────────────┤
+│ Requests      │ 4 (3 Passed, 1 Failed) │
+├───────────────┼────────────────────────┤
+│ Tests         │          0/1           │
+├───────────────┼────────────────────────┤
+│ Assertions    │          0/0           │
+├───────────────┼────────────────────────┤
+│ Duration (ms) │                        │
+└───────────────┴────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

@@ -1,0 +1,22 @@
+meta {
+  name: markup
+  type: http
+  seq: 11
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: json
+  auth: none
+}
+
+body:json {
+  <a>
+    <!-- note -->
+    <b>// kept</b><!-- note -->
+  </a>
+}
+
+vars:pre-request {
+  v: "é // kept"
+}

@@ -1,0 +1,17 @@
+meta {
+  name: nested
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo?a={{a}}
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  a: <{{b}}>
+  b: [{{c}}]
+  c: sea
+}

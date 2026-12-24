@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "--env-var", "novalue", "--reporter-json", "out.json", "--reporter-junit", "out.xml"]
+status.code = 8
+fs.sandbox = true
+fs.base = "cli-env-var-malformed.in"

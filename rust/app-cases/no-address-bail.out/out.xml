@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite file="a.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="a" time="">
+      <error type="error" message="Cannot read properties of undefined (reading 'indexOf')"/>
+    </testcase>
+  </testsuite>
+  <testsuite file="b.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request skipped due to bail"/>
+  </testsuite>
+  <testsuite file="c.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request skipped due to bail"/>
+  </testsuite>
+  <testsuite name="d" file="d.bru" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request skipped due to bail"/>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,39 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:18099/reply?body=%7B%22a%22%3A-0%2C%22b%22%3A-0.0e%2B10%2C%22c%22%3A%5B-0.0%2C-1e-400%2C0%5D%7D
+  body: json
+  auth: none
+}
+
+body:json {
+  {"x": -0.0e+10, "y": -0, "z": [-0.0, 1e400]}
+}
+
+vars:post-response {
+  first: res.body.a
+  all: res.body
+}
+
+assert {
+  res.body.a: eq 0
+  res.body.b: eq -0
+  res.body.c: contains 0
+  res.body.c[0]: neq 0
+  res.body.a: isNumber
+  res.body.a: in 0,1
+}
+
+script:post-response {
+  const isNegative = (name, x) => console.log(name, Object.is(x, -0));
+  for (const [name, value] of Object.entries({ body: res.body.b, query: res('b'), item: res('c')[0], getBody: res.getBody().b, request: req.getBody().x, first: bru.getVar('first'), all: bru.getVar('all').a })) isNegative(name, value);
+  bru.setVar('set', -0); isNegative('set', bru.getVar('set')); console.log(res.body, JSON.stringify(res.body), String(res.body.a));
+}
+
+tests {
+  test('eql', () => expect(res.getBody().a).to.eql(0)); test('deep', () => expect(res.body).to.eql({ a: 0, b: 0, c: [0, 0, 0] })); test('equal', () => expect(res.body.a).to.equal(0)); test('jsonBody', () => expect(res).to.have.jsonBody('a', 0));
+}

@@ -1,0 +1,1429 @@
+{
+  "summary": {
+    "totalRequests": 34,
+    "passedRequests": 29,
+    "failedRequests": 0,
+    "errorRequests": 5,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "json.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%222%22%3A%22y%22%2C%2210%22%3A%22x%22%2C%22a%22%3A%5B1%2C%7B%22b%22%3Anull%7D%5D%2C%22big%22%3A1.5e%2B300%7D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "52"
+        },
+        "data": {
+          "2": "y",
+          "10": "x",
+          "a": [
+            1,
+            {
+              "b": null
+            }
+          ],
+          "big": 1.5e+300
+        },
+        "url": "http://localhost/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%222%22%3A%22y%22%2C%2210%22%3A%22x%22%2C%22a%22%3A%5B1%2C%7B%22b%22%3Anull%7D%5D%2C%22big%22%3A1.5e%2B300%7D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 52
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/json",
+      "name": "json",
+      "path": "json.bru"
+    },
+    {
+      "test": {
+        "filename": "json-text.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Type%3A%20text%2Fplain&body=%7B%22b%22%3A1%2C%22a%22%3A2%7D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "text/plain",
+          "content-length": "13"
+        },
+        "data": {
+          "b": 1,
+          "a": 2
+        },
+        "url": "http://localhost/reply?h=Content-Type%3A%20text%2Fplain&body=%7B%22b%22%3A1%2C%22a%22%3A2%7D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 13
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/json-text",
+      "name": "json-text",
+      "path": "json-text.bru"
+    },
+    {
+      "test": {
+        "filename": "json-broken.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22b%22%3A",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "5"
+        },
+        "data": "{\"b\":",
+        "url": "http://localhost/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22b%22%3A",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 5
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/json-broken",
+      "name": "json-broken",
+      "path": "json-broken.bru"
+    },
+    {
+      "test": {
+        "filename": "json-bom.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Type%3A%20application%2Fjson&body=%EF%BB%BF%7B%22b%22%3A1%7D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "10"
+        },
+        "data": {
+          "b": 1
+        },
+        "url": "http://localhost/reply?h=Content-Type%3A%20application%2Fjson&body=%EF%BB%BF%7B%22b%22%3A1%7D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 10
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/json-bom",
+      "name": "json-bom",
+      "path": "json-bom.bru"
+    },
+    {
+      "test": {
+        "filename": "number.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?body=12.50",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-length": "5"
+        },
+        "data": 12.5,
+        "url": "http://localhost/reply?body=12.50",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 5
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/number",
+      "name": "number",
+      "path": "number.bru"
+    },
+    {
+      "test": {
+        "filename": "string.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?body=%22quoted%22",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-length": "8"
+        },
+        "data": "quoted",
+        "url": "http://localhost/reply?body=%22quoted%22",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 8
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/string",
+      "name": "string",
+      "path": "string.bru"
+    },
+    {
+      "test": {
+        "filename": "empty.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-length": "0"
+        },
+        "data": "",
+        "url": "http://localhost/reply",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/empty",
+      "name": "empty",
+      "path": "empty.bru"
+    },
+    {
+      "test": {
+        "filename": "html.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Type%3A%20text%2Fhtml&body=%3Cp%3E%C3%A9%3C%2Fp%3E%0A",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "text/html",
+          "content-length": "10"
+        },
+        "data": "<p>é</p>\n",
+        "url": "http://localhost/reply?h=Content-Type%3A%20text%2Fhtml&body=%3Cp%3E%C3%A9%3C%2Fp%3E%0A",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 10
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/html",
+      "name": "html",
+      "path": "html.bru"
+    },
+    {
+      "test": {
+        "filename": "chunked.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?body=in%20several%20pieces&chunked=1",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "transfer-encoding": "chunked"
+        },
+        "data": "in several pieces",
+        "url": "http://localhost/reply?body=in%20several%20pieces&chunked=1",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 17
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/chunked",
+      "name": "chunked",
+      "path": "chunked.bru"
+    },
+    {
+      "test": {
+        "filename": "binary.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Type%3A%20image%2Fpng&b64=iVBORw0KGgr%2FAA%3D%3D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "image/png",
+          "content-length": "10"
+        },
+        "data": "�PNG\r\n\u001a\n�\u0000",
+        "url": "http://localhost/reply?h=Content-Type%3A%20image%2Fpng&b64=iVBORw0KGgr%2FAA%3D%3D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 10
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/binary",
+      "name": "binary",
+      "path": "binary.bru"
+    },
+    {
+      "test": {
+        "filename": "latin1.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Type%3A%20text%2Fplain%3B%20charset%3DISO-8859-1&b64=6Q%3D%3D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "text/plain; charset=ISO-8859-1",
+          "content-length": "1"
+        },
+        "data": "é",
+        "url": "http://localhost/reply?h=Content-Type%3A%20text%2Fplain%3B%20charset%3DISO-8859-1&b64=6Q%3D%3D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 1
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/latin1",
+      "name": "latin1",
+      "path": "latin1.bru"
+    },
+    {
+      "test": {
+        "filename": "unknown.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Type%3A%20text%2Fplain%3B%20charset%3Dnope&body=%C3%A9",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "text/plain; charset=nope",
+          "content-length": "2"
+        },
+        "data": "é",
+        "url": "http://localhost/reply?h=Content-Type%3A%20text%2Fplain%3B%20charset%3Dnope&body=%C3%A9",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 2
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/unknown",
+      "name": "unknown",
+      "path": "unknown.bru"
+    },
+    {
+      "test": {
+        "filename": "gzip.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Encoding%3A%20gzip&h=Content-Type%3A%20application%2Fjson&b64=H4sIAAAAAAAAA6tWKkhMzk5NUbIqKSpNrQUAieC13A8AAAA%3D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "35"
+        },
+        "data": {
+          "packed": true
+        },
+        "url": "http://localhost/reply?h=Content-Encoding%3A%20gzip&h=Content-Type%3A%20application%2Fjson&b64=H4sIAAAAAAAAA6tWKkhMzk5NUbIqKSpNrQUAieC13A8AAAA%3D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 15
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/gzip",
+      "name": "gzip",
+      "path": "gzip.bru"
+    },
+    {
+      "test": {
+        "filename": "deflate.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Encoding%3A%20deflate&h=Content-Type%3A%20application%2Fjson&b64=eJyrVipITM5OTVGyKikqTa0FACt0BZ8%3D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "23"
+        },
+        "data": {
+          "packed": true
+        },
+        "url": "http://localhost/reply?h=Content-Encoding%3A%20deflate&h=Content-Type%3A%20application%2Fjson&b64=eJyrVipITM5OTVGyKikqTa0FACt0BZ8%3D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 15
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/deflate",
+      "name": "deflate",
+      "path": "deflate.bru"
+    },
+    {
+      "test": {
+        "filename": "deflate-raw.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Encoding%3A%20deflate&h=Content-Type%3A%20application%2Fjson&b64=q1YqSEzOTk1RsiopKk2tBQA%3D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "17"
+        },
+        "data": {
+          "packed": true
+        },
+        "url": "http://localhost/reply?h=Content-Encoding%3A%20deflate&h=Content-Type%3A%20application%2Fjson&b64=q1YqSEzOTk1RsiopKk2tBQA%3D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 15
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/deflate-raw",
+      "name": "deflate-raw",
+      "path": "deflate-raw.bru"
+    },
+    {
+      "test": {
+        "filename": "brotli.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Encoding%3A%20br&h=Content-Type%3A%20application%2Fjson&b64=CweAeyJwYWNrZWQiOnRydWV9Aw%3D%3D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "19"
+        },
+        "data": {
+          "packed": true
+        },
+        "url": "http://localhost/reply?h=Content-Encoding%3A%20br&h=Content-Type%3A%20application%2Fjson&b64=CweAeyJwYWNrZWQiOnRydWV9Aw%3D%3D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 15
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/brotli",
+      "name": "brotli",
+      "path": "brotli.bru"
+    },
+    {
+      "test": {
+        "filename": "gzip-broken.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/gzip-broken",
+      "name": "gzip-broken",
+      "path": "gzip-broken.bru"
+    },
+    {
+      "test": {
+        "filename": "gzip-not.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/gzip-not",
+      "name": "gzip-not",
+      "path": "gzip-not.bru"
+    },
+    {
+      "test": {
+        "filename": "gzip-cut.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Encoding%3A%20gzip&h=Content-Type%3A%20application%2Fjson&b64=H4sIAAAAAAAAA6tWKkhMzk5NUbI%3D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "20"
+        },
+        "data": "{\"packed\"",
+        "url": "http://localhost/reply?h=Content-Encoding%3A%20gzip&h=Content-Type%3A%20application%2Fjson&b64=H4sIAAAAAAAAA6tWKkhMzk5NUbI%3D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 9
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/gzip-cut",
+      "name": "gzip-cut",
+      "path": "gzip-cut.bru"
+    },
+    {
+      "test": {
+        "filename": "gzip-empty.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Encoding%3A%20gzip&h=Content-Type%3A%20application%2Fjson&b64=",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "0"
+        },
+        "data": "",
+        "url": "http://localhost/reply?h=Content-Encoding%3A%20gzip&h=Content-Type%3A%20application%2Fjson&b64=",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/gzip-empty",
+      "name": "gzip-empty",
+      "path": "gzip-empty.bru"
+    },
+    {
+      "test": {
+        "filename": "gzip-twice.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Encoding%3A%20gzip&h=Content-Type%3A%20application%2Fjson&b64=H4sIAAAAAAAAA6tWKkhMzk5NUbICAAqqr4IKAAAAH4sIAAAAAAAAAyspKk2tBQDd4UJvBQAAAA%3D%3D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "55"
+        },
+        "data": {
+          "packed": true
+        },
+        "url": "http://localhost/reply?h=Content-Encoding%3A%20gzip&h=Content-Type%3A%20application%2Fjson&b64=H4sIAAAAAAAAA6tWKkhMzk5NUbICAAqqr4IKAAAAH4sIAAAAAAAAAyspKk2tBQDd4UJvBQAAAA%3D%3D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 15
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/gzip-twice",
+      "name": "gzip-twice",
+      "path": "gzip-twice.bru"
+    },
+    {
+      "test": {
+        "filename": "gzip-more.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/gzip-more",
+      "name": "gzip-more",
+      "path": "gzip-more.bru"
+    },
+    {
+      "test": {
+        "filename": "deflate-cut.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Encoding%3A%20deflate&h=Content-Type%3A%20application%2Fjson&b64=eJyrVipITM5OTVGy",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "12"
+        },
+        "data": "{\"packed\"",
+        "url": "http://localhost/reply?h=Content-Encoding%3A%20deflate&h=Content-Type%3A%20application%2Fjson&b64=eJyrVipITM5OTVGy",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 9
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/deflate-cut",
+      "name": "deflate-cut",
+      "path": "deflate-cut.bru"
+    },
+    {
+      "test": {
+        "filename": "deflate-not.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/deflate-not",
+      "name": "deflate-not",
+      "path": "deflate-not.bru"
+    },
+    {
+      "test": {
+        "filename": "raw-cut.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Encoding%3A%20deflate&h=Content-Type%3A%20application%2Fjson&b64=q1YqSEzOTk1Rsiop",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "12"
+        },
+        "data": "{\"packed\":t",
+        "url": "http://localhost/reply?h=Content-Encoding%3A%20deflate&h=Content-Type%3A%20application%2Fjson&b64=q1YqSEzOTk1Rsiop",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 11
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/raw-cut",
+      "name": "raw-cut",
+      "path": "raw-cut.bru"
+    },
+    {
+      "test": {
+        "filename": "brotli-cut.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Encoding%3A%20br&h=Content-Type%3A%20application%2Fjson&b64=CweAeyJwYWNrZWQi",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "12"
+        },
+        "data": "{\"packed\"",
+        "url": "http://localhost/reply?h=Content-Encoding%3A%20br&h=Content-Type%3A%20application%2Fjson&b64=CweAeyJwYWNrZWQi",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 9
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/brotli-cut",
+      "name": "brotli-cut",
+      "path": "brotli-cut.bru"
+    },
+    {
+      "test": {
+        "filename": "brotli-not.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Encoding%3A%20br&h=Content-Type%3A%20application%2Fjson&b64=cGxhaW4gdGV4dA%3D%3D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "10"
+        },
+        "data": "",
+        "url": "http://localhost/reply?h=Content-Encoding%3A%20br&h=Content-Type%3A%20application%2Fjson&b64=cGxhaW4gdGV4dA%3D%3D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/brotli-not",
+      "name": "brotli-not",
+      "path": "brotli-not.bru"
+    },
+    {
+      "test": {
+        "filename": "brotli-more.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Encoding%3A%20br&h=Content-Type%3A%20application%2Fjson&b64=CweAeyJwYWNrZWQiOnRydWV9A21vcmU%3D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "23"
+        },
+        "data": {
+          "packed": true
+        },
+        "url": "http://localhost/reply?h=Content-Encoding%3A%20br&h=Content-Type%3A%20application%2Fjson&b64=CweAeyJwYWNrZWQiOnRydWV9A21vcmU%3D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 15
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/brotli-more",
+      "name": "brotli-more",
+      "path": "brotli-more.bru"
+    },
+    {
+      "test": {
+        "filename": "gzip-padded.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Encoding%3A%20gzip&h=Content-Type%3A%20application%2Fjson&b64=H4sIAAAAAAAAA6tWKkhMzk5NUbIqKSpNrQUAieC13A8AAAAAAAA%3D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "38"
+        },
+        "data": {
+          "packed": true
+        },
+        "url": "http://localhost/reply?h=Content-Encoding%3A%20gzip&h=Content-Type%3A%20application%2Fjson&b64=H4sIAAAAAAAAA6tWKkhMzk5NUbIqKSpNrQUAieC13A8AAAAAAAA%3D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 15
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/gzip-padded",
+      "name": "gzip-padded",
+      "path": "gzip-padded.bru"
+    },
+    {
+      "test": {
+        "filename": "deflate-more.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Encoding%3A%20deflate&h=Content-Type%3A%20application%2Fjson&b64=eJyrVipITM5OTVGyKikqTa0FACt0BZ9tb3Jl",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "27"
+        },
+        "data": {
+          "packed": true
+        },
+        "url": "http://localhost/reply?h=Content-Encoding%3A%20deflate&h=Content-Type%3A%20application%2Fjson&b64=eJyrVipITM5OTVGyKikqTa0FACt0BZ9tb3Jl",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 15
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/deflate-more",
+      "name": "deflate-more",
+      "path": "deflate-more.bru"
+    },
+    {
+      "test": {
+        "filename": "gzip-as-deflate.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/gzip-as-deflate",
+      "name": "gzip-as-deflate",
+      "path": "gzip-as-deflate.bru"
+    },
+    {
+      "test": {
+        "filename": "deflate-as-gzip.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Encoding%3A%20gzip&h=Content-Type%3A%20application%2Fjson&b64=eJyrVipITM5OTVGyKikqTa0FACt0BZ8%3D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "23"
+        },
+        "data": {
+          "packed": true
+        },
+        "url": "http://localhost/reply?h=Content-Encoding%3A%20gzip&h=Content-Type%3A%20application%2Fjson&b64=eJyrVipITM5OTVGyKikqTa0FACt0BZ8%3D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 15
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/deflate-as-gzip",
+      "name": "deflate-as-gzip",
+      "path": "deflate-as-gzip.bru"
+    },
+    {
+      "test": {
+        "filename": "packing.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Encoding%3A%20zip&h=Content-Type%3A%20application%2Fjson&b64=eA%3D%3D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-encoding": "zip",
+          "content-type": "application/json",
+          "content-length": "1"
+        },
+        "data": "x",
+        "url": "http://localhost/reply?h=Content-Encoding%3A%20zip&h=Content-Type%3A%20application%2Fjson&b64=eA%3D%3D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 1
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/packing",
+      "name": "packing",
+      "path": "packing.bru"
+    },
+    {
+      "test": {
+        "filename": "duplicate.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=X-A%3A%201&h=X-A%3A%202&h=Content-Type%3A%20text%2Fplain&h=Content-Type%3A%20text%2Fhtml&h=Set-Cookie%3A%20a%3D1&h=Set-Cookie%3A%20b%3D2&body=x",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "x-a": "1, 2",
+          "content-type": "text/plain",
+          "set-cookie": "a=1, b=2",
+          "content-length": "1"
+        },
+        "data": "x",
+        "url": "http://localhost/reply?h=X-A%3A%201&h=X-A%3A%202&h=Content-Type%3A%20text%2Fplain&h=Content-Type%3A%20text%2Fhtml&h=Set-Cookie%3A%20a%3D1&h=Set-Cookie%3A%20b%3D2&body=x",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 1
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/duplicate",
+      "name": "duplicate",
+      "path": "duplicate.bru"
+    }
+  ]
+}

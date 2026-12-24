@@ -1,0 +1,34 @@
+far (200 OK) - 0 ms
+200 {
+  method: 'GET',
+  url: 'http://parity.invalid/x?y=1',
+  headers: [
+    'Accept: application/json, text/plain, */*',
+    'User-Agent: axios/1.21.0',
+    'Accept-Encoding: gzip, compress, deflate, br',
+    'Host: parity.invalid',
+    'Proxy-Authorization: Basic b25seTo=',
+    'Proxy-Connection: Keep-Alive',
+    'Connection: keep-alive'
+  ],
+  body: ''
+}
+sent (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 2 (2 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

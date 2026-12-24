@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "c/a.bru", "--global-env", "Global"]
+status.code = 4
+fs.sandbox = true
+fs.base = "global-run-from-workspace.in"

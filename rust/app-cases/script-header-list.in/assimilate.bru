@@ -1,0 +1,24 @@
+meta {
+  name: assimilate
+  type: http
+  seq: 8
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+headers {
+  X-A: 1
+  X-B: b c
+  ~X-Off: off
+  X-A: 1b
+  x-empty:
+}
+
+script:pre-request {
+  const t = (name, f) => { try { console.log(name, f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  const l = req.headerList; const show = () => console.log(l.all(), req.getHeaders()); t("list", () => l.assimilate([{ key: "x-a", value: "over" }, { key: "X-Z", value: "z" }])); show(); t("prune", () => l.assimilate([{ key: "X-Z", value: "zz" }, { key: "X-Off", value: "o" }], true)); show(); for (const v of [undefined, null, 5, "X-T: 1", {}, [null], [{}], []]) t("assimilate " + JSON.stringify(v), () => l.assimilate(v, true)); show(); t("own", () => l.assimilate(l)); show();
+}

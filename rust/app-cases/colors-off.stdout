@@ -1,0 +1,80 @@
+parseBruRequest error Error: Line 1, col 7:
+> 1 | meta {
+            ^
+Expected "\n"
+{
+  a: 1,
+  'b-c': 'x',
+  list: [
+       1,    22, 333,
+    4444, 55555,   6,
+       7
+  ],
+  deep: { er: { and: [Object] } },
+  none: null,
+  yes: true,
+  'quo"te': "it's"
+} text 5 null null
+a 1 { a: '1' } [ 1, null, [length]: 2 ]| {
+  b: [
+    '中文', 'a',
+    'b',    '👍🏽',
+    'c',    'd',
+    'e'
+  ]
+}
+10n undefined Symbol(s) NaN -0 [ null ] { ['__proto__']: 1 }
+a (200 OK) - 0 ms
+Tests
+   ✕ fails
+      expected { a: 1 } to deeply equal { a: 2 }
+   ✕ lines
+      one
+two
+three
+   ✕ painted
+      a [31mred[39m b
+   ✓ passes
+Assertions
+   ✓ res.status: eq 200
+   ✕ res.status: eq 404
+      expected 200 to equal 404
+before
+
+File: b.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:pre-request {
+> 14 |    console.log('before'); nope();
+  15 |  }
+  16 |  
+
+ReferenceError: 'nope' is not defined
+    at <anonymous> ([CWD]/b.bru:14)
+    at <anonymous> ([CWD]/b.bru:15)
+
+c (connect ECONNREFUSED 127.0.0.1:1)
+e (200 OK) - 0 ms
+Tests
+   ✓ last
+
+📊 Execution Summary
+┌───────────────┬───────────────────────────────────┐
+│ Metric        │              Result               │
+├───────────────┼───────────────────────────────────┤
+│ Status        │              ✗ FAIL               │
+├───────────────┼───────────────────────────────────┤
+│ Requests      │ 6 (1 Passed, 3 Failed, 2 Skipped) │
+├───────────────┼───────────────────────────────────┤
+│ Tests         │                2/5                │
+├───────────────┼───────────────────────────────────┤
+│ Assertions    │                1/2                │
+├───────────────┼───────────────────────────────────┤
+│ Duration (ms) │                                   │
+└───────────────┴───────────────────────────────────┘
+Ignored 1 request. WebSocket and gRPC requests are not supported in CLI
+
+Ran all requests - 0 ms

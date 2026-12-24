@@ -1,0 +1,607 @@
+{
+  "summary": {
+    "totalRequests": 16,
+    "passedRequests": 0,
+    "failedRequests": 0,
+    "errorRequests": 16,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "refused-none.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:1/x",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "127.0.0.1:1",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "connect ECONNREFUSED 127.0.0.1:1",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/refused-none",
+      "name": "refused-none",
+      "path": "refused-none.bru"
+    },
+    {
+      "test": {
+        "filename": "refused-ntlm.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:1/x",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "127.0.0.1:1",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "connect ECONNREFUSED 127.0.0.1:1",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/refused-ntlm",
+      "name": "refused-ntlm",
+      "path": "refused-ntlm.bru"
+    },
+    {
+      "test": {
+        "filename": "refused-digest.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:1/x",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "127.0.0.1:1",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "connect ECONNREFUSED 127.0.0.1:1",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/refused-digest",
+      "name": "refused-digest",
+      "path": "refused-digest.bru"
+    },
+    {
+      "test": {
+        "filename": "refused-basic.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:1/x",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "127.0.0.1:1",
+          "Connection": "keep-alive",
+          "content-type": null,
+          "Authorization": "Basic dTpw"
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "connect ECONNREFUSED 127.0.0.1:1",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/refused-basic",
+      "name": "refused-basic",
+      "path": "refused-basic.bru"
+    },
+    {
+      "test": {
+        "filename": "unknown-none.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://{{nothing}}/x",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "{{nothing}}",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "getaddrinfo ENOTFOUND {{nothing}}",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/unknown-none",
+      "name": "unknown-none",
+      "path": "unknown-none.bru"
+    },
+    {
+      "test": {
+        "filename": "unknown-ntlm.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://{{nothing}}/x",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "{{nothing}}",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "getaddrinfo ENOTFOUND {{nothing}}",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/unknown-ntlm",
+      "name": "unknown-ntlm",
+      "path": "unknown-ntlm.bru"
+    },
+    {
+      "test": {
+        "filename": "unknown-digest.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://{{nothing}}/x",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "{{nothing}}",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "getaddrinfo ENOTFOUND {{nothing}}",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/unknown-digest",
+      "name": "unknown-digest",
+      "path": "unknown-digest.bru"
+    },
+    {
+      "test": {
+        "filename": "unknown-basic.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://{{nothing}}/x",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "{{nothing}}",
+          "Connection": "keep-alive",
+          "content-type": null,
+          "Authorization": "Basic dTpw"
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "getaddrinfo ENOTFOUND {{nothing}}",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/unknown-basic",
+      "name": "unknown-basic",
+      "path": "unknown-basic.bru"
+    },
+    {
+      "test": {
+        "filename": "dropped-none.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/drop",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "socket hang up",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/dropped-none",
+      "name": "dropped-none",
+      "path": "dropped-none.bru"
+    },
+    {
+      "test": {
+        "filename": "dropped-ntlm.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/drop",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "socket hang up",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/dropped-ntlm",
+      "name": "dropped-ntlm",
+      "path": "dropped-ntlm.bru"
+    },
+    {
+      "test": {
+        "filename": "dropped-digest.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/drop",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "socket hang up",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/dropped-digest",
+      "name": "dropped-digest",
+      "path": "dropped-digest.bru"
+    },
+    {
+      "test": {
+        "filename": "dropped-basic.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/drop",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null,
+          "Authorization": "Basic dTpw"
+        }
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": "socket hang up",
+      "status": "error",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/dropped-basic",
+      "name": "dropped-basic",
+      "path": "dropped-basic.bru"
+    },
+    {
+      "test": {
+        "filename": "address-none.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "Invalid URL",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/address-none",
+      "name": "address-none",
+      "path": "address-none.bru"
+    },
+    {
+      "test": {
+        "filename": "address-ntlm.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "Invalid URL",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/address-ntlm",
+      "name": "address-ntlm",
+      "path": "address-ntlm.bru"
+    },
+    {
+      "test": {
+        "filename": "address-digest.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "Invalid URL",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/address-digest",
+      "name": "address-digest",
+      "path": "address-digest.bru"
+    },
+    {
+      "test": {
+        "filename": "address-basic.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "Invalid URL",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/address-basic",
+      "name": "address-basic",
+      "path": "address-basic.bru"
+    }
+  ]
+}

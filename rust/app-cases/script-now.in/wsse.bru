@@ -1,0 +1,21 @@
+meta {
+  name: wsse
+  type: http
+  seq: 4
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: wsse
+}
+
+auth:wsse {
+  username: u
+  password: p
+}
+
+script:post-response {
+  const CryptoJS = require("crypto-js"), near = (ms) => Math.abs(ms - Date.now()) < 30000, header = (name) => res.getBody().headers.find((line) => line.toLowerCase().startsWith(name + ": ")).slice(name.length + 2); const [, digest, nonce, created] = header("x-wsse").match(/^UsernameToken Username="u", PasswordDigest="(.+)", Nonce="([0-9a-f]{32})", Created="(.+)"$/);
+  console.log(near(Date.parse(created)), Buffer.from(digest, "base64").toString() === CryptoJS.SHA1(nonce + created + "p").toString());
+}

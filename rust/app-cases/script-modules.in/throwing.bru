@@ -1,0 +1,15 @@
+meta {
+  name: throwing
+  type: http
+  seq: 6
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  require("./lib/throws")
+}

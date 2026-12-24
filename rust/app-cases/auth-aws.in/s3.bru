@@ -1,0 +1,24 @@
+meta {
+  name: s3
+  type: http
+  seq: 3
+}
+
+put {
+  url: http://localhost:18099/echo/a//b/%2F
+  body: text
+  auth: awsv4
+}
+
+auth:awsv4 {
+  accessKeyId: AKID
+  secretAccessKey: SECRET
+  sessionToken: 
+  service: s3
+  region: eu-west-1
+  profileName:
+}
+
+body:text {
+  x
+}

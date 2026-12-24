@@ -1,0 +1,19 @@
+meta {
+  name: typed
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: multipartForm
+  auth: none
+}
+
+headers {
+  content-type: multipart/mixed
+}
+
+body:multipart-form {
+  a: 1
+}

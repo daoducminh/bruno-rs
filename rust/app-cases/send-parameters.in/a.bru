@@ -1,0 +1,238 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const list = {
+   "1": {
+    "params": {
+     "a": [
+      1,
+      2
+     ],
+     "b": {
+      "c": [
+       3,
+       {
+        "d": null,
+        "e": true
+       }
+      ],
+      "f{}": {
+       "g": 1
+      }
+     },
+     "h{}": [
+      1
+     ],
+     "i[]": [
+      1,
+      [
+       2
+      ]
+     ],
+     "j\"\n": "é"
+    },
+    "paramsSerializer": {
+     "indexes": null
+    }
+   },
+   "2": {
+    "params": {
+     "a": [
+      1,
+      2
+     ],
+     "b": {
+      "c": [
+       3,
+       {
+        "d": null,
+        "e": true
+       }
+      ],
+      "f{}": {
+       "g": 1
+      }
+     },
+     "h{}": [
+      1
+     ],
+     "i[]": [
+      1,
+      [
+       2
+      ]
+     ],
+     "j\"\n": "é"
+    },
+    "paramsSerializer": {
+     "indexes": true
+    }
+   },
+   "3": {
+    "params": {
+     "a": [
+      1,
+      2
+     ],
+     "b": {
+      "c": [
+       3,
+       {
+        "d": null,
+        "e": true
+       }
+      ],
+      "f{}": {
+       "g": 1
+      }
+     },
+     "h{}": [
+      1
+     ],
+     "i[]": [
+      1,
+      [
+       2
+      ]
+     ],
+     "j\"\n": "é"
+    },
+    "paramsSerializer": {
+     "dots": true,
+     "indexes": true
+    }
+   },
+   "4": {
+    "params": {
+     "a": [
+      1,
+      2
+     ],
+     "b": {
+      "c": [
+       3,
+       {
+        "d": null,
+        "e": true
+       }
+      ],
+      "f{}": {
+       "g": 1
+      }
+     },
+     "h{}": [
+      1
+     ],
+     "i[]": [
+      1,
+      [
+       2
+      ]
+     ],
+     "j\"\n": "é"
+    },
+    "paramsSerializer": {
+     "metaTokens": false
+    }
+   },
+   "5": {
+    "params": {
+     "a": [
+      1,
+      2
+     ],
+     "b": {
+      "c": [
+       3,
+       {
+        "d": null,
+        "e": true
+       }
+      ],
+      "f{}": {
+       "g": 1
+      }
+     },
+     "h{}": [
+      1
+     ],
+     "i[]": [
+      1,
+      [
+       2
+      ]
+     ],
+     "j\"\n": "é"
+    },
+    "paramsSerializer": {}
+   },
+   "6": {
+    "url": "http://localhost:18099/echo?a#b",
+    "params": {
+     "q": "a'b é"
+    }
+   },
+   "7": {
+    "url": "http://localhost:18099/echo?",
+    "params": {
+     "q": 1
+    }
+   },
+   "8": {
+    "params": "a=1"
+   },
+   "9": {
+    "params": 5
+   },
+   "10": {
+    "url": "http://localhost:18099/a/../echo?x='&y=\"",
+    "params": {
+     "a": ".."
+    }
+   },
+   "11": {
+    "baseURL": "http://localhost:18099/echo/",
+    "url": "/x"
+   },
+   "12": {
+    "baseURL": "http://localhost:18099/echo",
+    "url": ""
+   },
+   "13": {
+    "baseURL": "http://localhost:18099/echo?q=1",
+    "url": "x"
+   },
+   "14": {
+    "baseURL": "http://localhost:18099/echo",
+    "url": "http://localhost:18099/other",
+    "allowAbsoluteUrls": false
+   },
+   "15": {
+    "baseURL": "http://localhost:18099/echo",
+    "url": "//x"
+   },
+   "16": {
+    "baseURL": "mailto:x",
+    "url": "y"
+   }
+  };
+    for (const [name, one] of Object.entries(list)) {
+      try {
+        const { status, data, headers, config } = await bru.sendRequest(typeof one === 'string' ? one : { url: 'http://localhost:18099/echo', ...one });
+        const got = data?.method && [data.method, data.url, data.headers.filter((h) => !/^(accept-encoding|connection|host: localhost)/i.test(h)), data.body];
+        console.log(name, status, JSON.stringify(got ?? data), JSON.stringify(config.headers));
+      } catch (e) {
+        console.log(name, e.name, e.code ?? '', e.message, e.status ?? '', Object.keys(e).sort().join(), JSON.stringify(e.config?.headers));
+      }
+    }
+}

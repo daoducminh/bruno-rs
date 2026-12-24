@@ -1,0 +1,23 @@
+meta {
+  name: 6-application-vnd-api-json-charset-utf-8
+  type: http
+  seq: 7
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: file
+  auth: none
+}
+
+headers {
+  Content-Type: application/vnd.api+json; charset=utf-8
+}
+
+body:file {
+  file: @file(up.bin)
+}
+
+vars:pre-request {
+  v: "é"
+}

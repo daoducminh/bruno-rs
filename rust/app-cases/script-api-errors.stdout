@@ -1,0 +1,173 @@
+bru.setVar("a b", 1) ! {"name":"Error","message":"Variable name: \"a b\" contains invalid characters! Names must only contain alpha-numeric characters, \"-\", \"_\", \".\""} [object Error] false true name,message,stack Error: Variable name: "a b" contains invalid characters! Names must only contain alpha-numeric characters, "-", "_", "."
+bru.setVar("", 1) ! {"name":"Error","message":"Creating a variable without specifying a name is not allowed."} [object Error] false true name,message,stack Error: Creating a variable without specifying a name is not allowed.
+bru.setVar("a") ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+bru.getVar() ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+bru.setEnvVar(undefined, 1) ! {"name":"Error","message":"Creating a env variable without specifying a name is not allowed."} [object Error] false true name,message,stack Error: Creating a env variable without specifying a name is not allowed.
+bru.setGlobalEnvVar("a b", 1) ! {"name":"Error","message":"Variable name: \"a b\" contains invalid characters! Names must only contain alpha-numeric characters, \"-\", \"_\", \".\""} [object Error] false true name,message,stack Error: Variable name: "a b" contains invalid characters! Names must only contain alpha-numeric characters, "-", "_", "."
+bru.hasEnvVar() ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+bru.deleteVar() ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+bru.interpolate() ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+bru.getProcessEnv() ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+bru.getOauth2CredentialVar() ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+bru.resetOauth2Credential() ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+bru.resetOauth2Credential(5) ! {"name":"Error","message":"credentialId must be a non-empty string"} [object Error] false true name,message,stack Error: credentialId must be a non-empty string
+bru.visualize("x") ! {"name":"TypeError","message":"bru.visualize is not a function"} [object Error] false true name,message,stack TypeError: bru.visualize is not a function
+bru.visualize() ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+bru.getSecretVar("x") ! {"name":"TypeError","message":"bru.getSecretVar is not a function"} [object Error] false true name,message,stack TypeError: bru.getSecretVar is not a function
+bru.setCollectionVar("x") ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+bru.sleep() ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+bru.nope() ! {} [object Error] true true message,stack TypeError: not a function
+bru.runRequest("nope") => {}
+1-variables (200 OK) - 0 ms
+req.getHeader() ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+req.setHeader("a") ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+req.deleteHeader() ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+req.getHeader(5) => null
+req.headerList.add() => null
+req.headerList.add(5) => null
+req.headerList.get() => null
+req.headerList.upsert({}) => null
+req.headerList.remove() => null
+req.headerList.each() ! {} [object Error] true true message,stack TypeError: not a function
+req.nope() ! {} [object Error] true true message,stack TypeError: not a function
+req.setMethod() ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+req.setMaxRedirects() ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+req.setTimeout() ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+2-request (200 OK) - 0 ms
+require("nope") ! {} [object Error] false true message,stack Error: Cannot find module nope
+require("./nope") ! {"name":"Error","message":"Cannot find module ./nope"} [object Error] false true name,message,stack Error: Cannot find module ./nope
+require("../../nope") ! {"name":"Error","message":"Cannot find module ../../nope"} [object Error] false true name,message,stack Error: Cannot find module ../../nope
+require() ! {} [object Error] false true message,stack Error: Cannot find module undefined
+require(null) ! {} [object Error] false true message,stack Error: Cannot find module null
+uuid.version("x") ! {"name":"TypeError","message":"Invalid UUID"} [object Error] false true name,message,stack TypeError: Invalid UUID
+uuid.parse("x") ! {"name":"TypeError","message":"Invalid UUID"} [object Error] false true name,message,stack TypeError: Invalid UUID
+uuid.v5("a", "x") ! {"name":"TypeError","message":"Invalid UUID"} [object Error] false true name,message,stack TypeError: Invalid UUID
+uuid.v5("a", [1]) ! {"name":"TypeError","message":"Namespace must be array-like (16 iterable integer values, 0-255)"} [object Error] false true name,message,stack TypeError: Namespace must be array-like (16 iterable integer values, 0-255)
+uuid.stringify([1, 2]) ! {"name":"TypeError","message":"Stringified UUID is invalid"} [object Error] false true name,message,stack TypeError: Stringified UUID is invalid
+path.resolve(5) ! {"name":"TypeError","message":"The \"paths[0]\" argument must be of type string. Received type number (5)"} [object Error] false true name,message,stack TypeError: The "paths[0]" argument must be of type string. Received type number (5)
+path.resolve(undefined) ! {"name":"TypeError","message":"The \"paths[0]\" argument must be of type string. Received undefined"} [object Error] false true name,message,stack TypeError: The "paths[0]" argument must be of type string. Received undefined
+path.resolve(null) ! {"name":"TypeError","message":"The \"paths[0]\" argument must be of type string. Received null"} [object Error] false true name,message,stack TypeError: The "paths[0]" argument must be of type string. Received null
+path.resolve({ a: 1 }, "b") ! {"name":"TypeError","message":"The \"paths[0]\" argument must be of type string. Received an instance of Object"} [object Error] false true name,message,stack TypeError: The "paths[0]" argument must be of type string. Received an instance of Object
+path.resolve(5, "/a", "b") => "/a/b"
+path.resolve([1]) ! {"name":"TypeError","message":"The \"paths[0]\" argument must be of type string. Received an instance of Array"} [object Error] false true name,message,stack TypeError: The "paths[0]" argument must be of type string. Received an instance of Array
+path.resolve(true) ! {"name":"TypeError","message":"The \"paths[0]\" argument must be of type string. Received type boolean (true)"} [object Error] false true name,message,stack TypeError: The "paths[0]" argument must be of type string. Received type boolean (true)
+path.resolve("/a", "../b") => "/b"
+nanoid() ! {} [object Error] true true message,stack TypeError: not a function
+crypto.randomBytes("x") ! {"message":"The \"size\" argument must be of type number","name":"TypeError"} [object Error] false true message,name,stack TypeError: The "size" argument must be of type number
+crypto.randomBytes(-1) ! {"message":"The \"size\" argument must be >= 0","name":"RangeError"} [object Error] false true message,name,stack RangeError: The "size" argument must be >= 0
+crypto.randomBytes(1e6) ! {"message":"The \"size\" argument is too large","name":"RangeError"} [object Error] false true message,name,stack RangeError: The "size" argument is too large
+crypto.randomBytes(NaN) ! {"message":"The value of \"size\" is out of range. It must be >= 0 && <= 2147483647. Received NaN","name":"RangeError"} [object Error] false true message,name,stack RangeError: The value of "size" is out of range. It must be >= 0 && <= 2147483647. Received NaN
+crypto.getRandomValues() ! {} [object Error] true true message,stack TypeError: cannot read property 'constructor' of undefined
+crypto.getRandomValues([1]) ! {"message":"getRandomValues: Invalid or unsupported typed array type: Array","name":"TypeError"} [object Error] false true message,name,stack TypeError: getRandomValues: Invalid or unsupported typed array type: Array
+crypto.getRandomValues(new Float32Array(2)) ! {"message":"The data argument must be an integer-type TypedArray","name":"TypeMismatchError"} [object Error] false true message,name,stack TypeMismatchError: The data argument must be an integer-type TypedArray
+crypto.getRandomValues(new Uint8Array(70000)) ! {"message":"getRandomValues: ArrayBufferView byte length exceeds 65536","name":"Error"} [object Error] false true message,name,stack Error: getRandomValues: ArrayBufferView byte length exceeds 65536
+crypto.getRandomValues(new Uint32Array(20000)) ! {"message":"The requested length exceeds 65,536 bytes","name":"QuotaExceededError"} [object Error] false true message,name,stack QuotaExceededError: The requested length exceeds 65,536 bytes
+crypto.getRandomValues(new BigInt64Array(2)) ! {"message":"getRandomValues: Invalid typed array object","name":"TypeError"} [object Error] false true message,name,stack TypeError: getRandomValues: Invalid typed array object
+crypto.getRandomValues({}) ! {"message":"getRandomValues: Invalid or unsupported typed array type: Object","name":"TypeError"} [object Error] false true message,name,stack TypeError: getRandomValues: Invalid or unsupported typed array type: Object
+3-modules (200 OK) - 0 ms
+jwt.sign({}) ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+jwt.sign({ a: 1 }, "") ! {"message":"secretOrPrivateKey must have a value"} [object Error] false true message,stack Error: secretOrPrivateKey must have a value
+jwt.sign(undefined, "x") ! {"message":"payload is required"} [object Error] false true message,stack Error: payload is required
+jwt.sign(null, "x") ! {"message":"Expected \"payload\" to be a plain object."} [object Error] false true message,stack Error: Expected "payload" to be a plain object.
+jwt.sign([1], "x") ! {"message":"Expected \"payload\" to be a plain object."} [object Error] false true message,stack Error: Expected "payload" to be a plain object.
+jwt.sign("text", "x") => "eyJhbGciOiJIUzI1NiJ9.dGV4dA.dazs1Ra27xu4hl9kWuTII2OFPsYVBY3wFXRPjfWHhs0"
+jwt.sign("text", "x", { expiresIn: 5, issuer: "i" }) ! {"message":"invalid expiresIn,issuer option for string payload"} [object Error] false true message,stack Error: invalid expiresIn,issuer option for string payload
+jwt.sign({ a: 1, iat: 5 }, "s", { expiresIn: "2 days", notBefore: "-1h", audience: ["a", "b"], issuer: "i", subject: "s", jwtid: "j", keyid: "k", algorithm: "HS512", header: { x: "é" } }) => "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCIsImtpZCI6ImsiLCJ4Ijoi6SJ9.eyJhIjoxLCJpYXQiOjUsIm5iZiI6LTM1OTUsImV4cCI6MTcyODA1LCJhdWQiOlsiYSIsImIiXSwiaXNzIjoiaSIsInN1YiI6InMiLCJqdGkiOiJqIn0.dlkha2DUGTX1BB_CrUNq2cTjSSzpBu85T05EgL4WERZUJW-fgRSAVZpmNILgEsXgjLjG_X-wQCNx_AUjbUY45Q"
+jwt.sign({ a: 1 }, "s", { noTimestamp: true, algorithm: "none" }) => "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJhIjoxfQ."
+jwt.sign({ a: 1 }, "s", { expiresIn: "soon" }) ! {"message":"\"expiresIn\" should be a number of seconds or string representing a timespan eg: \"1d\", \"20h\", 60"} [object Error] false true message,stack Error: "expiresIn" should be a number of seconds or string representing a timespan eg: "1d", "20h", 60
+jwt.sign({ a: 1 }, "s", { expiresIn: "" }) ! {"message":"\"expiresIn\" should be a number of seconds or string representing a timespan"} [object Error] false true message,stack Error: "expiresIn" should be a number of seconds or string representing a timespan
+jwt.sign({ a: 1 }, "s", { algorithm: "nope" }) ! {"message":"\"algorithm\" must be a valid string enum value"} [object Error] false true message,stack Error: "algorithm" must be a valid string enum value
+jwt.sign({ a: 1 }, "s", { algorithm: "RS256" }) ! {"message":"secretOrPrivateKey must be an asymmetric key when using RS256"} [object Error] false true message,stack Error: secretOrPrivateKey must be an asymmetric key when using RS256
+jwt.sign({ a: 1 }, "s", { nope: 1 }) ! {"message":"\"nope\" is not allowed in \"options\""} [object Error] false true message,stack Error: "nope" is not allowed in "options"
+jwt.sign({ exp: 1 }, "s", { expiresIn: 1 }) ! {"message":"Bad \"options.expiresIn\" option the payload already has an \"exp\" property."} [object Error] false true message,stack Error: Bad "options.expiresIn" option the payload already has an "exp" property.
+jwt.sign({ exp: "x" }, "s") ! {"message":"\"exp\" should be a number of seconds"} [object Error] false true message,stack Error: "exp" should be a number of seconds
+jwt.sign({ iss: 1 }, "s", { issuer: "i" }) ! {"message":"Bad \"options.issuer\" option. The payload already has an \"iss\" property."} [object Error] false true message,stack Error: Bad "options.issuer" option. The payload already has an "iss" property.
+jwt.sign({ a: 1 }, 5) ! {"message":"secretOrPrivateKey is not valid key material"} [object Error] false true message,stack Error: secretOrPrivateKey is not valid key material
+jwt.verify("x.y", "s") ! {"message":"jwt malformed"} [object Error] false true message,stack Error: jwt malformed
+jwt.verify("", "s") ! {"message":"jwt must be provided"} [object Error] false true message,stack Error: jwt must be provided
+jwt.verify(5, "s") ! {"message":"jwt must be a string"} [object Error] false true message,stack Error: jwt must be a string
+jwt.verify("x.y.z", "s") ! {"message":"invalid token"} [object Error] false true message,stack Error: invalid token
+jwt.verify(jwt.sign({ a: 1 }, "s"), "t") ! {"message":"invalid signature"} [object Error] false true message,stack Error: invalid signature
+jwt.verify(jwt.sign({ a: 1 }, "s"), "s", { algorithms: ["HS512"] }) ! {"message":"invalid algorithm"} [object Error] false true message,stack Error: invalid algorithm
+jwt.verify(jwt.sign({ a: 1, exp: 5 }, "s"), "s") ! {"message":"jwt expired"} [object Error] false true message,stack Error: jwt expired
+jwt.verify(jwt.sign({ a: 1, nbf: 9e9 }, "s"), "s") ! {"message":"jwt not active"} [object Error] false true message,stack Error: jwt not active
+jwt.verify(jwt.sign({ a: 1, iat: 5 }, "s"), "s", { maxAge: "1h" }) ! {"message":"maxAge exceeded"} [object Error] false true message,stack Error: maxAge exceeded
+jwt.verify(jwt.sign({ a: 1, iat: 5 }, "s"), "s", { clockTimestamp: 6, maxAge: "1h", complete: true }) => {"header":{"alg":"HS256","typ":"JWT"},"payload":{"a":1,"iat":5},"signature":"XmLoqrUbsLrlZiuwe3DfG3q-nb_uhiWADeyPvt82hVg"}
+jwt.verify(jwt.sign({ aud: "a", iat: 5 }, "s"), "s", { audience: ["b", "c"] }) ! {"message":"jwt audience invalid. expected: b or c"} [object Error] false true message,stack Error: jwt audience invalid. expected: b or c
+jwt.verify(jwt.sign({ iss: "a", iat: 5 }, "s"), "s", { issuer: "b" }) ! {"message":"jwt issuer invalid. expected: b"} [object Error] false true message,stack Error: jwt issuer invalid. expected: b
+jwt.verify(jwt.sign({ a: 1 }, "s"), "s", { nonce: "" }) ! {"message":"nonce must be a non-empty string"} [object Error] false true message,stack Error: nonce must be a non-empty string
+jwt.verify("x") ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+jwt.decode("x") => null
+jwt.decode() ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+jwt.decode(jwt.sign({ a: 1, iat: 5 }, "s"), { complete: true }) => {"header":{"alg":"HS256","typ":"JWT"},"payload":{"a":1,"iat":5},"signature":"XmLoqrUbsLrlZiuwe3DfG3q-nb_uhiWADeyPvt82hVg"}
+signed null eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhIjoxLCJpYXQiOjV9.Z6I1MeMdbGCWMs6Z4vIvmj-XVyKRsW5GnbjSSu8cvWU
+refused message null invalid token true null
+4-tokens (200 OK) - 0 ms
+jar.getCookie() ! {"name":"Error","message":"URL and cookie name are required"} [object Object] false false name,message,stack [object Object]
+jar.getCookies() ! {"name":"Error","message":"URL is required"} [object Object] false false name,message,stack [object Object]
+jar.setCookie() ! {"name":"Error","message":"URL is required"} [object Object] false false name,message,stack [object Object]
+jar.setCookie("nope", "a", "b") ! {"name":"TypeError","message":"Invalid URL","code":"ERR_INVALID_URL","input":"nope"} [object Object] false false name,message,stack,code,input [object Object]
+jar.setCookie("http://a.example", {}) ! {"name":"Error","message":"cookieObject.key (name) is required"} [object Object] false false name,message,stack [object Object]
+jar.setCookie("http://a.example", 5) ! {"name":"Error","message":"Invalid arguments passed to setCookie"} [object Object] false false name,message,stack [object Object]
+jar.setCookies("http://a.example", 5) ! {"name":"Error","message":"setCookies expects an array of cookie objects"} [object Object] false false name,message,stack [object Object]
+jar.setCookies("http://a.example", [{}]) ! {"name":"Error","message":"cookieObject.key (name) is required"} [object Object] false false name,message,stack [object Object]
+jar.hasCookie() ! {"name":"Error","message":"URL and cookie name are required"} [object Object] false false name,message,stack [object Object]
+jar.deleteCookie() ! {"name":"Error","message":"URL and cookie name are required"} [object Object] false false name,message,stack [object Object]
+jar.deleteCookies() ! {"name":"Error","message":"URL is required"} [object Object] false false name,message,stack [object Object]
+bru.cookies.add({}) ! {"name":"Error","message":"cookieObject.key (name) is required"} [object Object] false false name,message,stack [object Object]
+bru.cookies.remove("none") => null
+bru.cookies.get() => null
+5-cookies (200 OK) - 0 ms
+bru.sendRequest() ! {"name":"TypeError","message":"Invalid URL","code":"ERR_INVALID_URL","input":"undefined"} [object Object] false false name,message,stack,code,input [object Object]
+bru.sendRequest(5) ! {"name":"TypeError","message":"Invalid URL","code":"ERR_INVALID_URL","input":"undefined"} [object Object] false false name,message,stack,code,input [object Object]
+bru.sendRequest({}) ! {"name":"TypeError","message":"Invalid URL","code":"ERR_INVALID_URL","input":"undefined"} [object Object] false false name,message,stack,code,input [object Object]
+bru.sendRequest("nope") ! {"name":"TypeError","message":"Invalid URL","code":"ERR_INVALID_URL","input":"nope"} [object Object] false false name,message,stack,code,input [object Object]
+bru.sendRequest({ url: "ftp://a.example" }).catch((e) => e.message) => "Unsupported protocol ftp:"
+axios() ! {"message":"Invalid URL","code":"ERR_INVALID_URL"} [object Object] false false message,code [object Object]
+axios.get() ! {"message":"Invalid URL","code":"ERR_INVALID_URL"} [object Object] false false message,code [object Object]
+axios.get("nope") ! {"message":"Invalid URL","code":"ERR_INVALID_URL"} [object Object] false false message,code [object Object]
+axios(5) ! {"message":"Invalid URL","code":"ERR_INVALID_URL"} [object Object] false false message,code [object Object]
+axios("ftp://a.example").catch((e) => [e.message, e.code]) => ["Unsupported protocol ftp:","ERR_BAD_REQUEST"]
+axios.get("http://localhost:18099/echo", { timeout: "x" }).catch((e) => [e.message, e.code]) => ["error trying to parse `config.timeout` to int","ERR_BAD_OPTION_VALUE"]
+6-sending (200 OK) - 0 ms
+7-response (200 OK) - 0 ms
+res() ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+res(5) ! {"name":"TypeError","message":"o.replace is not a function"} [object Error] false true name,message,stack TypeError: o.replace is not a function
+res(null) ! {"name":"TypeError","message":"Cannot read properties of null (reading 'replace')"} [object Error] false true name,message,stack TypeError: Cannot read properties of null (reading 'replace')
+res("b.c") => [2]
+res("b[?]") ! {"name":"Error","message":"missing function for b"} [object Error] false true name,message,stack Error: missing function for b
+res("b[?]", 5) ! {"name":"TypeError","message":"n is not a function"} [object Error] false true name,message,stack TypeError: n is not a function
+res("b[?]", () => { throw new RangeError("own") }) ! {"name":"RangeError","message":"own"} [object Error] false true name,message,stack RangeError: own
+res("b[?]", () => { throw 5 }) ! {"message":"5"} [object Error] false true message,stack Error: 5
+res("b[?]", () => { throw null }) ! {"message":"null"} [object Error] false true message,stack Error: null
+res("b[?]", () => { throw undefined }) ! {} [object Error] false true stack Error
+res("b[?]", () => { throw { a: 1 } }) ! {} [object Error] false true stack Error
+res("b[?]", () => { throw { message: 5 } }) ! {"message":""} [object Error] false true message,stack Error
+res("b[?]", (x) => x.nope.y) ! {"name":"TypeError","message":"cannot read property 'y' of undefined"} [object Error] false true name,message,stack TypeError: cannot read property 'y' of undefined
+res("b[?].c", (x) => x.c) => null
+res("b[?]", { c: 2 }) => [{"c":2}]
+res("nope.deep") => null
+res.getHeader() ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+res.getHeader(5) => null
+res.setBody() ! {"name":"TypeError","message":"Cannot read properties of undefined (reading 'owner')"} [object Error] false true name,message,stack TypeError: Cannot read properties of undefined (reading 'owner')
+res.headerList.add("a", "b") ! {"name":"Error","message":"HeaderList is read-only (response headers cannot be modified)"} [object Error] false true name,message,stack Error: HeaderList is read-only (response headers cannot be modified)
+res.headerList.clear() ! {"name":"Error","message":"HeaderList is read-only (response headers cannot be modified)"} [object Error] false true name,message,stack Error: HeaderList is read-only (response headers cannot be modified)
+res.headerList.get("content-type") => "application/json"
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 7 (7 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

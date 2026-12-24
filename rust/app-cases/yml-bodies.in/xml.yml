@@ -1,0 +1,11 @@
+info:
+  name: xml
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: http://localhost:18099/echo
+  body:
+    type: xml
+    data: <a/>

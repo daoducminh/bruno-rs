@@ -1,0 +1,19 @@
+meta {
+  name: xml
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: xml
+  auth: none
+}
+
+body:xml {
+  <a>{{who}}</a>
+}
+
+vars:pre-request {
+  who: <b/>
+}

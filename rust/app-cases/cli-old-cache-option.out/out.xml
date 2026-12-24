@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="ping" file="ping.bru" errors="0" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="ok" status="pass" classname="ping" time=""/>
+  </testsuite>
+</testsuites>

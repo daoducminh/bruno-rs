@@ -1,0 +1,23 @@
+meta {
+  name: 4-multipart-related
+  type: http
+  seq: 5
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: graphql
+  auth: none
+}
+
+headers {
+  Content-Type: multipart/related
+}
+
+body:graphql {
+  query { a(v: "{{v}}") }
+}
+
+vars:pre-request {
+  v: "é"
+}

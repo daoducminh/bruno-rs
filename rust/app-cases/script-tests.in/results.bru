@@ -1,0 +1,20 @@
+meta {
+  name: results
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+tests {
+  test("a", () => {}); test("b", () => expect(1).to.equal(2)); console.log(await bru.getTestResults(), await bru.getAssertionResults())
+}
+
+assert {
+  res.status: eq 200
+  res.status: eq 1
+}

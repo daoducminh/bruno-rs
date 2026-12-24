@@ -1,0 +1,24 @@
+meta {
+  name: objects
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const t = (name, f) => { try { console.log(name, f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  class Day extends Date { next() { return new Day(this.getTime() + 864e5); } }
+  t("own", () => [new Day("Dec 25, 2024 4:30pm").next().toISOString(), new Day(5) instanceof Date, new Day(5).constructor === Day, new Date(5).constructor === Date]);
+  t("now", () => [new Date(), new Day(), new Date(Date.now()), Reflect.construct(Date, [])].map((d) => Math.abs(d.getTime() - Date.now()) < 5000));
+  t("names", () => [Date.name, Date.length, String(Date), Date.parse.name, Date.parse.length, Object.prototype.toString.call(new Date(5)), typeof Date()]);
+  t("numbers", () => [new Date(2020, 1).toISOString(), new Date(99, 0, 31, 25, 61, 61, 1001).toISOString(), new Date("2020", 1).toISOString(), new Date(null).getTime(), new Date(true).getTime(), Date.UTC(2020), Date.UTC(2020, 12, 32)]);
+  t("others", () => [new Date(new Date(7)).getTime(), new Date([2020]).getTime(), new Date({}).getTime(), new Date(undefined).getTime(), new Date(NaN).toJSON()]);
+  t("texts", () => { const d = new Date("2/3/2020 4:05:06 am"); return [String(d), d.toDateString(), d.toTimeString(), d.toUTCString(), d.toLocaleString(), d.toLocaleDateString(), d.toLocaleTimeString(), JSON.stringify({ d })]; });
+  t("symbol", () => new Date(Symbol("x"))); t("big", () => new Date(1n)); t("parse", () => Date.parse(Symbol("x"))); t("nothing", () => Date.parse()); t("invalid", () => new Date("x").toISOString()); t("call", () => Date.prototype.getTime.call({}));
+  bru.setVar("when", new Date("12/25/2024 4:30pm")); console.log(bru.getVar("when"), new Date("12/25/2024 4:30pm"));
+}

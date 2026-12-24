@@ -1,0 +1,24 @@
+Client certificates has been added
+Error reading cert/key file ENOENT: no such file or directory, open '[CWD]/none.pem'
+nothing (connect ECONNREFUSED 127.0.0.1:1)
+ping (200 OK) - 0 ms
+Tests
+   ✓ ok
+
+📊 Execution Summary
+┌───────────────┬────────────────────────┐
+│ Metric        │         Result         │
+├───────────────┼────────────────────────┤
+│ Status        │         ✗ FAIL         │
+├───────────────┼────────────────────────┤
+│ Requests      │ 2 (1 Passed, 1 Failed) │
+├───────────────┼────────────────────────┤
+│ Tests         │          1/1           │
+├───────────────┼────────────────────────┤
+│ Assertions    │          0/0           │
+├───────────────┼────────────────────────┤
+│ Duration (ms) │                        │
+└───────────────┴────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

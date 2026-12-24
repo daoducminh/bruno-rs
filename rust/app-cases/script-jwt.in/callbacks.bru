@@ -1,0 +1,18 @@
+meta {
+  name: callbacks
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const jwt = require("jsonwebtoken"); const say = (n) => (...a) => console.log(n, a.map((x) => x instanceof Error ? [x.name, x.message] : typeof x === "string" ? x.split(".").length : x));
+  jwt.sign({ a: 1 }, "s", say("sign")); jwt.sign({ a: 1 }, "s", { algorithm: "HS512" }, say("options")); jwt.sign({ a: 1 }, "", say("no secret")); jwt.sign({ a: 1 }, "s", { algorithm: "nope" }, say("bad algorithm"));
+  const token = jwt.sign({ a: 1, iat: 1 }, "s", { noTimestamp: false }); jwt.verify(token, "s", say("verify")); jwt.verify(token, "s", { algorithms: ["HS256"], complete: true }, say("complete")); jwt.verify(token, "x", say("wrong secret")); jwt.verify("nope", "s", say("malformed")); jwt.verify(token, "s", { algorithms: ["RS256"] }, say("wrong algorithm"));
+  await bru.sleep(20);
+}

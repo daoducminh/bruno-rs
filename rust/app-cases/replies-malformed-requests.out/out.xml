@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="r0" file="0.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="r1" file="1.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="1" time="">
+      <error type="error" message="Parse Error: Invalid header value char"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="r2" file="2.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="2" time="">
+      <error type="error" message="The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="r3" file="3.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="3" time="">
+      <error type="error" message="The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="r4" file="4.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="4" time="">
+      <error type="error" message="The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="r5" file="5.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="5" time="">
+      <error type="error" message="The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="r6" file="6.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="6" time="">
+      <error type="error" message="Parse Error: Expected HTTP/, RTSP/ or ICE/"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="r7" file="7.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="r8" file="8.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="r9" file="9.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="9" time="">
+      <error type="error" message="socket hang up"/>
+    </testcase>
+  </testsuite>
+</testsuites>

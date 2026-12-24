@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="far" file="far.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="far" time="">
+      <error type="error" message="getaddrinfo ENOTFOUND undefined"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="sent" file="sent.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="sent" time="">
+      <error type="error" message="Proxy protocol and hostname are required when proxy is enabled"/>
+    </testcase>
+  </testsuite>
+</testsuites>

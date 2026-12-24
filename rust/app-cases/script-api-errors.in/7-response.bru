@@ -1,0 +1,41 @@
+meta {
+  name: 7-response
+  type: http
+  seq: 7
+}
+
+get {
+  url: http://localhost:18099/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22a%22%3Anull%2C%22b%22%3A%5B1%2Cnull%2C%7B%22c%22%3A2%7D%5D%7D
+  body: none
+  auth: none
+}
+
+script:post-response {
+  const line = (label, e) => {
+    if (e === null || typeof e !== "object") return console.log(label, "!", String(e));
+    const { stack, ...rest } = e;
+    console.log(label, "!", JSON.stringify(rest), Object.prototype.toString.call(e), e instanceof TypeError, e instanceof Error, Object.getOwnPropertyNames(e).join(), String(e));
+  };
+  try { console.log("res()", "=>", JSON.stringify(await (res()))); } catch (e) { line("res()", e); }
+  try { console.log("res(5)", "=>", JSON.stringify(await (res(5)))); } catch (e) { line("res(5)", e); }
+  try { console.log("res(null)", "=>", JSON.stringify(await (res(null)))); } catch (e) { line("res(null)", e); }
+  try { console.log("res(\"b.c\")", "=>", JSON.stringify(await (res("b.c")))); } catch (e) { line("res(\"b.c\")", e); }
+  try { console.log("res(\"b[?]\")", "=>", JSON.stringify(await (res("b[?]")))); } catch (e) { line("res(\"b[?]\")", e); }
+  try { console.log("res(\"b[?]\", 5)", "=>", JSON.stringify(await (res("b[?]", 5)))); } catch (e) { line("res(\"b[?]\", 5)", e); }
+  try { console.log("res(\"b[?]\", () => { throw new RangeError(\"own\") })", "=>", JSON.stringify(await (res("b[?]", () => { throw new RangeError("own") })))); } catch (e) { line("res(\"b[?]\", () => { throw new RangeError(\"own\") })", e); }
+  try { console.log("res(\"b[?]\", () => { throw 5 })", "=>", JSON.stringify(await (res("b[?]", () => { throw 5 })))); } catch (e) { line("res(\"b[?]\", () => { throw 5 })", e); }
+  try { console.log("res(\"b[?]\", () => { throw null })", "=>", JSON.stringify(await (res("b[?]", () => { throw null })))); } catch (e) { line("res(\"b[?]\", () => { throw null })", e); }
+  try { console.log("res(\"b[?]\", () => { throw undefined })", "=>", JSON.stringify(await (res("b[?]", () => { throw undefined })))); } catch (e) { line("res(\"b[?]\", () => { throw undefined })", e); }
+  try { console.log("res(\"b[?]\", () => { throw { a: 1 } })", "=>", JSON.stringify(await (res("b[?]", () => { throw { a: 1 } })))); } catch (e) { line("res(\"b[?]\", () => { throw { a: 1 } })", e); }
+  try { console.log("res(\"b[?]\", () => { throw { message: 5 } })", "=>", JSON.stringify(await (res("b[?]", () => { throw { message: 5 } })))); } catch (e) { line("res(\"b[?]\", () => { throw { message: 5 } })", e); }
+  try { console.log("res(\"b[?]\", (x) => x.nope.y)", "=>", JSON.stringify(await (res("b[?]", (x) => x.nope.y)))); } catch (e) { line("res(\"b[?]\", (x) => x.nope.y)", e); }
+  try { console.log("res(\"b[?].c\", (x) => x.c)", "=>", JSON.stringify(await (res("b[?].c", (x) => x.c)))); } catch (e) { line("res(\"b[?].c\", (x) => x.c)", e); }
+  try { console.log("res(\"b[?]\", { c: 2 })", "=>", JSON.stringify(await (res("b[?]", { c: 2 })))); } catch (e) { line("res(\"b[?]\", { c: 2 })", e); }
+  try { console.log("res(\"nope.deep\")", "=>", JSON.stringify(await (res("nope.deep")))); } catch (e) { line("res(\"nope.deep\")", e); }
+  try { console.log("res.getHeader()", "=>", JSON.stringify(await (res.getHeader()))); } catch (e) { line("res.getHeader()", e); }
+  try { console.log("res.getHeader(5)", "=>", JSON.stringify(await (res.getHeader(5)))); } catch (e) { line("res.getHeader(5)", e); }
+  try { console.log("res.setBody()", "=>", JSON.stringify(await (res.setBody()))); } catch (e) { line("res.setBody()", e); }
+  try { console.log("res.headerList.add(\"a\", \"b\")", "=>", JSON.stringify(await (res.headerList.add("a", "b")))); } catch (e) { line("res.headerList.add(\"a\", \"b\")", e); }
+  try { console.log("res.headerList.clear()", "=>", JSON.stringify(await (res.headerList.clear()))); } catch (e) { line("res.headerList.clear()", e); }
+  try { console.log("res.headerList.get(\"content-type\")", "=>", JSON.stringify(await (res.headerList.get("content-type")))); } catch (e) { line("res.headerList.get(\"content-type\")", e); }
+}

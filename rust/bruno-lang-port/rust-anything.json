@@ -1,0 +1,142 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "parity/adapters/lang.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "bruno-lang-port",
+  "exports": [
+    {
+      "name": "parseRequestFile",
+      "file": "parity/adapters/lang.ts",
+      "line": 18,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "any",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "parseCollectionFile",
+      "file": "parity/adapters/lang.ts",
+      "line": 21,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "any",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "parseEnvironmentFile",
+      "file": "parity/adapters/lang.ts",
+      "line": 24,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "any",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "parseDotEnvFile",
+      "file": "parity/adapters/lang.ts",
+      "line": 27,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "any",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "writeRequestFile",
+      "file": "parity/adapters/lang.ts",
+      "line": 30,
+      "params": [
+        {
+          "name": "json",
+          "ts_type": "any",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "writeCollectionFile",
+      "file": "parity/adapters/lang.ts",
+      "line": 33,
+      "params": [
+        {
+          "name": "json",
+          "ts_type": "any",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "writeEnvironmentFile",
+      "file": "parity/adapters/lang.ts",
+      "line": 36,
+      "params": [
+        {
+          "name": "json",
+          "ts_type": "any",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "messages": true,
+  "domain": {
+    "generator": "node parity/inputs-lang.mjs reference/bruno"
+  }
+}

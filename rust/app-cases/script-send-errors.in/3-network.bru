@@ -1,0 +1,16 @@
+meta {
+  name: 3-network
+  type: http
+  seq: 5
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const shown = (n, e) => console.log(n, "|", e.name, "|", e.message, "|", e.code, "|", e.status, "|", Object.keys(e).join(), "|", String(e.stack).split("\n").filter((l) => !/^ {4}at /.test(l)).join(" / "));
+  for (const [n, r] of Object.entries({"refused":"http://127.0.0.1:1/x","unknown":"http://parity.invalid/","plain":"https://localhost:18099/","dropped":"http://localhost:18099/drop","garbled":"http://localhost:18099/reply?body=x&h=Content-Encoding:%20gzip","short":"http://localhost:18099/reply?status=99"})) { try { console.log(n, (await bru.sendRequest(r)).status); } catch (e) { shown(n, e); } }
+}

@@ -1,0 +1,15 @@
+meta {
+  name: script
+  type: http
+  seq: 11
+}
+
+get {
+  url: http://localhost:18099/reply?status=302&h=Location%3A%20%2Fecho
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  req.setMaxRedirects(0)
+}

@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="many" file="many.bru" errors="0" failures="13" skipped="0" tests="17" timestamp="" hostname="" time="">
+    <testcase name="equal" status="fail" classname="many" time="">
+      <failure type="failure" message="expected 5 to equal 6"/>
+    </testcase>
+    <testcase name="deep" status="fail" classname="many" time="">
+      <failure type="failure" message="expected { k: 'v' } to deeply equal { k: 'w' }"/>
+    </testcase>
+    <testcase name="type" status="fail" classname="many" time="">
+      <failure type="failure" message="expected 'text' to be a number"/>
+    </testcase>
+    <testcase name="include" status="fail" classname="many" time="">
+      <failure type="failure" message="expected [ 1, 2, 3 ] to include 9"/>
+    </testcase>
+    <testcase name="message" status="fail" classname="many" time="">
+      <failure type="failure" message="why: expected 1 to equal 2"/>
+    </testcase>
+    <testcase name="throws" status="fail" classname="many" time="">
+      <failure type="failure" message="plain"/>
+    </testcase>
+    <testcase name="assert" status="fail" classname="many" time="">
+      <failure type="failure" message="expected 1 to equal 2"/>
+    </testcase>
+    <testcase name="strings" status="fail" classname="many" time="">
+      <failure type="failure" message="Invalid Chai property: startWith"/>
+    </testcase>
+    <testcase name="schema" status="fail" classname="many" time="">
+      <failure type="failure" message="expected {&quot;n&quot;:5,&quot;s&quot;:&quot;text&quot;,&quot;t&quot;:true,&quot;f&quot;:false,&quot;z&quot;:null,&quot;l&quot;:[1,2,3],&quot;o&quot;:{&quot;k&quot;:&quot;v&quot;},&quot;e&quot;:&quot;&quot;,&quot;el&quot;:[],&quot;eo&quot;:{},&quot;j&quot;:&quot;{\&quot;a\&quot;:1}&quot;,&quot;d&quot;:&quot;12&quot;} to match JSON schema, validation errors: [{&quot;instancePath&quot;:&quot;&quot;,&quot;schemaPath&quot;:&quot;#/required&quot;,&quot;keyword&quot;:&quot;required&quot;,&quot;params&quot;:{&quot;missingProperty&quot;:&quot;missing&quot;},&quot;message&quot;:&quot;must have required property 'missing'&quot;}]"/>
+    </testcase>
+    <testcase name="json body" status="fail" classname="many" time="">
+      <failure type="failure" message="expected body to have nested property 'o.k' equal to given value"/>
+    </testcase>
+    <testcase name="long" status="fail" classname="many" time="">
+      <failure type="failure" message="expected { n: 5, s: 'text', t: true, …(9) } to equal {}"/>
+    </testcase>
+    <testcase name="undefined" status="fail" classname="many" time="">
+      <failure type="failure" message="expected undefined to exist"/>
+    </testcase>
+    <testcase name="" status="pass" classname="many" time=""/>
+    <testcase name="inner" status="pass" classname="many" time=""/>
+    <testcase name="nested" status="pass" classname="many" time=""/>
+    <testcase name="fine" status="pass" classname="many" time=""/>
+    <testcase name="async" status="fail" classname="many" time="">
+      <failure type="failure" message="expected true to be false"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="results" file="results.bru" errors="0" failures="2" skipped="0" tests="4" timestamp="" hostname="" time="">
+    <testcase name="res.status eq 200" status="pass" classname="results" time=""/>
+    <testcase name="res.status eq 1" status="fail" classname="results" time="">
+      <failure type="failure" message="expected 200 to equal 1"/>
+    </testcase>
+    <testcase name="b" status="fail" classname="results" time="">
+      <failure type="failure" message="expected 1 to equal 2"/>
+    </testcase>
+    <testcase name="a" status="pass" classname="results" time=""/>
+  </testsuite>
+  <testsuite name="phases" file="phases.bru" errors="0" failures="2" skipped="0" tests="4" timestamp="" hostname="" time="">
+    <testcase name="pre bad" status="fail" classname="phases" time="">
+      <failure type="failure" message="expected 1 to equal 2"/>
+    </testcase>
+    <testcase name="pre" status="pass" classname="phases" time=""/>
+    <testcase name="post bad" status="fail" classname="phases" time="">
+      <failure type="failure" message="expected 'x' to equal 'y'"/>
+    </testcase>
+    <testcase name="post" status="pass" classname="phases" time=""/>
+  </testsuite>
+</testsuites>

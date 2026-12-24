@@ -1,0 +1,37 @@
+refused-none (connect ECONNREFUSED 127.0.0.1:1)
+refused-ntlm (connect ECONNREFUSED 127.0.0.1:1)
+Digest Auth Interceptor Initialized
+refused-digest (connect ECONNREFUSED 127.0.0.1:1)
+refused-basic (connect ECONNREFUSED 127.0.0.1:1)
+unknown-none (getaddrinfo ENOTFOUND {{nothing}})
+unknown-ntlm (getaddrinfo ENOTFOUND {{nothing}})
+Digest Auth Interceptor Initialized
+unknown-digest (getaddrinfo ENOTFOUND {{nothing}})
+unknown-basic (getaddrinfo ENOTFOUND {{nothing}})
+dropped-none (socket hang up)
+dropped-ntlm (socket hang up)
+Digest Auth Interceptor Initialized
+dropped-digest (socket hang up)
+dropped-basic (socket hang up)
+address-none (Invalid URL)
+address-ntlm (Invalid URL)
+address-digest (Invalid URL)
+address-basic (Invalid URL)
+
+📊 Execution Summary
+┌───────────────┬────────────────┐
+│ Metric        │     Result     │
+├───────────────┼────────────────┤
+│ Status        │     ✗ FAIL     │
+├───────────────┼────────────────┤
+│ Requests      │ 16 (16 Failed) │
+├───────────────┼────────────────┤
+│ Tests         │      0/0       │
+├───────────────┼────────────────┤
+│ Assertions    │      0/0       │
+├───────────────┼────────────────┤
+│ Duration (ms) │                │
+└───────────────┴────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

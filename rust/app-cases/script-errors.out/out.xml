@@ -1,0 +1,83 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="before" file="before.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="before" time="">
+      <error type="error" message="'nope' is not defined"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="after" file="after.bru" errors="0" failures="1" skipped="0" tests="2" timestamp="" hostname="" time="">
+    <testcase name="still" status="pass" classname="after" time=""/>
+    <testcase name="Post-Response Script Error" status="fail" classname="after" time="">
+      <failure type="failure" message="after failed"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="tests" file="tests.bru" errors="0" failures="1" skipped="0" tests="2" timestamp="" hostname="" time="">
+    <testcase name="first" status="pass" classname="tests" time=""/>
+    <testcase name="Test Script Error" status="fail" classname="tests" time="">
+      <failure type="failure" message="cannot read property 'x' of undefined"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="syntax" file="syntax.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="syntax" time="">
+      <error type="error" message="'let' is not a valid lexical identifier"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="thrown" file="thrown.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="thrown" time="">
+      <error type="error" message="just text"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="object" file="object.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="object" time="">
+      <error type="error" message="[object Object]"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="rejected" file="rejected.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="rejected" time="">
+      <error type="error" message="rejected"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="typed" file="typed.bru" errors="0" failures="1" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Post-Response Script Error" status="fail" classname="typed" time="">
+      <failure type="failure" message="custom"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="fn" file="fn.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="fn" time="">
+      <error type="error" message="inside"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="unknown" file="unknown.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="unknown" time="">
+      <error type="error" message="Cannot find module no-such-module"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="assertion" file="assertion.bru" errors="0" failures="2" skipped="0" tests="2" timestamp="" hostname="" time="">
+    <testcase name="res.body.a( eq 1" status="fail" classname="assertion" time="">
+      <failure type="failure" message="expected { name: 'SyntaxError', …(4) } to equal 1"/>
+    </testcase>
+    <testcase name="nope.x eq 1" status="fail" classname="assertion" time="">
+      <failure type="failure" message="expected { name: 'ReferenceError', …(2) } to equal 1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="silent" file="silent.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="silent" time="">
+      <error type="error" message="An error occurred while executing the pre-request script."/>
+    </testcase>
+  </testsuite>
+  <testsuite name="lines" file="lines.bru" errors="0" failures="1" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Post-Response Script Error" status="fail" classname="lines" time="">
+      <failure type="failure" message="one&#xA;  two&#xA;&#xA;three"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="api" file="api.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="api" time="">
+      <error type="error" message="Variable name: &quot;a b&quot; contains invalid characters! Names must only contain alpha-numeric characters, &quot;-&quot;, &quot;_&quot;, &quot;.&quot;"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="missing" file="missing.bru" errors="0" failures="1" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test Script Error" status="fail" classname="missing" time="">
+      <failure type="failure" message="Cannot read properties of undefined (reading 'owner')"/>
+    </testcase>
+  </testsuite>
+</testsuites>

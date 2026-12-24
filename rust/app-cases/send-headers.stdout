@@ -1,0 +1,41 @@
+1 200 ["GET","/echo",["Accept: application/json, text/plain, */*","X-A: 2","d: true","e: 1","e: 2","e: null","e: false","e: 3,4","g: ","h: [object Object]","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","X-A":"2","d":"true","e":"1, 2, , false, 3,4","g":"","h":"[object Object]","i":"","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+2 200 ["GET","/echo",["Accept: y","B: 1","X-A: 1","User-Agent: axios/1.21.0"],""] {"Accept":"y","B":"1","X-A":"1","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+3 200 ["GET","/echo",["a: 1","User-Agent: axios/1.21.0"],""] {"a":"1","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+4 200 ["GET","/echo",["Accept: application/json, text/plain, */*","a: 2","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","a":"2","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+5 200 ["GET","/echo",[],""] {"accept-encoding":"x"}
+6 200 ["GET","/echo",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+7 200 ["GET","/echo",["Accept: application/json, text/plain, */*","Set: y","x: a\tb c","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","Set":"y","x":"a\tb c","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+8 200 ["GET","/echo",["Accept: application/json, text/plain, */*","a: é","b: ","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","a":"é日本😀","b":"日本","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+9 200 ["GET","/echo",["a: 1, 2","set-cookie: x","set-cookie: y","host: mine","User-Agent: axios/1.21.0"],""] {"a":"1, 2","set-cookie":"x, y","host":"mine","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+10 200 ["GET","/echo",["User-Agent: axios/1.21.0"],""] {"User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+11 200 ["GET","/echo",["authorization: 1","User-Agent: axios/1.21.0"],""] {"authorization":"1","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+12 200 ["GET","/echo",["User-Agent: axios/1.21.0"],""] {"User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+13 200 ["GET","/echo",["User-Agent: axios/1.21.0"],""] {"User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+14 200 ["GET","/echo",["User-Agent: axios/1.21.0"],""] {"User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+15 200 ["GET","/echo",["a: 4","User-Agent: axios/1.21.0"],""] {"a":"4","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+16 200 ["GET","/echo",["User-Agent: axios/1.21.0"],""] {"User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+17 TypeError  Object iterator must return a key-value pair  message,name,stack null
+18 200 ["GET","/echo",["Host: x","User-Agent: axios/1.21.0"],""] {"Host":"x","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+19 TypeError ERR_INVALID_HTTP_TOKEN Header name must be a valid HTTP token ["bad name"]  code,message,name,stack null
+20 TypeError ERR_INVALID_ARG_TYPE The "options.headers.host" property must be of type string. Received an instance of Array  code,message,name,stack null
+21 200 ["GET","/echo",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","Host":"","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+22 200 ["GET","/echo",["Accept: application/json, text/plain, */*","Cookie: a=1; b=2","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","Cookie":"a=1, b=2","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+a (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 1 (1 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

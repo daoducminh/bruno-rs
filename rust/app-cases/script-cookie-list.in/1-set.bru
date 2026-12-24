@@ -1,0 +1,11 @@
+meta {
+  name: 1-set
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/reply?h=Set-Cookie%3A%20a%3D1%3B%20Path%3D%2F&h=Set-Cookie%3A%20b%3D2%3B%20Path%3D%2F%3B%20HttpOnly&h=Set-Cookie%3A%20x-a%3D1%3B%20Path%3D%2F&h=Set-Cookie%3A%20deep%3D3%3B%20Path%3D%2Fdeep&h=Set-Cookie%3A%20secure%3D4%3B%20Secure%3B%20Path%3D%2F
+  body: none
+  auth: none
+}

@@ -1,0 +1,32 @@
+1-answer (200 OK) - 0 ms
+[{"a":"x","k":["","\\","q\"","\\u0000"]},{"a":"x","k":["","\\","q\"","\\u0000"]},"x",["x"],{"whole":{"a":"x","k":["","\\","q\"","\\u0000"]},"part":"x"}]
+[{"a":"x"},{"header":71,"body":16,"total":87}]
+Assertions
+   ✓ res.body.a: eq x
+   ✕ res.getBody().a: eq x
+      expected { name: 'TypeError', …(2) } to equal 'x'
+a { a: 'a\x00b' } [ '\x00' ] /\0/
+["a",{"a":"a"},"{\"a\":\"a\\u0000b\"}|a",{"a":"x"}] {"a":"x\u0000y"}
+[{"a":"x","o":"{{o}}"},"a","{\"a\":\"x\\u0000y\"}"]
+2-request (200 OK) - 0 ms
+{"method":"POST","url":"/echo","headers":["Accept: application/json, text/plain, */*","Content-Type: application/json","User-Agent: bruno-runtime/1.16.0","X-A: a","Content-Length: 55","Accept-Encoding: gzip, compress, deflate, br","Host: localhost:18099","Connection: keep-alive"],"body":"\"{\\\"a\\\":\\\"x\\\\u0000y\\\",\\\"o\\\":\\\"{\\\"a\\\":\\\"a\\\\u0000b\\\"}\\\"}\""}
+3-binary (200 OK) - 0 ms
+["�PNG\r\n\u001a\n",8,{"header":64,"body":14,"total":78}]
+
+📊 Execution Summary
+┌───────────────┬────────────────────────┐
+│ Metric        │         Result         │
+├───────────────┼────────────────────────┤
+│ Status        │         ✗ FAIL         │
+├───────────────┼────────────────────────┤
+│ Requests      │ 3 (2 Passed, 1 Failed) │
+├───────────────┼────────────────────────┤
+│ Tests         │          0/0           │
+├───────────────┼────────────────────────┤
+│ Assertions    │          1/2           │
+├───────────────┼────────────────────────┤
+│ Duration (ms) │                        │
+└───────────────┴────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

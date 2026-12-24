@@ -1,0 +1,9 @@
+bin.name = "bru"
+args = ["run", "--bail"]
+env.add.CI = "true"
+env.add.FORCE_COLOR = "1"
+env.add.GITHUB_ACTIONS = "true"
+env.add.TERM = "xterm-256color"
+status.code = 1
+fs.sandbox = true
+fs.base = "colors-ci.in"

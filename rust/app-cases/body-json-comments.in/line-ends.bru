@@ -1,0 +1,23 @@
+meta {
+  name: line-ends
+  type: http
+  seq: 10
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    // alone
+    "a": 1, // note
+    "b": 2
+  }
+}
+
+vars:pre-request {
+  v: "é // kept"
+}

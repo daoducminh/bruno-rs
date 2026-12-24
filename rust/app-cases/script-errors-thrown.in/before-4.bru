@@ -1,0 +1,15 @@
+meta {
+  name: before-4
+  type: http
+  seq: 9
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  throw () => 1
+}

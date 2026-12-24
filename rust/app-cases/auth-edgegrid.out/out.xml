@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="get" file="get.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="post" file="post.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="generated" file="generated.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="no-token" file="no-token.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="no-token" time="">
+      <error type="error" message="EdgeGrid: accessToken is required"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="no-client" file="no-client.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="no-client" time="">
+      <error type="error" message="EdgeGrid: clientToken is required"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="no-secret" file="no-secret.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="no-secret" time="">
+      <error type="error" message="EdgeGrid: clientSecret is required"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="empty" file="empty.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="empty" time="">
+      <error type="error" message="EdgeGrid: accessToken is required"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="odd-size" file="odd-size.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="text-size" file="text-size.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="signed" file="signed.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="elsewhere" file="elsewhere.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="odd-base" file="odd-base.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="variables" file="variables.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="form" file="form.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="zero-size" file="zero-size.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="negative-size" file="negative-size.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="bad-base" file="bad-base.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="bad-base" time="">
+      <error type="error" message="Invalid URL"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="bad-url" file="bad-url.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="bad-url" time="">
+      <error type="error" message="Invalid URL"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="redirect" file="redirect.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="file" file="file.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="known" file="known.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="put" file="put.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+</testsuites>

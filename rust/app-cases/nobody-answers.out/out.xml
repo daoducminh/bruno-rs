@@ -1,0 +1,83 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="refused-none" file="refused-none.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="refused-none" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="refused-ntlm" file="refused-ntlm.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="refused-ntlm" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="refused-digest" file="refused-digest.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="refused-digest" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="refused-basic" file="refused-basic.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="refused-basic" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="unknown-none" file="unknown-none.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="unknown-none" time="">
+      <error type="error" message="getaddrinfo ENOTFOUND {{nothing}}"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="unknown-ntlm" file="unknown-ntlm.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="unknown-ntlm" time="">
+      <error type="error" message="getaddrinfo ENOTFOUND {{nothing}}"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="unknown-digest" file="unknown-digest.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="unknown-digest" time="">
+      <error type="error" message="getaddrinfo ENOTFOUND {{nothing}}"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="unknown-basic" file="unknown-basic.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="unknown-basic" time="">
+      <error type="error" message="getaddrinfo ENOTFOUND {{nothing}}"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="dropped-none" file="dropped-none.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="dropped-none" time="">
+      <error type="error" message="socket hang up"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="dropped-ntlm" file="dropped-ntlm.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="dropped-ntlm" time="">
+      <error type="error" message="socket hang up"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="dropped-digest" file="dropped-digest.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="dropped-digest" time="">
+      <error type="error" message="socket hang up"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="dropped-basic" file="dropped-basic.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="dropped-basic" time="">
+      <error type="error" message="socket hang up"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="address-none" file="address-none.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="address-none" time="">
+      <error type="error" message="Invalid URL"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="address-ntlm" file="address-ntlm.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="address-ntlm" time="">
+      <error type="error" message="Invalid URL"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="address-digest" file="address-digest.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="address-digest" time="">
+      <error type="error" message="Invalid URL"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="address-basic" file="address-basic.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="address-basic" time="">
+      <error type="error" message="Invalid URL"/>
+    </testcase>
+  </testsuite>
+</testsuites>

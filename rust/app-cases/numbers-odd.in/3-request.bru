@@ -1,0 +1,23 @@
+meta {
+  name: 3-request
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: json
+  auth: none
+}
+
+body:json {
+  {}
+}
+
+script:pre-request {
+  req.setBody(Infinity); req.setHeader('X-N', NaN); console.log(String(req.getBody()), String(req.getHeader('X-N')));
+}
+
+script:post-response {
+  console.log(JSON.stringify(res.getBody()));
+}

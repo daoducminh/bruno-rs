@@ -1,0 +1,41 @@
+meta {
+  name: code
+}
+
+headers {
+  folder: {{?folder}}
+  ~off-folder: {{?off-folder}}
+}
+
+auth {
+  mode: oauth2
+}
+
+auth:oauth2 {
+  grant_type: authorization_code
+  callback_url: {{?callback_url}}
+  access_token_url: {{?access_token_url}}
+  refresh_token_url: {{?refresh_token_url}}
+  username: {{?username}}
+  password: {{?password}}
+  client_id: {{?client_id}}
+  client_secret: {{?client_secret}}
+  scope: {{?scope}}
+  credentials_id: {{?credentials_id}}
+  token_header_prefix: {{?token_header_prefix}}
+  credentials_placement: body
+  token_placement: header
+  auto_fetch_token: true
+}
+
+auth:oauth2:additional_params:access_token_req:headers {
+  h: {{?more}}
+}
+
+vars:pre-request {
+  v-folder: {{?v-folder}}
+  ~o-folder: {{?o-folder}}
+  same: {{?same-folder}}
+  7: {{?seven-folder}}
+  3: {{?three-folder}}
+}

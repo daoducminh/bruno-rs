@@ -1,0 +1,102 @@
+getUrl http://localhost:18099/a/b?x=1#h http://localhost:18099/a/b?x=1#h
+getHost http://localhost:18099/a/b?x=1#h localhost:18099
+getPath http://localhost:18099/a/b?x=1#h /a/b
+getQueryString http://localhost:18099/a/b?x=1#h x=1
+getUrl no scheme/x no scheme/x
+getHost no scheme/x no scheme
+getPath no scheme/x /x
+getQueryString no scheme/x 
+getUrl http:// http://
+getHost http:// 
+getPath http:// 
+getQueryString http:// 
+getUrl {{host}}/p?q {{host}}/p?q
+getHost {{host}}/p?q {{host}}
+getPath {{host}}/p?q /p
+getQueryString {{host}}/p?q q
+getUrl  
+getHost  
+getPath  
+getQueryString  
+getUrl http://h:1 http://h:1
+getHost http://h:1 h:1
+getPath http://h:1 /
+getQueryString http://h:1 
+getUrl mailto:a@example.com mailto:a@example.com
+getHost mailto:a@example.com example.com
+getPath mailto:a@example.com 
+getQueryString mailto:a@example.com 
+odd (200 OK) - 0 ms
+Authorization Bearer x bearer
+authorization Basic x none
+Authorization Other x none
+X-WSSE x wsse
+none none
+mode cli
+modes (200 OK) - 0 ms
+set null
+get { a: 1 }
+raw { a: 1 }
+set null
+get [ 1 ]
+raw [ 1 ]
+set null
+get text
+raw text
+set null
+get 5
+raw 5
+set null
+get true
+raw true
+set null
+get null
+raw null
+set null
+get null
+raw null
+set null
+get { '0': 1, '1': 2 }
+raw { '0': 1, '1': 2 }
+set null
+get [..]
+raw [..]
+set null
+get () => 1
+raw () => 1
+body (200 OK) - 0 ms
+get {"a": {{n}}, "b": "{{s}}"}
+raw {"a": {{n}}, "b": "{{s}}"}
+text { typed: 'text' }
+broken {broken
+json (200 OK) - 0 ms
+redirects 0 null
+redirects 3 null
+redirects -1 null
+redirects null null
+redirects undefined null
+redirects x null
+timeout null
+timeout 1500 1500
+timeout 0 0
+timeout null null
+timeout undefined null
+settings (302 Whatever) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 5 (5 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

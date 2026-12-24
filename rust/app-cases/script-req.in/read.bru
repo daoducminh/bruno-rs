@@ -1,0 +1,38 @@
+meta {
+  name: read
+  type: http
+  seq: 1
+  tags: [
+    t1
+    t2
+  ]
+}
+
+post {
+  url: http://localhost:18099/echo/:id?a=1&b=x y
+  body: json
+  auth: basic
+}
+
+params:path {
+  id: 5
+}
+
+headers {
+  X-One: 1
+}
+
+auth:basic {
+  username: us{{er}}
+  password: pä:ss
+}
+
+body:json {
+  {"a": 1}
+}
+
+script:pre-request {
+  for (const f of ["getUrl","getHost","getPath","getQueryString","getMethod","getAuthMode","getHeaders","getBody","getTimeout","getExecutionMode","getName","getPathParams","getTags"]) console.log(f, req[f]());
+  console.log(req.getHeader("x-one"), req.getHeader("X-ONE"), req.getHeader("nope"), req.getBody({ raw: true }), typeof req.getBody());
+  console.log(req.url, req.method, req.headers, req.body, req.timeout, req.name, req.tags, req.pathParams);
+}

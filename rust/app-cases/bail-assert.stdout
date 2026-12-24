@@ -1,0 +1,24 @@
+a (200 OK) - 0 ms
+Assertions
+   ✕ res.status: eq 201
+      expected 200 to equal 201
+
+Bail: Stopping run, assertion failure in "a". Remaining 1 request(s) skipped.
+
+📊 Execution Summary
+┌───────────────┬────────────────────────────────┐
+│ Metric        │             Result             │
+├───────────────┼────────────────────────────────┤
+│ Status        │             ✗ FAIL             │
+├───────────────┼────────────────────────────────┤
+│ Requests      │ 2 (1 Failed, 1 Skipped (Bail)) │
+├───────────────┼────────────────────────────────┤
+│ Tests         │              0/0               │
+├───────────────┼────────────────────────────────┤
+│ Assertions    │              0/1               │
+├───────────────┼────────────────────────────────┤
+│ Duration (ms) │                                │
+└───────────────┴────────────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

@@ -1,0 +1,20 @@
+meta {
+  name: comments
+  type: http
+  seq: 14
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    // a comment
+    "a": 1, /* other */
+    "url": "http://example.com/*x*/",
+    "b": "// kept"
+  }
+}

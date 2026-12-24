@@ -1,0 +1,16 @@
+meta {
+  name: global
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const t = (name, f) => { try { console.log(name, f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  t("name", () => bru.getGlobalEnvName()); t("all", () => bru.getAllGlobalEnvVars()); t("has", () => [bru.hasGlobalEnvVar("g"), bru.hasGlobalEnvVar("no"), bru.hasGlobalEnvVar("__name__")]); t("reserved", () => bru.getGlobalEnvVar("__name__")); t("empty", () => bru.setGlobalEnvVar("", 1)); t("bad", () => bru.setGlobalEnvVar("a b", 1)); t("set", () => bru.setGlobalEnvVar("h", [1])); t("get", () => [bru.getGlobalEnvVar("g"), bru.getGlobalEnvVar("h")]); t("delete", () => bru.deleteGlobalEnvVar("g")); t("delete none", () => [bru.deleteGlobalEnvVar("no"), bru.deleteGlobalEnvVar("__name__")]); t("after", () => bru.getAllGlobalEnvVars()); t("clear", () => bru.deleteAllGlobalEnvVars()); t("cleared", () => [bru.getAllGlobalEnvVars(), bru.getGlobalEnvName()]); t("again", () => bru.deleteAllGlobalEnvVars());
+}

@@ -1,0 +1,6 @@
+Warning: Skipping invalid file [CWD]/other.bru
+Error: Line 1, col 1:
+> 1 | vars {
+      ^
+  2 |   a: file
+Expected end of input

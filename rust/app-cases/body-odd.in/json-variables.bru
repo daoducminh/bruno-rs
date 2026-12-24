@@ -1,0 +1,21 @@
+meta {
+  name: json-variables
+  type: http
+  seq: 15
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: json
+  auth: none
+}
+
+body:json {
+  {"quoted": "{{q}}", "number": {{n}}, "object": {{o}}, "missing": "{{none}}"}
+}
+
+vars:pre-request {
+  q: say "hi"\
+  n: 5
+  o: {"x": 1}
+}

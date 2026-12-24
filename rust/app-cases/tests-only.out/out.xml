@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="b" file="b.bru" errors="0" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="t" status="pass" classname="b" time=""/>
+  </testsuite>
+  <testsuite name="c" file="c.bru" errors="0" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="res.status eq 200" status="pass" classname="c" time=""/>
+  </testsuite>
+</testsuites>

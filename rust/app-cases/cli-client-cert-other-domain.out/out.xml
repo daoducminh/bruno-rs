@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="nothing" file="nothing.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="nothing" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="ping" file="ping.bru" errors="0" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="ok" status="pass" classname="ping" time=""/>
+  </testsuite>
+</testsuites>

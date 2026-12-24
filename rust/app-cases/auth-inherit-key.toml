@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "--env-var", "host=http://localhost:18099", "--reporter-json", "out.json", "--reporter-junit", "out.xml"]
+status.code = 1
+fs.sandbox = true
+fs.base = "auth-inherit-key.in"

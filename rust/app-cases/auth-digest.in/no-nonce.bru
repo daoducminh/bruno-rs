@@ -1,0 +1,16 @@
+meta {
+  name: no-nonce
+  type: http
+  seq: 11
+}
+
+get {
+  url: http://localhost:18099/digest?challenge=Digest%20realm%3D%22r%22
+  body: none
+  auth: digest
+}
+
+auth:digest {
+  username: user
+  password: pass
+}

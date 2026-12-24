@@ -1,0 +1,495 @@
+{
+  "summary": {
+    "totalRequests": 13,
+    "passedRequests": 0,
+    "failedRequests": 0,
+    "errorRequests": 0,
+    "skippedRequests": 13,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "apikey/a.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:1/{{?url}}/:pa?q={{?query}}",
+        "headers": {
+          "collection": "{{?collection}}",
+          "folder": "{{?folder}}",
+          "request": "{{?request}}",
+          "{{?key}}": "{{?value}}",
+          "content-type": "application/json"
+        },
+        "data": "{\"a\": \"{{?body}}\"}"
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. \nPrompts: url, query, collection, folder, request, value, off-collection, off-folder, off-request, path, key, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other",
+        "data": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/apikey/a",
+      "name": "a",
+      "path": "apikey/a.bru"
+    },
+    {
+      "test": {
+        "filename": "aws/a.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:1/{{?url}}/:pa?q={{?query}}",
+        "headers": {
+          "collection": "{{?collection}}",
+          "folder": "{{?folder}}",
+          "request": "{{?request}}",
+          "content-type": "application/json"
+        },
+        "data": "{\"a\": \"{{?body}}\"}"
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. \nPrompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, accessKeyId, secretAccessKey, sessionToken, service, region, profileName, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other",
+        "data": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/aws/a",
+      "name": "a",
+      "path": "aws/a.bru"
+    },
+    {
+      "test": {
+        "filename": "basic/a.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:1/{{?url}}/:pa?q={{?query}}",
+        "headers": {
+          "collection": "{{?collection}}",
+          "folder": "{{?folder}}",
+          "request": "{{?request}}",
+          "content-type": "application/json"
+        },
+        "data": "{\"a\": \"{{?body}}\"}"
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. \nPrompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, username, password, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other",
+        "data": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/basic/a",
+      "name": "a",
+      "path": "basic/a.bru"
+    },
+    {
+      "test": {
+        "filename": "bearer/a.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:1/{{?url}}/:pa?q={{?query}}",
+        "headers": {
+          "collection": "{{?collection}}",
+          "folder": "{{?folder}}",
+          "request": "{{?request}}",
+          "Authorization": "Bearer {{?token}}",
+          "content-type": "application/json"
+        },
+        "data": "{\"a\": \"{{?body}}\"}"
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. \nPrompts: url, query, collection, folder, request, token, off-collection, off-folder, off-request, path, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other",
+        "data": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/bearer/a",
+      "name": "a",
+      "path": "bearer/a.bru"
+    },
+    {
+      "test": {
+        "filename": "client/a.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:1/{{?url}}/:pa?q={{?query}}",
+        "headers": {
+          "collection": "{{?collection}}",
+          "folder": "{{?folder}}",
+          "request": "{{?request}}",
+          "content-type": "application/json"
+        },
+        "data": "{\"a\": \"{{?body}}\"}"
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. \nPrompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, access_token_url, refresh_token_url, client_id, client_secret, scope, credentials_id, token_header_prefix, more, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other",
+        "data": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/client/a",
+      "name": "a",
+      "path": "client/a.bru"
+    },
+    {
+      "test": {
+        "filename": "code/a.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:1/{{?url}}/:pa?q={{?query}}",
+        "headers": {
+          "collection": "{{?collection}}",
+          "folder": "{{?folder}}",
+          "request": "{{?request}}",
+          "content-type": "application/json"
+        },
+        "data": "{\"a\": \"{{?body}}\"}"
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. \nPrompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other",
+        "data": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/code/a",
+      "name": "a",
+      "path": "code/a.bru"
+    },
+    {
+      "test": {
+        "filename": "digest/a.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:1/{{?url}}/:pa?q={{?query}}",
+        "headers": {
+          "collection": "{{?collection}}",
+          "folder": "{{?folder}}",
+          "request": "{{?request}}",
+          "content-type": "application/json"
+        },
+        "data": "{\"a\": \"{{?body}}\"}"
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. \nPrompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, username, password, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other",
+        "data": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/digest/a",
+      "name": "a",
+      "path": "digest/a.bru"
+    },
+    {
+      "test": {
+        "filename": "edgegrid/a.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:1/{{?url}}/:pa?q={{?query}}",
+        "headers": {
+          "collection": "{{?collection}}",
+          "folder": "{{?folder}}",
+          "request": "{{?request}}",
+          "content-type": "application/json"
+        },
+        "data": "{\"a\": \"{{?body}}\"}"
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. \nPrompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, nonce, timestamp, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other",
+        "data": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/edgegrid/a",
+      "name": "a",
+      "path": "edgegrid/a.bru"
+    },
+    {
+      "test": {
+        "filename": "implicit/a.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:1/{{?url}}/:pa?q={{?query}}",
+        "headers": {
+          "collection": "{{?collection}}",
+          "folder": "{{?folder}}",
+          "request": "{{?request}}",
+          "content-type": "application/json"
+        },
+        "data": "{\"a\": \"{{?body}}\"}"
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. \nPrompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other",
+        "data": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/implicit/a",
+      "name": "a",
+      "path": "implicit/a.bru"
+    },
+    {
+      "test": {
+        "filename": "ntlm/a.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:1/{{?url}}/:pa?q={{?query}}",
+        "headers": {
+          "collection": "{{?collection}}",
+          "folder": "{{?folder}}",
+          "request": "{{?request}}",
+          "content-type": "application/json"
+        },
+        "data": "{\"a\": \"{{?body}}\"}"
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. \nPrompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, username, password, domain, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other",
+        "data": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/ntlm/a",
+      "name": "a",
+      "path": "ntlm/a.bru"
+    },
+    {
+      "test": {
+        "filename": "oauth1/a.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:1/{{?url}}/:pa?q={{?query}}",
+        "headers": {
+          "collection": "{{?collection}}",
+          "folder": "{{?folder}}",
+          "request": "{{?request}}",
+          "content-type": "application/json"
+        },
+        "data": "{\"a\": \"{{?body}}\"}"
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. \nPrompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, consumer_key, consumer_secret, access_token, token_secret, callback_url, verifier, timestamp, nonce, realm, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other",
+        "data": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/oauth1/a",
+      "name": "a",
+      "path": "oauth1/a.bru"
+    },
+    {
+      "test": {
+        "filename": "password/a.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:1/{{?url}}/:pa?q={{?query}}",
+        "headers": {
+          "collection": "{{?collection}}",
+          "folder": "{{?folder}}",
+          "request": "{{?request}}",
+          "content-type": "application/json"
+        },
+        "data": "{\"a\": \"{{?body}}\"}"
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. \nPrompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, access_token_url, refresh_token_url, username, password, client_id, client_secret, scope, credentials_id, token_header_prefix, more, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other",
+        "data": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/password/a",
+      "name": "a",
+      "path": "password/a.bru"
+    },
+    {
+      "test": {
+        "filename": "wsse/a.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:1/{{?url}}/:pa?q={{?query}}",
+        "headers": {
+          "collection": "{{?collection}}",
+          "folder": "{{?folder}}",
+          "request": "{{?request}}",
+          "X-WSSE": "UsernameToken Username=\"{{?username}}\", PasswordDigest=\"[..]==\", Nonce=\"[..]\", Created=\"[..]\"",
+          "content-type": "application/json"
+        },
+        "data": "{\"a\": \"{{?body}}\"}"
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": "Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. \nPrompts: url, query, collection, folder, request, username, off-collection, off-folder, off-request, path, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other",
+        "data": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "skipped",
+      "skipped": true,
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/wsse/a",
+      "name": "a",
+      "path": "wsse/a.bru"
+    }
+  ]
+}

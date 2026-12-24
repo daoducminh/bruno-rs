@@ -1,0 +1,68 @@
+meta {
+  name: a
+  type: http
+  seq: 8
+}
+
+post {
+  url: http://127.0.0.1:1/{{?url}}/:pa?q={{?query}}
+  body: json
+  auth: oauth1
+}
+
+params:query {
+  q: {{?query}}
+  ~z: {{?off-query}}
+}
+
+params:path {
+  pa: {{?path}}
+}
+
+headers {
+  request: {{?request}}
+  ~off-request: {{?off-request}}
+}
+
+auth:oauth1 {
+  consumer_key: {{?consumer_key}}
+  consumer_secret: {{?consumer_secret}}
+  access_token: {{?access_token}}
+  token_secret: {{?token_secret}}
+  callback_url: {{?callback_url}}
+  verifier: {{?verifier}}
+  timestamp: {{?timestamp}}
+  nonce: {{?nonce}}
+  realm: {{?realm}}
+  signature_method: HMAC-SHA1
+  version: 1.0
+  placement: header
+}
+
+body:json {
+  {"a": "{{?body}}"}
+}
+
+vars:pre-request {
+  v-request: {{?v-request}}
+  ~o-request: {{?o-request}}
+  same: {{?same-request}}
+  7: {{?seven-request}}
+  3: {{?three-request}}
+}
+
+assert {
+  res.status: eq {{?assert}}
+}
+
+script:pre-request {
+  // {{?script}}
+}
+
+tests {
+  // {{?tests}}
+}
+
+docs {
+  {{?docs}}
+}

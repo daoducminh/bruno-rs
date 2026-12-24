@@ -1,0 +1,36 @@
+r000 (connect ECONNREFUSED 127.0.0.1:1)
+r004 (connect ECONNREFUSED 127.0.0.1:1)
+r008 (connect ECONNREFUSED 127.0.0.1:1)
+r012 (connect ECONNREFUSED 127.0.0.1:1)
+r016 (connect ECONNREFUSED 127.0.0.1:1)
+r011 (connect ECONNREFUSED 127.0.0.1:1)
+r003 (connect ECONNREFUSED 127.0.0.1:1)
+r014 (connect ECONNREFUSED 127.0.0.1:1)
+r006 (connect ECONNREFUSED 127.0.0.1:1)
+r017 (connect ECONNREFUSED 127.0.0.1:1)
+r009 (connect ECONNREFUSED 127.0.0.1:1)
+r001 (connect ECONNREFUSED 127.0.0.1:1)
+r015 (connect ECONNREFUSED 127.0.0.1:1)
+r007 (connect ECONNREFUSED 127.0.0.1:1)
+r018 (connect ECONNREFUSED 127.0.0.1:1)
+r010 (connect ECONNREFUSED 127.0.0.1:1)
+r002 (connect ECONNREFUSED 127.0.0.1:1)
+r013 (connect ECONNREFUSED 127.0.0.1:1)
+r005 (connect ECONNREFUSED 127.0.0.1:1)
+r019 (connect ECONNREFUSED 127.0.0.1:1)
+
+📊 Execution Summary
+┌───────────────┬────────────────┐
+│ Metric        │     Result     │
+├───────────────┼────────────────┤
+│ Status        │     ✗ FAIL     │
+├───────────────┼────────────────┤
+│ Requests      │ 20 (20 Failed) │
+├───────────────┼────────────────┤
+│ Tests         │      0/0       │
+├───────────────┼────────────────┤
+│ Assertions    │      0/0       │
+├───────────────┼────────────────┤
+│ Duration (ms) │                │
+└───────────────┴────────────────┘
+Ran all requests - 0 ms

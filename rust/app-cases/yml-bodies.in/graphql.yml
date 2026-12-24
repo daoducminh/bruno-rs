@@ -1,0 +1,11 @@
+info:
+  name: graphql
+  type: graphql
+  seq: 6
+
+graphql:
+  method: POST
+  url: http://localhost:18099/echo
+  body:
+    query: "query { a }"
+    variables: '{"v": 1}'

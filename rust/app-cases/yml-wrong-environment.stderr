@@ -1,0 +1,12 @@
+Error parsing environment: YAMLParseError: Sequence item without - indicator at line 4, column 1:
+
+- name: a
+ value: b
+^
+
+Failed to parse Environment file: Sequence item without - indicator at line 4, column 1:
+
+- name: a
+ value: b
+^
+

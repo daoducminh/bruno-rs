@@ -1,0 +1,186 @@
+{
+  "summary": {
+    "totalRequests": 3,
+    "passedRequests": 3,
+    "failedRequests": 0,
+    "errorRequests": 0,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 1,
+    "passedAssertions": 1,
+    "failedAssertions": 0,
+    "totalTests": 2,
+    "passedTests": 2,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "read.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?status=201&reason=Made&h=X-One%3A%201&h=Content-Type%3A%20application%2Fjson&body=%7B%22a%22%3A%7B%22b%22%3A%5B%7B%22c%22%3A1%7D%2C%7B%22c%22%3A2%7D%5D%7D%2C%22s%22%3A%22%C3%A9%22%7D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 201,
+        "statusText": "Made",
+        "httpVersion": "1.1",
+        "headers": {
+          "x-one": "1",
+          "content-type": "application/json",
+          "content-length": "38"
+        },
+        "data": {
+          "a": {
+            "b": [
+              {
+                "c": 1
+              },
+              {
+                "c": 2
+              }
+            ]
+          },
+          "s": "é"
+        },
+        "url": "http://localhost/reply?status=201&reason=Made&h=X-One%3A%201&h=Content-Type%3A%20application%2Fjson&body=%7B%22a%22%3A%7B%22b%22%3A%5B%7B%22c%22%3A1%7D%2C%7B%22c%22%3A2%7D%5D%7D%2C%22s%22%3A%22%C3%A9%22%7D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 38
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [
+        {
+          "description": "status",
+          "status": "pass",
+          "uid": "RANDOM"
+        }
+      ],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/read",
+      "name": "read",
+      "path": "read.bru"
+    },
+    {
+      "test": {
+        "filename": "change.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22a%22%3A1%7D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "7"
+        },
+        "data": {
+          "changed": true
+        },
+        "url": "http://localhost/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22a%22%3A1%7D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 16
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.changed",
+          "rhsExpr": "eq true",
+          "rhsOperand": "true",
+          "operator": "eq",
+          "status": "pass"
+        }
+      ],
+      "testResults": [
+        {
+          "description": "changed",
+          "status": "pass",
+          "uid": "RANDOM"
+        }
+      ],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/change",
+      "name": "change",
+      "path": "change.bru"
+    },
+    {
+      "test": {
+        "filename": "change-text.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22a%22%3A1%7D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "7"
+        },
+        "data": "now text",
+        "url": "http://localhost/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22a%22%3A1%7D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 8
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/change-text",
+      "name": "change-text",
+      "path": "change-text.bru"
+    }
+  ]
+}

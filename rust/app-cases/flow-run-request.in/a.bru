@@ -1,0 +1,19 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:post-response {
+  const r = await bru.runRequest("sub/b"); console.log(r.status, r.data.url, Object.keys(r)); bru.setVar("got", r.status)
+}
+
+tests {
+  test("var", () => expect(bru.getVar("got")).to.equal(200))
+}

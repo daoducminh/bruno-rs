@@ -1,0 +1,43 @@
+1 200 ["GET","http://localhost:18099/echo?a=1",["Accept: application/json, text/plain, */*","Host: mine","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","Host":"mine","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+2 200 ["GET","http://nowhere.example:81/a?b=1",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0","Proxy-Authorization: Basic YTpi","host: nowhere.example:81","Authorization: Basic dTpw"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+3 200 ["GET","http://localhost:18099/reply?status=302&h=Location%3A%20http%3A%2F%2Fother.example%2Fx",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0","Proxy-Authorization: Basic w7w6YTpi"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+4 AxiosError ERR_BAD_OPTION Invalid proxy authorization  code,config,message,name,stack null
+5 200 ["GET","http://localhost:18099/echo",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0","Proxy-Authorization: Basic dTo=","Authorization: Basic NTp5"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+6 AxiosError ERR_BAD_RESPONSE Request failed with status code 502 502 code,config,message,name,stack,status {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+7 Error ECONNREFUSED connect ECONNREFUSED 127.0.0.1:1  code,config,message,name,stack {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+8 200 ["GET","/echo",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+9 200 ["GET","http://a.example/x",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0","Proxy-Authorization: Basic YWJj","host: a.example"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+10 200 ["GET","http://a.example/x",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0","Proxy-Authorization: Basic Og==","host: a.example"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+11 TypeError ERR_INVALID_ARG_TYPE The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received type number (5)  code,message,name,stack null
+12 RangeError ERR_SOCKET_BAD_PORT Port should be >= 0 and < 65536. Received type number (99999).  code,message,name,stack null
+13 RangeError ERR_SOCKET_BAD_PORT Port should be >= 0 and < 65536. Received type string ('x').  code,message,name,stack null
+14 AssertionError ERR_ASSERTION protocol mismatch  actual,code,diff,expected,generatedMessage,message,name,operator,stack null
+15 TypeError  proxyProtocol.includes is not a function  message,name,stack null
+16 Error ENOTFOUND getaddrinfo ENOTFOUND a b  code,config,message,name,stack {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+17 AxiosError ERR_BAD_RESPONSE Request failed with status code 502 502 code,config,message,name,stack,status {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+18 AxiosError ERR_BAD_RESPONSE Request failed with status code 502 502 code,config,message,name,stack,status {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+19 AxiosError ERR_BAD_RESPONSE Request failed with status code 502 502 code,config,message,name,stack,status {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+20 TypeError ERR_INVALID_URL Invalid URL  code,input,message,name,stack null
+21 TypeError ERR_INVALID_URL Invalid URL  code,input,message,name,stack null
+22 AxiosError ERR_BAD_RESPONSE Request failed with status code 502 502 code,config,message,name,stack,status {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+23 TypeError  rawProxyProtocol.includes is not a function  message,name,stack null
+24 TypeError ERR_INVALID_URL Invalid URL  code,input,message,name,stack null
+a (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 1 (1 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

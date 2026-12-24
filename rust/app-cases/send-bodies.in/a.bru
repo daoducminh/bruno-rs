@@ -1,0 +1,361 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const list = {
+   "1": {
+    "method": "POST",
+    "data": {
+     "a": [
+      1,
+      2
+     ],
+     "b": {
+      "c": [
+       3,
+       {
+        "d": null,
+        "e": true
+       }
+      ],
+      "f{}": {
+       "g": 1
+      }
+     },
+     "h{}": [
+      1
+     ],
+     "i[]": [
+      1,
+      [
+       2
+      ]
+     ],
+     "j\"\n": "é"
+    },
+    "headers": {
+     "Content-Type": "multipart/form-data"
+    }
+   },
+   "2": {
+    "method": "POST",
+    "data": {
+     "a": [
+      1,
+      2
+     ],
+     "b": {
+      "c": [
+       3,
+       {
+        "d": null,
+        "e": true
+       }
+      ],
+      "f{}": {
+       "g": 1
+      }
+     },
+     "h{}": [
+      1
+     ],
+     "i[]": [
+      1,
+      null,
+      false,
+      1.5,
+      1e+21
+     ],
+     "j\"\n": "é",
+     "k": true
+    },
+    "headers": {
+     "Content-Type": "multipart/form-data"
+    }
+   },
+   "3": {
+    "method": "POST",
+    "data": {},
+    "headers": {
+     "Content-Type": "multipart/form-data"
+    }
+   },
+   "4": {
+    "method": "POST",
+    "data": [],
+    "headers": {
+     "Content-Type": "multipart/form-data"
+    }
+   },
+   "5": {
+    "method": "POST",
+    "data": [
+     1,
+     [
+      2
+     ]
+    ],
+    "headers": {
+     "Content-Type": "multipart/form-data"
+    }
+   },
+   "6": {
+    "method": "POST",
+    "data": "text",
+    "headers": {
+     "Content-Type": "multipart/form-data"
+    }
+   },
+   "7": {
+    "method": "POST",
+    "data": "",
+    "headers": {
+     "Content-Type": "multipart/form-data"
+    }
+   },
+   "8": {
+    "method": "POST",
+    "data": 5,
+    "headers": {
+     "Content-Type": "multipart/form-data"
+    }
+   },
+   "9": {
+    "method": "POST",
+    "data": {
+     "a": [
+      1,
+      2
+     ],
+     "b": {
+      "c": [
+       3,
+       {
+        "d": null,
+        "e": true
+       }
+      ],
+      "f{}": {
+       "g": 1
+      }
+     },
+     "h{}": [
+      1
+     ],
+     "i[]": [
+      1,
+      [
+       2
+      ]
+     ],
+     "j\"\n": "é"
+    },
+    "formSerializer": {
+     "indexes": null
+    },
+    "headers": {
+     "Content-Type": "application/x-www-form-urlencoded"
+    }
+   },
+   "10": {
+    "method": "POST",
+    "data": {
+     "a": [
+      1,
+      2
+     ],
+     "b": {
+      "c": [
+       3,
+       {
+        "d": null,
+        "e": true
+       }
+      ],
+      "f{}": {
+       "g": 1
+      }
+     },
+     "h{}": [
+      1
+     ],
+     "i[]": [
+      1,
+      [
+       2
+      ]
+     ],
+     "j\"\n": "é"
+    },
+    "formSerializer": {
+     "indexes": true
+    },
+    "headers": {
+     "Content-Type": "application/x-www-form-urlencoded"
+    }
+   },
+   "11": {
+    "method": "POST",
+    "data": {
+     "a": [
+      1,
+      2
+     ],
+     "b": {
+      "c": [
+       3,
+       {
+        "d": null,
+        "e": true
+       }
+      ],
+      "f{}": {
+       "g": 1
+      }
+     },
+     "h{}": [
+      1
+     ],
+     "i[]": [
+      1,
+      [
+       2
+      ]
+     ],
+     "j\"\n": "é"
+    },
+    "formSerializer": {
+     "dots": true
+    },
+    "headers": {
+     "Content-Type": "application/x-www-form-urlencoded"
+    }
+   },
+   "12": {
+    "method": "POST",
+    "data": {
+     "a": [
+      1,
+      2
+     ],
+     "b": {
+      "c": [
+       3,
+       {
+        "d": null,
+        "e": true
+       }
+      ],
+      "f{}": {
+       "g": 1
+      }
+     },
+     "h{}": [
+      1
+     ],
+     "i[]": [
+      1,
+      [
+       2
+      ]
+     ],
+     "j\"\n": "é"
+    },
+    "formSerializer": {
+     "metaTokens": false
+    },
+    "headers": {
+     "Content-Type": "application/x-www-form-urlencoded"
+    }
+   },
+   "13": {
+    "method": "POST",
+    "data": {
+     "a": [
+      1,
+      2
+     ],
+     "b": {
+      "c": [
+       3,
+       {
+        "d": null,
+        "e": true
+       }
+      ],
+      "f{}": {
+       "g": 1
+      }
+     },
+     "h{}": [
+      1
+     ],
+     "i[]": [
+      1,
+      [
+       2
+      ]
+     ],
+     "j\"\n": "é"
+    },
+    "formSerializer": {},
+    "headers": {
+     "Content-Type": "application/x-www-form-urlencoded"
+    }
+   },
+   "14": {
+    "method": "POST",
+    "data": {
+     "a": 1
+    },
+    "transformRequest": null
+   },
+   "15": {
+    "method": "POST",
+    "data": "abc",
+    "transformRequest": []
+   },
+   "16": {
+    "method": "POST",
+    "data": "abc",
+    "maxBodyLength": 3
+   },
+   "17": {
+    "method": "POST",
+    "data": "abc",
+    "maxBodyLength": "2"
+   },
+   "18": {
+    "method": "POST",
+    "data": "abc",
+    "maxBodyLength": null
+   },
+   "19": {
+    "method": "A B"
+   },
+   "20": {
+    "method": "custom",
+    "data": {
+     "a": 1
+    }
+   }
+  };
+    for (const [name, one] of Object.entries(list)) {
+      try {
+        const { status, data, headers, config } = await bru.sendRequest(typeof one === 'string' ? one : { url: 'http://localhost:18099/echo', ...one });
+        const got = data?.method && [data.method, data.url, data.headers.filter((h) => !/^(accept-encoding|connection|host: localhost)/i.test(h)), data.body];
+        console.log(name, status, JSON.stringify(got ?? data), JSON.stringify(config.headers));
+      } catch (e) {
+        console.log(name, e.name, e.code ?? '', e.message, e.status ?? '', Object.keys(e).sort().join(), JSON.stringify(e.config?.headers));
+      }
+    }
+}

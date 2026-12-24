@@ -1,0 +1,23 @@
+meta {
+  name: 2-multipart-form-data
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: file
+  auth: none
+}
+
+headers {
+  Content-Type: multipart/form-data
+}
+
+body:file {
+  file: @file(up.bin)
+}
+
+vars:pre-request {
+  v: "é"
+}

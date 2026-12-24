@@ -1,0 +1,74 @@
+meta {
+  name: a
+  type: http
+  seq: 13
+}
+
+post {
+  url: http://127.0.0.1:1/{{?url}}/:pa?q={{?query}}
+  body: json
+  auth: oauth2
+}
+
+params:query {
+  q: {{?query}}
+  ~z: {{?off-query}}
+}
+
+params:path {
+  pa: {{?path}}
+}
+
+headers {
+  request: {{?request}}
+  ~off-request: {{?off-request}}
+}
+
+auth:oauth2 {
+  grant_type: implicit
+  callback_url: {{?callback_url}}
+  access_token_url: {{?access_token_url}}
+  refresh_token_url: {{?refresh_token_url}}
+  username: {{?username}}
+  password: {{?password}}
+  client_id: {{?client_id}}
+  client_secret: {{?client_secret}}
+  scope: {{?scope}}
+  credentials_id: {{?credentials_id}}
+  token_header_prefix: {{?token_header_prefix}}
+  credentials_placement: body
+  token_placement: header
+  auto_fetch_token: true
+}
+
+auth:oauth2:additional_params:access_token_req:headers {
+  h: {{?more}}
+}
+
+body:json {
+  {"a": "{{?body}}"}
+}
+
+vars:pre-request {
+  v-request: {{?v-request}}
+  ~o-request: {{?o-request}}
+  same: {{?same-request}}
+  7: {{?seven-request}}
+  3: {{?three-request}}
+}
+
+assert {
+  res.status: eq {{?assert}}
+}
+
+script:pre-request {
+  // {{?script}}
+}
+
+tests {
+  // {{?tests}}
+}
+
+docs {
+  {{?docs}}
+}

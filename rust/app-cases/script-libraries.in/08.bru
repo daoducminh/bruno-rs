@@ -1,0 +1,15 @@
+meta {
+  name: 08
+  type: http
+  seq: 14
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const Ajv = require("ajv"); const check = new Ajv().compile({ type: "integer" }); console.log(check(5), check("x"), check.errors);
+}

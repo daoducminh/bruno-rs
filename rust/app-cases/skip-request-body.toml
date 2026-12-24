@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "--reporter-skip-request-body", "--reporter-json", "out.json", "--reporter-junit", "out.xml"]
+status.code = 0
+fs.sandbox = true
+fs.base = "skip-request-body.in"

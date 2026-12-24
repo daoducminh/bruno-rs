@@ -1,0 +1,23 @@
+meta {
+  name: 5-text-plain
+  type: http
+  seq: 6
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: file
+  auth: none
+}
+
+headers {
+  Content-Type: text/plain
+}
+
+body:file {
+  file: @file(up.bin)
+}
+
+vars:pre-request {
+  v: "é"
+}

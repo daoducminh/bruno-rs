@@ -1,0 +1,38 @@
+bool (200 OK) - 0 ms
+object (200 OK) - 0 ms
+empty (200 OK) - 0 ms
+null (200 OK) - 0 ms
+list (200 OK) - 0 ms
+names (200 OK) - 0 ms
+file-text (200 OK) - 0 ms
+file-missing (200 OK) - 0 ms
+file-number (200 OK) - 0 ms
+file-null (200 OK) - 0 ms
+number (Data after transformation must be a string, an ArrayBuffer, a Buffer, or a Stream)
+true (Data after transformation must be a string, an ArrayBuffer, a Buffer, or a Stream)
+nothing (200 OK) - 0 ms
+undefined (200 OK) - 0 ms
+rows (200 OK) - 0 ms
+plain (200 OK) - 0 ms
+type (200 OK) - 0 ms
+escapes (200 OK) - 0 ms
+mixed (200 OK) - 0 ms
+loose (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────────────────┐
+│ Metric        │          Result          │
+├───────────────┼──────────────────────────┤
+│ Status        │          ✗ FAIL          │
+├───────────────┼──────────────────────────┤
+│ Requests      │ 20 (18 Passed, 2 Failed) │
+├───────────────┼──────────────────────────┤
+│ Tests         │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Assertions    │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Duration (ms) │                          │
+└───────────────┴──────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

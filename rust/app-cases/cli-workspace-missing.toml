@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "--global-env", "Prod", "--workspace-path", "nowhere", "--reporter-json", "out.json", "--reporter-junit", "out.xml"]
+status.code = 11
+fs.sandbox = true
+fs.base = "cli-workspace-missing.in"

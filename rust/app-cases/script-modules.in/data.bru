@@ -1,0 +1,15 @@
+meta {
+  name: data
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  require("./data.json")
+}

@@ -1,0 +1,16 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const shown = (n, e) => console.log(n, "|", e.name, "|", e.message, "|", e.code, "|", e.status, "|", Object.keys(e).join(), "|", String(e.stack).split("\n").filter((l) => !/^ {4}at /.test(l)).join(" / "));
+  for (const [n, r] of Object.entries({"http":"http://far.test/x","caps":"HTTP://far.test/x","blank":" http://far.test/x","secure":"https://far.test/x","caps2":"HTTPS://far.test/x","based":{"baseURL":"http://far.test","url":"/x"},"based2":{"baseURL":"https://far.test","url":"/x"},"only":{"baseURL":"http://far.test"},"both":{"baseURL":"https://near.test","url":"http://far.test/x"},"moved":"http://localhost:18099/reply?status=302&h=Location:%20https%3A%2F%2Ffar.test%2Fx","back":"http://localhost:18099/reply?status=302&h=Location:%20http%3A%2F%2Ffar.test%2Fx"})) { try { console.log(n, (await bru.sendRequest(r)).status); } catch (e) { shown(n, e); } }
+}

@@ -1,0 +1,27 @@
+meta {
+  name: 3-multipart-mixed-boundary-XX
+  type: http
+  seq: 4
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: formUrlEncoded
+  auth: none
+}
+
+headers {
+  Content-Type: multipart/mixed; boundary=XX
+}
+
+body:form-urlencoded {
+  a: {{v}}
+  b: x y
+  a: again
+  ~off: 1
+  empty:
+}
+
+vars:pre-request {
+  v: "é"
+}

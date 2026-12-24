@@ -1,0 +1,23 @@
+meta {
+  name: 5-text-plain
+  type: http
+  seq: 6
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: sparql
+  auth: none
+}
+
+headers {
+  Content-Type: text/plain
+}
+
+body:sparql {
+  SELECT * {{v}}
+}
+
+vars:pre-request {
+  v: "é"
+}

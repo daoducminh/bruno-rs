@@ -1,0 +1,31 @@
+0 (200 OK) - 0 ms
+200 ["hi",{"x":"a\tb","content-length":"2"}]
+1 (Parse Error: Invalid header value char)
+2 (The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined)
+3 (The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined)
+4 (The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined)
+5 (The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received undefined)
+6 (Parse Error: Expected HTTP/, RTSP/ or ICE/)
+7 (200 OK) - 0 ms
+200 ["hi",{"content-length":"1","transfer-encoding":"chunked"}]
+8 (200 OK) - 0 ms
+200 ["hi",{"content-length":"2"}]
+9 (socket hang up)
+
+📊 Execution Summary
+┌───────────────┬─────────────────────────┐
+│ Metric        │         Result          │
+├───────────────┼─────────────────────────┤
+│ Status        │         ✗ FAIL          │
+├───────────────┼─────────────────────────┤
+│ Requests      │ 10 (3 Passed, 7 Failed) │
+├───────────────┼─────────────────────────┤
+│ Tests         │           0/0           │
+├───────────────┼─────────────────────────┤
+│ Assertions    │           0/0           │
+├───────────────┼─────────────────────────┤
+│ Duration (ms) │                         │
+└───────────────┴─────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

@@ -1,0 +1,48 @@
+loop | Error [ERR_FR_TOO_MANY_REDIRECTS] | Maximum number of redirects exceeded | ERR_FR_TOO_MANY_REDIRECTS | null | name,message,stack,config,code | Error [ERR_FR_TOO_MANY_REDIRECTS]: Maximum number of redirects exceeded / Caused by: Error [ERR_FR_TOO_MANY_REDIRECTS]: Maximum number of redirects exceeded
+one 200
+none | AxiosError | Request failed with status code 302 | ERR_BAD_RESPONSE | 302 | name,message,stack,config,code,status | AxiosError: Request failed with status code 302
+scheme | Error [ERR_FR_REDIRECTION_FAILURE] | Redirected request failed: Unsupported protocol ftp: | ERR_FR_REDIRECTION_FAILURE | null | name,message,stack,config,code | Error [ERR_FR_REDIRECTION_FAILURE]: Redirected request failed: Unsupported protocol ftp: / Caused by: Error [ERR_FR_REDIRECTION_FAILURE]: Redirected request failed: Unsupported protocol ftp:
+refused | Error | connect ECONNREFUSED 127.0.0.1:1 | ECONNREFUSED | null | name,message,stack,config,code | Error: connect ECONNREFUSED 127.0.0.1:1 / Caused by: Error: connect ECONNREFUSED 127.0.0.1:1
+address | Error [ERR_FR_REDIRECTION_FAILURE] | Redirected request failed: Invalid URL | ERR_FR_REDIRECTION_FAILURE | null | name,message,stack,config,code | Error [ERR_FR_REDIRECTION_FAILURE]: Redirected request failed: Invalid URL / Caused by: Error [ERR_FR_REDIRECTION_FAILURE]: Redirected request failed: Invalid URL
+1-limits (200 OK) - 0 ms
+GET /echo Accept: application/json, text/plain, */*; Authorization: Basic eDp5; Cookie: a=1; X-A: 1; User-Agent: axios/1.21.0; Accept-Encoding: gzip, compress, deflate, br; Host: localhost:18099; Connection: keep-alive
+GET /echo?x Accept: application/json, text/plain, */*; Authorization: Basic eDp5; Cookie: a=1; X-A: 1; User-Agent: axios/1.21.0; Accept-Encoding: gzip, compress, deflate, br; Host: localhost:18099; Connection: keep-alive
+GET /z Accept: application/json, text/plain, */*; Authorization: Basic eDp5; Cookie: a=1; X-A: 1; User-Agent: axios/1.21.0; Accept-Encoding: gzip, compress, deflate, br; Host: localhost:18099; Connection: keep-alive
+GET /q Accept: application/json, text/plain, */*; Authorization: Basic eDp5; Cookie: a=1; X-A: 1; User-Agent: axios/1.21.0; Accept-Encoding: gzip, compress, deflate, br; Host: localhost:18099; Connection: keep-alive
+GET /echo Accept: application/json, text/plain, */*; X-A: 1; User-Agent: axios/1.21.0; Accept-Encoding: gzip, compress, deflate, br; Host: 127.0.0.1:18099; Connection: keep-alive
+GET /echo Accept: application/json, text/plain, */*; Authorization: Basic eDp5; Cookie: a=1; X-A: 1; User-Agent: axios/1.21.0; Accept-Encoding: gzip, compress, deflate, br; Host: localhost:18099; Connection: keep-alive
+Error [ERR_FR_REDIRECTION_FAILURE] Redirected request failed: Unsupported protocol mailto: ERR_FR_REDIRECTION_FAILURE
+seen
+GET / Accept: application/json, text/plain, */*; Authorization: Basic eDp5; Cookie: a=1; X-A: 1; User-Agent: axios/1.21.0; Accept-Encoding: gzip, compress, deflate, br; Host: localhost:18099; Connection: keep-alive
+GET /echo Accept: application/json, text/plain, */*; Authorization: Basic eDp5; Cookie: a=1; X-A: 1; User-Agent: axios/1.21.0; Accept-Encoding: gzip, compress, deflate, br; Host: 127.0.0.1:18099; Connection: keep-alive
+GET /echo Accept: application/json, text/plain, */*; X-A: 1; User-Agent: axios/1.21.0; Accept-Encoding: gzip, compress, deflate, br; Host: localhost:18099; Connection: keep-alive
+GET /echo Accept: application/json, text/plain, */*; X-A: 1; User-Agent: axios/1.21.0; Accept-Encoding: gzip, compress, deflate, br; Host: localhost:18099; Connection: keep-alive
+2-headers (200 OK) - 0 ms
+301 GET Accept: application/json, text/plain, */*; User-Agent: axios/1.21.0; Accept-Encoding: gzip, compress, deflate, br; Host: localhost:18099; Authorization: Basic dTpw; Connection: keep-alive 
+303 GET Accept: application/json, text/plain, */*; User-Agent: axios/1.21.0; Accept-Encoding: gzip, compress, deflate, br; Host: localhost:18099; Authorization: Basic dTpw; Connection: keep-alive 
+307 POST Accept: application/json, text/plain, */*; Content-Type: application/json; User-Agent: axios/1.21.0; Content-Length: 7; Accept-Encoding: gzip, compress, deflate, br; Host: localhost:18099; Authorization: Basic dTpw; Connection: keep-alive {"a":1}
+301 PUT Accept: application/json, text/plain, */*; Content-Type: application/json; User-Agent: axios/1.21.0; Content-Length: 7; Accept-Encoding: gzip, compress, deflate, br; Host: localhost:18099; Authorization: Basic dTpw; Connection: keep-alive {"a":1}
+303 GET Accept: application/json, text/plain, */*; User-Agent: axios/1.21.0; Accept-Encoding: gzip, compress, deflate, br; Host: localhost:18099; Authorization: Basic dTpw; Connection: keep-alive 
+307 PUT Accept: application/json, text/plain, */*; Content-Type: application/json; User-Agent: axios/1.21.0; Content-Length: 7; Accept-Encoding: gzip, compress, deflate, br; Host: localhost:18099; Authorization: Basic dTpw; Connection: keep-alive {"a":1}
+301 DELETE Accept: application/json, text/plain, */*; Content-Type: application/json; User-Agent: axios/1.21.0; Content-Length: 7; Accept-Encoding: gzip, compress, deflate, br; Host: localhost:18099; Authorization: Basic dTpw; Connection: keep-alive {"a":1}
+303 GET Accept: application/json, text/plain, */*; User-Agent: axios/1.21.0; Accept-Encoding: gzip, compress, deflate, br; Host: localhost:18099; Authorization: Basic dTpw; Connection: keep-alive 
+307 DELETE Accept: application/json, text/plain, */*; Content-Type: application/json; User-Agent: axios/1.21.0; Content-Length: 7; Accept-Encoding: gzip, compress, deflate, br; Host: localhost:18099; Authorization: Basic dTpw; Connection: keep-alive {"a":1}
+3-body (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 3 (3 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

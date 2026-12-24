@@ -1,0 +1,44 @@
+apikey/a Skipped: (Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. 
+Prompts: url, query, collection, folder, request, value, off-collection, off-folder, off-request, path, key, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other)
+aws/a Skipped: (Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. 
+Prompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, accessKeyId, secretAccessKey, sessionToken, service, region, profileName, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other)
+basic/a Skipped: (Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. 
+Prompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, username, password, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other)
+bearer/a Skipped: (Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. 
+Prompts: url, query, collection, folder, request, token, off-collection, off-folder, off-request, path, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other)
+client/a Skipped: (Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. 
+Prompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, access_token_url, refresh_token_url, client_id, client_secret, scope, credentials_id, token_header_prefix, more, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other)
+code/a Skipped: (Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. 
+Prompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other)
+digest/a Skipped: (Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. 
+Prompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, username, password, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other)
+edgegrid/a Skipped: (Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. 
+Prompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, nonce, timestamp, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other)
+implicit/a Skipped: (Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. 
+Prompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other)
+ntlm/a Skipped: (Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. 
+Prompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, username, password, domain, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other)
+oauth1/a Skipped: (Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. 
+Prompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, consumer_key, consumer_secret, access_token, token_secret, callback_url, verifier, timestamp, nonce, realm, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other)
+password/a Skipped: (Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. 
+Prompts: url, query, collection, folder, request, off-collection, off-folder, off-request, path, access_token_url, refresh_token_url, username, password, client_id, client_secret, scope, credentials_id, token_header_prefix, more, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other)
+wsse/a Skipped: (Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. 
+Prompts: url, query, collection, folder, request, username, off-collection, off-folder, off-request, path, body, script, tests, three-request, five-env, seven-request, env, same-request, over, v-collection, v-folder, v-request, process, other)
+
+📊 Execution Summary
+┌───────────────┬─────────────────┐
+│ Metric        │     Result      │
+├───────────────┼─────────────────┤
+│ Status        │     ✓ PASS      │
+├───────────────┼─────────────────┤
+│ Requests      │ 13 (13 Skipped) │
+├───────────────┼─────────────────┤
+│ Tests         │       0/0       │
+├───────────────┼─────────────────┤
+│ Assertions    │       0/0       │
+├───────────────┼─────────────────┤
+│ Duration (ms) │                 │
+└───────────────┴─────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

@@ -1,0 +1,42 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const list = {
+   "1": "https:example.com/a",
+   "2": "http:localhost:18099/echo",
+   "3": "HTTP://LOCALHOST:18099/echo",
+   "4": "http:\\\\localhost:18099\\echo",
+   "5": " http://localhost:18099/echo ",
+   "6": "http://",
+   "7": "https://",
+   "8": "localhost:18099/echo",
+   "9": "//localhost:18099/echo",
+   "10": "/echo",
+   "11": "http://local host/echo",
+   "12": "http://[::1/echo",
+   "13": "http:x?token=abc&api_key=1#frag",
+   "14": "ftp:x",
+   "15": "foo-bar://x",
+   "16": "",
+   "17": "http:é?ü=1"
+  };
+    for (const [name, one] of Object.entries(list)) {
+      try {
+        const { status, data, headers, config } = await bru.sendRequest(typeof one === 'string' ? one : { url: 'http://localhost:18099/echo', ...one });
+        const got = data?.method && [data.method, data.url, data.headers.filter((h) => !/^(accept-encoding|connection|host: localhost)/i.test(h)), data.body];
+        console.log(name, status, JSON.stringify(got ?? data), JSON.stringify(config.headers));
+      } catch (e) {
+        console.log(name, e.name, e.code ?? '', e.message, e.status ?? '', Object.keys(e).sort().join(), JSON.stringify(e.config?.headers));
+      }
+    }
+}

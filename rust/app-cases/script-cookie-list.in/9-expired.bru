@@ -1,0 +1,16 @@
+meta {
+  name: 9-expired
+  type: http
+  seq: 9
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const a = async (name, f) => { try { console.log(name, await f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  const soon = new Date(Date.now() + 1000); await bru.cookies.add({ key: "soon", value: "1", expires: soon }); console.log(bru.cookies.has("soon")); await bru.sleep(1200); console.log(bru.cookies.has("soon"));
+}

@@ -1,0 +1,31 @@
+through (ENOENT: no such file or directory, open '[CWD]/b.pem')
+dots (ENOENT: no such file or directory, open '[CWD]/c/d.pem')
+slash (ENOENT: no such file or directory, open '[CWD]/e.pem/')
+absolute (ENOENT: no such file or directory, open '/nope/../x/./y.pem')
+slashes (ENOENT: no such file or directory, open '//nope//x.pem')
+empty (200 OK) - 0 ms
+space (200 OK) - 0 ms
+real (200 OK) - 0 ms
+realslash (ENOTDIR: not a directory, open '[CWD]/up.bin/')
+deep (ENOENT: no such file or directory, open '/nope')
+long (ENAMETOOLONG: name too long, open '[CWD]/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
+quote (ENOENT: no such file or directory, open '[CWD]/it's.pem')
+accents (ENOENT: no such file or directory, open '[CWD]/ü.pem')
+
+📊 Execution Summary
+┌───────────────┬──────────────────────────┐
+│ Metric        │          Result          │
+├───────────────┼──────────────────────────┤
+│ Status        │          ✗ FAIL          │
+├───────────────┼──────────────────────────┤
+│ Requests      │ 13 (3 Passed, 10 Failed) │
+├───────────────┼──────────────────────────┤
+│ Tests         │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Assertions    │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Duration (ms) │                          │
+└───────────────┴──────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

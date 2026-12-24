@@ -1,0 +1,23 @@
+meta {
+  name: 8-odd
+  type: http
+  seq: 9
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: text
+  auth: none
+}
+
+headers {
+  Content-Type: odd
+}
+
+body:text {
+  a={{v}}&b=x y
+}
+
+vars:pre-request {
+  v: "é"
+}

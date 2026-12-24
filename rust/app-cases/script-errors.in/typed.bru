@@ -1,0 +1,16 @@
+meta {
+  name: typed
+  type: http
+  seq: 8
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:post-response {
+  class Mine extends Error { constructor(m) { super(m); this.name = "Mine"; } }
+  throw new Mine("custom")
+}

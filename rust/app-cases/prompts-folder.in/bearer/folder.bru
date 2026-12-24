@@ -1,0 +1,24 @@
+meta {
+  name: bearer
+}
+
+headers {
+  folder: {{?folder}}
+  ~off-folder: {{?off-folder}}
+}
+
+auth {
+  mode: bearer
+}
+
+auth:bearer {
+  token: {{?token}}
+}
+
+vars:pre-request {
+  v-folder: {{?v-folder}}
+  ~o-folder: {{?o-folder}}
+  same: {{?same-folder}}
+  7: {{?seven-folder}}
+  3: {{?three-folder}}
+}

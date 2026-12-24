@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "--client-cert-config", "c.json", "--env-var", "folder=here", "--reporter-json", "out.json", "--reporter-junit", "out.xml"]
+status.code = 1
+fs.sandbox = true
+fs.base = "cli-client-cert-pfx-unread.in"

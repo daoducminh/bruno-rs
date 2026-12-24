@@ -1,0 +1,15 @@
+meta {
+  name: loose
+  type: http
+  seq: 20
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: json
+  auth: none
+}
+
+script:pre-request {
+  req.setBody([5, "text", null]);
+}

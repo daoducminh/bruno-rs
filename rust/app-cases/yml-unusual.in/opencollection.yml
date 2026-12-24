@@ -1,0 +1,7 @@
+%YAML 1.2
+# first
+---
+opencollection: "1.0.0"
+info:
+  name: parity-yml
+...

@@ -1,0 +1,32 @@
+parseBruRequest error Error: Line 15, col 7:
+  14 |   good: res.body.a.b
+> 15 |   bad name: 1
+             ^
+  16 |   throws: nope.x
+Expected ":"
+parseBruRequest error Error: Line 14, col 8:
+  13 | vars:post-response {
+> 14 |   only bad: 1
+              ^
+  15 | }
+Expected ":"
+after (200 OK) - 0 ms
+{}
+
+📊 Execution Summary
+┌───────────────┬─────────────────────────┐
+│ Metric        │         Result          │
+├───────────────┼─────────────────────────┤
+│ Status        │         ✓ PASS          │
+├───────────────┼─────────────────────────┤
+│ Requests      │ 3 (1 Passed, 2 Skipped) │
+├───────────────┼─────────────────────────┤
+│ Tests         │           0/0           │
+├───────────────┼─────────────────────────┤
+│ Assertions    │           0/0           │
+├───────────────┼─────────────────────────┤
+│ Duration (ms) │                         │
+└───────────────┴─────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

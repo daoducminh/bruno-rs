@@ -1,0 +1,32 @@
+meta {
+  name: hash-file
+  type: http
+  seq: 8
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: file
+  auth: oauth1
+}
+
+auth:oauth1 {
+  consumer_key: ck
+  consumer_secret: cs
+  access_token: at
+  token_secret: ts
+  callback_url: 
+  verifier: 
+  signature_method: HMAC-SHA1
+  private_key: 
+  timestamp: 1700000000
+  nonce: fixed
+  version: 1.0
+  realm: 
+  placement: header
+  include_body_hash: true
+}
+
+body:file {
+  file: @file(up.bin) @contentType(application/x-thing)
+}

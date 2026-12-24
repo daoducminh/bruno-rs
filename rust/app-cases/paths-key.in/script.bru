@@ -1,0 +1,16 @@
+meta {
+  name: script
+  type: http
+  seq: 18
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const shown = (n, e) => console.log(n, "|", e.name, "|", e.message, "|", e.code, "|", e.status, "|", Object.keys(e).join(), "|", String(e.stack).split("\n").filter((l) => !/^ {4}at /.test(l)).join(" / "));
+  for (const [n, r] of Object.entries({"through":"https://127.0.0.1:1/through/","dots":"https://127.0.0.1:1/dots/","slash":"https://127.0.0.1:1/slash/","dot":"https://127.0.0.1:1/dot/","absolute":"https://127.0.0.1:1/absolute/","slashes":"https://127.0.0.1:1/slashes/","empty":"https://127.0.0.1:1/empty/","space":"https://127.0.0.1:1/space/","real":"https://127.0.0.1:1/real/","realslash":"https://127.0.0.1:1/realslash/","inside":"https://127.0.0.1:1/inside/","insideslash":"https://127.0.0.1:1/insideslash/","deep":"https://127.0.0.1:1/deep/","long":"https://127.0.0.1:1/long/","quote":"https://127.0.0.1:1/quote/","accents":"https://127.0.0.1:1/accents/","zero":"https://127.0.0.1:1/zero/"})) { try { console.log(n, (await bru.sendRequest(r)).status); } catch (e) { shown(n, e); } }
+}

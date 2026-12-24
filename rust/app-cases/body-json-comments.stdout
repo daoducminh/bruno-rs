@@ -1,0 +1,32 @@
+open-string (200 OK) - 0 ms
+open-template (200 OK) - 0 ms
+open-comment (200 OK) - 0 ms
+open-regex (200 OK) - 0 ms
+regex (200 OK) - 0 ms
+numbers (200 OK) - 0 ms
+odd-sign (200 OK) - 0 ms
+odd-escape (200 OK) - 0 ms
+nested (200 OK) - 0 ms
+line-ends (200 OK) - 0 ms
+markup (200 OK) - 0 ms
+html (200 OK) - 0 ms
+only (200 OK) - 0 ms
+values (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬────────────────┐
+│ Metric        │     Result     │
+├───────────────┼────────────────┤
+│ Status        │     ✓ PASS     │
+├───────────────┼────────────────┤
+│ Requests      │ 14 (14 Passed) │
+├───────────────┼────────────────┤
+│ Tests         │      0/0       │
+├───────────────┼────────────────┤
+│ Assertions    │      0/0       │
+├───────────────┼────────────────┤
+│ Duration (ms) │                │
+└───────────────┴────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

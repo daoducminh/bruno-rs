@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="10" file="10.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="11" file="11.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="11" time="">
+      <error type="error" message="error trying to parse `config.timeout` to int"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="12" file="12.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="12" time="">
+      <error type="error" message="error trying to parse `config.timeout` to int"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="00" file="00.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="00" time="">
+      <error type="error" message="timeout of 33.33ms exceeded"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="01" file="01.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="01" time="">
+      <error type="error" message="timeout of 33.99ms exceeded"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="02" file="02.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="02" time="">
+      <error type="error" message="The value of &quot;msecs&quot; is out of range. It must be a non-negative finite number. Received -5"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="03" file="03.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="03" time="">
+      <error type="error" message="The value of &quot;msecs&quot; is out of range. It must be a non-negative finite number. Received -7"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="04" file="04.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="05" file="05.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="06" file="06.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="06" time="">
+      <error type="error" message="timeout of 5e1ms exceeded"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="07" file="07.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="07" time="">
+      <error type="error" message="timeout of  40 ms exceeded"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="08" file="08.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="08" time="">
+      <error type="error" message="error trying to parse `config.timeout` to int"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="09" file="09.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="09" time="">
+      <error type="error" message="timeout of 40ms exceeded"/>
+    </testcase>
+  </testsuite>
+</testsuites>

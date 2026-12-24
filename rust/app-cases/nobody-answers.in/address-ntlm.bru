@@ -1,0 +1,17 @@
+meta {
+  name: address-ntlm
+  type: http
+  seq: 14
+}
+
+get {
+  url: http://
+  body: none
+  auth: ntlm
+}
+
+auth:ntlm {
+  username: u
+  password: p
+  domain: d
+}

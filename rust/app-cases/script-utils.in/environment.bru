@@ -1,0 +1,16 @@
+meta {
+  name: environment
+  type: http
+  seq: 4
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const t = (name, f) => { try { console.log(name, f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  t("name", () => bru.getEnvName()); t("all", () => bru.getAllEnvVars()); t("has", () => [bru.hasEnvVar("e"), bru.hasEnvVar("no"), bru.hasEnvVar("__name__")]); t("reserved", () => bru.getEnvVar("__name__")); t("reserved set", () => bru.setEnvVar("__name__", "x")); t("set", () => bru.setEnvVar("f", { a: "{{e}}" })); t("persist", () => bru.setEnvVar("p", 5, { persist: true })); t("get", () => [bru.getEnvVar("e"), bru.getEnvVar("f"), bru.interpolate("{{f.a}} {{f}}")]); t("delete", () => bru.deleteEnvVar("e")); t("delete none", () => [bru.deleteEnvVar("no"), bru.deleteEnvVar("__name__")]); t("after", () => bru.getAllEnvVars()); t("clear", () => bru.deleteAllEnvVars()); t("cleared", () => [bru.getAllEnvVars(), bru.getEnvName()]); t("again", () => bru.deleteAllEnvVars());
+}

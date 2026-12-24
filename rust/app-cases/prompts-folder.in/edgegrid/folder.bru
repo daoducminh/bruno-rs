@@ -1,0 +1,31 @@
+meta {
+  name: edgegrid
+}
+
+headers {
+  folder: {{?folder}}
+  ~off-folder: {{?off-folder}}
+}
+
+auth {
+  mode: akamai-edgegrid
+}
+
+auth:akamai-edgegrid {
+  access_token: {{?access_token}}
+  client_token: {{?client_token}}
+  client_secret: {{?client_secret}}
+  nonce: {{?nonce}}
+  timestamp: {{?timestamp}}
+  base_url: {{?base_url}}
+  headers_to_sign: {{?headers_to_sign}}
+  max_body_size: 5
+}
+
+vars:pre-request {
+  v-folder: {{?v-folder}}
+  ~o-folder: {{?o-folder}}
+  same: {{?same-folder}}
+  7: {{?seven-folder}}
+  3: {{?three-folder}}
+}

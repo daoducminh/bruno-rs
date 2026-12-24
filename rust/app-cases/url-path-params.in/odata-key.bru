@@ -1,0 +1,19 @@
+meta {
+  name: odata-key
+  type: http
+  seq: 7
+}
+
+get {
+  url: http://localhost:18099/echo/Items(:id)
+  body: none
+  auth: none
+}
+
+params:path {
+  id: 7
+}
+
+vars:pre-request {
+  v: from var
+}

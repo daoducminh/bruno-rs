@@ -1,0 +1,15 @@
+meta {
+  name: multipart307
+  type: http
+  seq: 7
+}
+
+post {
+  url: http://localhost:18099/reply?status=307&h=Location%3A%20%2Fecho
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  a: b
+}

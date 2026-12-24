@@ -1,0 +1,19 @@
+meta {
+  name: typed
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: formUrlEncoded
+  auth: none
+}
+
+headers {
+  content-type: application/x-www-form-urlencoded; charset=utf-8
+}
+
+body:form-urlencoded {
+  a: 1
+}

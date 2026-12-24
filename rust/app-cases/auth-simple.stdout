@@ -1,0 +1,28 @@
+basic (200 OK) - 0 ms
+basic-empty (200 OK) - 0 ms
+bearer (200 OK) - 0 ms
+bearer-empty (200 OK) - 0 ms
+bearer-own (200 OK) - 0 ms
+key-header (200 OK) - 0 ms
+key-query (200 OK) - 0 ms
+wsse (200 OK) - 0 ms
+none (200 OK) - 0 ms
+missing (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬────────────────┐
+│ Metric        │     Result     │
+├───────────────┼────────────────┤
+│ Status        │     ✓ PASS     │
+├───────────────┼────────────────┤
+│ Requests      │ 10 (10 Passed) │
+├───────────────┼────────────────┤
+│ Tests         │      0/0       │
+├───────────────┼────────────────┤
+│ Assertions    │      0/0       │
+├───────────────┼────────────────┤
+│ Duration (ms) │                │
+└───────────────┴────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

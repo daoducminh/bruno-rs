@@ -1,0 +1,23 @@
+meta {
+  name: 2-multipart-form-data
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: graphql
+  auth: none
+}
+
+headers {
+  Content-Type: multipart/form-data
+}
+
+body:graphql {
+  query { a(v: "{{v}}") }
+}
+
+vars:pre-request {
+  v: "é"
+}

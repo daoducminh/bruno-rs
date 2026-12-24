@@ -1,0 +1,4 @@
+Error: Line 1, col 1:
+> 1 | a: b
+      ^
+Expected end of input

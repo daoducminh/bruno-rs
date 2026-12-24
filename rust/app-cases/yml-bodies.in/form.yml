@@ -1,0 +1,16 @@
+info:
+  name: form
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:18099/echo
+  body:
+    type: form-urlencoded
+    data:
+      - name: a
+        value: b c
+      - name: off
+        value: x
+        disabled: true

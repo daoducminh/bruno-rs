@@ -1,0 +1,17 @@
+meta {
+  name: refused-ntlm
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://127.0.0.1:1/x
+  body: none
+  auth: ntlm
+}
+
+auth:ntlm {
+  username: u
+  password: p
+  domain: d
+}

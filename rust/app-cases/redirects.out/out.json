@@ -1,0 +1,790 @@
+{
+  "summary": {
+    "totalRequests": 15,
+    "passedRequests": 15,
+    "failedRequests": 0,
+    "errorRequests": 0,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "get.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?status=302&h=Location%3A%20%2Fecho%3Fafter%3D1",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "X-Kept": "1",
+          "Authorization": "Bearer t",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "273"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo?after=1",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "X-Kept: 1",
+            "Authorization: Bearer t",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo?after=1",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 273
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/get",
+      "name": "get",
+      "path": "get.bru"
+    },
+    {
+      "test": {
+        "filename": "post302.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/reply?status=302&h=Location%3A%20%2Fecho",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": "application/json"
+        },
+        "data": "{\"a\":1}"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/post302",
+      "name": "post302",
+      "path": "post302.bru"
+    },
+    {
+      "test": {
+        "filename": "post303.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/reply?status=303&h=Location%3A%20%2Fecho",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": "text/plain"
+        },
+        "data": "x"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/post303",
+      "name": "post303",
+      "path": "post303.bru"
+    },
+    {
+      "test": {
+        "filename": "post307.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/reply?status=307&h=Location%3A%20%2Fecho",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Content-Length": "7",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": "application/json"
+        },
+        "data": "{\"a\":1}"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "290"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: application/json",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Content-Length: 7",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": "{\"a\":1}"
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 290
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/post307",
+      "name": "post307",
+      "path": "post307.bru"
+    },
+    {
+      "test": {
+        "filename": "put301.bru"
+      },
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:18099/reply?status=301&h=Location%3A%20%2Fecho",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": "text/plain"
+        },
+        "data": "x"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/put301",
+      "name": "put301",
+      "path": "put301.bru"
+    },
+    {
+      "test": {
+        "filename": "form307.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/reply?status=307&h=Location%3A%20%2Fecho",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Content-Length": "5",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": "application/x-www-form-urlencoded"
+        },
+        "data": "a=b+c"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "303"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: application/x-www-form-urlencoded",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Content-Length: 5",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": "a=b+c"
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 303
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/form307",
+      "name": "form307",
+      "path": "form307.bru"
+    },
+    {
+      "test": {
+        "filename": "multipart307.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/reply?status=307&h=Location%3A%20%2Fecho",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Content-Length": "157",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": "multipart/form-data; boundary=--------------------------[..]
+        },
+        "data": "multipart form"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "516"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: multipart/form-data; boundary=--------------------------[..]",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Content-Length: 157",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": "----------------------------[..]\r\nContent-Disposition: form-data; name=\"a\"\r\n\r\nb\r\n----------------------------[..]--\r\n"
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 516
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/multipart307",
+      "name": "multipart307",
+      "path": "multipart307.bru"
+    },
+    {
+      "test": {
+        "filename": "off.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?status=302&h=Location%3A%20%2Fecho",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 302,
+        "statusText": "Whatever",
+        "httpVersion": "1.1",
+        "headers": {
+          "location": "/echo",
+          "content-length": "0"
+        },
+        "data": "",
+        "url": "http://localhost/reply?status=302&h=Location%3A%20%2Fecho",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/off",
+      "name": "off",
+      "path": "off.bru"
+    },
+    {
+      "test": {
+        "filename": "limited.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?status=302&h=Location%3A%20http%3A%2F%2Flocalhost%3A18099%2Freply%3Fstatus%3D302%26h%3DLocation%253A%2520%252Fecho",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 302,
+        "statusText": "Whatever",
+        "httpVersion": "1.1",
+        "headers": {
+          "location": "/echo",
+          "content-length": "0"
+        },
+        "data": "",
+        "url": "http://localhost/reply?status=302&h=Location%3A%20%2Fecho",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/limited",
+      "name": "limited",
+      "path": "limited.bru"
+    },
+    {
+      "test": {
+        "filename": "zero.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?status=302&h=Location%3A%20%2Fecho",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 302,
+        "statusText": "Whatever",
+        "httpVersion": "1.1",
+        "headers": {
+          "location": "/echo",
+          "content-length": "0"
+        },
+        "data": "",
+        "url": "http://localhost/reply?status=302&h=Location%3A%20%2Fecho",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/zero",
+      "name": "zero",
+      "path": "zero.bru"
+    },
+    {
+      "test": {
+        "filename": "script.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?status=302&h=Location%3A%20%2Fecho",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 302,
+        "statusText": "Whatever",
+        "httpVersion": "1.1",
+        "headers": {
+          "location": "/echo",
+          "content-length": "0"
+        },
+        "data": "",
+        "url": "http://localhost/reply?status=302&h=Location%3A%20%2Fecho",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/script",
+      "name": "script",
+      "path": "script.bru"
+    },
+    {
+      "test": {
+        "filename": "other-host.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?status=302&h=Location%3A%20http%3A%2F%2F127.0.0.1%3A18099%2Fecho",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "127.0.0.1:18099",
+          "Connection": "keep-alive",
+          "Authorization": "Bearer t",
+          "Cookie": "own=1",
+          "X-Kept": "1",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "281"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: Bearer t",
+            "Cookie: own=1",
+            "X-Kept: 1",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: 127.0.0.1:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://127.0.0.1/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 281
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/other-host",
+      "name": "other-host",
+      "path": "other-host.bru"
+    },
+    {
+      "test": {
+        "filename": "forwarded.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?status=302&h=Location%3A%20http%3A%2F%2F127.0.0.1%3A18099%2Fecho",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "127.0.0.1:18099",
+          "Connection": "keep-alive",
+          "Authorization": "Bearer t",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "253"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Authorization: Bearer t",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: 127.0.0.1:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://127.0.0.1/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 253
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/forwarded",
+      "name": "forwarded",
+      "path": "forwarded.bru"
+    },
+    {
+      "test": {
+        "filename": "nowhere.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?status=302&body=no%20location",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 302,
+        "statusText": "Whatever",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-length": "11"
+        },
+        "data": "no location",
+        "url": "http://localhost/reply?status=302&body=no%20location",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 11
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/nowhere",
+      "name": "nowhere",
+      "path": "nowhere.bru"
+    },
+    {
+      "test": {
+        "filename": "relative.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?status=301&h=Location%3A%20echo%2F%C3%A9%3Fx%3Da%20b",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "248"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo/%C3%83%C2%A9?x=a%20b",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo/%C3%83%C2%A9?x=a%20b",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 248
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/relative",
+      "name": "relative",
+      "path": "relative.bru"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+info:
+  name: a
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "http://localhost:18099/echo/:id?q={{v}}&e={{e}}"
+  params:
+    - name: q
+      value: "{{v}}"
+      type: query
+    - name: id
+      value: "7"
+      type: path
+  headers:
+    - name: X-A
+      value: b
+    - name: X-Off
+      value: b
+      disabled: true
+  body:
+    type: json
+    data: |-
+      {"a": "{{v}}"}
+  auth: inherit
+
+runtime:
+  variables:
+    - name: v
+      value: request
+  scripts:
+    - type: before-request
+      code: console.log("before")
+    - type: after-response
+      code: console.log("after")
+    - type: tests
+      code: |-
+        test("ok", () => expect(res.status).to.equal(200));
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+  actions:
+    - type: set-variable
+      phase: after-response
+      selector:
+        expression: res.body.method
+        method: jsonq
+      variable:
+        name: got
+        scope: runtime
+
+settings:
+  encodeUrl: true
+  timeout: 0

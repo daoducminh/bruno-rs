@@ -1,0 +1,23 @@
+meta {
+  name: variables
+  type: graphql
+  seq: 2
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: graphql
+  auth: none
+}
+
+body:graphql {
+  query Q($a: Int) { a(id: $a) }
+}
+
+body:graphql:vars {
+  { "a": {{id}} }
+}
+
+vars:pre-request {
+  id: 7
+}

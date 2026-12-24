@@ -1,0 +1,23 @@
+meta {
+  name: 5-name
+  type: http
+  seq: 5
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: text
+  auth: none
+}
+
+headers {
+  bad name: x
+}
+
+body:text {
+  abc
+}
+
+script:post-response {
+  console.log(JSON.stringify(res.getBody()));
+}

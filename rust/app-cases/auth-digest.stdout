@@ -1,0 +1,86 @@
+Digest Auth Interceptor Initialized
+Processing Digest Authentication Challenge
+Digest realm="parity", nonce="dcd98b7102dd2f0e8b11d0f600bfb0c0", qop="auth", opaque="5ccc069c403ebaf9f0171e9517f40e41"
+Auth Details: 
+ {
+  realm: 'parity',
+  nonce: 'dcd98b7102dd2f0e8b11d0f600bfb0c0',
+  qop: 'auth',
+  opaque: '5ccc069c403ebaf9f0171e9517f40e41'
+}
+Using QOP 'auth' for Digest Authentication
+Authorization: Digest username="user", realm="parity", nonce="dcd98b7102dd2f0e8b11d0f600bfb0c0", uri="/digest?q=1", response="[..]", qop=auth, algorithm=MD5, nc=00000001, cnonce="[..]", opaque="5ccc069c403ebaf9f0171e9517f40e41"
+auth (200 OK) - 0 ms
+Digest Auth Interceptor Initialized
+Processing Digest Authentication Challenge
+Digest realm="parity", nonce="dcd98b7102dd2f0e8b11d0f600bfb0c0", qop="auth", opaque="5ccc069c403ebaf9f0171e9517f40e41"
+Auth Details: 
+ {
+  realm: 'parity',
+  nonce: 'dcd98b7102dd2f0e8b11d0f600bfb0c0',
+  qop: 'auth',
+  opaque: '5ccc069c403ebaf9f0171e9517f40e41'
+}
+Using QOP 'auth' for Digest Authentication
+Authorization: Digest username="user", realm="parity", nonce="dcd98b7102dd2f0e8b11d0f600bfb0c0", uri="/digest", response="[..]", qop=auth, algorithm=MD5, nc=00000001, cnonce="[..]", opaque="5ccc069c403ebaf9f0171e9517f40e41"
+post (200 OK) - 0 ms
+Digest Auth Interceptor Initialized
+Processing Digest Authentication Challenge
+Digest realm="r", nonce="n", algorithm=SHA-256, qop="auth"
+Auth Details: 
+ { realm: 'r', nonce: 'n', algorithm: 'SHA-256', qop: 'auth' }
+sha (401 Unauthorized) - 0 ms
+Digest Auth Interceptor Initialized
+Processing Digest Authentication Challenge
+Digest realm="r", nonce="n"
+Auth Details: 
+ { realm: 'r', nonce: 'n' }
+No QOP specified, using simple digest
+Authorization: Digest username="user", realm="r", nonce="n", uri="/digest?challenge=Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22", response="be63742d54074303e3d1403762e6d516"
+bare (200 OK) - 0 ms
+Digest Auth Interceptor Initialized
+Processing Digest Authentication Challenge
+Digest realm="r", nonce="n", qop="auth"
+Auth Details: 
+ { realm: 'r', nonce: 'n', qop: 'auth' }
+Using QOP 'auth' for Digest Authentication
+Authorization: Digest username="user", realm="r", nonce="n", uri="/reply?status=401&h=WWW-Authenticate%3A%20Digest%20realm%3D%22r%22%2C%20nonce%3D%22n%22%2C%20qop%3D%22auth%22", response="[..]", qop=auth, algorithm=MD5, nc=00000001, cnonce="[..]
+refused (401 Whatever) - 0 ms
+Digest Auth Interceptor Initialized
+open (200 OK) - 0 ms
+Digest Auth Interceptor Initialized
+basic (401 Unauthorized) - 0 ms
+Digest Auth Interceptor Initialized
+no-user (401 Unauthorized) - 0 ms
+Digest Auth Interceptor Initialized
+blank-user (401 Unauthorized) - 0 ms
+Digest Auth Interceptor Initialized
+undefined-password (401 Unauthorized) - 0 ms
+Digest Auth Interceptor Initialized
+Processing Digest Authentication Challenge
+Digest realm="r"
+no-nonce (401 Unauthorized) - 0 ms
+Digest Auth Interceptor Initialized
+Processing Digest Authentication Challenge
+Digest realm="r", nonce="n", algorithm=WHAT
+Auth Details: 
+ { realm: 'r', nonce: 'n', algorithm: 'WHAT' }
+unknown (401 Unauthorized) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬────────────────┐
+│ Metric        │     Result     │
+├───────────────┼────────────────┤
+│ Status        │     ✓ PASS     │
+├───────────────┼────────────────┤
+│ Requests      │ 12 (12 Passed) │
+├───────────────┼────────────────┤
+│ Tests         │      0/0       │
+├───────────────┼────────────────┤
+│ Assertions    │      0/0       │
+├───────────────┼────────────────┤
+│ Duration (ms) │                │
+└───────────────┴────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

@@ -1,0 +1,27 @@
+meta {
+  name: script-multipart-text
+  type: http
+  seq: 21
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  a: {{v}}
+  b: x y
+  f: @file(up.bin)
+  j: {"k":1} @contentType(application/json)
+  ~off: 1
+}
+
+script:pre-request {
+  req.setBody("--x\r\nraw {{v}}\r\n--x--");
+}
+
+vars:pre-request {
+  v: 1
+}

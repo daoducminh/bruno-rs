@@ -1,0 +1,96 @@
+all (200 OK) - 0 ms
+Assertions
+   ✓ res.body.n: eq 5
+   ✕ res.body.n: neq 5
+      expected 5 to not equal 5
+   ✓ res.body.n: gt 4
+   ✓ res.body.n: gte 5
+   ✕ res.body.n: lt 4
+      expected 5 to be below 4
+   ✓ res.body.n: lte 5
+   ✓ res.body.n: in 1,5
+   ✓ res.body.n: in [1, 5]
+   ✓ res.body.s: notIn a,b
+   ✓ res.body.s: contains ex
+   ✕ res.body.s: notContains ex
+      expected 'text' to not include 'ex'
+   ✓ res.body.l: length 3
+   ✕ res.body.s: length 3
+      expected 'text' to have a length of 3 but got 4
+   ✓ res.body.s: matches ^t.*t$
+   ✕ res.body.s: matches /TEXT/i
+      expected 'text' to match /\/TEXT\/i/
+   ✕ res.body.s: notMatches x
+      expected 'text' not to match /x/
+   ✓ res.body.s: startsWith te
+   ✕ res.body.s: endsWith te
+      expected text to end with te
+   ✓ res.body.n: between 1,6
+   ✕ res.body.n: between 6,9
+      expected 5 to be within 6..9
+   ✓ res.body.e: isEmpty
+   ✕ res.body.s: isEmpty
+      expected 'text' to be empty
+   ✓ res.body.el: isEmpty
+   ✕ res.body.eo: isNotEmpty
+      expected {} not to be empty
+   ✓ res.body.z: isNull
+   ✕ res.body.s: isNull
+      expected 'text' to be null
+   ✓ res.body.none: isUndefined
+   ✕ res.body.n: isUndefined
+      expected 5 to be undefined
+   ✓ res.body.n: isDefined
+   ✓ res.body.t: isTruthy
+   ✕ res.body.f: isTruthy
+      expected false to be true
+   ✓ res.body.f: isFalsy
+   ✓ res.body.o: isJson
+   ✕ res.body.j: isJson
+      expected '{"a":1}' to be JSON
+   ✓ res.body.n: isNumber
+   ✕ res.body.d: isNumber
+      expected '12' to be a number
+   ✓ res.body.s: isString
+   ✓ res.body.t: isBoolean
+   ✓ res.body.l: isArray
+   ✕ res.body.o: isArray
+      expected { k: 'v' } to be an array
+   ✓ res.status: 200
+   ✕ res.status: nonsense 200
+      expected 200 to equal 'nonsense 200'
+   ✓ res.body.s: eq "text"
+   ✓ res.body.s: eq 'text'
+   ✓ res.body.t: eq true
+   ✓ res.body.z: eq null
+   ✓ res.body.none: eq undefined
+   ✓ res.body.n: eq {{five}}
+   ✕ res.body.x.y: eq 1
+      expected { name: 'TypeError', …(2) } to equal 1
+   ✕ res.body.o: eq v
+      expected { k: 'v' } to equal 'v'
+   ✓ res("l[1]"): eq 2
+   ✓ res.headers["content-type"]: eq application/json
+   ✓ req.method: eq GET
+   ✓ bru.getVar("five"): eq 5
+   ✓ res.responseTime: lt 5000
+   ✓ res.body.l[0] + 1: eq 2
+   ✓ res.body.l.map(x => x * 2): contains 4
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✗ FAIL    │
+├───────────────┼──────────────┤
+│ Requests      │ 1 (1 Failed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │    38/57     │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

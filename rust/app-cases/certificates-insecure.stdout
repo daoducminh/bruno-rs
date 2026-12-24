@@ -1,0 +1,80 @@
+Client certificates has been added
+cert-good (connect ECONNREFUSED 127.0.0.1:1)
+cert-twice (connect ECONNREFUSED 127.0.0.1:1)
+cert-crlf (connect ECONNREFUSED 127.0.0.1:1)
+cert-mark (connect ECONNREFUSED 127.0.0.1:1)
+cert-before (connect ECONNREFUSED 127.0.0.1:1)
+cert-old (connect ECONNREFUSED 127.0.0.1:1)
+cert-key (error:0480006C:PEM routines::no start line)
+cert-empty (error:0480006C:PEM routines::no start line)
+cert-text (error:0480006C:PEM routines::no start line)
+cert-blank (error:0480006B:PEM routines::not proc type)
+cert-colon (SSL_CTX_use_certificate_chain)
+cert-letters (error:04800064:PEM routines::bad base64 decode)
+cert-short (error:0680009B:asn1 encoding routines::too long)
+cert-cut (error:04800066:PEM routines::bad end line)
+cert-end (error:04800066:PEM routines::bad end line)
+cert-indented (error:0480006C:PEM routines::no start line)
+cert-literal (error:0480006C:PEM routines::no start line)
+cert-second (error:04800064:PEM routines::bad base64 decode)
+cert-inside (SSL_CTX_use_certificate_chain)
+key-locked (connect ECONNREFUSED 127.0.0.1:1)
+key-scrypt (connect ECONNREFUSED 127.0.0.1:1)
+key-older (connect ECONNREFUSED 127.0.0.1:1)
+key-wrong (error:1C800064:Provider routines::bad decrypt)
+key-none (error:1C800064:Provider routines::bad decrypt)
+key-cipher (error:0308010C:digital envelope routines::unsupported)
+key-second (connect ECONNREFUSED 127.0.0.1:1)
+key-text (error:1E08010C:DECODER routines::unsupported)
+key-cert (error:1E08010C:DECODER routines::unsupported)
+key-cut (error:1E08010C:DECODER routines::unsupported)
+key-half (error:1E08010C:DECODER routines::unsupported)
+cert-good | Error | connect ECONNREFUSED 127.0.0.1:1 | ECONNREFUSED | null | name,message,stack,config,code | Error: connect ECONNREFUSED 127.0.0.1:1 / Caused by: Error: connect ECONNREFUSED 127.0.0.1:1
+cert-twice | Error | connect ECONNREFUSED 127.0.0.1:1 | ECONNREFUSED | null | name,message,stack,config,code | Error: connect ECONNREFUSED 127.0.0.1:1 / Caused by: Error: connect ECONNREFUSED 127.0.0.1:1
+cert-crlf | Error | connect ECONNREFUSED 127.0.0.1:1 | ECONNREFUSED | null | name,message,stack,config,code | Error: connect ECONNREFUSED 127.0.0.1:1 / Caused by: Error: connect ECONNREFUSED 127.0.0.1:1
+cert-mark | Error | connect ECONNREFUSED 127.0.0.1:1 | ECONNREFUSED | null | name,message,stack,config,code | Error: connect ECONNREFUSED 127.0.0.1:1 / Caused by: Error: connect ECONNREFUSED 127.0.0.1:1
+cert-before | Error | connect ECONNREFUSED 127.0.0.1:1 | ECONNREFUSED | null | name,message,stack,config,code | Error: connect ECONNREFUSED 127.0.0.1:1 / Caused by: Error: connect ECONNREFUSED 127.0.0.1:1
+cert-old | Error | connect ECONNREFUSED 127.0.0.1:1 | ECONNREFUSED | null | name,message,stack,config,code | Error: connect ECONNREFUSED 127.0.0.1:1 / Caused by: Error: connect ECONNREFUSED 127.0.0.1:1
+cert-key | Error | error:0480006C:PEM routines::no start line | ERR_OSSL_PEM_NO_START_LINE | null | name,message,stack,library,reason,code | Error: error:0480006C:PEM routines::no start line
+cert-empty | Error | error:0480006C:PEM routines::no start line | ERR_OSSL_PEM_NO_START_LINE | null | name,message,stack,library,reason,code | Error: error:0480006C:PEM routines::no start line
+cert-text | Error | error:0480006C:PEM routines::no start line | ERR_OSSL_PEM_NO_START_LINE | null | name,message,stack,library,reason,code | Error: error:0480006C:PEM routines::no start line
+cert-blank | Error | error:0480006B:PEM routines::not proc type | ERR_OSSL_PEM_NOT_PROC_TYPE | null | name,message,stack,library,reason,code | Error: error:0480006B:PEM routines::not proc type
+cert-colon | Error | SSL_CTX_use_certificate_chain | null | null | name,message,stack | Error: SSL_CTX_use_certificate_chain
+cert-letters | Error | error:04800064:PEM routines::bad base64 decode | ERR_OSSL_PEM_BAD_BASE64_DECODE | null | name,message,stack,library,reason,code | Error: error:04800064:PEM routines::bad base64 decode
+cert-short | Error | error:0680009B:asn1 encoding routines::too long | ERR_OSSL_ASN1_TOO_LONG | null | name,message,stack,opensslErrorStack,library,reason,code | Error: error:0680009B:asn1 encoding routines::too long
+cert-cut | Error | error:04800066:PEM routines::bad end line | ERR_OSSL_PEM_BAD_END_LINE | null | name,message,stack,library,reason,code | Error: error:04800066:PEM routines::bad end line
+cert-end | Error | error:04800066:PEM routines::bad end line | ERR_OSSL_PEM_BAD_END_LINE | null | name,message,stack,library,reason,code | Error: error:04800066:PEM routines::bad end line
+cert-indented | Error | error:0480006C:PEM routines::no start line | ERR_OSSL_PEM_NO_START_LINE | null | name,message,stack,library,reason,code | Error: error:0480006C:PEM routines::no start line
+cert-literal | Error | error:0480006C:PEM routines::no start line | ERR_OSSL_PEM_NO_START_LINE | null | name,message,stack,library,reason,code | Error: error:0480006C:PEM routines::no start line
+cert-second | Error | error:04800064:PEM routines::bad base64 decode | ERR_OSSL_PEM_BAD_BASE64_DECODE | null | name,message,stack,library,reason,code | Error: error:04800064:PEM routines::bad base64 decode
+cert-inside | Error | SSL_CTX_use_certificate_chain | null | null | name,message,stack | Error: SSL_CTX_use_certificate_chain
+key-locked | Error | connect ECONNREFUSED 127.0.0.1:1 | ECONNREFUSED | null | name,message,stack,config,code | Error: connect ECONNREFUSED 127.0.0.1:1 / Caused by: Error: connect ECONNREFUSED 127.0.0.1:1
+key-scrypt | Error | connect ECONNREFUSED 127.0.0.1:1 | ECONNREFUSED | null | name,message,stack,config,code | Error: connect ECONNREFUSED 127.0.0.1:1 / Caused by: Error: connect ECONNREFUSED 127.0.0.1:1
+key-older | Error | connect ECONNREFUSED 127.0.0.1:1 | ECONNREFUSED | null | name,message,stack,config,code | Error: connect ECONNREFUSED 127.0.0.1:1 / Caused by: Error: connect ECONNREFUSED 127.0.0.1:1
+key-wrong | Error | error:1C800064:Provider routines::bad decrypt | ERR_OSSL_BAD_DECRYPT | null | name,message,stack,opensslErrorStack,library,reason,code | Error: error:1C800064:Provider routines::bad decrypt
+key-none | Error | error:1C800064:Provider routines::bad decrypt | ERR_OSSL_BAD_DECRYPT | null | name,message,stack,opensslErrorStack,library,reason,code | Error: error:1C800064:Provider routines::bad decrypt
+key-cipher | Error | error:0308010C:digital envelope routines::unsupported | ERR_OSSL_EVP_UNSUPPORTED | null | name,message,stack,opensslErrorStack,library,reason,code | Error: error:0308010C:digital envelope routines::unsupported
+key-second | Error | connect ECONNREFUSED 127.0.0.1:1 | ECONNREFUSED | null | name,message,stack,config,code | Error: connect ECONNREFUSED 127.0.0.1:1 / Caused by: Error: connect ECONNREFUSED 127.0.0.1:1
+key-text | Error | error:1E08010C:DECODER routines::unsupported | ERR_OSSL_UNSUPPORTED | null | name,message,stack,library,reason,code | Error: error:1E08010C:DECODER routines::unsupported
+key-cert | Error | error:1E08010C:DECODER routines::unsupported | ERR_OSSL_UNSUPPORTED | null | name,message,stack,library,reason,code | Error: error:1E08010C:DECODER routines::unsupported
+key-cut | Error | error:1E08010C:DECODER routines::unsupported | ERR_OSSL_UNSUPPORTED | null | name,message,stack,library,reason,code | Error: error:1E08010C:DECODER routines::unsupported
+key-half | Error | error:1E08010C:DECODER routines::unsupported | ERR_OSSL_UNSUPPORTED | null | name,message,stack,opensslErrorStack,library,reason,code | Error: error:1E08010C:DECODER routines::unsupported
+script (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────────────────┐
+│ Metric        │          Result          │
+├───────────────┼──────────────────────────┤
+│ Status        │          ✗ FAIL          │
+├───────────────┼──────────────────────────┤
+│ Requests      │ 31 (1 Passed, 30 Failed) │
+├───────────────┼──────────────────────────┤
+│ Tests         │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Assertions    │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Duration (ms) │                          │
+└───────────────┴──────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

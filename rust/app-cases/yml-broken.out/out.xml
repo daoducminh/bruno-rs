@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="b" file="b.yml" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="a.yml" file="a.yml" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request Skipped"/>
+  </testsuite>
+  <testsuite name="c.yml" file="c.yml" errors="0" failures="0" skipped="1" tests="0" timestamp="" hostname="" time="">
+    <skipped message="Request Skipped"/>
+  </testsuite>
+</testsuites>

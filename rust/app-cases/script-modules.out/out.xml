@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="local" file="local.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="data" file="data.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="data" time="">
+      <error type="error" message="expecting ';'"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="outside" file="outside.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="outside" time="">
+      <error type="error" message="Cannot find module ../outside"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="missing" file="missing.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="missing" time="">
+      <error type="error" message="Cannot find module ./lib/none"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="broken" file="broken.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="broken" time="">
+      <error type="error" message="invalid property name"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="throwing" file="throwing.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="throwing" time="">
+      <error type="error" message="while loading"/>
+    </testcase>
+  </testsuite>
+</testsuites>

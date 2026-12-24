@@ -1,0 +1,18 @@
+{
+  "version": "1",
+  "name": "parity",
+  "type": "collection",
+  "proxy": {
+    "inherit": false,
+    "config": {
+      "protocol": "{{protocol}}",
+      "hostname": "{{host}}",
+      "port": "{{port}}",
+      "auth": {
+        "username": "{{user}}",
+        "password": "{{secret}}"
+      },
+      "bypassProxy": ""
+    }
+  }
+}

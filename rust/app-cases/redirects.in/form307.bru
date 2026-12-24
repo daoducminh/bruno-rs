@@ -1,0 +1,15 @@
+meta {
+  name: form307
+  type: http
+  seq: 6
+}
+
+post {
+  url: http://localhost:18099/reply?status=307&h=Location%3A%20%2Fecho
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  a: b c
+}

@@ -1,0 +1,3 @@
+{info: {name: 'it''s a', "type": http, seq: 0x1}, http: {method: &m GET, url: "http://localhost:18099/echo\
+  ?q=\u00e9", headers: [{name: X-M, value: *m}, {name: X-B, value: a b
+ c}]}}

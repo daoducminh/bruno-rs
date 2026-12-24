@@ -1,0 +1,15 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo?a={{a}}&off={{off}}
+  body: none
+  auth: none
+}
+
+script:post-response {
+  bru.setEnvVar("a", "yes: no"); bru.setEnvVar("b", "multi\nline"); bru.setEnvVar("n", 5)
+}

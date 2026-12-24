@@ -1,0 +1,25 @@
+meta {
+  name: populate
+  type: http
+  seq: 6
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+headers {
+  X-A: 1
+  X-B: b c
+  ~X-Off: off
+  X-A: 1b
+  x-empty:
+}
+
+script:pre-request {
+  const t = (name, f) => { try { console.log(name, f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  const l = req.headerList; const show = () => console.log(l.all(), req.getHeaders());
+  t("text", () => l.populate("X-A: ignored\r\nX-P: 1\n\nbroken\nX-Q: a:b\n")); show(); t("array", () => l.populate([{ key: "X-R", value: "r" }, { key: "x-b", value: "ignored" }, null, { value: "no key" }, "X-S: text", { key: "X-D", value: "d", disabled: true }])); show(); for (const v of [undefined, null, 5, {}]) t("populate " + v, () => l.populate(v)); show();
+}

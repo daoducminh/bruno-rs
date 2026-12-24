@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "--output", "no/where/r.json"]
+status.code = 2
+fs.sandbox = true
+fs.base = "cli-output-missing-folder.in"

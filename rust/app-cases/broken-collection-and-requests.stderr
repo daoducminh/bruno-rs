@@ -1,0 +1,14 @@
+Warning: Skipping invalid file [CWD]/a.bru
+Error: Line 1, col 7:
+> 1 | meta {
+            ^
+Expected "\n"
+Warning: Skipping invalid file [CWD]/f/c.bru
+Error: Line 1, col 6:
+> 1 | get {
+           ^
+Expected "\n"
+Error: Line 1, col 1:
+> 1 | vars {
+      ^
+Expected end of input

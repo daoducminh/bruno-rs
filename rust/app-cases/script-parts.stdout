@@ -1,0 +1,50 @@
+req object url,method,body,timeout,name,pathParams,tags,headers,headerList,getUrl,setUrl,getHost,getPath,getQueryString,getMethod,getAuthMode,getName,getPathParams,setMethod,getHeaders,setHeaders,deleteHeaders,getHeader,setHeader,deleteHeader,getBody,setMaxRedirects,getTimeout,setTimeout,disableParsingResponseJson,getExecutionMode,getTags,setBody
+headers object get,has,count,indexOf,toObject,toString,one,all,idx,toJSON,add,upsert,remove,clear,populate,repopulate,assimilate,each,filter,find,map,reduce
+bru object cwd,getEnvName,getGlobalEnvName,getCollectionName,isSafeMode,getProcessEnv,interpolate,hasEnvVar,getEnvVar,setEnvVar,deleteEnvVar,getAllEnvVars,deleteAllEnvVars,getGlobalEnvVar,getOauth2CredentialVar,resetOauth2Credential,setGlobalEnvVar,deleteGlobalEnvVar,getAllGlobalEnvVars,hasGlobalEnvVar,deleteAllGlobalEnvVars,hasVar,getVar,setVar,deleteVar,deleteAllVars,getAllVars,setNextRequest,visualize,getSecretVar,getRequestVar,getFolderVar,getCollectionVar,setCollectionVar,hasCollectionVar,deleteCollectionVar,deleteAllCollectionVars,getAllCollectionVars,getTestResults,getAssertionResults,runRequest,sleep,cookies,runner,sendRequest
+cookies object get,has,count,indexOf,toObject,toString,one,all,idx,toJSON,add,append,upsert,remove,clear,delete,each,filter,find,map,reduce,jar
+jar object getCookie,getCookies,setCookie,setCookies,clear,deleteCookies,deleteCookie,hasCookie
+runner object skipRequest,stopExecution,setNextRequest
+console object log,debug,info,warn,error
+axios function get,post,put,patch,delete
+uuid object version,parse,stringify,v1,v1ToV6,v3,v4,v5,v6,v6ToV1,v7,validate
+test function 
+{
+  url: 'http://localhost:18099/echo',
+  method: 'POST',
+  body: { a: 1 },
+  name: 'a',
+  pathParams: [],
+  tags: [],
+  headers: { 'content-type': 'application/json' },
+  headerList: [ { key: 'content-type', value: 'application/json' } ]
+}
+a (200 OK) - 0 ms
+res function status,statusText,body,responseTime,url,headers,headerList,getStatusText,getStatus,getHeader,getHeaders,getBody,getResponseTime,getUrl,setBody,getSize
+headers object get,has,count,indexOf,toObject,toString,one,all,idx,toJSON,add,upsert,remove,clear,populate,repopulate,assimilate,each,filter,find,map,reduce
+req object url,method,body,timeout,name,pathParams,tags,headers,headerList,getUrl,setUrl,getHost,getPath,getQueryString,getMethod,getAuthMode,getName,getPathParams,setMethod,getHeaders,setHeaders,deleteHeaders,getHeader,setHeader,deleteHeader,getBody,setMaxRedirects,getTimeout,setTimeout,disableParsingResponseJson,getExecutionMode,getTags,setBody
+function res() {
+    [native code]
+}
+res function status,statusText,body,responseTime,url,headers,headerList,getStatusText,getStatus,getHeader,getHeaders,getBody,getResponseTime,getUrl,setBody,getSize
+req object url,method,body,timeout,name,pathParams,tags,headers,headerList,getUrl,setUrl,getHost,getPath,getQueryString,getMethod,getAuthMode,getName,getPathParams,setMethod,getHeaders,setHeaders,deleteHeaders,getHeader,setHeader,deleteHeader,getBody,setMaxRedirects,getTimeout,setTimeout,disableParsingResponseJson,getExecutionMode,getTags,setBody
+expect function fail
+Tests
+   ✓ x
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 1 (1 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     1/1      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

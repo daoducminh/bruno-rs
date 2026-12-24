@@ -1,0 +1,15 @@
+meta {
+  name: sleep
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const at = Date.now(); console.log(await bru.sleep(20)); console.log(Date.now() - at >= 15, await bru.sleep("5"), await bru.sleep(-1), await bru.sleep("x"), await bru.sleep(null));
+}

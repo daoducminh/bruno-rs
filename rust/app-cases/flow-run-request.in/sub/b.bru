@@ -1,0 +1,15 @@
+meta {
+  name: b
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:18099/echo?x={{who}}
+  body: none
+  auth: none
+}
+
+vars:pre-request {
+  who: me
+}

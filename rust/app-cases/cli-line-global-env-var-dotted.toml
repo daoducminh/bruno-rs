@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "a.bru", "--global-env-var.g", "1", "--reporter-json", "out.json", "--reporter-junit", "out.xml"]
+status.code = 7
+fs.sandbox = true
+fs.base = "cli-line-global-env-var-dotted.in"

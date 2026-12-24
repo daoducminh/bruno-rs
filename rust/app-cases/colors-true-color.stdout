@@ -1,0 +1,61 @@
+parseBruRequest error Error: Line 1, col 7:
+> 1 | meta {
+            ^
+Expected "\n"
+{
+  a: 1,
+  'b-c': 'x',
+  list: [
+       1,    22, 333,
+    4444, 55555,   6,
+       7
+  ],
+  deep: { er: { and: [Object] } },
+  none: null,
+  yes: true,
+  'quo"te': "it's"
+} text 5 null null
+a 1 { a: '1' } [ 1, null, [length]: 2 ]| {
+  b: [
+    '中文', 'a',
+    'b',    '👍🏽',
+    'c',    'd',
+    'e'
+  ]
+}
+10n undefined Symbol(s) NaN -0 [ null ] { ['__proto__']: 1 }
+[32ma[39m[2m (200 OK) - 0 ms[22m
+[2mTests[22m
+[31m   ✕ [39m[31mfails[39m
+[31m      expected { a: 1 } to deeply equal { a: 2 }[39m
+[31m   ✕ [39m[31mlines[39m
+[31m      one[39m
+[31mtwo[39m
+[31mthree[39m
+[31m   ✕ [39m[31mpainted[39m
+[31m      a [31mred[39m[31m b[39m
+[32m   ✓ [39m[2mpasses[22m
+[2mAssertions[22m
+[32m   ✓ [39m[2mres.status: eq 200[22m
+[31m   ✕ [39m[31mres.status: eq 404[39m
+[31m      expected 200 to equal 404[39m
+
+[38;2;255;165;0mBail: Stopping run, assertion failure in "a". Remaining 4 request(s) skipped.[39m
+
+[1m📊 Execution Summary[22m
+┌───────────────┬───────────────────────────────────────────┐
+│ [1mMetric[22m        │                  [1mResult[22m                   │
+├───────────────┼───────────────────────────────────────────┤
+│ Status        │                  [31m[1m✗ FAIL[22m[39m                   │
+├───────────────┼───────────────────────────────────────────┤
+│ Requests      │ 6 ([31m1 Failed[39m, [35m1 Skipped[39m, [38;2;255;165;0m4 Skipped (Bail)[39m) │
+├───────────────┼───────────────────────────────────────────┤
+│ Tests         │                    1/4                    │
+├───────────────┼───────────────────────────────────────────┤
+│ Assertions    │                    1/2                    │
+├───────────────┼───────────────────────────────────────────┤
+│ Duration (ms) │                                           │
+└───────────────┴───────────────────────────────────────────┘
+[33mIgnored 1 request. WebSocket and gRPC requests are not supported in CLI[39m
+[33m[39m
+[2m[90mRan all requests - 0 ms[39m[22m

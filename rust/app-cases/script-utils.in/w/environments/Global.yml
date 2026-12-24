@@ -1,0 +1,5 @@
+name: Global
+variables:
+  - name: g
+    value: global
+    enabled: true

@@ -1,0 +1,16 @@
+meta {
+  name: script
+  type: http
+  seq: 31
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const shown = (n, e) => console.log(n, "|", e.name, "|", e.message, "|", e.code, "|", e.status, "|", Object.keys(e).join(), "|", String(e.stack).split("\n").filter((l) => !/^ {4}at /.test(l)).join(" / "));
+  for (const [n, r] of Object.entries({"cert-good":"https://127.0.0.1:1/cert-good/","cert-twice":"https://127.0.0.1:1/cert-twice/","cert-crlf":"https://127.0.0.1:1/cert-crlf/","cert-mark":"https://127.0.0.1:1/cert-mark/","cert-before":"https://127.0.0.1:1/cert-before/","cert-old":"https://127.0.0.1:1/cert-old/","cert-key":"https://127.0.0.1:1/cert-key/","cert-empty":"https://127.0.0.1:1/cert-empty/","cert-text":"https://127.0.0.1:1/cert-text/","cert-blank":"https://127.0.0.1:1/cert-blank/","cert-colon":"https://127.0.0.1:1/cert-colon/","cert-letters":"https://127.0.0.1:1/cert-letters/","cert-short":"https://127.0.0.1:1/cert-short/","cert-cut":"https://127.0.0.1:1/cert-cut/","cert-end":"https://127.0.0.1:1/cert-end/","cert-indented":"https://127.0.0.1:1/cert-indented/","cert-literal":"https://127.0.0.1:1/cert-literal/","cert-second":"https://127.0.0.1:1/cert-second/","cert-inside":"https://127.0.0.1:1/cert-inside/","key-locked":"https://127.0.0.1:1/key-locked/","key-scrypt":"https://127.0.0.1:1/key-scrypt/","key-older":"https://127.0.0.1:1/key-older/","key-wrong":"https://127.0.0.1:1/key-wrong/","key-none":"https://127.0.0.1:1/key-none/","key-cipher":"https://127.0.0.1:1/key-cipher/","key-second":"https://127.0.0.1:1/key-second/","key-text":"https://127.0.0.1:1/key-text/","key-cert":"https://127.0.0.1:1/key-cert/","key-cut":"https://127.0.0.1:1/key-cut/","key-half":"https://127.0.0.1:1/key-half/"})) { try { console.log(n, (await bru.sendRequest(r)).status); } catch (e) { shown(n, e); } }
+}

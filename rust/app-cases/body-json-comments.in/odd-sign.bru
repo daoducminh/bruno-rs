@@ -1,0 +1,19 @@
+meta {
+  name: odd-sign
+  type: http
+  seq: 7
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: json
+  auth: none
+}
+
+body:json {
+  { "a": 1 # 2 } // note
+}
+
+vars:pre-request {
+  v: "é // kept"
+}

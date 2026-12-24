@@ -1,0 +1,15 @@
+meta {
+  name: real
+  type: http
+  seq: 8
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  f: @file(f/../up.bin)
+}

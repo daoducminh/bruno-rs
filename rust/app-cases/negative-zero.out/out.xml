@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="a" file="a.bru" errors="0" failures="4" skipped="0" tests="10" timestamp="" hostname="" time="">
+    <testcase name="res.body.a eq 0" status="pass" classname="a" time=""/>
+    <testcase name="res.body.b eq -0" status="pass" classname="a" time=""/>
+    <testcase name="res.body.c contains 0" status="pass" classname="a" time=""/>
+    <testcase name="res.body.c[0] neq 0" status="fail" classname="a" time="">
+      <failure type="failure" message="expected -0 to not equal +0"/>
+    </testcase>
+    <testcase name="res.body.a isNumber" status="pass" classname="a" time=""/>
+    <testcase name="res.body.a in 0,1" status="pass" classname="a" time=""/>
+    <testcase name="eql" status="fail" classname="a" time="">
+      <failure type="failure" message="expected -0 to deeply equal +0"/>
+    </testcase>
+    <testcase name="deep" status="fail" classname="a" time="">
+      <failure type="failure" message="expected { a: -0, b: -0, c: [ -0, -0, +0 ] } to deeply equal { a: +0, b: +0, c: [ +0, +0, +0 ] }"/>
+    </testcase>
+    <testcase name="jsonBody" status="fail" classname="a" time="">
+      <failure type="failure" message="expected body to have nested property 'a' equal to given value"/>
+    </testcase>
+    <testcase name="equal" status="pass" classname="a" time=""/>
+  </testsuite>
+</testsuites>

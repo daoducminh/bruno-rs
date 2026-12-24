@@ -1,0 +1,344 @@
+{
+  "summary": {
+    "totalRequests": 3,
+    "passedRequests": 0,
+    "failedRequests": 3,
+    "errorRequests": 0,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 2,
+    "passedAssertions": 1,
+    "failedAssertions": 1,
+    "totalTests": 19,
+    "passedTests": 5,
+    "failedTests": 14,
+    "totalPreRequestTests": 2,
+    "passedPreRequestTests": 1,
+    "failedPreRequestTests": 1,
+    "totalPostResponseTests": 2,
+    "passedPostResponseTests": 1,
+    "failedPostResponseTests": 1
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "many.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22n%22%3A5%2C%22s%22%3A%22text%22%2C%22t%22%3Atrue%2C%22f%22%3Afalse%2C%22z%22%3Anull%2C%22l%22%3A%5B1%2C2%2C3%5D%2C%22o%22%3A%7B%22k%22%3A%22v%22%7D%2C%22e%22%3A%22%22%2C%22el%22%3A%5B%5D%2C%22eo%22%3A%7B%7D%2C%22j%22%3A%22%7B%5C%22a%5C%22%3A1%7D%22%2C%22d%22%3A%2212%22%7D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "120"
+        },
+        "data": {
+          "n": 5,
+          "s": "text",
+          "t": true,
+          "f": false,
+          "z": null,
+          "l": [
+            1,
+            2,
+            3
+          ],
+          "o": {
+            "k": "v"
+          },
+          "e": "",
+          "el": [],
+          "eo": {},
+          "j": "{\"a\":1}",
+          "d": "12"
+        },
+        "url": "http://localhost/reply?h=Content-Type%3A%20application%2Fjson&body=%7B%22n%22%3A5%2C%22s%22%3A%22text%22%2C%22t%22%3Atrue%2C%22f%22%3Afalse%2C%22z%22%3Anull%2C%22l%22%3A%5B1%2C2%2C3%5D%2C%22o%22%3A%7B%22k%22%3A%22v%22%7D%2C%22e%22%3A%22%22%2C%22el%22%3A%5B%5D%2C%22eo%22%3A%7B%7D%2C%22j%22%3A%22%7B%5C%22a%5C%22%3A1%7D%22%2C%22d%22%3A%2212%22%7D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 120
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [
+        {
+          "description": "equal",
+          "status": "fail",
+          "error": "expected 5 to equal 6",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "deep",
+          "status": "fail",
+          "error": "expected { k: 'v' } to deeply equal { k: 'w' }",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "type",
+          "status": "fail",
+          "error": "expected 'text' to be a number",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "include",
+          "status": "fail",
+          "error": "expected [ 1, 2, 3 ] to include 9",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "message",
+          "status": "fail",
+          "error": "why: expected 1 to equal 2",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "throws",
+          "status": "fail",
+          "error": "plain",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "assert",
+          "status": "fail",
+          "error": "expected 1 to equal 2",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "strings",
+          "status": "fail",
+          "error": "Invalid Chai property: startWith",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "schema",
+          "status": "fail",
+          "error": "expected {\"n\":5,\"s\":\"text\",\"t\":true,\"f\":false,\"z\":null,\"l\":[1,2,3],\"o\":{\"k\":\"v\"},\"e\":\"\",\"el\":[],\"eo\":{},\"j\":\"{\\\"a\\\":1}\",\"d\":\"12\"} to match JSON schema, validation errors: [{\"instancePath\":\"\",\"schemaPath\":\"#/required\",\"keyword\":\"required\",\"params\":{\"missingProperty\":\"missing\"},\"message\":\"must have required property 'missing'\"}]",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "json body",
+          "status": "fail",
+          "error": "expected body to have nested property 'o.k' equal to given value",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "long",
+          "status": "fail",
+          "error": "expected { n: 5, s: 'text', t: true, …(9) } to equal {}",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "undefined",
+          "status": "fail",
+          "error": "expected undefined to exist",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "",
+          "status": "pass",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "inner",
+          "status": "pass",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "nested",
+          "status": "pass",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "fine",
+          "status": "pass",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "async",
+          "status": "fail",
+          "error": "expected true to be false",
+          "uid": "RANDOM"
+        }
+      ],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/many",
+      "name": "many",
+      "path": "many.bru"
+    },
+    {
+      "test": {
+        "filename": "results.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.status",
+          "rhsExpr": "eq 200",
+          "rhsOperand": "200",
+          "operator": "eq",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.status",
+          "rhsExpr": "eq 1",
+          "rhsOperand": "1",
+          "operator": "eq",
+          "status": "fail",
+          "error": "expected 200 to equal 1"
+        }
+      ],
+      "testResults": [
+        {
+          "description": "b",
+          "status": "fail",
+          "error": "expected 1 to equal 2",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "a",
+          "status": "pass",
+          "uid": "RANDOM"
+        }
+      ],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/results",
+      "name": "results",
+      "path": "results.bru"
+    },
+    {
+      "test": {
+        "filename": "phases.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [
+        {
+          "description": "pre bad",
+          "status": "fail",
+          "error": "expected 1 to equal 2",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "pre",
+          "status": "pass",
+          "uid": "RANDOM"
+        }
+      ],
+      "postResponseTestResults": [
+        {
+          "description": "post bad",
+          "status": "fail",
+          "error": "expected 'x' to equal 'y'",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "post",
+          "status": "pass",
+          "uid": "RANDOM"
+        }
+      ],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/phases",
+      "name": "phases",
+      "path": "phases.bru"
+    }
+  ]
+}

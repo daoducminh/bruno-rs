@@ -1,0 +1,15 @@
+meta {
+  name: r3
+  type: http
+  seq: 4
+}
+
+get {
+  url: http://localhost:18099/raw?b64=SFRUUC8xLjEgMjAwIE9LDQpUcmFuc2Zlci1FbmNvZGluZzogY2h1bmtlZA0KDQo1DQpoaQ%3D%3D
+  body: none
+  auth: none
+}
+
+script:post-response {
+  console.log(res.getStatus(), JSON.stringify([res.getBody(), res.getHeaders()]));
+}

@@ -1,0 +1,80 @@
+meta {
+  name: 1-jar
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  { const U = "nope"; const jar = bru.cookies.jar(); console.log(U);
+  try { console.log("jar.getCookie(U, \"a\")", JSON.stringify(await jar.getCookie(U, "a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.getCookie(U, \"a\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.getCookies(U)", JSON.stringify(await jar.getCookies(U), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.getCookies(U)", e?.name, e?.message ?? e); }
+  try { console.log("jar.hasCookie(U, \"a\")", JSON.stringify(await jar.hasCookie(U, "a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.hasCookie(U, \"a\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookie(U, \"a\", \"b\")", JSON.stringify(await jar.setCookie(U, "a", "b"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookie(U, \"a\", \"b\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookie(U, \"__Host-a\", \"b\")", JSON.stringify(await jar.setCookie(U, "__Host-a", "b"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookie(U, \"__Host-a\", \"b\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookie(U, { key: \"a\", value: \"1\" })", JSON.stringify(await jar.setCookie(U, { key: "a", value: "1" }), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookie(U, { key: \"a\", value: \"1\" })", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookies(U, [{ key: \"a\", value: \"1\" }])", JSON.stringify(await jar.setCookies(U, [{ key: "a", value: "1" }]), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookies(U, [{ key: \"a\", value: \"1\" }])", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookies(U, [])", JSON.stringify(await jar.setCookies(U, []), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookies(U, [])", e?.name, e?.message ?? e); }
+  try { console.log("jar.deleteCookies(U)", JSON.stringify(await jar.deleteCookies(U), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.deleteCookies(U)", e?.name, e?.message ?? e); }
+  try { console.log("jar.deleteCookie(U, \"a\")", JSON.stringify(await jar.deleteCookie(U, "a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.deleteCookie(U, \"a\")", e?.name, e?.message ?? e); } }
+  { const U = "http://ex mple.com/"; const jar = bru.cookies.jar(); console.log(U);
+  try { console.log("jar.getCookie(U, \"a\")", JSON.stringify(await jar.getCookie(U, "a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.getCookie(U, \"a\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.getCookies(U)", JSON.stringify(await jar.getCookies(U), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.getCookies(U)", e?.name, e?.message ?? e); }
+  try { console.log("jar.hasCookie(U, \"a\")", JSON.stringify(await jar.hasCookie(U, "a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.hasCookie(U, \"a\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookie(U, \"a\", \"b\")", JSON.stringify(await jar.setCookie(U, "a", "b"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookie(U, \"a\", \"b\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookie(U, \"__Host-a\", \"b\")", JSON.stringify(await jar.setCookie(U, "__Host-a", "b"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookie(U, \"__Host-a\", \"b\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookie(U, { key: \"a\", value: \"1\" })", JSON.stringify(await jar.setCookie(U, { key: "a", value: "1" }), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookie(U, { key: \"a\", value: \"1\" })", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookies(U, [{ key: \"a\", value: \"1\" }])", JSON.stringify(await jar.setCookies(U, [{ key: "a", value: "1" }]), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookies(U, [{ key: \"a\", value: \"1\" }])", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookies(U, [])", JSON.stringify(await jar.setCookies(U, []), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookies(U, [])", e?.name, e?.message ?? e); }
+  try { console.log("jar.deleteCookies(U)", JSON.stringify(await jar.deleteCookies(U), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.deleteCookies(U)", e?.name, e?.message ?? e); }
+  try { console.log("jar.deleteCookie(U, \"a\")", JSON.stringify(await jar.deleteCookie(U, "a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.deleteCookie(U, \"a\")", e?.name, e?.message ?? e); } }
+  { const U = "file:///x"; const jar = bru.cookies.jar(); console.log(U);
+  try { console.log("jar.getCookie(U, \"a\")", JSON.stringify(await jar.getCookie(U, "a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.getCookie(U, \"a\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.getCookies(U)", JSON.stringify(await jar.getCookies(U), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.getCookies(U)", e?.name, e?.message ?? e); }
+  try { console.log("jar.hasCookie(U, \"a\")", JSON.stringify(await jar.hasCookie(U, "a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.hasCookie(U, \"a\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookie(U, \"a\", \"b\")", JSON.stringify(await jar.setCookie(U, "a", "b"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookie(U, \"a\", \"b\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookie(U, \"__Host-a\", \"b\")", JSON.stringify(await jar.setCookie(U, "__Host-a", "b"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookie(U, \"__Host-a\", \"b\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookie(U, { key: \"a\", value: \"1\" })", JSON.stringify(await jar.setCookie(U, { key: "a", value: "1" }), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookie(U, { key: \"a\", value: \"1\" })", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookies(U, [{ key: \"a\", value: \"1\" }])", JSON.stringify(await jar.setCookies(U, [{ key: "a", value: "1" }]), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookies(U, [{ key: \"a\", value: \"1\" }])", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookies(U, [])", JSON.stringify(await jar.setCookies(U, []), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookies(U, [])", e?.name, e?.message ?? e); }
+  try { console.log("jar.deleteCookies(U)", JSON.stringify(await jar.deleteCookies(U), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.deleteCookies(U)", e?.name, e?.message ?? e); }
+  try { console.log("jar.deleteCookie(U, \"a\")", JSON.stringify(await jar.deleteCookie(U, "a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.deleteCookie(U, \"a\")", e?.name, e?.message ?? e); } }
+  { const U = "http://a.com/%zz"; const jar = bru.cookies.jar(); console.log(U);
+  try { console.log("jar.getCookie(U, \"a\")", JSON.stringify(await jar.getCookie(U, "a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.getCookie(U, \"a\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.getCookies(U)", JSON.stringify(await jar.getCookies(U), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.getCookies(U)", e?.name, e?.message ?? e); }
+  try { console.log("jar.hasCookie(U, \"a\")", JSON.stringify(await jar.hasCookie(U, "a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.hasCookie(U, \"a\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookie(U, \"a\", \"b\")", JSON.stringify(await jar.setCookie(U, "a", "b"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookie(U, \"a\", \"b\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookie(U, \"__Host-a\", \"b\")", JSON.stringify(await jar.setCookie(U, "__Host-a", "b"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookie(U, \"__Host-a\", \"b\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookie(U, { key: \"a\", value: \"1\" })", JSON.stringify(await jar.setCookie(U, { key: "a", value: "1" }), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookie(U, { key: \"a\", value: \"1\" })", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookies(U, [{ key: \"a\", value: \"1\" }])", JSON.stringify(await jar.setCookies(U, [{ key: "a", value: "1" }]), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookies(U, [{ key: \"a\", value: \"1\" }])", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookies(U, [])", JSON.stringify(await jar.setCookies(U, []), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookies(U, [])", e?.name, e?.message ?? e); }
+  try { console.log("jar.deleteCookies(U)", JSON.stringify(await jar.deleteCookies(U), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.deleteCookies(U)", e?.name, e?.message ?? e); }
+  try { console.log("jar.deleteCookie(U, \"a\")", JSON.stringify(await jar.deleteCookie(U, "a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.deleteCookie(U, \"a\")", e?.name, e?.message ?? e); } }
+  { const U = "//a.com"; const jar = bru.cookies.jar(); console.log(U);
+  try { console.log("jar.getCookie(U, \"a\")", JSON.stringify(await jar.getCookie(U, "a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.getCookie(U, \"a\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.getCookies(U)", JSON.stringify(await jar.getCookies(U), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.getCookies(U)", e?.name, e?.message ?? e); }
+  try { console.log("jar.hasCookie(U, \"a\")", JSON.stringify(await jar.hasCookie(U, "a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.hasCookie(U, \"a\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookie(U, \"a\", \"b\")", JSON.stringify(await jar.setCookie(U, "a", "b"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookie(U, \"a\", \"b\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookie(U, \"__Host-a\", \"b\")", JSON.stringify(await jar.setCookie(U, "__Host-a", "b"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookie(U, \"__Host-a\", \"b\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookie(U, { key: \"a\", value: \"1\" })", JSON.stringify(await jar.setCookie(U, { key: "a", value: "1" }), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookie(U, { key: \"a\", value: \"1\" })", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookies(U, [{ key: \"a\", value: \"1\" }])", JSON.stringify(await jar.setCookies(U, [{ key: "a", value: "1" }]), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookies(U, [{ key: \"a\", value: \"1\" }])", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookies(U, [])", JSON.stringify(await jar.setCookies(U, []), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookies(U, [])", e?.name, e?.message ?? e); }
+  try { console.log("jar.deleteCookies(U)", JSON.stringify(await jar.deleteCookies(U), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.deleteCookies(U)", e?.name, e?.message ?? e); }
+  try { console.log("jar.deleteCookie(U, \"a\")", JSON.stringify(await jar.deleteCookie(U, "a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.deleteCookie(U, \"a\")", e?.name, e?.message ?? e); } }
+  { const U = " http://a.com/ "; const jar = bru.cookies.jar(); console.log(U);
+  try { console.log("jar.getCookie(U, \"a\")", JSON.stringify(await jar.getCookie(U, "a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.getCookie(U, \"a\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.getCookies(U)", JSON.stringify(await jar.getCookies(U), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.getCookies(U)", e?.name, e?.message ?? e); }
+  try { console.log("jar.hasCookie(U, \"a\")", JSON.stringify(await jar.hasCookie(U, "a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.hasCookie(U, \"a\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookie(U, \"a\", \"b\")", JSON.stringify(await jar.setCookie(U, "a", "b"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookie(U, \"a\", \"b\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookie(U, \"__Host-a\", \"b\")", JSON.stringify(await jar.setCookie(U, "__Host-a", "b"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookie(U, \"__Host-a\", \"b\")", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookie(U, { key: \"a\", value: \"1\" })", JSON.stringify(await jar.setCookie(U, { key: "a", value: "1" }), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookie(U, { key: \"a\", value: \"1\" })", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookies(U, [{ key: \"a\", value: \"1\" }])", JSON.stringify(await jar.setCookies(U, [{ key: "a", value: "1" }]), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookies(U, [{ key: \"a\", value: \"1\" }])", e?.name, e?.message ?? e); }
+  try { console.log("jar.setCookies(U, [])", JSON.stringify(await jar.setCookies(U, []), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.setCookies(U, [])", e?.name, e?.message ?? e); }
+  try { console.log("jar.deleteCookies(U)", JSON.stringify(await jar.deleteCookies(U), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.deleteCookies(U)", e?.name, e?.message ?? e); }
+  try { console.log("jar.deleteCookie(U, \"a\")", JSON.stringify(await jar.deleteCookie(U, "a"), (k, v) => (/creation|lastAccessed/.test(k) ? 'T' : v))); } catch (e) { console.log("jar.deleteCookie(U, \"a\")", e?.name, e?.message ?? e); } }
+}

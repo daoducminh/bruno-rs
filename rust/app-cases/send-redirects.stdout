@@ -1,0 +1,27 @@
+1 AxiosError ERR_BAD_RESPONSE Request failed with status code 302 302 code,config,message,name,stack,status {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+2 Error [ERR_FR_TOO_MANY_REDIRECTS] ERR_FR_TOO_MANY_REDIRECTS Maximum number of redirects exceeded  code,config,message,name,stack {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+3 200 ["GET","/echo",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+4 Error [ERR_FR_TOO_MANY_REDIRECTS] ERR_FR_TOO_MANY_REDIRECTS Maximum number of redirects exceeded  code,config,message,name,stack {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+5 Error [ERR_FR_TOO_MANY_REDIRECTS] ERR_FR_TOO_MANY_REDIRECTS Maximum number of redirects exceeded  code,config,message,name,stack {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+6 Error [ERR_FR_TOO_MANY_REDIRECTS] ERR_FR_TOO_MANY_REDIRECTS Maximum number of redirects exceeded  code,config,message,name,stack {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+7 200 ["GET","/echo",["Accept: application/json, text/plain, */*","User-Agent: axios/1.21.0"],""] {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+8 Error [ERR_FR_TOO_MANY_REDIRECTS] ERR_FR_TOO_MANY_REDIRECTS Maximum number of redirects exceeded  code,config,message,name,stack {"Accept":"application/json, text/plain, */*","User-Agent":"axios/1.21.0","Accept-Encoding":"gzip, compress, deflate, br"}
+a (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 1 (1 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

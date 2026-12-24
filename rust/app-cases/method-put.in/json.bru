@@ -1,0 +1,17 @@
+meta {
+  name: json
+  type: http
+  seq: 2
+}
+
+put {
+  url: http://localhost:18099/echo
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "a": "é", "n": 1.50
+  }
+}

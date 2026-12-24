@@ -1,0 +1,15 @@
+meta {
+  name: auth-in-url
+  type: http
+  seq: 16
+}
+
+get {
+  url: http://user:pw@localhost:18099/reply?status=302&h=Location%3A%20%2Fecho
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer mine
+}

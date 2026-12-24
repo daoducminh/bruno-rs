@@ -1,0 +1,18 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const values = { nan: NaN, inf: Infinity, low: -Infinity, zero: -0, big: 10n, symbol: Symbol('s'), unnamed: Symbol(), undef: undefined, nul: null, yes: true, no: false, s: 'text', empty: '', num: 1.5, large: 1e21, small: 1e-7, date: new Date(0), bad: new Date(NaN), re: /a/g, err: new TypeError('x'), fn: function named() {}, arrow: () => 1, cls: class A {}, arr: [], obj: {}, map: new Map([['a', 1]]), set: new Set([1, 'b']), weak: new WeakMap(), bytes: new Uint8Array([1, 2, 3]), buffer: new ArrayBuffer(3), promise: Promise.resolve(1), number: new Number(5), string: new String('q'), boolean: new Boolean(false), args: (function () { return arguments; })(1, 'b'), bare: Object.assign(Object.create(null), { a: 1 }), made: new (class Foo { constructor() { this.x = 1; } })(), gen: (function* () {})(), proxy: new Proxy({ a: 1 }, {}), sparse: [1, , 3], nested: { a: { b: { c: { d: 1 } } } }, listed: [[[[1]]]] };
+  for (const [k, v] of Object.entries(values)) try { console.log(k, v); } catch (e) { console.log(k, 'threw', e.message); }
+  for (const [k, v] of Object.entries(values)) try { console.log(k, { v }, [v]); } catch (e) { console.log(k, 'threw', e.message); }
+  for (const f of ['%s', '%d', '%i', '%f', '%j', '%o', '%O', '%c', '%%', '%x', '%']) for (const [k, v] of Object.entries(values)) try { console.log(`${k} ${f}|`, v, 'rest'); } catch (e) { console.log(k, 'threw', e.message); }
+}

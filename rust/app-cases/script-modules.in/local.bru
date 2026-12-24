@@ -1,0 +1,15 @@
+meta {
+  name: local
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const m = require("./lib/m"); console.log(m.double(4), m.name, require("./lib/m.js") === m);
+}

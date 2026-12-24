@@ -1,0 +1,26 @@
+meta {
+  name: nested
+  type: http
+  seq: 9
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "a": 1, // it's "here"
+    /* "b" */
+    "c": "\"// kept", // {{v}}
+  
+    // alone
+    "d": '/* kept */'
+  }
+}
+
+vars:pre-request {
+  v: "é // kept"
+}

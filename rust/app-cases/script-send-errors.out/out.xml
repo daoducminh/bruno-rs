@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="1-status" file="1-status.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="2-options" file="2-options.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="3-network" file="3-network.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="4-uncaught" file="4-uncaught.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="4-uncaught" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="5-uncaught-status" file="5-uncaught-status.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="5-uncaught-status" time="">
+      <error type="error" message="Request failed with status code 404"/>
+    </testcase>
+  </testsuite>
+</testsuites>

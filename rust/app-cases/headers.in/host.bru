@@ -1,0 +1,21 @@
+meta {
+  name: host
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: text
+  auth: none
+}
+
+body:text {
+  abc
+}
+
+headers {
+  Host: other.example
+  Connection: close
+  Content-Length: 3
+}

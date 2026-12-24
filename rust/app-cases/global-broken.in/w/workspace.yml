@@ -1,0 +1,7 @@
+opencollection: 1.0.0
+info:
+  name: "W"
+  type: workspace
+collections:
+  - name: "c"
+    path: "c"

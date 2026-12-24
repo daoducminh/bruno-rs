@@ -1,0 +1,35 @@
+header (200 OK) - 0 ms
+sha256 (200 OK) - 0 ms
+sha512 (200 OK) - 0 ms
+plaintext (200 OK) - 0 ms
+query (200 OK) - 0 ms
+body (200 OK) - 0 ms
+body-json (200 OK) - 0 ms
+hash-file (200 OK) - 0 ms
+hash-none (200 OK) - 0 ms
+hash (200 OK) - 0 ms
+generated (200 OK) - 0 ms
+rsa (OAuth1 signing failed: error:1E08010C:DECODER routines::unsupported)
+minimal (200 OK) - 0 ms
+rsa-no-key (OAuth1 signing failed: Private key is required for RSA-SHA256 signature method)
+rsa-file (OAuth1 signing failed: ENOENT: no such file or directory, stat '[CWD]/none.pem')
+unknown (OAuth1 signing failed: Unsupported OAuth1 signature method: HMAC-MD5)
+no-consumer (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────────────────┐
+│ Metric        │          Result          │
+├───────────────┼──────────────────────────┤
+│ Status        │          ✗ FAIL          │
+├───────────────┼──────────────────────────┤
+│ Requests      │ 17 (13 Passed, 4 Failed) │
+├───────────────┼──────────────────────────┤
+│ Tests         │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Assertions    │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Duration (ms) │                          │
+└───────────────┴──────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

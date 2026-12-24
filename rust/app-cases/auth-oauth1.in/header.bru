@@ -1,0 +1,28 @@
+meta {
+  name: header
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo?b=2&a=x y
+  body: none
+  auth: oauth1
+}
+
+auth:oauth1 {
+  consumer_key: ck
+  consumer_secret: cs
+  access_token: at
+  token_secret: ts
+  callback_url: 
+  verifier: 
+  signature_method: HMAC-SHA1
+  private_key: 
+  timestamp: 1700000000
+  nonce: fixed
+  version: 1.0
+  realm: here
+  placement: header
+  include_body_hash: false
+}

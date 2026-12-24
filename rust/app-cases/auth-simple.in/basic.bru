@@ -1,0 +1,20 @@
+meta {
+  name: basic
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: us{{er}}
+  password: pä:ss
+}
+
+vars:pre-request {
+  er: er
+}

@@ -1,0 +1,149 @@
+{
+  "summary": {
+    "totalRequests": 1,
+    "passedRequests": 0,
+    "failedRequests": 1,
+    "errorRequests": 0,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 6,
+    "passedAssertions": 5,
+    "failedAssertions": 1,
+    "totalTests": 4,
+    "passedTests": 1,
+    "failedTests": 3,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "a.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/reply?body=%7B%22a%22%3A-0%2C%22b%22%3A-0.0e%2B10%2C%22c%22%3A%5B-0.0%2C-1e-400%2C0%5D%7D",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Content-Length": "44",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": "application/json"
+        },
+        "data": "{\"x\": -0.0e+10, \"y\": -0, \"z\": [-0.0, 1e400]}"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-length": "42"
+        },
+        "data": {
+          "a": 0,
+          "b": 0,
+          "c": [
+            0,
+            0,
+            0
+          ]
+        },
+        "url": "http://localhost/reply?body=%7B%22a%22%3A-0%2C%22b%22%3A-0.0e%2B10%2C%22c%22%3A%5B-0.0%2C-1e-400%2C0%5D%7D",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 42
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.a",
+          "rhsExpr": "eq 0",
+          "rhsOperand": "0",
+          "operator": "eq",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.b",
+          "rhsExpr": "eq -0",
+          "rhsOperand": "-0",
+          "operator": "eq",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.c",
+          "rhsExpr": "contains 0",
+          "rhsOperand": "0",
+          "operator": "contains",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.c[0]",
+          "rhsExpr": "neq 0",
+          "rhsOperand": "0",
+          "operator": "neq",
+          "status": "fail",
+          "error": "expected -0 to not equal +0"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.a",
+          "rhsExpr": "isNumber",
+          "rhsOperand": "",
+          "operator": "isNumber",
+          "status": "pass"
+        },
+        {
+          "uid": "RANDOM",
+          "lhsExpr": "res.body.a",
+          "rhsExpr": "in 0,1",
+          "rhsOperand": "0,1",
+          "operator": "in",
+          "status": "pass"
+        }
+      ],
+      "testResults": [
+        {
+          "description": "eql",
+          "status": "fail",
+          "error": "expected -0 to deeply equal +0",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "deep",
+          "status": "fail",
+          "error": "expected { a: -0, b: -0, c: [ -0, -0, +0 ] } to deeply equal { a: +0, b: +0, c: [ +0, +0, +0 ] }",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "jsonBody",
+          "status": "fail",
+          "error": "expected body to have nested property 'a' equal to given value",
+          "uid": "RANDOM"
+        },
+        {
+          "description": "equal",
+          "status": "pass",
+          "uid": "RANDOM"
+        }
+      ],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/a",
+      "name": "a",
+      "path": "a.bru"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="1-jar" file="1-jar.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="2-sent" file="2-sent.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+</testsuites>

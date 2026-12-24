@@ -1,0 +1,16 @@
+meta {
+  name: refused-digest
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://127.0.0.1:1/x
+  body: none
+  auth: digest
+}
+
+auth:digest {
+  username: u
+  password: p
+}

@@ -1,0 +1,16 @@
+meta {
+  name: refused-basic
+  type: http
+  seq: 4
+}
+
+get {
+  url: http://127.0.0.1:1/x
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: u
+  password: p
+}

@@ -1,0 +1,23 @@
+meta {
+  name: 7-unsized
+  type: http
+  seq: 7
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: text
+  auth: none
+}
+
+script:pre-request {
+  req.setHeader("Content-Length", null)
+}
+
+body:text {
+  abc
+}
+
+script:post-response {
+  console.log(JSON.stringify(res.getBody()));
+}

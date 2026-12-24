@@ -1,0 +1,51 @@
+sign [ null, 3 ]
+options [ null, 3 ]
+no secret [ [ 'Error', 'secretOrPrivateKey must have a value' ], null ]
+bad algorithm [ [ 'Error', '"algorithm" must be a valid string enum value' ], null ]
+verify [ null, { a: 1, iat: 1 } ]
+complete [
+  null,
+  {
+    header: { alg: 'HS256', typ: 'JWT' },
+    payload: { a: 1, iat: 1 },
+    signature: 'ohLTzAKt8E_VbunUcavkzN_giZIiqKIfcK9CpHHmvlM'
+  }
+]
+wrong secret [ [ 'Error', 'invalid signature' ], null ]
+malformed [ [ 'Error', 'jwt malformed' ], null ]
+wrong algorithm [ [ 'Error', 'invalid algorithm' ], null ]
+callbacks (200 OK) - 0 ms
+exported [ 'sign', 'verify', 'decode' ]
+sign eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhIjoxLCJpYXQiOjF9.ohLTzAKt8E_VbunUcavkzN_giZIiqKIfcK9CpHHmvlM
+no secret TypeError Cannot read properties of undefined (reading 'owner') true
+verify { a: 1, iat: 1 }
+wrong Error invalid signature true
+expired Error jwt expired true
+early Error jwt not active true
+malformed Error invalid token true
+none TypeError Cannot read properties of undefined (reading 'owner') true
+decode { a: 1, iat: 1 }
+decode complete { alg: 'HS256', typ: 'JWT' }
+decode bad null
+decode none TypeError Cannot read properties of undefined (reading 'owner') true
+text just text
+claims eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImsiLCJ4IjoxfQ.eyJpYXQiOjEsImV4cCI6MzYwMSwiYXVkIjoiYSIsImlzcyI6ImkiLCJzdWIiOiJzIiwianRpIjoiaiJ9.0fCjJl3fcOrtXcnKvQ44is6mj7iWBn8oZzAWkgV5huc
+thrown (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 2 (2 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

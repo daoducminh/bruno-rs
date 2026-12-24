@@ -1,0 +1,20 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const jar = bru.cookies.jar();
+  for (const [i, expires] of ["2031-01-02","2031-01-02T03:04Z","2031-01-02T24:00:00Z","2031-01-02T03:04:05.678901+02:00","Mon, 14 Nov 2033 22:13:20 GMT","2031-W01-1","2031-001T00:00Z","20310102","2031-13-01","",0,null,1900000000000,[2031,1,2],{"year":2031}].entries()) {
+    await jar.setCookie('http://a.com/', { key: 'k' + i, value: 'v', expires });
+    const { expires: kept } = (await jar.getCookie('http://a.com/', 'k' + i)) ?? {};
+    console.log(JSON.stringify(expires), typeof kept, typeof kept === 'string' ? kept.replaceAll(':', '.') : JSON.stringify(kept));
+  }
+}

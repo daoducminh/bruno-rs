@@ -1,0 +1,22 @@
+meta {
+  name: bad-url
+  type: http
+  seq: 18
+}
+
+get {
+  url: http://a b
+  body: none
+  auth: akamai-edgegrid
+}
+
+auth:akamai-edgegrid {
+  accessToken: akab-a
+  clientToken: akab-c
+  clientSecret: c2VjcmV0
+  nonce: n1
+  timestamp: 20240101T00:00:00+0000
+  baseURL: http://localhost:18099
+  headersToSign: x-one,x-two
+  maxBodySize: 131072
+}

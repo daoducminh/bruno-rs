@@ -1,0 +1,22 @@
+undefined null undefined null url,method,body,timeout,name,pathParams,tags,headers,headerList
+a (Cannot read properties of undefined (reading 'indexOf'))
+
+Bail: Stopping run, request failure in "undefined". Remaining 3 request(s) skipped.
+
+📊 Execution Summary
+┌───────────────┬────────────────────────────────┐
+│ Metric        │             Result             │
+├───────────────┼────────────────────────────────┤
+│ Status        │             ✗ FAIL             │
+├───────────────┼────────────────────────────────┤
+│ Requests      │ 4 (1 Failed, 3 Skipped (Bail)) │
+├───────────────┼────────────────────────────────┤
+│ Tests         │              0/0               │
+├───────────────┼────────────────────────────────┤
+│ Assertions    │              0/0               │
+├───────────────┼────────────────────────────────┤
+│ Duration (ms) │                                │
+└───────────────┴────────────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

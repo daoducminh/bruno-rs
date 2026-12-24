@@ -1,0 +1,482 @@
+{
+  "summary": {
+    "totalRequests": 8,
+    "passedRequests": 8,
+    "failedRequests": 0,
+    "errorRequests": 0,
+    "skippedRequests": 0,
+    "skippedByBail": 0,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "get.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo/a b?z=1&a=2&a=1",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Host": "localhost:18099",
+          "X-Amz-Security-Token": "SESSION",
+          "X-Amz-Date": "[..]",
+          "Authorization": "AWS4-HMAC-SHA256 Credential=AKID/19700101/eu-west-1/execute-api/aws4_request, SignedHeaders=accept;host;x-amz-date;x-amz-security-token, Signature=[..]",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Connection": "keep-alive"
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "537"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo/a%20b?z=1&a=2&a=1",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Host: localhost:18099",
+            "X-Amz-Security-Token: SESSION",
+            "X-Amz-Date: [..]",
+            "Authorization: AWS4-HMAC-SHA256 Credential=AKID/19700101/eu-west-1/execute-api/aws4_request, SignedHeaders=accept;host;x-amz-date;x-amz-security-token, Signature=[..]",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo/a%20b?z=1&a=2&a=1",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 537
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/get",
+      "name": "get",
+      "path": "get.bru"
+    },
+    {
+      "test": {
+        "filename": "post.bru"
+      },
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Host": "localhost:18099",
+          "Content-Length": "10",
+          "X-Amz-Date": "[..]",
+          "Authorization": "AWS4-HMAC-SHA256 Credential=AKID/19700101/eu-west-1/execute-api/aws4_request, SignedHeaders=accept;content-length;content-type;host;x-amz-date, Signature=[..]",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Connection": "keep-alive",
+          "content-type": "application/json"
+        },
+        "data": "{\"a\":\"é\"}"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "563"
+        },
+        "data": {
+          "method": "POST",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: application/json",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Host: localhost:18099",
+            "Content-Length: 10",
+            "X-Amz-Date: [..]",
+            "Authorization: AWS4-HMAC-SHA256 Credential=AKID/19700101/eu-west-1/execute-api/aws4_request, SignedHeaders=accept;content-length;content-type;host;x-amz-date, Signature=[..]",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Connection: keep-alive"
+          ],
+          "body": "{\"a\":\"é\"}"
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 563
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/post",
+      "name": "post",
+      "path": "post.bru"
+    },
+    {
+      "test": {
+        "filename": "s3.bru"
+      },
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:18099/echo/a//b/%2F",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Host": "localhost:18099",
+          "Content-Length": "1",
+          "X-Amz-Content-Sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+          "X-Amz-Date": "[..]",
+          "Authorization": "AWS4-HMAC-SHA256 Credential=AKID/19700101/eu-west-1/s3/aws4_request, SignedHeaders=accept;content-length;content-type;host;x-amz-content-sha256;x-amz-date, Signature=[..]",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Connection": "keep-alive",
+          "content-type": "text/plain"
+        },
+        "data": "x"
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "652"
+        },
+        "data": {
+          "method": "PUT",
+          "url": "/echo/a//b/%2F",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "Content-Type: text/plain",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Host: localhost:18099",
+            "Content-Length: 1",
+            "X-Amz-Content-Sha256: 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+            "X-Amz-Date: [..]",
+            "Authorization: AWS4-HMAC-SHA256 Credential=AKID/19700101/eu-west-1/s3/aws4_request, SignedHeaders=accept;content-length;content-type;host;x-amz-content-sha256;x-amz-date, Signature=[..]",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Connection: keep-alive"
+          ],
+          "body": "x"
+        },
+        "url": "http://localhost/echo/a//b/%2F",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 652
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/s3",
+      "name": "s3",
+      "path": "s3.bru"
+    },
+    {
+      "test": {
+        "filename": "incomplete.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive"
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/incomplete",
+      "name": "incomplete",
+      "path": "incomplete.bru"
+    },
+    {
+      "test": {
+        "filename": "profile.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Host": "localhost:18099",
+          "X-Amz-Date": "[..]",
+          "Authorization": "AWS4-HMAC-SHA256 Credential=AKIDPROFILE/19700101/eu-west-1/execute-api/aws4_request, SignedHeaders=accept;host;x-amz-date, Signature=[..]",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Connection": "keep-alive"
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "473"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Host: localhost:18099",
+            "X-Amz-Date: [..]",
+            "Authorization: AWS4-HMAC-SHA256 Credential=AKIDPROFILE/19700101/eu-west-1/execute-api/aws4_request, SignedHeaders=accept;host;x-amz-date, Signature=[..]",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 473
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/profile",
+      "name": "profile",
+      "path": "profile.bru"
+    },
+    {
+      "test": {
+        "filename": "profile-session.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Host": "localhost:18099",
+          "X-Amz-Security-Token": "TOKEN",
+          "X-Amz-Date": "[..]",
+          "Authorization": "AWS4-HMAC-SHA256 Credential=AKIDSESSION/19700101/eu-west-1/execute-api/aws4_request, SignedHeaders=accept;host;x-amz-date;x-amz-security-token, Signature=[..]",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Connection": "keep-alive"
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "524"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Host: localhost:18099",
+            "X-Amz-Security-Token: TOKEN",
+            "X-Amz-Date: [..]",
+            "Authorization: AWS4-HMAC-SHA256 Credential=AKIDSESSION/19700101/eu-west-1/execute-api/aws4_request, SignedHeaders=accept;host;x-amz-date;x-amz-security-token, Signature=[..]",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 524
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/profile-session",
+      "name": "profile-session",
+      "path": "profile-session.bru"
+    },
+    {
+      "test": {
+        "filename": "profile-missing.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Host": "localhost:18099",
+          "X-Amz-Security-Token": "{{session}}",
+          "X-Amz-Date": "[..]",
+          "Authorization": "AWS4-HMAC-SHA256 Credential=AKID/19700101/eu-west-1/execute-api/aws4_request, SignedHeaders=accept;host;x-amz-date;x-amz-security-token, Signature=[..]",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Connection": "keep-alive"
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "523"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Host: localhost:18099",
+            "X-Amz-Security-Token: {{session}}",
+            "X-Amz-Date: [..]",
+            "Authorization: AWS4-HMAC-SHA256 Credential=AKID/19700101/eu-west-1/execute-api/aws4_request, SignedHeaders=accept;host;x-amz-date;x-amz-security-token, Signature=[..]",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 523
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/profile-missing",
+      "name": "profile-missing",
+      "path": "profile-missing.bru"
+    },
+    {
+      "test": {
+        "filename": "profile-incomplete.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive"
+        }
+      },
+      "response": {
+        "status": 200,
+        "statusText": "OK",
+        "httpVersion": "1.1",
+        "headers": {
+          "content-type": "application/json",
+          "content-length": "227"
+        },
+        "data": {
+          "method": "GET",
+          "url": "/echo",
+          "headers": [
+            "Accept: application/json, text/plain, */*",
+            "User-Agent: bruno-runtime/1.16.0",
+            "Accept-Encoding: gzip, compress, deflate, br",
+            "Host: localhost:18099",
+            "Connection: keep-alive"
+          ],
+          "body": ""
+        },
+        "url": "http://localhost/echo",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 227
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/profile-incomplete",
+      "name": "profile-incomplete",
+      "path": "profile-incomplete.bru"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="b" file="f/b.yml" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="a" file="a.yml" errors="0" failures="0" skipped="0" tests="2" timestamp="" hostname="" time="">
+    <testcase name="res.status eq 200" status="pass" classname="a" time=""/>
+    <testcase name="ok" status="pass" classname="a" time=""/>
+  </testsuite>
+</testsuites>

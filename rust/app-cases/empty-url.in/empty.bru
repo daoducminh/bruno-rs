@@ -1,0 +1,15 @@
+meta {
+  name: empty
+  type: http
+  seq: 1
+}
+
+get {
+  url: 
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  for (const f of ["getUrl", "getHost", "getPath", "getQueryString", "getPathParams"]) { try { console.log(f, req[f]()) } catch (e) { console.log(f, e.name, e.message) } }
+}

@@ -1,0 +1,30 @@
+meta {
+  name: 1
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: oauth2
+}
+
+auth:oauth2 {
+  grant_type: client_credentials
+  access_token_url: http://localhost:18099/token?reply=%7B%22access_token%22%3A%22TOKEN%22%2C%22refresh_token%22%3A%22r1%22%2C%22expires_in%22%3A0%2C%22id_token%22%3A%22i%22%7D
+  refresh_token_url: http://localhost:18099/token?again=1
+  client_id: id{{x}}
+  client_secret: s&cret
+  scope: a b
+  credentials_placement: body
+  credentials_id: credentials
+  token_placement: header
+  token_header_prefix: Bearer
+  auto_fetch_token: true
+  auto_refresh_token: true
+}
+
+script:post-response {
+  console.log(Object.keys(bru.getOauth2CredentialVar ? { ok: bru.getOauth2CredentialVar("$oauth2.credentials.id_token") } : {}), bru.getOauth2CredentialVar?.("$oauth2.credentials.id_token"))
+}

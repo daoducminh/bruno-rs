@@ -1,0 +1,219 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const list = {
+   "1": {
+    "method": "POST",
+    "data": "abc",
+    "headers": {
+     "Content-Length": null
+    }
+   },
+   "2": {
+    "method": "POST",
+    "data": "abc",
+    "headers": {
+     "Transfer-Encoding": "chunked"
+    }
+   },
+   "3": {
+    "method": "POST",
+    "data": "abc",
+    "headers": {
+     "transfer-encoding": [
+      "gzip",
+      "chunked"
+     ]
+    }
+   },
+   "4": {
+    "method": "POST",
+    "data": "abc",
+    "headers": {
+     "Transfer-Encoding": "gzip, chunked",
+     "content-length": 3
+    }
+   },
+   "5": {
+    "method": "POST",
+    "data": "abc",
+    "headers": {
+     "Trailer": "X",
+     "Transfer-Encoding": "chunked"
+    }
+   },
+   "6": {
+    "method": "POST",
+    "headers": {
+     "Content-Length": null
+    }
+   },
+   "7": {
+    "method": "POST",
+    "headers": {
+     "Transfer-Encoding": "chunked"
+    }
+   },
+   "8": {
+    "method": "POST",
+    "headers": {
+     "transfer-encoding": [
+      "gzip",
+      "chunked"
+     ]
+    }
+   },
+   "9": {
+    "method": "POST",
+    "headers": {
+     "Transfer-Encoding": "gzip, chunked",
+     "content-length": 3
+    }
+   },
+   "10": {
+    "method": "POST",
+    "headers": {
+     "Trailer": "X",
+     "Transfer-Encoding": "chunked"
+    }
+   },
+   "11": {
+    "method": "GET",
+    "data": "abc",
+    "headers": {
+     "Content-Length": null
+    }
+   },
+   "12": {
+    "method": "GET",
+    "data": "abc",
+    "headers": {
+     "Transfer-Encoding": "chunked"
+    }
+   },
+   "13": {
+    "method": "GET",
+    "data": "abc",
+    "headers": {
+     "transfer-encoding": [
+      "gzip",
+      "chunked"
+     ]
+    }
+   },
+   "14": {
+    "method": "GET",
+    "data": "abc",
+    "headers": {
+     "Transfer-Encoding": "gzip, chunked",
+     "content-length": 3
+    }
+   },
+   "15": {
+    "method": "GET",
+    "data": "abc",
+    "headers": {
+     "Trailer": "X",
+     "Transfer-Encoding": "chunked"
+    }
+   },
+   "16": {
+    "method": "GET",
+    "headers": {
+     "Content-Length": null
+    }
+   },
+   "17": {
+    "method": "GET",
+    "headers": {
+     "Transfer-Encoding": "chunked"
+    }
+   },
+   "18": {
+    "method": "GET",
+    "headers": {
+     "transfer-encoding": [
+      "gzip",
+      "chunked"
+     ]
+    }
+   },
+   "19": {
+    "method": "GET",
+    "headers": {
+     "Transfer-Encoding": "gzip, chunked",
+     "content-length": 3
+    }
+   },
+   "20": {
+    "method": "GET",
+    "headers": {
+     "Trailer": "X",
+     "Transfer-Encoding": "chunked"
+    }
+   },
+   "21": {
+    "url": "http://localhost:18099/reply?status=307&h=Location%3A%20%2Fecho",
+    "method": "POST",
+    "data": {
+     "a": 1
+    },
+    "headers": {
+     "X-A": [
+      "1",
+      "2"
+     ],
+     "Transfer-Encoding": "chunked"
+    }
+   },
+   "22": {
+    "url": "http://localhost:18099/reply?status=307&h=Location%3A%20%2Fecho",
+    "method": "PUT",
+    "data": "x",
+    "headers": {
+     "content-length": null
+    }
+   },
+   "23": {
+    "url": "http://localhost:18099/reply?status=303&h=Location%3A%20%2Fecho",
+    "method": "POST",
+    "data": {
+     "a": 1
+    },
+    "headers": {
+     "X-A": [
+      "1",
+      "2"
+     ],
+     "Transfer-Encoding": "chunked"
+    }
+   },
+   "24": {
+    "url": "http://localhost:18099/reply?status=303&h=Location%3A%20%2Fecho",
+    "method": "PUT",
+    "data": "x",
+    "headers": {
+     "content-length": null
+    }
+   }
+  };
+    for (const [name, one] of Object.entries(list)) {
+      try {
+        const { status, data, headers, config } = await bru.sendRequest(typeof one === 'string' ? one : { url: 'http://localhost:18099/echo', ...one });
+        const got = data?.method && [data.method, data.url, data.headers.filter((h) => !/^(accept-encoding|connection|host: localhost)/i.test(h)), data.body];
+        console.log(name, status, JSON.stringify(got ?? data), JSON.stringify(config.headers));
+      } catch (e) {
+        console.log(name, e.name, e.code ?? '', e.message, e.status ?? '', Object.keys(e).sort().join(), JSON.stringify(e.config?.headers));
+      }
+    }
+}

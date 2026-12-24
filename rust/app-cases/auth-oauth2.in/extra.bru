@@ -1,0 +1,39 @@
+meta {
+  name: extra
+  type: http
+  seq: 8
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: oauth2
+}
+
+auth:oauth2 {
+  grant_type: client_credentials
+  access_token_url: http://localhost:18099/token
+  refresh_token_url: 
+  client_id: id{{x}}
+  client_secret: s&cret
+  scope: a b
+  credentials_placement: body
+  credentials_id: credentials
+  token_placement: header
+  token_header_prefix: Bearer
+  auto_fetch_token: true
+  auto_refresh_token: false
+}
+
+auth:oauth2:additional_params:access_token_req:headers {
+  X-Extra: 1
+  ~X-Off: 1
+}
+
+auth:oauth2:additional_params:access_token_req:queryparams {
+  q: a b
+}
+
+auth:oauth2:additional_params:access_token_req:body {
+  audience: me
+}

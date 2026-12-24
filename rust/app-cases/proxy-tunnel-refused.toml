@@ -1,0 +1,6 @@
+bin.name = "bru"
+args = ["run", "--reporter-json", "out.json", "--reporter-junit", "out.xml"]
+env.add.https_proxy = "http://localhost:18099"
+status.code = 0
+fs.sandbox = true
+fs.base = "proxy-tunnel-refused.in"

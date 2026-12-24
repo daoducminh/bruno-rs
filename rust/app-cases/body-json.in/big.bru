@@ -1,0 +1,15 @@
+meta {
+  name: big
+  type: http
+  seq: 4
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: json
+  auth: none
+}
+
+body:json {
+  { "id": 12345678901234567890, "f": 1.0, "e": 1e3 }
+}

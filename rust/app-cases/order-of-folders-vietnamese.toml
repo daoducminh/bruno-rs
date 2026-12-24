@@ -1,0 +1,7 @@
+bin.name = "bru"
+args = ["run", "-r"]
+env.add.LANG = "C"
+env.add.LC_ALL = "vi_VN"
+status.code = 1
+fs.sandbox = true
+fs.base = "order-of-folders-vietnamese.in"

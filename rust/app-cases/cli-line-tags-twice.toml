@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "--tags", "x", "--tags", "y", "--reporter-json", "out.json", "--reporter-junit", "out.xml"]
+status.code = 255
+fs.sandbox = true
+fs.base = "cli-line-tags-twice.in"

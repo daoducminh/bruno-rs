@@ -1,0 +1,15 @@
+meta {
+  name: sparql
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: sparql
+  auth: none
+}
+
+body:sparql {
+  SELECT * WHERE { ?s ?p ?o }
+}

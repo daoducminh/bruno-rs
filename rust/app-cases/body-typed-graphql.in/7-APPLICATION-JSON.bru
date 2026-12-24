@@ -1,0 +1,23 @@
+meta {
+  name: 7-APPLICATION-JSON
+  type: http
+  seq: 8
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: graphql
+  auth: none
+}
+
+headers {
+  Content-Type: APPLICATION/JSON
+}
+
+body:graphql {
+  query { a(v: "{{v}}") }
+}
+
+vars:pre-request {
+  v: "é"
+}

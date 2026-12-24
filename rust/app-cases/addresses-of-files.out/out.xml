@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="1-file" file="1-file.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="1-file" time="">
+      <error type="error" message="Protocol &quot;file:&quot; not supported. Expected &quot;http:&quot;"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="2-redirected" file="2-redirected.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="2-redirected" time="">
+      <error type="error" message="Protocol &quot;file:&quot; not supported. Expected &quot;http:&quot;"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="3-ftp" file="3-ftp.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="3-ftp" time="">
+      <error type="error" message="Unsupported protocol ftp:"/>
+    </testcase>
+  </testsuite>
+</testsuites>

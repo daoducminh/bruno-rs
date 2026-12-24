@@ -1,0 +1,15 @@
+meta {
+  name: 05
+  type: http
+  seq: 11
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const path = require("path"); console.log(Object.keys(path), path.resolve("/a", "..", "b"), path.resolve("/x", "./y//z/"), typeof path.join);
+}

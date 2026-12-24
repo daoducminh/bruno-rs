@@ -1,0 +1,601 @@
+nan null
+inf null
+low null
+zero 0
+big 10n
+symbol null
+unnamed null
+undef null
+nul null
+yes true
+no false
+s text
+empty 
+num 1.5
+large 1e+21
+small 1e-7
+date [..]
+bad Invalid Date
+re /a/g
+err TypeError: x
+fn function named() {
+    [native code]
+}
+arrow function arrow() {
+    [native code]
+}
+cls function A() {
+    [native code]
+}
+arr []
+obj {}
+map { __brunoType: 'Map', __brunoValue: [ [ 'a', 1 ] ] }
+set { __brunoType: 'Set', __brunoValue: [ 1, 'b' ] }
+weak {}
+bytes { '0': 1, '1': 2, '2': 3 }
+buffer {}
+promise { type: 'fulfilled', value: 1 }
+number 5
+string q
+boolean false
+args { '0': 1, '1': 'b' }
+bare { a: 1 }
+made { x: 1 }
+gen {}
+proxy { a: 1 }
+sparse [ 1, null, 3 ]
+nested { a: { b: { c: [Object] } } }
+listed [ [ [ [Array] ] ] ]
+nan { v: null } [ null ]
+inf { v: null } [ null ]
+low { v: null } [ null ]
+zero { v: 0 } [ 0 ]
+big [object Object] 10
+symbol {} [ null ]
+unnamed {} [ null ]
+undef {} [ null ]
+nul { v: null } [ null ]
+yes { v: true } [ true ]
+no { v: false } [ false ]
+s { v: 'text' } [ 'text' ]
+empty { v: '' } [ '' ]
+num { v: 1.5 } [ 1.5 ]
+large { v: 1e+21 } [ 1e+21 ]
+small { v: 1e-7 } [ 1e-7 ]
+date { v: '[..]' } [ '[..]' ]
+bad { v: null } [ null ]
+re { v: {} } [ {} ]
+err { v: {} } [ {} ]
+fn {} [ null ]
+arrow {} [ null ]
+cls {} [ null ]
+arr { v: [] } [ [] ]
+obj { v: {} } [ {} ]
+map { v: {} } [ {} ]
+set { v: {} } [ {} ]
+weak { v: {} } [ {} ]
+bytes { v: { '0': 1, '1': 2, '2': 3 } } [ { '0': 1, '1': 2, '2': 3 } ]
+buffer { v: {} } [ {} ]
+promise { v: {} } [ {} ]
+number { v: 5 } [ 5 ]
+string { v: 'q' } [ 'q' ]
+boolean { v: false } [ false ]
+args { v: { '0': 1, '1': 'b' } } [ { '0': 1, '1': 'b' } ]
+bare { v: { a: 1 } } [ { a: 1 } ]
+made { v: { x: 1 } } [ { x: 1 } ]
+gen { v: {} } [ {} ]
+proxy { v: { a: 1 } } [ { a: 1 } ]
+sparse { v: [ 1, null, 3 ] } [ [ 1, null, 3 ] ]
+nested { v: { a: { b: [Object] } } } [ { a: { b: [Object] } } ]
+listed { v: [ [ [Array] ] ] } [ [ [ [Array] ] ] ]
+nan null| rest
+inf null| rest
+low null| rest
+zero 0| rest
+big 10n| rest
+symbol null| rest
+unnamed null| rest
+undef null| rest
+nul null| rest
+yes true| rest
+no false| rest
+s text| rest
+empty | rest
+num 1.5| rest
+large 1e+21| rest
+small 1e-7| rest
+date [..]| rest
+bad Invalid Date| rest
+re /a/g| rest
+err TypeError: x| rest
+fn function named() {
+    [native code]
+}| rest
+arrow function arrow() {
+    [native code]
+}| rest
+cls function A() {
+    [native code]
+}| rest
+arr []| rest
+obj {}| rest
+map { __brunoType: 'Map', __brunoValue: [Array] }| rest
+set { __brunoType: 'Set', __brunoValue: [Array] }| rest
+weak {}| rest
+bytes { '0': 1, '1': 2, '2': 3 }| rest
+buffer {}| rest
+promise { type: 'fulfilled', value: 1 }| rest
+number 5| rest
+string q| rest
+boolean false| rest
+args { '0': 1, '1': 'b' }| rest
+bare { a: 1 }| rest
+made { x: 1 }| rest
+gen {}| rest
+proxy { a: 1 }| rest
+sparse [ 1, null, 3 ]| rest
+nested { a: [Object] }| rest
+listed [ [Array] ]| rest
+nan 0| rest
+inf 0| rest
+low 0| rest
+zero 0| rest
+big 10n| rest
+symbol 0| rest
+unnamed 0| rest
+undef 0| rest
+nul 0| rest
+yes 1| rest
+no 0| rest
+s NaN| rest
+empty 0| rest
+num 1.5| rest
+large 1e+21| rest
+small 1e-7| rest
+date NaN| rest
+bad NaN| rest
+re NaN| rest
+err NaN| rest
+fn NaN| rest
+arrow NaN| rest
+cls NaN| rest
+arr 0| rest
+obj NaN| rest
+map NaN| rest
+set NaN| rest
+weak NaN| rest
+bytes NaN| rest
+buffer NaN| rest
+promise NaN| rest
+number 5| rest
+string NaN| rest
+boolean 0| rest
+args NaN| rest
+bare NaN| rest
+made NaN| rest
+gen NaN| rest
+proxy NaN| rest
+sparse NaN| rest
+nested NaN| rest
+listed 1| rest
+nan NaN| rest
+inf NaN| rest
+low NaN| rest
+zero 0| rest
+big 10n| rest
+symbol NaN| rest
+unnamed NaN| rest
+undef NaN| rest
+nul NaN| rest
+yes NaN| rest
+no NaN| rest
+s NaN| rest
+empty NaN| rest
+num 1| rest
+large 1| rest
+small 1| rest
+date NaN| rest
+bad NaN| rest
+re NaN| rest
+err NaN| rest
+fn NaN| rest
+arrow NaN| rest
+cls NaN| rest
+arr NaN| rest
+obj NaN| rest
+map NaN| rest
+set NaN| rest
+weak NaN| rest
+bytes NaN| rest
+buffer NaN| rest
+promise NaN| rest
+number 5| rest
+string NaN| rest
+boolean NaN| rest
+args NaN| rest
+bare NaN| rest
+made NaN| rest
+gen NaN| rest
+proxy NaN| rest
+sparse 1| rest
+nested NaN| rest
+listed 1| rest
+nan NaN| rest
+inf NaN| rest
+low NaN| rest
+zero 0| rest
+big 10| rest
+symbol NaN| rest
+unnamed NaN| rest
+undef NaN| rest
+nul NaN| rest
+yes NaN| rest
+no NaN| rest
+s NaN| rest
+empty NaN| rest
+num 1.5| rest
+large 1e+21| rest
+small 1e-7| rest
+date NaN| rest
+bad NaN| rest
+re NaN| rest
+err NaN| rest
+fn NaN| rest
+arrow NaN| rest
+cls NaN| rest
+arr NaN| rest
+obj NaN| rest
+map NaN| rest
+set NaN| rest
+weak NaN| rest
+bytes NaN| rest
+buffer NaN| rest
+promise NaN| rest
+number 5| rest
+string NaN| rest
+boolean NaN| rest
+args NaN| rest
+bare NaN| rest
+made NaN| rest
+gen NaN| rest
+proxy NaN| rest
+sparse 1| rest
+nested NaN| rest
+listed 1| rest
+nan null| rest
+inf null| rest
+low null| rest
+zero 0| rest
+big threw Do not know how to serialize a BigInt
+symbol null| rest
+unnamed null| rest
+undef null| rest
+nul null| rest
+yes true| rest
+no false| rest
+s "text"| rest
+empty ""| rest
+num 1.5| rest
+large 1e+21| rest
+small 1e-7| rest
+date "[..]"| rest
+bad "Invalid Date"| rest
+re "/a/g"| rest
+err "TypeError: x"| rest
+fn "function named() {\n    [native code]\n}"| rest
+arrow "function arrow() {\n    [native code]\n}"| rest
+cls "function A() {\n    [native code]\n}"| rest
+arr []| rest
+obj {}| rest
+map {"__brunoType":"Map","__brunoValue":[["a",1]]}| rest
+set {"__brunoType":"Set","__brunoValue":[1,"b"]}| rest
+weak {}| rest
+bytes {"0":1,"1":2,"2":3}| rest
+buffer {}| rest
+promise {"type":"fulfilled","value":1}| rest
+number 5| rest
+string "q"| rest
+boolean false| rest
+args {"0":1,"1":"b"}| rest
+bare {"a":1}| rest
+made {"x":1}| rest
+gen {}| rest
+proxy {"a":1}| rest
+sparse [1,null,3]| rest
+nested {"a":{"b":{"c":{"d":1}}}}| rest
+listed [[[[1]]]]| rest
+nan null| rest
+inf null| rest
+low null| rest
+zero 0| rest
+big 10n| rest
+symbol null| rest
+unnamed null| rest
+undef null| rest
+nul null| rest
+yes true| rest
+no false| rest
+s 'text'| rest
+empty ''| rest
+num 1.5| rest
+large 1e+21| rest
+small 1e-7| rest
+date '[..]'| rest
+bad 'Invalid Date'| rest
+re '/a/g'| rest
+err 'TypeError: x'| rest
+fn 'function named() {\n    [native code]\n}'| rest
+arrow 'function arrow() {\n    [native code]\n}'| rest
+cls 'function A() {\n    [native code]\n}'| rest
+arr [ [length]: 0 ]| rest
+obj {}| rest
+map {
+  __brunoType: 'Map',
+  __brunoValue: [ [ 'a', 1, [length]: 2 ], [length]: 1 ]
+}| rest
+set { __brunoType: 'Set', __brunoValue: [ 1, 'b', [length]: 2 ] }| rest
+weak {}| rest
+bytes { '0': 1, '1': 2, '2': 3 }| rest
+buffer {}| rest
+promise { type: 'fulfilled', value: 1 }| rest
+number 5| rest
+string 'q'| rest
+boolean false| rest
+args { '0': 1, '1': 'b' }| rest
+bare { a: 1 }| rest
+made { x: 1 }| rest
+gen {}| rest
+proxy { a: 1 }| rest
+sparse [ 1, null, 3, [length]: 3 ]| rest
+nested {
+  a: { b: { c: { d: 1 } } }
+}| rest
+listed [
+  [ [ [ 1, [length]: 1 ], [length]: 1 ], [length]: 1 ],
+  [length]: 1
+]| rest
+nan null| rest
+inf null| rest
+low null| rest
+zero 0| rest
+big 10n| rest
+symbol null| rest
+unnamed null| rest
+undef null| rest
+nul null| rest
+yes true| rest
+no false| rest
+s 'text'| rest
+empty ''| rest
+num 1.5| rest
+large 1e+21| rest
+small 1e-7| rest
+date '[..]'| rest
+bad 'Invalid Date'| rest
+re '/a/g'| rest
+err 'TypeError: x'| rest
+fn 'function named() {\n    [native code]\n}'| rest
+arrow 'function arrow() {\n    [native code]\n}'| rest
+cls 'function A() {\n    [native code]\n}'| rest
+arr []| rest
+obj {}| rest
+map { __brunoType: 'Map', __brunoValue: [ [ 'a', 1 ] ] }| rest
+set { __brunoType: 'Set', __brunoValue: [ 1, 'b' ] }| rest
+weak {}| rest
+bytes { '0': 1, '1': 2, '2': 3 }| rest
+buffer {}| rest
+promise { type: 'fulfilled', value: 1 }| rest
+number 5| rest
+string 'q'| rest
+boolean false| rest
+args { '0': 1, '1': 'b' }| rest
+bare { a: 1 }| rest
+made { x: 1 }| rest
+gen {}| rest
+proxy { a: 1 }| rest
+sparse [ 1, null, 3 ]| rest
+nested { a: { b: { c: [Object] } } }| rest
+listed [ [ [ [Array] ] ] ]| rest
+nan | rest
+inf | rest
+low | rest
+zero | rest
+big | rest
+symbol | rest
+unnamed | rest
+undef | rest
+nul | rest
+yes | rest
+no | rest
+s | rest
+empty | rest
+num | rest
+large | rest
+small | rest
+date | rest
+bad | rest
+re | rest
+err | rest
+fn | rest
+arrow | rest
+cls | rest
+arr | rest
+obj | rest
+map | rest
+set | rest
+weak | rest
+bytes | rest
+buffer | rest
+promise | rest
+number | rest
+string | rest
+boolean | rest
+args | rest
+bare | rest
+made | rest
+gen | rest
+proxy | rest
+sparse | rest
+nested | rest
+listed | rest
+nan %| null rest
+inf %| null rest
+low %| null rest
+zero %| 0 rest
+big %| 10n rest
+symbol %| null rest
+unnamed %| null rest
+undef %| null rest
+nul %| null rest
+yes %| true rest
+no %| false rest
+s %| text rest
+empty %|  rest
+num %| 1.5 rest
+large %| 1e+21 rest
+small %| 1e-7 rest
+date %| [..] rest
+bad %| Invalid Date rest
+re %| /a/g rest
+err %| TypeError: x rest
+fn %| function named() {
+    [native code]
+} rest
+arrow %| function arrow() {
+    [native code]
+} rest
+cls %| function A() {
+    [native code]
+} rest
+arr %| [] rest
+obj %| {} rest
+map %| { __brunoType: 'Map', __brunoValue: [ [ 'a', 1 ] ] } rest
+set %| { __brunoType: 'Set', __brunoValue: [ 1, 'b' ] } rest
+weak %| {} rest
+bytes %| { '0': 1, '1': 2, '2': 3 } rest
+buffer %| {} rest
+promise %| { type: 'fulfilled', value: 1 } rest
+number %| 5 rest
+string %| q rest
+boolean %| false rest
+args %| { '0': 1, '1': 'b' } rest
+bare %| { a: 1 } rest
+made %| { x: 1 } rest
+gen %| {} rest
+proxy %| { a: 1 } rest
+sparse %| [ 1, null, 3 ] rest
+nested %| { a: { b: { c: [Object] } } } rest
+listed %| [ [ [ [Array] ] ] ] rest
+nan %x| null rest
+inf %x| null rest
+low %x| null rest
+zero %x| 0 rest
+big %x| 10n rest
+symbol %x| null rest
+unnamed %x| null rest
+undef %x| null rest
+nul %x| null rest
+yes %x| true rest
+no %x| false rest
+s %x| text rest
+empty %x|  rest
+num %x| 1.5 rest
+large %x| 1e+21 rest
+small %x| 1e-7 rest
+date %x| [..] rest
+bad %x| Invalid Date rest
+re %x| /a/g rest
+err %x| TypeError: x rest
+fn %x| function named() {
+    [native code]
+} rest
+arrow %x| function arrow() {
+    [native code]
+} rest
+cls %x| function A() {
+    [native code]
+} rest
+arr %x| [] rest
+obj %x| {} rest
+map %x| { __brunoType: 'Map', __brunoValue: [ [ 'a', 1 ] ] } rest
+set %x| { __brunoType: 'Set', __brunoValue: [ 1, 'b' ] } rest
+weak %x| {} rest
+bytes %x| { '0': 1, '1': 2, '2': 3 } rest
+buffer %x| {} rest
+promise %x| { type: 'fulfilled', value: 1 } rest
+number %x| 5 rest
+string %x| q rest
+boolean %x| false rest
+args %x| { '0': 1, '1': 'b' } rest
+bare %x| { a: 1 } rest
+made %x| { x: 1 } rest
+gen %x| {} rest
+proxy %x| { a: 1 } rest
+sparse %x| [ 1, null, 3 ] rest
+nested %x| { a: { b: { c: [Object] } } } rest
+listed %x| [ [ [ [Array] ] ] ] rest
+nan %| null rest
+inf %| null rest
+low %| null rest
+zero %| 0 rest
+big %| 10n rest
+symbol %| null rest
+unnamed %| null rest
+undef %| null rest
+nul %| null rest
+yes %| true rest
+no %| false rest
+s %| text rest
+empty %|  rest
+num %| 1.5 rest
+large %| 1e+21 rest
+small %| 1e-7 rest
+date %| [..] rest
+bad %| Invalid Date rest
+re %| /a/g rest
+err %| TypeError: x rest
+fn %| function named() {
+    [native code]
+} rest
+arrow %| function arrow() {
+    [native code]
+} rest
+cls %| function A() {
+    [native code]
+} rest
+arr %| [] rest
+obj %| {} rest
+map %| { __brunoType: 'Map', __brunoValue: [ [ 'a', 1 ] ] } rest
+set %| { __brunoType: 'Set', __brunoValue: [ 1, 'b' ] } rest
+weak %| {} rest
+bytes %| { '0': 1, '1': 2, '2': 3 } rest
+buffer %| {} rest
+promise %| { type: 'fulfilled', value: 1 } rest
+number %| 5 rest
+string %| q rest
+boolean %| false rest
+args %| { '0': 1, '1': 'b' } rest
+bare %| { a: 1 } rest
+made %| { x: 1 } rest
+gen %| {} rest
+proxy %| { a: 1 } rest
+sparse %| [ 1, null, 3 ] rest
+nested %| { a: { b: { c: [Object] } } } rest
+listed %| [ [ [ [Array] ] ] ] rest
+a (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 1 (1 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms

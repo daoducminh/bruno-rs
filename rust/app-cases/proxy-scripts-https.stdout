@@ -1,0 +1,30 @@
+http | Error | getaddrinfo ENOTFOUND far.test | ENOTFOUND | null | name,message,stack,config,code | Error: getaddrinfo ENOTFOUND far.test / Caused by: Error: getaddrinfo ENOTFOUND far.test
+caps | Error | getaddrinfo ENOTFOUND far.test | ENOTFOUND | null | name,message,stack,config,code | Error: getaddrinfo ENOTFOUND far.test / Caused by: Error: getaddrinfo ENOTFOUND far.test
+blank | Error | getaddrinfo ENOTFOUND far.test | ENOTFOUND | null | name,message,stack,config,code | Error: getaddrinfo ENOTFOUND far.test / Caused by: Error: getaddrinfo ENOTFOUND far.test
+secure | AxiosError | Request failed with status code 502 | ERR_BAD_RESPONSE | 502 | name,message,stack,config,code,status | AxiosError: Request failed with status code 502
+caps2 | Error | getaddrinfo ENOTFOUND far.test | ENOTFOUND | null | name,message,stack,config,code | Error: getaddrinfo ENOTFOUND far.test / Caused by: Error: getaddrinfo ENOTFOUND far.test
+based | Error | getaddrinfo ENOTFOUND far.test | ENOTFOUND | null | name,message,stack,config,code | Error: getaddrinfo ENOTFOUND far.test / Caused by: Error: getaddrinfo ENOTFOUND far.test
+based2 | Error | getaddrinfo ENOTFOUND far.test | ENOTFOUND | null | name,message,stack,config,code | Error: getaddrinfo ENOTFOUND far.test / Caused by: Error: getaddrinfo ENOTFOUND far.test
+only | Error | getaddrinfo ENOTFOUND far.test | ENOTFOUND | null | name,message,stack,config,code | Error: getaddrinfo ENOTFOUND far.test / Caused by: Error: getaddrinfo ENOTFOUND far.test
+both | Error | getaddrinfo ENOTFOUND far.test | ENOTFOUND | null | name,message,stack,config,code | Error: getaddrinfo ENOTFOUND far.test / Caused by: Error: getaddrinfo ENOTFOUND far.test
+moved | Error | getaddrinfo ENOTFOUND far.test | ENOTFOUND | null | name,message,stack,config,code | Error: getaddrinfo ENOTFOUND far.test / Caused by: Error: getaddrinfo ENOTFOUND far.test
+back | Error | getaddrinfo ENOTFOUND far.test | ENOTFOUND | null | name,message,stack,config,code | Error: getaddrinfo ENOTFOUND far.test / Caused by: Error: getaddrinfo ENOTFOUND far.test
+a (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 1 (1 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

@@ -1,0 +1,25 @@
+meta {
+  name: json
+  type: http
+  seq: 4
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: json
+  auth: none
+}
+
+body:json {
+  {"a": {{n}}, "b": "{{s}}"}
+}
+
+vars:pre-request {
+  n: 5
+  s: text
+}
+
+script:pre-request {
+  const t = (name, f) => { try { console.log(name, f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  t("get", () => req.getBody()); t("raw", () => req.getBody({ raw: true })); req.setBody('{"typed": "text"}'); t("text", () => req.getBody()); req.setBody("{broken"); t("broken", () => req.getBody()); req.setBody({ x: "{{s}}", y: ["{{n}}"] });
+}

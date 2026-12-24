@@ -1,0 +1,15 @@
+meta {
+  name: post302
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:18099/reply?status=302&h=Location%3A%20%2Fecho
+  body: json
+  auth: none
+}
+
+body:json {
+  {"a":1}
+}

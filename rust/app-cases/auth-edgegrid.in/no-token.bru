@@ -1,0 +1,20 @@
+meta {
+  name: no-token
+  type: http
+  seq: 4
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: akamai-edgegrid
+}
+
+auth:akamai-edgegrid {
+  accessToken: 
+  clientToken: akab-c
+  clientSecret: c2VjcmV0
+  baseURL: http://localhost:18099
+  headersToSign: x-one,x-two
+  maxBodySize: 131072
+}

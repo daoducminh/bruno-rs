@@ -1,0 +1,15 @@
+meta {
+  name: deep
+  type: http
+  seq: 10
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  f: @file(../../../../../../../../../../../../../../../../../../../../nope)
+}

@@ -1,0 +1,15 @@
+meta {
+  name: variables
+  type: http
+  seq: 13
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  req.setHeader("X-V", "{{later}}"); req.setUrl(req.getUrl() + "?v={{later}}"); bru.setVar("later", "now")
+}

@@ -1,0 +1,125 @@
+
+File: 10.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:pre-request {
+> 14 |    const xml2js = require("xml2js"); xml2js.parseString("<a x='1'><b>t</b><b/></a>", (e, r) => console.log(e, JSON.stringify(r)));
+  15 |  }
+  16 |  
+
+Error: Cannot find module xml2js
+    at <anonymous> ([CWD]/10.bru:14)
+    at <anonymous> ([CWD]/10.bru:15)
+
+
+File: 11.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:pre-request {
+> 14 |    const cheerio = require("cheerio"); console.log(cheerio.load("<p class='x'>hi</p>")(".x").text());
+  15 |  }
+  16 |  
+
+Error: Cannot find module cheerio
+    at <anonymous> ([CWD]/11.bru:14)
+    at <anonymous> ([CWD]/11.bru:15)
+
+string Cannot find module qs
+12 (200 OK) - 0 ms
+200 {
+  method: 'GET',
+  url: '/echo?ax=1',
+  headers: [
+    'Accept: application/json, text/plain, */*',
+    'X-Ax: 1',
+    'User-Agent: axios/1.21.0',
+    'Accept-Encoding: gzip, compress, deflate, br',
+    'Host: localhost:18099',
+    'Connection: keep-alive'
+  ],
+  body: ''
+}
+Request failed with status code 500 500
+13 (200 OK) - 0 ms
+{
+  method: 'PUT',
+  url: '/echo?q=a+b&l%5B%5D=1&l%5B%5D=2',
+  headers: [
+    'Accept: application/json, text/plain, */*',
+    'Content-Type: application/x-www-form-urlencoded',
+    'User-Agent: axios/1.21.0',
+    'Content-Length: 1',
+    'Accept-Encoding: gzip, compress, deflate, br',
+    'Host: localhost:18099',
+    'Connection: keep-alive'
+  ],
+  body: 'x'
+}
+14 (200 OK) - 0 ms
+1970-01-01 2 minutes
+00 (200 OK) - 0 ms
+
+File: 01.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:pre-request {
+> 14 |    const _ = require("lodash"); console.log(_.chunk([1, 2, 3], 2), _.get({ a: { b: 1 } }, "a.b"));
+  15 |  }
+  16 |  
+
+Error: Cannot find module lodash
+    at <anonymous> ([CWD]/01.bru:14)
+    at <anonymous> ([CWD]/01.bru:15)
+
+2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881 ir4P1pHj2jA197eskb5F2Z6UK54=
+02 (200 OK) - 0 ms
+21 21
+03 (200 OK) - 0 ms
+36 false [..] null null
+04 (200 OK) - 0 ms
+[ 'resolve' ] /b /x/y/z undefined
+05 (200 OK) - 0 ms
+aGVsbG8= hi c3a9 hi
+06 (200 OK) - 0 ms
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhIjoxLCJpYXQiOjV9.jrSBhfVdpK5Y9MsG8tfLGfG8nxNPzAatRIubydgKP5I { a: 1, iat: 5 } { a: 1, iat: 5 }
+Error invalid signature
+07 (200 OK) - 0 ms
+true false [
+  {
+    instancePath: '',
+    schemaPath: '#/type',
+    keyword: 'type',
+    params: { type: 'integer' },
+    message: 'must be integer'
+  }
+]
+08 (200 OK) - 0 ms
+false Invalid type: number (expected string)
+09 (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────────────────┐
+│ Metric        │          Result          │
+├───────────────┼──────────────────────────┤
+│ Status        │          ✗ FAIL          │
+├───────────────┼──────────────────────────┤
+│ Requests      │ 15 (12 Passed, 3 Failed) │
+├───────────────┼──────────────────────────┤
+│ Tests         │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Assertions    │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Duration (ms) │                          │
+└───────────────┴──────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

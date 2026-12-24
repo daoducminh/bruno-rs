@@ -1,0 +1,8 @@
+Invalid URL: {{host}}/echo?a=1 TypeError: Invalid URL {
+  code: 'ERR_INVALID_URL',
+  input: '{{host}}/echo?a=1'
+}
+Invalid URL: echo TypeError: Invalid URL {
+  code: 'ERR_INVALID_URL',
+  input: 'echo'
+}

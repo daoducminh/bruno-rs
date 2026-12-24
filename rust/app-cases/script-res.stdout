@@ -1,0 +1,54 @@
+read (201 Made) - 0 ms
+getStatus 201
+getStatusText Made
+getHeaders {
+  'x-one': '1',
+  'content-type': 'application/json',
+  'content-length': '38'
+}
+getBody { a: { b: [ [Object], [Object] ] }, s: 'é' }
+getUrl http://localhost/reply?status=201&reason=Made&h=X-One%3A%201&h=Content-Type%3A%20application%2Fjson&body=%7B%22a%22%3A%7B%22b%22%3A%5B%7B%22c%22%3A1%7D%2C%7B%22c%22%3A2%7D%5D%7D%2C%22s%22%3A%22%C3%A9%22%7D
+getSize { header: 83, body: 38, total: 121 }
+getDataBuffer not a function
+1 1 number [
+  'status',          'statusText',
+  'body',            'responseTime',
+  'url',             'headers',
+  'headerList',      'getStatusText',
+  'getStatus',       'getHeader',
+  'getHeaders',      'getBody',
+  'getResponseTime', 'getUrl',
+  'setBody',         'getSize'
+] 201 Made {
+  'x-one': '1',
+  'content-type': 'application/json',
+  'content-length': '38'
+} { a: { b: [ [Object], [Object] ] }, s: 'é' } http://localhost/reply?status=201&reason=Made&h=X-One%3A%201&h=Content-Type%3A%20application%2Fjson&body=%7B%22a%22%3A%7B%22b%22%3A%5B%7B%22c%22%3A1%7D%2C%7B%22c%22%3A2%7D%5D%7D%2C%22s%22%3A%22%C3%A9%22%7D
+1 [ 1, 2 ] [ 2 ] null [ 1, 2 ] é
+Tests
+   ✓ status
+change (200 OK) - 0 ms
+{ changed: true } { a: 1 }
+Tests
+   ✓ changed
+Assertions
+   ✓ res.body.changed: eq true
+change-text (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 3 (3 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     2/2      │
+├───────────────┼──────────────┤
+│ Assertions    │     1/1      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

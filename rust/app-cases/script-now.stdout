@@ -1,0 +1,183 @@
+clocks [ true, true, true, true, true, true ]
+signed [ true, 5, 3600 ]
+exp threw jwt expired
+exp object
+nbf threw jwt not active
+nbf object
+ids [ true, true, true ]
+randomDateFuture true
+randomDatePast true
+randomDateRecent true
+clock (200 OK) - 0 ms
+guid as expected
+randomUUID as expected
+timestamp as expected
+isoTimestamp as expected
+randomNanoId as expected
+randomAlphaNumeric as expected
+randomBoolean as expected
+randomInt as expected
+randomColor as expected
+randomHexColor as expected
+randomAbbreviation as expected
+randomIP as expected
+randomIPV4 as expected
+randomIPV6 as expected
+randomMACAddress as expected
+randomPassword as expected
+randomLocale as expected
+randomCountryCode as expected
+randomUserAgent as expected
+randomProtocol as expected
+randomSemver as expected
+randomFirstName as expected
+randomLastName as expected
+randomFullName as expected
+randomNamePrefix as expected
+randomNameSuffix as expected
+randomJobArea as expected
+randomJobDescriptor as expected
+randomJobType as expected
+randomMonth as expected
+randomDepartment as expected
+randomJobTitle as expected
+randomPhoneNumber as expected
+randomPhoneNumberExt as expected
+randomCity as expected
+randomStreetName as expected
+randomStreetAddress as expected
+randomCountry as expected
+randomLatitude as expected
+randomLongitude as expected
+randomAvatarImage as expected
+randomImageUrl as expected
+randomAbstractImage as expected
+randomAnimalsImage as expected
+randomBusinessImage as expected
+randomCatsImage as expected
+randomCityImage as expected
+randomFoodImage as expected
+randomNightlifeImage as expected
+randomFashionImage as expected
+randomPeopleImage as expected
+randomNatureImage as expected
+randomSportsImage as expected
+randomTransportImage as expected
+randomImageDataUri as expected
+randomBankAccount as expected
+randomBankAccountName as expected
+randomCreditCardMask as expected
+randomBankAccountBic as expected
+randomBankAccountIban as expected
+randomTransactionType as expected
+randomCurrencyCode as expected
+randomCurrencyName as expected
+randomCurrencySymbol as expected
+randomBitcoin as expected
+randomCompanyName as expected
+randomCompanySuffix as expected
+randomBs as expected
+randomCatchPhrase as expected
+randomBsAdjective as expected
+randomBsBuzz as expected
+randomBsNoun as expected
+randomCatchPhraseAdjective as expected
+randomCatchPhraseDescriptor as expected
+randomCatchPhraseNoun as expected
+randomDatabaseColumn as expected
+randomDatabaseType as expected
+randomDatabaseCollation as expected
+randomDatabaseEngine as expected
+randomWeekday as expected
+randomDomainName as expected
+randomDomainSuffix as expected
+randomDomainWord as expected
+randomEmail as expected
+randomExampleEmail as expected
+randomUserName as expected
+randomUrl as expected
+randomFileName as expected
+randomFileType as expected
+randomCommonFileType as expected
+randomFileExt as expected
+randomCommonFileName as expected
+randomCommonFileExt as expected
+randomFilePath as expected
+randomDirectoryPath as expected
+randomMimeType as expected
+randomPrice as expected
+randomProduct as expected
+randomProductAdjective as expected
+randomProductMaterial as expected
+randomProductName as expected
+randomNoun as expected
+randomVerb as expected
+randomIngverb as expected
+randomAdjective as expected
+randomWord as expected
+randomPhrase as expected
+randomWords as expected
+randomLoremWords as expected
+randomLoremWord as expected
+randomLoremSentence as expected
+randomLoremSentences as expected
+randomLoremParagraph as expected
+randomLoremParagraphs as expected
+randomLoremText as expected
+randomLoremSlug as expected
+randomLoremLines as expected
+guid true
+randomNanoId true
+randomPassword true
+randomFullName true
+randomEmail true
+randomExampleEmail true
+randomUserName true
+randomStreetAddress true
+randomBankAccountIban true
+randomBitcoin true
+randomImageUrl true
+randomFilePath true
+randomUrl true
+randomLoremSlug true
+forms (200 OK) - 0 ms
+sent (200 OK) - 0 ms
+3 true true true true number boolean
+wsse (200 OK) - 0 ms
+true true
+Digest Auth Interceptor Initialized
+Processing Digest Authentication Challenge
+Digest realm="parity", nonce="dcd98b7102dd2f0e8b11d0f600bfb0c0", qop="auth", opaque="5ccc069c403ebaf9f0171e9517f40e41"
+Auth Details: 
+ {
+  realm: 'parity',
+  nonce: 'dcd98b7102dd2f0e8b11d0f600bfb0c0',
+  qop: 'auth',
+  opaque: '5ccc069c403ebaf9f0171e9517f40e41'
+}
+Using QOP 'auth' for Digest Authentication
+Authorization: Digest username="u", realm="parity", nonce="dcd98b7102dd2f0e8b11d0f600bfb0c0", uri="/digest?q=1", response="[..]", qop=auth, algorithm=MD5, nc=00000001, cnonce="[..]", opaque="5ccc069c403ebaf9f0171e9517f40e41"
+digest (200 OK) - 0 ms
+48 true
+oauth1 (200 OK) - 0 ms
+oauth_consumer_key,oauth_nonce,oauth_signature,oauth_signature_method,oauth_timestamp,oauth_token,oauth_version true 32 true
+edgegrid (200 OK) - 0 ms
+true true true
+aws (200 OK) - 0 ms
+true accept;host;x-amz-content-sha256;x-amz-date true
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 8 (8 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms

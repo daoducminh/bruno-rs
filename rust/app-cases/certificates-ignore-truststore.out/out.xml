@@ -1,0 +1,154 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="cert-good" file="cert-good.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="cert-good" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="cert-twice" file="cert-twice.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="cert-twice" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="cert-crlf" file="cert-crlf.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="cert-crlf" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="cert-mark" file="cert-mark.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="cert-mark" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="cert-before" file="cert-before.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="cert-before" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="cert-old" file="cert-old.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="cert-old" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="cert-key" file="cert-key.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="cert-key" time="">
+      <error type="error" message="error:0480006C:PEM routines::no start line"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="cert-empty" file="cert-empty.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="cert-empty" time="">
+      <error type="error" message="error:0480006C:PEM routines::no start line"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="cert-text" file="cert-text.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="cert-text" time="">
+      <error type="error" message="error:0480006C:PEM routines::no start line"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="cert-blank" file="cert-blank.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="cert-blank" time="">
+      <error type="error" message="error:0480006B:PEM routines::not proc type"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="cert-colon" file="cert-colon.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="cert-colon" time="">
+      <error type="error" message="SSL_CTX_use_certificate_chain"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="cert-letters" file="cert-letters.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="cert-letters" time="">
+      <error type="error" message="error:04800064:PEM routines::bad base64 decode"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="cert-short" file="cert-short.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="cert-short" time="">
+      <error type="error" message="error:0680009B:asn1 encoding routines::too long"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="cert-cut" file="cert-cut.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="cert-cut" time="">
+      <error type="error" message="error:04800066:PEM routines::bad end line"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="cert-end" file="cert-end.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="cert-end" time="">
+      <error type="error" message="error:04800066:PEM routines::bad end line"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="cert-indented" file="cert-indented.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="cert-indented" time="">
+      <error type="error" message="error:0480006C:PEM routines::no start line"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="cert-literal" file="cert-literal.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="cert-literal" time="">
+      <error type="error" message="error:0480006C:PEM routines::no start line"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="cert-second" file="cert-second.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="cert-second" time="">
+      <error type="error" message="error:04800064:PEM routines::bad base64 decode"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="cert-inside" file="cert-inside.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="cert-inside" time="">
+      <error type="error" message="SSL_CTX_use_certificate_chain"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="key-locked" file="key-locked.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="key-locked" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="key-scrypt" file="key-scrypt.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="key-scrypt" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="key-older" file="key-older.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="key-older" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="key-wrong" file="key-wrong.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="key-wrong" time="">
+      <error type="error" message="error:1C800064:Provider routines::bad decrypt"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="key-none" file="key-none.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="key-none" time="">
+      <error type="error" message="error:1C800064:Provider routines::bad decrypt"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="key-cipher" file="key-cipher.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="key-cipher" time="">
+      <error type="error" message="error:0308010C:digital envelope routines::unsupported"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="key-second" file="key-second.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="key-second" time="">
+      <error type="error" message="connect ECONNREFUSED 127.0.0.1:1"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="key-text" file="key-text.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="key-text" time="">
+      <error type="error" message="error:1E08010C:DECODER routines::unsupported"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="key-cert" file="key-cert.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="key-cert" time="">
+      <error type="error" message="error:1E08010C:DECODER routines::unsupported"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="key-cut" file="key-cut.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="key-cut" time="">
+      <error type="error" message="error:1E08010C:DECODER routines::unsupported"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="key-half" file="key-half.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="key-half" time="">
+      <error type="error" message="error:1E08010C:DECODER routines::unsupported"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="script" file="script.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+</testsuites>

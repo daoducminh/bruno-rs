@@ -1,0 +1,56 @@
+meta {
+  name: 4-tokens
+  type: http
+  seq: 4
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const line = (label, e) => {
+    if (e === null || typeof e !== "object") return console.log(label, "!", String(e));
+    const { stack, ...rest } = e;
+    console.log(label, "!", JSON.stringify(rest), Object.prototype.toString.call(e), e instanceof TypeError, e instanceof Error, Object.getOwnPropertyNames(e).join(), String(e));
+  };
+  try { console.log("jwt.sign({})", "=>", JSON.stringify(await (jwt.sign({})))); } catch (e) { line("jwt.sign({})", e); }
+  try { console.log("jwt.sign({ a: 1 }, \"\")", "=>", JSON.stringify(await (jwt.sign({ a: 1 }, "")))); } catch (e) { line("jwt.sign({ a: 1 }, \"\")", e); }
+  try { console.log("jwt.sign(undefined, \"x\")", "=>", JSON.stringify(await (jwt.sign(undefined, "x")))); } catch (e) { line("jwt.sign(undefined, \"x\")", e); }
+  try { console.log("jwt.sign(null, \"x\")", "=>", JSON.stringify(await (jwt.sign(null, "x")))); } catch (e) { line("jwt.sign(null, \"x\")", e); }
+  try { console.log("jwt.sign([1], \"x\")", "=>", JSON.stringify(await (jwt.sign([1], "x")))); } catch (e) { line("jwt.sign([1], \"x\")", e); }
+  try { console.log("jwt.sign(\"text\", \"x\")", "=>", JSON.stringify(await (jwt.sign("text", "x")))); } catch (e) { line("jwt.sign(\"text\", \"x\")", e); }
+  try { console.log("jwt.sign(\"text\", \"x\", { expiresIn: 5, issuer: \"i\" })", "=>", JSON.stringify(await (jwt.sign("text", "x", { expiresIn: 5, issuer: "i" })))); } catch (e) { line("jwt.sign(\"text\", \"x\", { expiresIn: 5, issuer: \"i\" })", e); }
+  try { console.log("jwt.sign({ a: 1, iat: 5 }, \"s\", { expiresIn: \"2 days\", notBefore: \"-1h\", audience: [\"a\", \"b\"], issuer: \"i\", subject: \"s\", jwtid: \"j\", keyid: \"k\", algorithm: \"HS512\", header: { x: \"é\" } })", "=>", JSON.stringify(await (jwt.sign({ a: 1, iat: 5 }, "s", { expiresIn: "2 days", notBefore: "-1h", audience: ["a", "b"], issuer: "i", subject: "s", jwtid: "j", keyid: "k", algorithm: "HS512", header: { x: "é" } })))); } catch (e) { line("jwt.sign({ a: 1, iat: 5 }, \"s\", { expiresIn: \"2 days\", notBefore: \"-1h\", audience: [\"a\", \"b\"], issuer: \"i\", subject: \"s\", jwtid: \"j\", keyid: \"k\", algorithm: \"HS512\", header: { x: \"é\" } })", e); }
+  try { console.log("jwt.sign({ a: 1 }, \"s\", { noTimestamp: true, algorithm: \"none\" })", "=>", JSON.stringify(await (jwt.sign({ a: 1 }, "s", { noTimestamp: true, algorithm: "none" })))); } catch (e) { line("jwt.sign({ a: 1 }, \"s\", { noTimestamp: true, algorithm: \"none\" })", e); }
+  try { console.log("jwt.sign({ a: 1 }, \"s\", { expiresIn: \"soon\" })", "=>", JSON.stringify(await (jwt.sign({ a: 1 }, "s", { expiresIn: "soon" })))); } catch (e) { line("jwt.sign({ a: 1 }, \"s\", { expiresIn: \"soon\" })", e); }
+  try { console.log("jwt.sign({ a: 1 }, \"s\", { expiresIn: \"\" })", "=>", JSON.stringify(await (jwt.sign({ a: 1 }, "s", { expiresIn: "" })))); } catch (e) { line("jwt.sign({ a: 1 }, \"s\", { expiresIn: \"\" })", e); }
+  try { console.log("jwt.sign({ a: 1 }, \"s\", { algorithm: \"nope\" })", "=>", JSON.stringify(await (jwt.sign({ a: 1 }, "s", { algorithm: "nope" })))); } catch (e) { line("jwt.sign({ a: 1 }, \"s\", { algorithm: \"nope\" })", e); }
+  try { console.log("jwt.sign({ a: 1 }, \"s\", { algorithm: \"RS256\" })", "=>", JSON.stringify(await (jwt.sign({ a: 1 }, "s", { algorithm: "RS256" })))); } catch (e) { line("jwt.sign({ a: 1 }, \"s\", { algorithm: \"RS256\" })", e); }
+  try { console.log("jwt.sign({ a: 1 }, \"s\", { nope: 1 })", "=>", JSON.stringify(await (jwt.sign({ a: 1 }, "s", { nope: 1 })))); } catch (e) { line("jwt.sign({ a: 1 }, \"s\", { nope: 1 })", e); }
+  try { console.log("jwt.sign({ exp: 1 }, \"s\", { expiresIn: 1 })", "=>", JSON.stringify(await (jwt.sign({ exp: 1 }, "s", { expiresIn: 1 })))); } catch (e) { line("jwt.sign({ exp: 1 }, \"s\", { expiresIn: 1 })", e); }
+  try { console.log("jwt.sign({ exp: \"x\" }, \"s\")", "=>", JSON.stringify(await (jwt.sign({ exp: "x" }, "s")))); } catch (e) { line("jwt.sign({ exp: \"x\" }, \"s\")", e); }
+  try { console.log("jwt.sign({ iss: 1 }, \"s\", { issuer: \"i\" })", "=>", JSON.stringify(await (jwt.sign({ iss: 1 }, "s", { issuer: "i" })))); } catch (e) { line("jwt.sign({ iss: 1 }, \"s\", { issuer: \"i\" })", e); }
+  try { console.log("jwt.sign({ a: 1 }, 5)", "=>", JSON.stringify(await (jwt.sign({ a: 1 }, 5)))); } catch (e) { line("jwt.sign({ a: 1 }, 5)", e); }
+  try { console.log("jwt.verify(\"x.y\", \"s\")", "=>", JSON.stringify(await (jwt.verify("x.y", "s")))); } catch (e) { line("jwt.verify(\"x.y\", \"s\")", e); }
+  try { console.log("jwt.verify(\"\", \"s\")", "=>", JSON.stringify(await (jwt.verify("", "s")))); } catch (e) { line("jwt.verify(\"\", \"s\")", e); }
+  try { console.log("jwt.verify(5, \"s\")", "=>", JSON.stringify(await (jwt.verify(5, "s")))); } catch (e) { line("jwt.verify(5, \"s\")", e); }
+  try { console.log("jwt.verify(\"x.y.z\", \"s\")", "=>", JSON.stringify(await (jwt.verify("x.y.z", "s")))); } catch (e) { line("jwt.verify(\"x.y.z\", \"s\")", e); }
+  try { console.log("jwt.verify(jwt.sign({ a: 1 }, \"s\"), \"t\")", "=>", JSON.stringify(await (jwt.verify(jwt.sign({ a: 1 }, "s"), "t")))); } catch (e) { line("jwt.verify(jwt.sign({ a: 1 }, \"s\"), \"t\")", e); }
+  try { console.log("jwt.verify(jwt.sign({ a: 1 }, \"s\"), \"s\", { algorithms: [\"HS512\"] })", "=>", JSON.stringify(await (jwt.verify(jwt.sign({ a: 1 }, "s"), "s", { algorithms: ["HS512"] })))); } catch (e) { line("jwt.verify(jwt.sign({ a: 1 }, \"s\"), \"s\", { algorithms: [\"HS512\"] })", e); }
+  try { console.log("jwt.verify(jwt.sign({ a: 1, exp: 5 }, \"s\"), \"s\")", "=>", JSON.stringify(await (jwt.verify(jwt.sign({ a: 1, exp: 5 }, "s"), "s")))); } catch (e) { line("jwt.verify(jwt.sign({ a: 1, exp: 5 }, \"s\"), \"s\")", e); }
+  try { console.log("jwt.verify(jwt.sign({ a: 1, nbf: 9e9 }, \"s\"), \"s\")", "=>", JSON.stringify(await (jwt.verify(jwt.sign({ a: 1, nbf: 9e9 }, "s"), "s")))); } catch (e) { line("jwt.verify(jwt.sign({ a: 1, nbf: 9e9 }, \"s\"), \"s\")", e); }
+  try { console.log("jwt.verify(jwt.sign({ a: 1, iat: 5 }, \"s\"), \"s\", { maxAge: \"1h\" })", "=>", JSON.stringify(await (jwt.verify(jwt.sign({ a: 1, iat: 5 }, "s"), "s", { maxAge: "1h" })))); } catch (e) { line("jwt.verify(jwt.sign({ a: 1, iat: 5 }, \"s\"), \"s\", { maxAge: \"1h\" })", e); }
+  try { console.log("jwt.verify(jwt.sign({ a: 1, iat: 5 }, \"s\"), \"s\", { clockTimestamp: 6, maxAge: \"1h\", complete: true })", "=>", JSON.stringify(await (jwt.verify(jwt.sign({ a: 1, iat: 5 }, "s"), "s", { clockTimestamp: 6, maxAge: "1h", complete: true })))); } catch (e) { line("jwt.verify(jwt.sign({ a: 1, iat: 5 }, \"s\"), \"s\", { clockTimestamp: 6, maxAge: \"1h\", complete: true })", e); }
+  try { console.log("jwt.verify(jwt.sign({ aud: \"a\", iat: 5 }, \"s\"), \"s\", { audience: [\"b\", \"c\"] })", "=>", JSON.stringify(await (jwt.verify(jwt.sign({ aud: "a", iat: 5 }, "s"), "s", { audience: ["b", "c"] })))); } catch (e) { line("jwt.verify(jwt.sign({ aud: \"a\", iat: 5 }, \"s\"), \"s\", { audience: [\"b\", \"c\"] })", e); }
+  try { console.log("jwt.verify(jwt.sign({ iss: \"a\", iat: 5 }, \"s\"), \"s\", { issuer: \"b\" })", "=>", JSON.stringify(await (jwt.verify(jwt.sign({ iss: "a", iat: 5 }, "s"), "s", { issuer: "b" })))); } catch (e) { line("jwt.verify(jwt.sign({ iss: \"a\", iat: 5 }, \"s\"), \"s\", { issuer: \"b\" })", e); }
+  try { console.log("jwt.verify(jwt.sign({ a: 1 }, \"s\"), \"s\", { nonce: \"\" })", "=>", JSON.stringify(await (jwt.verify(jwt.sign({ a: 1 }, "s"), "s", { nonce: "" })))); } catch (e) { line("jwt.verify(jwt.sign({ a: 1 }, \"s\"), \"s\", { nonce: \"\" })", e); }
+  try { console.log("jwt.verify(\"x\")", "=>", JSON.stringify(await (jwt.verify("x")))); } catch (e) { line("jwt.verify(\"x\")", e); }
+  try { console.log("jwt.decode(\"x\")", "=>", JSON.stringify(await (jwt.decode("x")))); } catch (e) { line("jwt.decode(\"x\")", e); }
+  try { console.log("jwt.decode()", "=>", JSON.stringify(await (jwt.decode()))); } catch (e) { line("jwt.decode()", e); }
+  try { console.log("jwt.decode(jwt.sign({ a: 1, iat: 5 }, \"s\"), { complete: true })", "=>", JSON.stringify(await (jwt.decode(jwt.sign({ a: 1, iat: 5 }, "s"), { complete: true })))); } catch (e) { line("jwt.decode(jwt.sign({ a: 1, iat: 5 }, \"s\"), { complete: true })", e); }
+  await new Promise((done) => jwt.sign({ a: 1, iat: 5 }, "x", (e, t) => { console.log("signed", e, t); done(); }));
+  await new Promise((done) => jwt.verify("a.b.c", "x", {}, (e, t) => { console.log("refused", Object.getOwnPropertyNames(e).join(), e.stack, e.message, e instanceof Error, t); done(); }));
+}

@@ -1,0 +1,25 @@
+meta {
+  name: add
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+headers {
+  X-A: 1
+  X-B: b c
+  ~X-Off: off
+  X-A: 1b
+  x-empty:
+}
+
+script:pre-request {
+  const t = (name, f) => { try { console.log(name, f()); } catch (e) { console.log(name, "threw", e?.message ?? e); } };
+  const l = req.headerList; const show = () => console.log(l.all(), req.getHeaders());
+  for (const v of [{ key: "X-New", value: "n" }, { key: "x-a", value: "other" }, "X-Text: from text", "no colon", ": empty name", "", undefined, null, 5, {}, { key: "" }, { key: "X-No-Value" }, { key: "X-Null", value: null }, { key: "X-Number", value: 5 }, { key: "X-Dis", value: "d", disabled: true }, { key: "x-off", value: "on now" }, ["X-Array", "1"], { name: "X-Name", value: "1" }]) { t("add " + JSON.stringify(v), () => l.add(v)); } show();
+}

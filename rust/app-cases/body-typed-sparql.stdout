@@ -1,0 +1,27 @@
+0-application-json (200 OK) - 0 ms
+1-application-x-www-form-urlencoded (200 OK) - 0 ms
+2-multipart-form-data (200 OK) - 0 ms
+3-multipart-mixed-boundary-XX (200 OK) - 0 ms
+4-multipart-related (200 OK) - 0 ms
+5-text-plain (200 OK) - 0 ms
+6-application-vnd-api-json-charset-utf-8 (200 OK) - 0 ms
+7-APPLICATION-JSON (200 OK) - 0 ms
+8-odd (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 9 (9 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

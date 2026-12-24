@@ -1,0 +1,33 @@
+meta {
+  name: 2-request
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const line = (label, e) => {
+    if (e === null || typeof e !== "object") return console.log(label, "!", String(e));
+    const { stack, ...rest } = e;
+    console.log(label, "!", JSON.stringify(rest), Object.prototype.toString.call(e), e instanceof TypeError, e instanceof Error, Object.getOwnPropertyNames(e).join(), String(e));
+  };
+  try { console.log("req.getHeader()", "=>", JSON.stringify(await (req.getHeader()))); } catch (e) { line("req.getHeader()", e); }
+  try { console.log("req.setHeader(\"a\")", "=>", JSON.stringify(await (req.setHeader("a")))); } catch (e) { line("req.setHeader(\"a\")", e); }
+  try { console.log("req.deleteHeader()", "=>", JSON.stringify(await (req.deleteHeader()))); } catch (e) { line("req.deleteHeader()", e); }
+  try { console.log("req.getHeader(5)", "=>", JSON.stringify(await (req.getHeader(5)))); } catch (e) { line("req.getHeader(5)", e); }
+  try { console.log("req.headerList.add()", "=>", JSON.stringify(await (req.headerList.add()))); } catch (e) { line("req.headerList.add()", e); }
+  try { console.log("req.headerList.add(5)", "=>", JSON.stringify(await (req.headerList.add(5)))); } catch (e) { line("req.headerList.add(5)", e); }
+  try { console.log("req.headerList.get()", "=>", JSON.stringify(await (req.headerList.get()))); } catch (e) { line("req.headerList.get()", e); }
+  try { console.log("req.headerList.upsert({})", "=>", JSON.stringify(await (req.headerList.upsert({})))); } catch (e) { line("req.headerList.upsert({})", e); }
+  try { console.log("req.headerList.remove()", "=>", JSON.stringify(await (req.headerList.remove()))); } catch (e) { line("req.headerList.remove()", e); }
+  try { console.log("req.headerList.each()", "=>", JSON.stringify(await (req.headerList.each()))); } catch (e) { line("req.headerList.each()", e); }
+  try { console.log("req.nope()", "=>", JSON.stringify(await (req.nope()))); } catch (e) { line("req.nope()", e); }
+  try { console.log("req.setMethod()", "=>", JSON.stringify(await (req.setMethod()))); } catch (e) { line("req.setMethod()", e); }
+  try { console.log("req.setMaxRedirects()", "=>", JSON.stringify(await (req.setMaxRedirects()))); } catch (e) { line("req.setMaxRedirects()", e); }
+  try { console.log("req.setTimeout()", "=>", JSON.stringify(await (req.setTimeout()))); } catch (e) { line("req.setTimeout()", e); }
+}

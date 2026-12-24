@@ -1,0 +1,23 @@
+meta {
+  name: script-multipart-rows
+  type: http
+  seq: 19
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: multipartForm
+  auth: none
+}
+
+body:multipart-form {
+  a: {{v}}
+  b: x y
+  f: @file(up.bin)
+  j: {"k":1} @contentType(application/json)
+  ~off: 1
+}
+
+script:pre-request {
+  req.setBody([{ name: "x", type: "text", value: ["1", "2"] }, { name: "n", type: "text", value: 5 }, { name: "f", type: "file", value: ["up.bin", " b.txt "] }, { name: "plain", value: "no type" }]);
+}

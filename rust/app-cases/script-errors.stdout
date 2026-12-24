@@ -1,0 +1,269 @@
+
+File: before.bru
+
+  11 |  }
+  12 |  
+  13 |  script:pre-request {
+  14 |    const a = 1;
+  15 |    
+> 16 |    nope.call();
+  17 |  }
+  18 |  
+  19 |  tests {
+  20 |    test("runs?", () => {})
+  21 |  }
+
+ReferenceError: 'nope' is not defined
+    at <anonymous> ([CWD]/before.bru:16)
+    at <anonymous> ([CWD]/before.bru:17)
+
+after (200 OK) - 0 ms
+
+File: after.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:post-response {
+> 14 |    throw new Error("after failed");
+  15 |  }
+  16 |  
+  17 |  tests {
+  18 |    test("still", () => {})
+  19 |  }
+
+Error: after failed
+    at <anonymous> ([CWD]/after.bru:14)
+    at <anonymous> ([CWD]/after.bru:15)
+
+Post-Response Tests
+   ✕ Post-Response Script Error
+      after failed
+Tests
+   ✓ still
+tests (200 OK) - 0 ms
+
+File: tests.bru
+
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  tests {
+  14 |    test("first", () => {});
+> 15 |    undefined.x;
+  16 |    test("never", () => {});
+  17 |  }
+  18 |  
+
+TypeError: cannot read property 'x' of undefined
+    at <anonymous> ([CWD]/tests.bru:15)
+    at <anonymous> ([CWD]/tests.bru:17)
+
+Tests
+   ✓ first
+   ✕ Test Script Error
+      cannot read property 'x' of undefined
+
+File: syntax.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:pre-request {
+> 14 |    let let = 5 +;
+  15 |  }
+  16 |  
+
+SyntaxError: 'let' is not a valid lexical identifier
+    at [CWD]/syntax.bru:14
+
+
+just text
+QuickJSUnwrapError: just text
+
+
+[object Object]
+QuickJSUnwrapError: [object Object]
+
+
+File: rejected.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:pre-request {
+> 14 |    await Promise.reject(new TypeError("rejected"))
+  15 |  }
+  16 |  
+
+TypeError: rejected
+    at <anonymous> ([CWD]/rejected.bru:14)
+    at <anonymous> ([CWD]/rejected.bru:15)
+
+typed (200 OK) - 0 ms
+
+File: typed.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:post-response {
+> 14 |    class Mine extends Error { constructor(m) { super(m); this.name = "Mine"; } }
+  15 |    throw new Mine("custom")
+  16 |  }
+  17 |  
+
+Mine: custom
+    at Mine ([CWD]/typed.bru:14)
+    at <anonymous> ([CWD]/typed.bru:15)
+    at <anonymous> ([CWD]/typed.bru:16)
+
+Post-Response Tests
+   ✕ Post-Response Script Error
+      custom
+
+File: fn.bru
+
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:pre-request {
+  14 |    function deep() {
+> 15 |      throw new RangeError("inside");
+  16 |    }
+  17 |    deep();
+  18 |  }
+  19 |  
+
+RangeError: inside
+    at deep ([CWD]/fn.bru:15)
+    at <anonymous> ([CWD]/fn.bru:17)
+    at <anonymous> ([CWD]/fn.bru:18)
+
+
+File: unknown.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:pre-request {
+> 14 |    require("no-such-module")
+  15 |  }
+  16 |  
+
+Error: Cannot find module no-such-module
+    at <anonymous> ([CWD]/unknown.bru:14)
+    at <anonymous> ([CWD]/unknown.bru:15)
+
+assertion (200 OK) - 0 ms
+Assertions
+   ✕ res.body.a(: eq 1
+      expected { name: 'SyntaxError', …(4) } to equal 1
+   ✕ nope.x: eq 1
+      expected { name: 'ReferenceError', …(2) } to equal 1
+
+File: silent.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:pre-request {
+> 14 |    throw new Error()
+  15 |  }
+  16 |  
+
+Error: 
+    at <anonymous> ([CWD]/silent.bru:14)
+    at <anonymous> ([CWD]/silent.bru:15)
+
+lines (200 OK) - 0 ms
+
+File: lines.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:post-response {
+> 14 |    throw new Error("one\n  two\n\nthree")
+  15 |  }
+  16 |  
+
+Error: one
+  two
+
+three
+    two
+    
+    three
+    at <anonymous> ([CWD]/lines.bru:14)
+    at <anonymous> ([CWD]/lines.bru:15)
+
+Post-Response Tests
+   ✕ Post-Response Script Error
+      one
+  two
+
+three
+
+File: api.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  script:pre-request {
+> 14 |    const set = () => bru.setVar("a b", 1);
+  15 |    set();
+  16 |  }
+  17 |  
+
+Error: Variable name: "a b" contains invalid characters! Names must only contain alpha-numeric characters, "-", "_", "."
+    at set ([CWD]/api.bru:14)
+    at <anonymous> ([CWD]/api.bru:15)
+    at <anonymous> ([CWD]/api.bru:16)
+
+missing (200 OK) - 0 ms
+
+File: missing.bru
+
+   9 |    body: none
+  10 |    auth: none
+  11 |  }
+  12 |  
+  13 |  tests {
+> 14 |    bru.getVar();
+  15 |  }
+  16 |  
+
+TypeError: Cannot read properties of undefined (reading 'owner')
+    at <anonymous> ([CWD]/missing.bru:14)
+    at <anonymous> ([CWD]/missing.bru:15)
+
+Tests
+   ✕ Test Script Error
+      Cannot read properties of undefined (reading 'owner')
+
+📊 Execution Summary
+┌───────────────┬────────────────┐
+│ Metric        │     Result     │
+├───────────────┼────────────────┤
+│ Status        │     ✗ FAIL     │
+├───────────────┼────────────────┤
+│ Requests      │ 15 (15 Failed) │
+├───────────────┼────────────────┤
+│ Tests         │      2/2       │
+├───────────────┼────────────────┤
+│ Assertions    │      0/2       │
+├───────────────┼────────────────┤
+│ Duration (ms) │                │
+└───────────────┴────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

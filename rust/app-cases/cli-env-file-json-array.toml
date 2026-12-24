@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "--env-file", "e.json", "--reporter-json", "out.json", "--reporter-junit", "out.xml"]
+status.code = 10
+fs.sandbox = true
+fs.base = "cli-env-file-json-array.in"

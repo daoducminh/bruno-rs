@@ -1,0 +1,33 @@
+# comment
+info: # another
+    name: >-
+        folded
+        name
+    type: !!str http
+    seq: 2
+? http
+:   method: POST
+    url: http://localhost:18099/echo
+    body:
+        type: text
+        data: |2+
+              indented
+            text
+
+
+runtime:
+    variables:
+    - name: plain
+      value: one
+        two
+
+        three
+    - {name: number, value: 1.50}
+    - {name: truth, value: True}
+    - {name: nothing, value: ~}
+    - {name: braces, value: {{braces}}}
+    scripts:
+    -   type: tests
+        code: >
+            console.log(["plain", "number", "truth",
+            "nothing", "braces"].map((n) => bru.getRequestVar(n)))

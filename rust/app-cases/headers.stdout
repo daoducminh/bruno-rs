@@ -1,0 +1,24 @@
+many (200 OK) - 0 ms
+shared (200 OK) - 0 ms
+host (200 OK) - 0 ms
+unicode (200 OK) - 0 ms
+invalid (200 OK) - 0 ms
+spaces (Header name must be a valid HTTP token ["X Name"])
+
+📊 Execution Summary
+┌───────────────┬────────────────────────┐
+│ Metric        │         Result         │
+├───────────────┼────────────────────────┤
+│ Status        │         ✗ FAIL         │
+├───────────────┼────────────────────────┤
+│ Requests      │ 6 (5 Passed, 1 Failed) │
+├───────────────┼────────────────────────┤
+│ Tests         │          0/0           │
+├───────────────┼────────────────────────┤
+│ Assertions    │          0/0           │
+├───────────────┼────────────────────────┤
+│ Duration (ms) │                        │
+└───────────────┴────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

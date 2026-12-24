@@ -1,0 +1,62 @@
+{
+  '5': 'five',
+  name: 'n',
+  message: 'm',
+  z: 1,
+  stack: 's',
+  in: [ { message: 'm', stack: 's', y: 2 } ]
+} [
+  {
+    '5': 'five',
+    name: 'n',
+    message: 'm',
+    z: 1,
+    stack: 's',
+    in: [ [Object] ]
+  }
+] {
+  odd: {
+    '5': 'five',
+    name: 'n',
+    message: 'm',
+    z: 1,
+    stack: 's',
+    in: [ [Object] ]
+  }
+}
+{
+  '5': 'five',
+  z: 1,
+  stack: 's',
+  message: 'm',
+  name: 'n',
+  in: [ { stack: 's', y: 2, message: 'm' } ]
+} 5n
+{ message: 'm', stack: 5, name: 'n' } { stack: 's', name: 'n' }
+{"5":"five","z":1,"stack":"s","message":"m","name":"n","in":[{"stack":"s","y":2,"message":"m"}]} [{"5":"five","z":1,"stack":"s","message":"m","name":"n","in":[{"stack":"s","y":2,"message":"m"}]}]
+{"name":"n","message":"m","z":1,"stack":"s","in":[{"message":"m","stack":"s","y":2}]} {"z":1,"stack":"s","message":"m","name":"n","in":[{"stack":"s","y":2,"message":"m"}]}
+"Request failed with status code 404" {"name":"n","message":"m","z":1,"stack":"s","in":[{"message":"m","stack":"s","y":2}]}
+"Request failed with status code 404" 
+a (200 OK) - 0 ms
+{"z":1,"stack":"s","message":"m","name":"n","in":[{"stack":"s","y":2,"message":"m"}]} {"z":1,"stack":"s","message":"m","name":"n","in":[{"stack":"s","y":2,"message":"m"}]}
+{"5":"five","name":"n","message":"m","z":1,"stack":"s","in":[{"message":"m","stack":"s","y":2}]} [{"5":"five","name":"n","message":"m","z":1,"stack":"s","in":[{"message":"m","stack":"s","y":2}]}]
+b (200 OK) - 0 ms
+{"5":"five","name":"n","message":"m","z":1,"stack":"s","in":[{"message":"m","stack":"s","y":2}]}
+undefined
+c (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 3 (3 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms

@@ -1,0 +1,19 @@
+meta {
+  name: broken
+  type: http
+  seq: 13
+}
+
+get {
+  url: http://a b/:id
+  body: none
+  auth: none
+}
+
+params:path {
+  id: 5
+}
+
+vars:pre-request {
+  v: from var
+}

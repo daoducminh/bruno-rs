@@ -1,0 +1,19 @@
+meta {
+  name: a
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo?g={{g}}&shared={{shared}}&off={{off}}&extra={{extra}}
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  console.log(bru.getGlobalEnvName(), bru.getGlobalEnvVar("g"), bru.getAllGlobalEnvVars())
+}
+
+script:post-response {
+  bru.setGlobalEnvVar("g", "changed"); bru.setGlobalEnvVar("h", "new")
+}

@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="bool" file="bool.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="bool" time="">
+      <error type="error" message="The &quot;chunk&quot; argument must be of type string or an instance of Buffer or Uint8Array. Received type boolean (true)"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="object" file="object.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="object" time="">
+      <error type="error" message="source.on is not a function"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="empty" file="empty.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="null" file="null.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="list" file="list.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="list" time="">
+      <error type="error" message="The &quot;chunk&quot; argument must be of type string or an instance of Buffer or Uint8Array. Received type boolean (true)"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="names" file="names.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="file-text" file="file-text.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="file-text" time="">
+      <error type="error" message="filePaths.forEach is not a function"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="file-missing" file="file-missing.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="file-number" file="file-number.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="file-number" time="">
+      <error type="error" message="filePath.trim is not a function"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="file-null" file="file-null.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="file-null" time="">
+      <error type="error" message="Cannot read properties of null (reading 'trim')"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="number" file="number.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="true" file="true.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="nothing" file="nothing.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="undefined" file="undefined.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="rows" file="rows.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="plain" file="plain.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="type" file="type.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="escapes" file="escapes.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="mixed" file="mixed.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="loose" file="loose.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+</testsuites>

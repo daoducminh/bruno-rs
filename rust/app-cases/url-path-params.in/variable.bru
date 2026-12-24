@@ -1,0 +1,19 @@
+meta {
+  name: variable
+  type: http
+  seq: 5
+}
+
+get {
+  url: http://localhost:18099/echo/:id
+  body: none
+  auth: none
+}
+
+params:path {
+  id: {{v}}
+}
+
+vars:pre-request {
+  v: from var
+}

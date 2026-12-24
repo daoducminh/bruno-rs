@@ -1,0 +1,5 @@
+bin.name = "bru"
+args = ["run", "a.bru", "--env", "e", "--env", "e", "--reporter-json", "out.json", "--reporter-junit", "out.xml"]
+status.code = 6
+fs.sandbox = true
+fs.base = "cli-line-env-twice.in"

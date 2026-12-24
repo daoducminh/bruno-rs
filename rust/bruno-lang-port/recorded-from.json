@@ -1,0 +1,189 @@
+{
+  "unit": "parity/adapters/lang.ts",
+  "files": 16,
+  "fingerprint": "0e50d6fa81955bd4",
+  "file_sha256": {
+    "parity/adapters/lang.ts": "f90547696c40ead6fdf79d8f35ba6e894eaae5d54a0c8d35d998fa096cbc6012",
+    "reference/bruno/packages/bruno-lang/src/index.js": "4fea7ae8af6c7207081468e317232e3a2dc3e4758e5b2d7678304d65d5cc4218",
+    "reference/bruno/packages/bruno-lang/v2/src/bruToJson.js": "1b7cf7c3a18b2b33f4c713308837ed81d538a6de61fae91ff5f1d34300ee78ab",
+    "reference/bruno/packages/bruno-lang/v2/src/collectionBruToJson.js": "15437579e9918d213047b3441ff185144251075c0d3a4dbf30406d19eca56afe",
+    "reference/bruno/packages/bruno-lang/v2/src/common/attributes.js": "cf6f02e63b05ef8f6b0bf4fb8b69ac385d2d859d4b5866de7fca10fcb4032bba",
+    "reference/bruno/packages/bruno-lang/v2/src/common/semantic-utils.js": "b99807a7154ccf117259188e130bd2b182ee4dcbb26100867702c617447a55c8",
+    "reference/bruno/packages/bruno-lang/v2/src/dotenvToJson.js": "4109cef09fdbe2aa5875e9c807c6b96b97783ee2aef22b677cbc74513486c9fb",
+    "reference/bruno/packages/bruno-lang/v2/src/envToJson.js": "7c07074b78d901055cbf1feafd0a63926149d8a421c93d2b5d8d2a337e902662",
+    "reference/bruno/packages/bruno-lang/v2/src/example/bruToJson.js": "e36cb5540bbe4748ac9064d221ead93a6d8f2b29c5b54df1d2cb8eca4c3a76dd",
+    "reference/bruno/packages/bruno-lang/v2/src/example/jsonToBru.js": "51af0495bcc88338c852c34a4ed5fc43ffc474cc26fd81f05d2b956e95346b8a",
+    "reference/bruno/packages/bruno-lang/v2/src/example/request/bruToJson.js": "6ea4e2281dec5e3b5d82b578bdfe4d9f1461b9ba8af374ee06d3f55273502317",
+    "reference/bruno/packages/bruno-lang/v2/src/example/response/bruToJson.js": "3d9661180a66f03cef5acabc7fee2dd841cd60b4b2e5e2598674985a3837d6de",
+    "reference/bruno/packages/bruno-lang/v2/src/jsonToBru.js": "95d7c185916681f2e0742bc13e3e39c5cdb2a6aa79acffd6320e494c5e5d48fc",
+    "reference/bruno/packages/bruno-lang/v2/src/jsonToCollectionBru.js": "5a1b1aed002a395e88855fb8951062c11952f4f80cd8fbe53345b73ac7cb250f",
+    "reference/bruno/packages/bruno-lang/v2/src/jsonToEnv.js": "ac59bc2f7aa4dc5ccf9d13cf56db2764156f1c67a33efdef038b10dc1a050002",
+    "reference/bruno/packages/bruno-lang/v2/src/utils.js": "c42dded5b011cc0e7df587a9bfd2fc49f4f7870d9d8faa41ece807eb9a75ca1d"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": true,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null,
+    "localtime": "Etc/UTC"
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 12138,
+  "cases_hash": "a5a0fc35ebcc35ed",
+  "coverage": {
+    "lines": 4700,
+    "reached": 4470,
+    "files": [
+      {
+        "file": "parity/adapters/lang.ts",
+        "lines": 42,
+        "reached": 42,
+        "missed": ""
+      },
+      {
+        "file": "reference/bruno/packages/bruno-lang/src/index.js",
+        "lines": 20,
+        "reached": 20,
+        "missed": ""
+      },
+      {
+        "file": "reference/bruno/packages/bruno-lang/v2/src/bruToJson.js",
+        "lines": 1231,
+        "reached": 1214,
+        "missed": "488-489, 491-492, 494-495, 497-498, 500-501, 503-504, 509-510, 1302-1304"
+      },
+      {
+        "file": "reference/bruno/packages/bruno-lang/v2/src/collectionBruToJson.js",
+        "lines": 707,
+        "reached": 680,
+        "missed": "154-155, 241-243, 267-268, 271-272, 283-284, 286-287, 289-290, 292-297, 299-300, 302-303, 305-306"
+      },
+      {
+        "file": "reference/bruno/packages/bruno-lang/v2/src/common/attributes.js",
+        "lines": 71,
+        "reached": 48,
+        "missed": "15-17, 21-22, 24-25, 30-31, 33-34, 36-37, 39-40, 42-43, 45-46, 48-49, 51-52"
+      },
+      {
+        "file": "reference/bruno/packages/bruno-lang/v2/src/common/semantic-utils.js",
+        "lines": 152,
+        "reached": 102,
+        "missed": "11-12, 26-28, 47-57, 59-64, 66-67, 91-99, 132-134, 136-139, 141-146, 148-149, 160-161"
+      },
+      {
+        "file": "reference/bruno/packages/bruno-lang/v2/src/dotenvToJson.js",
+        "lines": 7,
+        "reached": 7,
+        "missed": ""
+      },
+      {
+        "file": "reference/bruno/packages/bruno-lang/v2/src/envToJson.js",
+        "lines": 358,
+        "reached": 332,
+        "missed": "135-141, 143-147, 279-280, 282-283, 285-286, 288-289, 301-302, 304-305, 307-308"
+      },
+      {
+        "file": "reference/bruno/packages/bruno-lang/v2/src/example/bruToJson.js",
+        "lines": 124,
+        "reached": 118,
+        "missed": "102, 106-107, 125-127"
+      },
+      {
+        "file": "reference/bruno/packages/bruno-lang/v2/src/example/jsonToBru.js",
+        "lines": 202,
+        "reached": 162,
+        "missed": "18-19, 58-59, 61-67, 69-76, 108-109, 126-127, 160-176"
+      },
+      {
+        "file": "reference/bruno/packages/bruno-lang/v2/src/example/request/bruToJson.js",
+        "lines": 207,
+        "reached": 180,
+        "missed": "84-85, 112-115, 117-120, 171-179, 197-204"
+      },
+      {
+        "file": "reference/bruno/packages/bruno-lang/v2/src/example/response/bruToJson.js",
+        "lines": 123,
+        "reached": 121,
+        "missed": "66-67"
+      },
+      {
+        "file": "reference/bruno/packages/bruno-lang/v2/src/jsonToBru.js",
+        "lines": 714,
+        "reached": 714,
+        "missed": ""
+      },
+      {
+        "file": "reference/bruno/packages/bruno-lang/v2/src/jsonToCollectionBru.js",
+        "lines": 414,
+        "reached": 414,
+        "missed": ""
+      },
+      {
+        "file": "reference/bruno/packages/bruno-lang/v2/src/jsonToEnv.js",
+        "lines": 81,
+        "reached": 81,
+        "missed": ""
+      },
+      {
+        "file": "reference/bruno/packages/bruno-lang/v2/src/utils.js",
+        "lines": 247,
+        "reached": 235,
+        "missed": "28-29, 56-57, 68-69, 98-99, 104-105, 255-256"
+      }
+    ]
+  },
+  "generated": 12138,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "parity/adapters/lang.ts",
+    "reference/bruno/packages/bruno-lang/src/index.js",
+    "reference/bruno/packages/bruno-lang/v2/src/bruToJson.js",
+    "reference/bruno/packages/bruno-lang/v2/src/collectionBruToJson.js",
+    "reference/bruno/packages/bruno-lang/v2/src/common/attributes.js",
+    "reference/bruno/packages/bruno-lang/v2/src/common/semantic-utils.js",
+    "reference/bruno/packages/bruno-lang/v2/src/dotenvToJson.js",
+    "reference/bruno/packages/bruno-lang/v2/src/envToJson.js",
+    "reference/bruno/packages/bruno-lang/v2/src/example/bruToJson.js",
+    "reference/bruno/packages/bruno-lang/v2/src/example/jsonToBru.js",
+    "reference/bruno/packages/bruno-lang/v2/src/example/request/bruToJson.js",
+    "reference/bruno/packages/bruno-lang/v2/src/example/response/bruToJson.js",
+    "reference/bruno/packages/bruno-lang/v2/src/jsonToBru.js",
+    "reference/bruno/packages/bruno-lang/v2/src/jsonToCollectionBru.js",
+    "reference/bruno/packages/bruno-lang/v2/src/jsonToEnv.js",
+    "reference/bruno/packages/bruno-lang/v2/src/utils.js"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v22.24.0",
+    "v8": "12.4.254.21-node.57",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026e",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/bruno-lang-port",
+      "--count",
+      "0",
+      "--inputs",
+      "target/parity/lang.jsonl",
+      "--messages"
+    ],
+    "cwd": "../.."
+  }
+}

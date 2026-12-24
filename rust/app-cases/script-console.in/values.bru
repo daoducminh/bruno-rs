@@ -1,0 +1,23 @@
+meta {
+  name: values
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  console.log("s", 1, -0, 1.5, 1e21, NaN, true, null, undefined);
+  console.log({ a: 1, b: { c: { d: { e: 1 } } }, "k-1": [1, "two", null, undefined] }, [], {}, [[1, [2, [3, [4]]]]]);
+  console.log("%s is %d and %j %o %%", "x", 5, { a: 1 }, [1]);
+  console.info("info"); console.warn("warn"); console.error("error"); console.debug("debug");
+  console.log(new Date(0), /re/gi, new Error("boom").message, () => 1, function named() {}, Symbol("s"));
+  console.log(new Map([["a", 1]]), new Set([1, 2]), 10n, "multi\nline", ["it's", 'say "hi"', `tick`]);
+  console.log(); console.log("");
+  console.log({ long: "x".repeat(90), list: Array.from({ length: 30 }, (_, i) => i) });
+  console.log(Array.from({ length: 101 }, (_, i) => i));
+}

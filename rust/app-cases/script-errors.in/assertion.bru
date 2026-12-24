@@ -1,0 +1,16 @@
+meta {
+  name: assertion
+  type: http
+  seq: 11
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+assert {
+  res.body.a(: eq 1
+  nope.x: eq 1
+}

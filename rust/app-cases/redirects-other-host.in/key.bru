@@ -1,0 +1,21 @@
+meta {
+  name: key
+  type: http
+  seq: 10
+}
+
+get {
+  url: http://localhost:18099/reply?status=307&h=Location%3A%20http%3A%2F%2F127.0.0.1%3A18099%2Fecho
+  body: none
+  auth: apikey
+}
+
+auth:apikey {
+  key: X-Key
+  value: v
+  placement: header
+}
+
+settings {
+  forwardAuthorizationHeader: false
+}

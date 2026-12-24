@@ -1,0 +1,19 @@
+meta {
+  name: odata-quoted
+  type: http
+  seq: 8
+}
+
+get {
+  url: http://localhost:18099/echo/Items(':id')/Name
+  body: none
+  auth: none
+}
+
+params:path {
+  id: seven
+}
+
+vars:pre-request {
+  v: from var
+}

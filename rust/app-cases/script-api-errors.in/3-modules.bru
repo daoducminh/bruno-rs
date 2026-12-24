@@ -1,0 +1,49 @@
+meta {
+  name: 3-modules
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const line = (label, e) => {
+    if (e === null || typeof e !== "object") return console.log(label, "!", String(e));
+    const { stack, ...rest } = e;
+    console.log(label, "!", JSON.stringify(rest), Object.prototype.toString.call(e), e instanceof TypeError, e instanceof Error, Object.getOwnPropertyNames(e).join(), String(e));
+  };
+  try { console.log("require(\"nope\")", "=>", JSON.stringify(await (require("nope")))); } catch (e) { line("require(\"nope\")", e); }
+  try { console.log("require(\"./nope\")", "=>", JSON.stringify(await (require("./nope")))); } catch (e) { line("require(\"./nope\")", e); }
+  try { console.log("require(\"../../nope\")", "=>", JSON.stringify(await (require("../../nope")))); } catch (e) { line("require(\"../../nope\")", e); }
+  try { console.log("require()", "=>", JSON.stringify(await (require()))); } catch (e) { line("require()", e); }
+  try { console.log("require(null)", "=>", JSON.stringify(await (require(null)))); } catch (e) { line("require(null)", e); }
+  try { console.log("uuid.version(\"x\")", "=>", JSON.stringify(await (uuid.version("x")))); } catch (e) { line("uuid.version(\"x\")", e); }
+  try { console.log("uuid.parse(\"x\")", "=>", JSON.stringify(await (uuid.parse("x")))); } catch (e) { line("uuid.parse(\"x\")", e); }
+  try { console.log("uuid.v5(\"a\", \"x\")", "=>", JSON.stringify(await (uuid.v5("a", "x")))); } catch (e) { line("uuid.v5(\"a\", \"x\")", e); }
+  try { console.log("uuid.v5(\"a\", [1])", "=>", JSON.stringify(await (uuid.v5("a", [1])))); } catch (e) { line("uuid.v5(\"a\", [1])", e); }
+  try { console.log("uuid.stringify([1, 2])", "=>", JSON.stringify(await (uuid.stringify([1, 2])))); } catch (e) { line("uuid.stringify([1, 2])", e); }
+  try { console.log("path.resolve(5)", "=>", JSON.stringify(await (path.resolve(5)))); } catch (e) { line("path.resolve(5)", e); }
+  try { console.log("path.resolve(undefined)", "=>", JSON.stringify(await (path.resolve(undefined)))); } catch (e) { line("path.resolve(undefined)", e); }
+  try { console.log("path.resolve(null)", "=>", JSON.stringify(await (path.resolve(null)))); } catch (e) { line("path.resolve(null)", e); }
+  try { console.log("path.resolve({ a: 1 }, \"b\")", "=>", JSON.stringify(await (path.resolve({ a: 1 }, "b")))); } catch (e) { line("path.resolve({ a: 1 }, \"b\")", e); }
+  try { console.log("path.resolve(5, \"/a\", \"b\")", "=>", JSON.stringify(await (path.resolve(5, "/a", "b")))); } catch (e) { line("path.resolve(5, \"/a\", \"b\")", e); }
+  try { console.log("path.resolve([1])", "=>", JSON.stringify(await (path.resolve([1])))); } catch (e) { line("path.resolve([1])", e); }
+  try { console.log("path.resolve(true)", "=>", JSON.stringify(await (path.resolve(true)))); } catch (e) { line("path.resolve(true)", e); }
+  try { console.log("path.resolve(\"/a\", \"../b\")", "=>", JSON.stringify(await (path.resolve("/a", "../b")))); } catch (e) { line("path.resolve(\"/a\", \"../b\")", e); }
+  try { console.log("nanoid()", "=>", JSON.stringify(await (nanoid()))); } catch (e) { line("nanoid()", e); }
+  try { console.log("crypto.randomBytes(\"x\")", "=>", JSON.stringify(await (crypto.randomBytes("x")))); } catch (e) { line("crypto.randomBytes(\"x\")", e); }
+  try { console.log("crypto.randomBytes(-1)", "=>", JSON.stringify(await (crypto.randomBytes(-1)))); } catch (e) { line("crypto.randomBytes(-1)", e); }
+  try { console.log("crypto.randomBytes(1e6)", "=>", JSON.stringify(await (crypto.randomBytes(1e6)))); } catch (e) { line("crypto.randomBytes(1e6)", e); }
+  try { console.log("crypto.randomBytes(NaN)", "=>", JSON.stringify(await (crypto.randomBytes(NaN)))); } catch (e) { line("crypto.randomBytes(NaN)", e); }
+  try { console.log("crypto.getRandomValues()", "=>", JSON.stringify(await (crypto.getRandomValues()))); } catch (e) { line("crypto.getRandomValues()", e); }
+  try { console.log("crypto.getRandomValues([1])", "=>", JSON.stringify(await (crypto.getRandomValues([1])))); } catch (e) { line("crypto.getRandomValues([1])", e); }
+  try { console.log("crypto.getRandomValues(new Float32Array(2))", "=>", JSON.stringify(await (crypto.getRandomValues(new Float32Array(2))))); } catch (e) { line("crypto.getRandomValues(new Float32Array(2))", e); }
+  try { console.log("crypto.getRandomValues(new Uint8Array(70000))", "=>", JSON.stringify(await (crypto.getRandomValues(new Uint8Array(70000))))); } catch (e) { line("crypto.getRandomValues(new Uint8Array(70000))", e); }
+  try { console.log("crypto.getRandomValues(new Uint32Array(20000))", "=>", JSON.stringify(await (crypto.getRandomValues(new Uint32Array(20000))))); } catch (e) { line("crypto.getRandomValues(new Uint32Array(20000))", e); }
+  try { console.log("crypto.getRandomValues(new BigInt64Array(2))", "=>", JSON.stringify(await (crypto.getRandomValues(new BigInt64Array(2))))); } catch (e) { line("crypto.getRandomValues(new BigInt64Array(2))", e); }
+  try { console.log("crypto.getRandomValues({})", "=>", JSON.stringify(await (crypto.getRandomValues({})))); } catch (e) { line("crypto.getRandomValues({})", e); }
+}

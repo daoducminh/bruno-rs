@@ -1,0 +1,20 @@
+meta {
+  name: form-body
+  type: http
+  seq: 10
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  a: 1
+  b: 2
+}
+
+script:pre-request {
+  console.log(req.getBody()); req.setBody([{ name: "c", value: "3" }])
+}

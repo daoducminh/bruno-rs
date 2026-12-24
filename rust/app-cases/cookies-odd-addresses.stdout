@@ -1,0 +1,103 @@
+nope
+jar.getCookie(U, "a") TypeError Invalid URL
+jar.getCookies(U) TypeError Invalid URL
+jar.hasCookie(U, "a") TypeError Invalid URL
+jar.setCookie(U, "a", "b") TypeError Invalid URL
+jar.setCookie(U, "__Host-a", "b") TypeError Invalid URL
+jar.setCookie(U, { key: "a", value: "1" }) TypeError Invalid URL
+jar.setCookies(U, [{ key: "a", value: "1" }]) TypeError Invalid URL
+jar.setCookies(U, []) null
+jar.deleteCookies(U) TypeError Invalid URL
+jar.deleteCookie(U, "a") TypeError Invalid URL
+http://ex mple.com/
+jar.getCookie(U, "a") TypeError Invalid URL
+jar.getCookies(U) TypeError Invalid URL
+jar.hasCookie(U, "a") TypeError Invalid URL
+jar.setCookie(U, "a", "b") TypeError Invalid URL
+jar.setCookie(U, "__Host-a", "b") TypeError Invalid URL
+jar.setCookie(U, { key: "a", value: "1" }) TypeError Invalid URL
+jar.setCookies(U, [{ key: "a", value: "1" }]) TypeError Invalid URL
+jar.setCookies(U, []) null
+jar.deleteCookies(U) TypeError Invalid URL
+jar.deleteCookie(U, "a") TypeError Invalid URL
+file:///x
+jar.getCookie(U, "a") null
+jar.getCookies(U) []
+jar.hasCookie(U, "a") false
+jar.setCookie(U, "a", "b") null
+jar.setCookie(U, "__Host-a", "b") null
+jar.setCookie(U, { key: "a", value: "1" }) null
+jar.setCookies(U, [{ key: "a", value: "1" }]) null
+jar.setCookies(U, []) null
+jar.deleteCookies(U) null
+jar.deleteCookie(U, "a") null
+http://a.com/%zz
+jar.getCookie(U, "a") null
+jar.getCookies(U) []
+jar.hasCookie(U, "a") false
+jar.setCookie(U, "a", "b") null
+jar.setCookie(U, "__Host-a", "b") null
+jar.setCookie(U, { key: "a", value: "1" }) null
+jar.setCookies(U, [{ key: "a", value: "1" }]) null
+jar.setCookies(U, []) null
+jar.deleteCookies(U) null
+jar.deleteCookie(U, "a") null
+//a.com
+jar.getCookie(U, "a") TypeError Invalid URL
+jar.getCookies(U) TypeError Invalid URL
+jar.hasCookie(U, "a") TypeError Invalid URL
+jar.setCookie(U, "a", "b") TypeError Invalid URL
+jar.setCookie(U, "__Host-a", "b") TypeError Invalid URL
+jar.setCookie(U, { key: "a", value: "1" }) TypeError Invalid URL
+jar.setCookies(U, [{ key: "a", value: "1" }]) TypeError Invalid URL
+jar.setCookies(U, []) null
+jar.deleteCookies(U) TypeError Invalid URL
+jar.deleteCookie(U, "a") TypeError Invalid URL
+ http://a.com/ 
+jar.getCookie(U, "a") null
+jar.getCookies(U) []
+jar.hasCookie(U, "a") false
+jar.setCookie(U, "a", "b") null
+jar.setCookie(U, "__Host-a", "b") null
+jar.setCookie(U, { key: "a", value: "1" }) null
+jar.setCookies(U, [{ key: "a", value: "1" }]) null
+jar.setCookies(U, []) null
+jar.deleteCookies(U) null
+jar.deleteCookie(U, "a") null
+1-jar (200 OK) - 0 ms
+bru.cookies.get("a") null
+bru.cookies.has("a") false
+bru.cookies.toObject() {}
+bru.cookies.toString() ""
+bru.cookies.add({ key: "a", value: "1" }) null
+bru.cookies.remove("a") null
+bru.cookies.clear() null
+bru.cookies.add({}) Error cookieObject.key (name) is required
+2-own (200 OK) - 0 ms
+bru.cookies.get("a") TypeError Invalid URL
+bru.cookies.has("a") TypeError Invalid URL
+bru.cookies.toObject() TypeError Invalid URL
+bru.cookies.toString() TypeError Invalid URL
+bru.cookies.add({ key: "a", value: "1" }) TypeError Invalid URL
+bru.cookies.remove("a") TypeError Invalid URL
+bru.cookies.clear() TypeError Invalid URL
+bru.cookies.add({}) Error cookieObject.key (name) is required
+3-own (getaddrinfo ENOTFOUND {{none}})
+
+📊 Execution Summary
+┌───────────────┬────────────────────────┐
+│ Metric        │         Result         │
+├───────────────┼────────────────────────┤
+│ Status        │         ✗ FAIL         │
+├───────────────┼────────────────────────┤
+│ Requests      │ 3 (2 Passed, 1 Failed) │
+├───────────────┼────────────────────────┤
+│ Tests         │          0/0           │
+├───────────────┼────────────────────────┤
+│ Assertions    │          0/0           │
+├───────────────┼────────────────────────┤
+│ Duration (ms) │                        │
+└───────────────┴────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

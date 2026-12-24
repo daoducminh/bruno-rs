@@ -1,0 +1,29 @@
+meta {
+  name: 1-letters
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: text
+  auth: none
+}
+
+headers {
+  a: é
+  b: 日本
+  c: x日y
+  d: a	b
+  e: ab
+  f: ab
+  set: g
+}
+
+body:text {
+  abc
+}
+
+script:post-response {
+  console.log(JSON.stringify(res.getBody()));
+}

@@ -1,0 +1,24 @@
+meta {
+  name: 3-both
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: text
+  auth: none
+}
+
+headers {
+  Transfer-Encoding: gzip, chunked
+  Content-Length: 3
+}
+
+body:text {
+  abc
+}
+
+script:post-response {
+  console.log(JSON.stringify(res.getBody()));
+}

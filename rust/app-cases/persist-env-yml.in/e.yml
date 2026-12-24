@@ -1,0 +1,20 @@
+name: Y
+color: red
+variables:
+  - name: a
+    value: one
+  - name: off
+    value: two
+    disabled: true
+  - secret: true
+    name: token
+    description: from the vault
+  - name: count
+    value:
+      type: number
+      data: "3"
+externalSecrets:
+  type: vault
+  variables:
+    - name: remote
+      path: a/b

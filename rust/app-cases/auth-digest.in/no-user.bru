@@ -1,0 +1,16 @@
+meta {
+  name: no-user
+  type: http
+  seq: 8
+}
+
+get {
+  url: http://localhost:18099/digest
+  body: none
+  auth: digest
+}
+
+auth:digest {
+  username: 
+  password: pass
+}

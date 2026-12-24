@@ -1,0 +1,15 @@
+meta {
+  name: mixed
+  type: http
+  seq: 19
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  req.setBody([{ name: "a", value: { b: 1 } }, { value: 1 }, { name: null, value: "x" }, { name: "l", value: [1, 2] }]);
+}

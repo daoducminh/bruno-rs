@@ -1,0 +1,34 @@
+through (200 OK) - 0 ms
+dots (200 OK) - 0 ms
+slash (200 OK) - 0 ms
+dot (200 OK) - 0 ms
+absolute (200 OK) - 0 ms
+slashes (200 OK) - 0 ms
+empty (200 OK) - 0 ms
+space (200 OK) - 0 ms
+real (200 OK) - 0 ms
+realslash (200 OK) - 0 ms
+inside (200 OK) - 0 ms
+insideslash (200 OK) - 0 ms
+deep (200 OK) - 0 ms
+long (200 OK) - 0 ms
+quote (200 OK) - 0 ms
+accents (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬────────────────┐
+│ Metric        │     Result     │
+├───────────────┼────────────────┤
+│ Status        │     ✓ PASS     │
+├───────────────┼────────────────┤
+│ Requests      │ 16 (16 Passed) │
+├───────────────┼────────────────┤
+│ Tests         │      0/0       │
+├───────────────┼────────────────┤
+│ Assertions    │      0/0       │
+├───────────────┼────────────────┤
+│ Duration (ms) │                │
+└───────────────┴────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

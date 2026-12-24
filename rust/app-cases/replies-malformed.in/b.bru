@@ -1,0 +1,23 @@
+meta {
+  name: b
+  type: http
+  seq: 2
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const list = ["http://localhost:18099/raw?b64=SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LUxlbmd0aDogMg0KDQpoaQ%3D%3D","http://localhost:18099/raw?b64=SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LUxlbmd0aDogMQ0KVHJhbnNmZXItRW5jb2Rpbmc6IGNodW5rZWQNCg0KMg0KaGkNCjANCg0K","http://localhost:18099/raw?b64=SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LUxlbmd0aDogMQ0KVHJhbnNmZXItRW5jb2Rpbmc6IGd6aXANCg0KaGk%3D","http://localhost:18099/raw?b64=SFRUUC8xLjEgMjAwIE9LDQpUcmFuc2Zlci1FbmNvZGluZzogY2h1bmtlZA0KQ29udGVudC1MZW5ndGg6IDENCg0KMg0KaGkNCjANCg0K","http://localhost:18099/raw?b64=SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LUxlbmd0aDogNQ0KDQpoaQ%3D%3D","http://localhost:18099/raw?b64=SFRUUC8xLjEgMjAwIE9LDQpYIFk6IDENCkNvbnRlbnQtTGVuZ3RoOiAyDQoNCmhp"];
+    for (const [i, url] of list.entries()) {
+      try {
+        const { status, statusText, data, headers } = await require('axios').get(url);
+        console.log(i + 1, status, JSON.stringify([statusText, data, headers]));
+      } catch (e) {
+        console.log(i + 1, e.code, e.message, e.status);
+      }
+    }
+}
