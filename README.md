@@ -12,8 +12,15 @@ editor.
 You need Rust 1.88 or newer and a C compiler.
 
 ```bash
-cargo install --locked --git https://github.com/daoducminh/bruno-rs bruno-cli
+git clone https://github.com/daoducminh/bruno-rs
 ```
+
+```bash
+cargo install --locked --path bruno-rs/crates/bruno-cli
+```
+
+`cargo install --git` does not work here, because Cargo cannot read repositories with SHA-256 commit
+ids yet.
 
 The program is called `bru`, like the original. If you have both, the first one in your `PATH` runs.
 
