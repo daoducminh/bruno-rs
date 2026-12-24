@@ -602,6 +602,39 @@ module.exports.query = { ["query"]: function (a0, a1, a2) {
 } }["query"]
 }
 
+// `decomment`: binary wire; the JSON version handles inputs of other shapes.
+{
+const json = module.exports.decomment
+const call = native.decommentWire
+const encode = (a0) => {
+at = 0
+if (typeof a0 !== 'string') return false
+wStr(a0)
+return true
+}
+const decode = () => {
+let t
+t = rStr()
+return t
+}
+module.exports.decomment = { ["decomment"]: function (a0) {
+  if (illFormed(a0)) throw new TypeError('argument 1 of decomment has a lone surrogate, which a Rust String cannot hold')
+  try {
+    if (arguments.length <= 1 && !busy) {
+      busy = true
+      try {
+        if (encode(a0) && wireCall(call)) return decode()
+      } finally {
+        busy = false
+      }
+    }
+    return json(...arguments)
+  } catch (e) {
+    throw jsError(e)
+  }
+} }["decomment"]
+}
+
 // `formatLog`: binary wire; the JSON version handles inputs of other shapes.
 {
 const json = module.exports.formatLog

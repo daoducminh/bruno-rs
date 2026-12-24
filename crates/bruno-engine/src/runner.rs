@@ -16,7 +16,7 @@ use crate::identity::Setting;
 use crate::interpolate::{interpolate_value, odd_number, prompt_variables, Vars};
 use crate::network::{Network, Proxy, SystemProxies, Transport, Trust};
 use crate::persist::{self, EnvFile};
-use crate::prepare::{fill_variables, prepare, Scopes};
+use crate::prepare::{fill_variables, no_address, prepare, Scopes};
 use crate::request::{as_binary, content_type, header_name};
 use crate::script::{self, Evaluator, Host, Outcome};
 use crate::send::{multipart, new_boundary, save_cookies, Redirects, Sender};
@@ -71,11 +71,8 @@ fn is_empty_response() -> Value {
 }
 
 fn shown_request(r: &Value) -> Value {
-    let mut out = json!({"method": r["method"], "url": r["url"], "headers": r["headers"]});
-    if let Some(data) = r.get("data") {
-        out["data"] = data.clone();
-    }
-    out
+    let part = |key: &str| Some((key.to_string(), r.get(key)?.clone()));
+    Value::Object(["method", "url", "headers", "data"].into_iter().filter_map(part).collect())
 }
 
 /// Requests over protocols the command line cannot run.
@@ -338,7 +335,7 @@ impl Runner {
         (Some(Proxy { uri, bypass, login: None }), false)
     }
 
-    fn prompts(&self, request: &Value) -> Vec<String> {
+    fn prompts(&self, request: &Value) -> Result<Vec<String>, String> {
         let mut found = Vec::new();
         let hidden =
             ["vars", "collectionVariables", "folderVariables", "requestVariables", "globalEnvironmentVariables"];
@@ -347,11 +344,13 @@ impl Runner {
         }
         prompt_variables(&self.scopes.for_prompts(request).into(), &mut found);
         let vars = self.scopes.combined(&Value::Null);
-        let url = js::get_str(request, "url").unwrap_or_default();
-        for (certificate, _) in self.certificates(&vars).filter(|(_, setting)| setting.is_for(url, false)) {
-            prompt_variables(certificate, &mut found);
+        let url = js::get_str(request, "url");
+        for (certificate, setting) in self.certificates(&vars) {
+            if setting.is_for(url.ok_or_else(|| no_address("match"))?, false) {
+                prompt_variables(certificate, &mut found);
+            }
         }
-        found
+        Ok(found)
     }
 
     fn attempt(&mut self, item: &Item, shown: &str) -> Result<Value, String> {
@@ -371,7 +370,7 @@ impl Runner {
                 "shouldStopRunnerExecution": stop,
             })
         };
-        let prompts = self.prompts(&request);
+        let prompts = self.prompts(&request)?;
         if !prompts.is_empty() {
             let why = format!(
                 "Prompt variables detected in request. CLI execution is not supported for requests with prompt variables. \nPrompts: {}",
@@ -420,7 +419,7 @@ impl Runner {
                 request["data"]["variables"] = parsed;
             }
         }
-        let mut url = js::get_str(&request, "url").unwrap_or_default().to_string();
+        let mut url = js::get_str(&request, "url").ok_or_else(|| no_address("indexOf"))?.to_string();
         if !has_scheme(&url) {
             url = format!("http://{url}");
         }
@@ -581,8 +580,9 @@ impl Runner {
         let limit = setting("timeout").filter(|t| t.as_f64().is_some_and(|t| t > 0.0)).or(request.get("timeout"));
         let timeout = match crate::axios::timeout(limit) {
             Ok(timeout) => timeout,
-            Err(message) => return Ok(Err(message)),
+            Err(e) => return Ok(Err(e.message)),
         };
+        let limit = limit.map(js::to_string).unwrap_or_default();
         let names = |v: Option<&Value>| -> Vec<String> {
             v.and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).map(str::to_string).collect()
         };
@@ -598,7 +598,7 @@ impl Runner {
         let aws = take(request, "awsv4config").and_then(aws_credentials);
         let digest = take(request, "digestConfig").filter(|c| {
             println!("Digest Auth Interceptor Initialized");
-            let ready = ["username", "password"].iter().all(|k| js::get_str(c, k).is_some_and(|v| !v.is_empty()));
+            let ready = auth::has_login(c);
             if !ready {
                 eprintln!("Required Digest Auth fields (username/password) are not present");
             }
@@ -646,7 +646,8 @@ impl Runner {
             Err(failure) if failure.message == crate::http::UNREADABLE => return Err(failure.message),
             Err(failure) => {
                 add_sent_headers(request, &failure.sent);
-                return Ok(Err(failure.message));
+                let is_late = failure.message == crate::http::TIMED_OUT;
+                return Ok(Err(if is_late { format!("timeout of {limit}ms exceeded") } else { failure.message }));
             }
         };
         if !self.options.disable_cookies {

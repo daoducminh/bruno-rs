@@ -97,6 +97,12 @@ pub fn prepare(
         "pathname": path.to_string_lossy(),
         "tags": tags,
     });
+    // Scripts see what a request lacks as `undefined`.
+    for key in ["method", "url", "name"] {
+        if out[key].is_null() {
+            out.as_object_mut().and_then(|o| o.shift_remove(key));
+        }
+    }
     if let Some(params) = request.get("params").and_then(Value::as_array) {
         out["pathParams"] = params.iter().filter(|p| js::get_str(p, "type") == Some("path")).cloned().collect();
     }
@@ -265,7 +271,7 @@ fn add_body(
         "json" => {
             if let Some(text) = js::get_str(&body, "json").filter(|t| !t.is_empty()) {
                 default("application/json".into());
-                out["data"] = decomment(text).into();
+                out["data"] = decomment(text).unwrap_or_else(|_| text.into()).into();
             }
         }
         "text" | "xml" | "sparql" => {
@@ -310,7 +316,7 @@ fn add_body(
             if let Some(q) = js::get(&body, "graphql.query") {
                 data.insert("query".into(), q.clone());
             }
-            data.insert("variables".into(), decomment(variables).into());
+            data.insert("variables".into(), decomment(variables)?.into());
             out["data"] = data.into();
         }
         "none" if js::get_str(request, "auth.mode") != Some("awsv4") => default(Value::Null),
@@ -337,7 +343,9 @@ pub fn fill_variables(request: &mut Value, scopes: &Scopes) -> Result<(), String
     let fill = |s: &str| interpolate(s, &vars, false);
     let fill_json = |s: &str| interpolate(s, &vars, true);
 
-    text_in(&mut request["url"], &fill);
+    if let Some(url) = request.get_mut("url") {
+        text_in(url, &fill);
+    }
     if let Some(headers) = request["headers"].as_object_mut() {
         let filled = std::mem::take(headers).into_iter().map(|(k, mut v)| {
             text_in(&mut v, &fill);
@@ -390,7 +398,8 @@ pub fn fill_variables(request: &mut Value, scopes: &Scopes) -> Result<(), String
         }
     }
     if let Some(params) = request.get("pathParams").and_then(Value::as_array).filter(|p| !p.is_empty()) {
-        request["url"] = fill_path(js::get_str(request, "url").unwrap_or_default(), params)?.into();
+        request["url"] =
+            fill_path(js::get_str(request, "url").ok_or_else(|| no_address("startsWith"))?, params)?.into();
     }
 
     if let Some(basic) = request.as_object_mut().and_then(|r| r.shift_remove("basicAuth")) {
@@ -458,6 +467,11 @@ pub fn fill_variables(request: &mut Value, scopes: &Scopes) -> Result<(), String
         }
     }
     Ok(())
+}
+
+/// What the original says about a request without a `url`, by what it does with it first.
+pub fn no_address(step: &str) -> String {
+    format!("Cannot read properties of undefined (reading '{step}')")
 }
 
 /// Puts path parameters into `/:name` and OData-style `/Items(:id)` segments.

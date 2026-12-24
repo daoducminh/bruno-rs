@@ -1,0 +1,24 @@
+comments (200 OK) - 0 ms
+open (Line 1: Unexpected token ILLEGAL)
+text (Failed to parse GraphQL variables: Unexpected token 'o', "nope " is not valid JSON)
+list (200 OK) - 0 ms
+markup (Failed to parse GraphQL variables: Unexpected token '<', "<a/>" is not valid JSON)
+blank (Failed to parse GraphQL variables: Unexpected end of JSON input)
+
+📊 Execution Summary
+┌───────────────┬────────────────────────┐
+│ Metric        │         Result         │
+├───────────────┼────────────────────────┤
+│ Status        │         ✗ FAIL         │
+├───────────────┼────────────────────────┤
+│ Requests      │ 6 (2 Passed, 4 Failed) │
+├───────────────┼────────────────────────┤
+│ Tests         │          0/0           │
+├───────────────┼────────────────────────┤
+│ Assertions    │          0/0           │
+├───────────────┼────────────────────────┤
+│ Duration (ms) │                        │
+└───────────────┴────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

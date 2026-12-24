@@ -124,19 +124,47 @@ fn registrable(host: &str) -> Option<String> {
             return Some(top.into());
         }
     }
+    let host = host.trim_end_matches('.');
     let is_address = host.contains(':') || host.parse::<std::net::Ipv4Addr>().is_ok();
-    if is_address {
+    if is_address || !is_host_name(host) {
         None
     } else {
         psl::domain_str(host).map(String::from)
     }
 }
 
+/// Whether tldts, which knows the public suffixes, takes this for the name of a host.
+fn is_host_name(host: &str) -> bool {
+    let labels: Vec<&str> = host.split('.').collect();
+    let is_known = |c: char| matches!(c, 'a'..='z' | '0'..='9' | '-' | '_') || !c.is_ascii();
+    let is_label = |(at, label): (usize, &&str)| {
+        let ends_well = at + 1 == labels.len() || (at == 0 || !label.is_empty()) && !label.ends_with(['-', '_']);
+        label.len() <= 63 && label.chars().all(is_known) && ends_well
+    };
+    !host.is_empty()
+        && host.len() <= 255
+        && !host.starts_with('-')
+        && !host.ends_with('-')
+        && labels.iter().enumerate().all(is_label)
+}
+
+/// The domains under which cookies for a host are looked up.
+fn domains_of(host: &str) -> Vec<String> {
+    let Some(base) = registrable(host).filter(|base| base != host) else { return vec![host.into()] };
+    let host = host.strip_suffix('.').unwrap_or(host);
+    let below = &host[..host.len().saturating_sub(base.len() + 1)];
+    let mut domains = vec![base];
+    for label in below.rsplit('.') {
+        domains.push(format!("{label}.{}", domains[domains.len() - 1]));
+    }
+    domains
+}
+
 /// The host of an address as cookies know it.
 fn host_of(url: &Url) -> Option<String> {
     url.host().map(|h: Host<&str>| match h {
         Host::Ipv6(address) => address.to_string(),
-        other => other.to_string(),
+        other => other.to_string().to_lowercase(),
     })
 }
 
@@ -159,7 +187,7 @@ impl Cookie {
         let pair = parts.next()?.trim().split(['\n', '\r', '\0']).next()?;
         let pair = pair.strip_prefix('=').unwrap_or(pair);
         let (key, value) = pair.split_once('=').filter(|(key, _)| !key.is_empty()).unwrap_or(("", pair));
-        if header.trim().is_empty() || pair.trim().contains(char::is_control) {
+        if header.is_empty() || pair.trim().contains(char::is_control) {
             return None;
         }
         let (mut fields, mut expires, mut extensions) = (Map::new(), None, Vec::new());
@@ -298,6 +326,7 @@ impl Jar {
                  configure your CookieJar with {{allowSpecialUseDomain: true, rejectPublicSuffixes: false}}."
             ));
         }
+        let domains = domains_of(&host);
         let now = time::now_ms();
         self.cookies.retain(|c| c.expiry().is_none_or(|at| at > now));
         let mut found: Vec<Cookie> = self
@@ -305,11 +334,8 @@ impl Jar {
             .iter_mut()
             .filter(|c| {
                 let domain = c.text("domain");
-                if c.is("hostOnly") {
-                    domain == host
-                } else {
-                    domain_matches(&host, domain)
-                }
+                let fits = if c.is("hostOnly") { domain == host } else { domain_matches(&host, domain) };
+                fits && domains.iter().any(|one| one == domain)
             })
             .filter(|c| path_matches(u.path(), c.text("path")) && (!c.is("secure") || secure))
             .map(|c| {

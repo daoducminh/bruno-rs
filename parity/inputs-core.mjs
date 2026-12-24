@@ -1,14 +1,15 @@
 // Prints recording inputs for adapters/core.ts: YAML files of the Bruno checkout and random
 // values. `RUST_ANYTHING_SEED` changes the random ones and `RUST_ANYTHING_CASES` how many there are.
 // DIFFERENCES.md says what is left out, under "Rare input": maps and lists as keys and aliases of
-// themselves in YAML, half surrogate pairs, numbers that no double can hold, and `..` in addresses.
+// themselves in YAML, half surrogate pairs, numbers that no double can hold, `..` in addresses, and
+// broken regular expressions in JSON bodies.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const root = path.resolve(process.argv[2]);
 const YAML = createRequire(path.join(root, 'packages/bruno-filestore/package.json'))('yaml');
-const count = Number(process.env.RUST_ANYTHING_CASES ?? 200);
+const count = Number(process.env.RUST_ANYTHING_CASES ?? 225);
 
 const encode = (v) => {
   if (v === undefined) return { $undefined: true };
@@ -203,7 +204,7 @@ each(3 * count, () => {
 const sites = ['http://example.com/', 'https://example.com/a/b', 'https://www.example.com/a', 'http://api.example.com/a/b/c?d', 'http://localhost:8080/a/', 'http://127.0.0.1/x', 'https://example.co.uk/', 'http://other.org/a'];
 const attribute = () => pick(['Path=/', 'Path=/a', 'Path=/a/', 'path=a', 'Path=', 'Domain=example.com', 'Domain=.example.com', 'Domain=www.example.com', 'domain=Example.COM', 'Domain=co.uk', 'Domain=com', 'Domain=localhost', 'Domain=127.0.0.1', 'Domain=[::1]', 'Domain=::1', 'Domain=test', 'Domain=bücher.example', 'Domain=', 'Secure', 'HttpOnly', 'SameSite=Strict', 'SameSite=x', 'Max-Age=0', 'Max-Age=-5', 'Max-Age=4000000000', 'Max-Age=x', 'Expires=Thu, 01 Jan 2015 00:00:00 GMT', 'Expires=Thu, 01-Jan-2099 00:00:00 GMT', 'expires=1 jan 99 1:2:3', 'Expires=soon', 'odd', '=']);
 const cookie = () => [pick(['a=1', 'a=2', 'b="q r"', 'c', '=v', 'd=', 'a = 3 ', 'é=ü', '1=x', '0=y', '__Secure-s=1', '__Host-h=1', 'e=x=y', '']), ...some(3, attribute)].join(pick(['; ', ';', ' ; ']));
-const oddAddresses = ['', 'x', '/a?b=c', '?q', '//h/a', 'http://', 'http://ex mple.com/a', 'http://[::1', 'http://h:99999/', 'https:example.com/a', 'mailto:x@y', 'data:x', 'file:///a', ' http://example.com/a ', 'http://example.com/%zz', 'http://[::1]:8080/a', 'http://test/', 'https://EXAMPLE/a', 'http://local:8080/', 'http://invalid/a', 'http://a.test/', 'http://www.bücher.example/a', 'http://example.com./'];
+const oddAddresses = ['', 'x', '/a?b=c', '?q', '//h/a', 'http://', 'http://ex mple.com/a', 'http://[::1', 'http://h:99999/', 'https:example.com/a', 'mailto:x@y', 'data:x', 'file:///a', ' http://example.com/a ', 'http://example.com/%zz', 'http://[::1]:8080/a', 'http://test/', 'https://EXAMPLE/a', 'http://local:8080/', 'http://invalid/a', 'http://a.test/', 'http://www.bücher.example/a', 'http://example.com./', 'http://a_.example.com/', 'http://a!b.example.com/a', 'http://-a.example.com/', 'http://a..example.com/', 'httpz://A.Example.com/a'];
 const site = () => (rnd(30) ? pick(sites) : pick(oddAddresses));
 each(count, () => emit('sendCookies', some(6, () => [site(), cookie()]), some(3, site).concat(sites[1])));
 
@@ -223,16 +224,17 @@ each(count, () => {
   if (isLeftOutUrl(url)) return;
   const form = rnd(5) < 2;
   const headers = form ? { [pick(['Content-Type', 'content-type'])]: pick(['application/x-www-form-urlencoded', 'application/x-www-form-urlencoded; charset=utf-8', 'Application/X-WWW-Form-Urlencoded']) } : maybe({ 'content-type': 'application/json' }) ?? {};
-  const content = form ? some(4, () => pick(['b=2', 'c=%20+%C3%A9', 'oauth_y=1', 'oauth_y=2', 'a=1', 'oauth_nonce=body', 'd', '='])).join('&') : pick([undefined, '', '{"a":"é"}', 'text']);
+  const content = form ? some(4, () => pick(['b=2', 'c=%20+%C3%A9', 'é%41%', '中=%zz%E4+é', '%4+1é', 'oauth_y=1', 'oauth_y=2', 'a=1', 'oauth_nonce=body', 'd', '='])).join('&') : pick([undefined, '', '{"a":"é"}', 'text']);
   emit('signOAuth1', { url, method: pick(['GET', 'post', 'PUT', 'HEAD', 'DELETE']), headers, data: content, oauth1config: {
     consumerKey: word(), consumerSecret: word(), accessToken: maybe(word()), accessTokenSecret: maybe(word()), callbackUrl: maybe('http://cb/?x=1'), verifier: maybe(word()), signatureMethod: pick(['HMAC-SHA1', 'HMAC-SHA256', 'HMAC-SHA512', 'PLAINTEXT', 'RSA-SHA256', '', undefined, 'MD5']),
     privateKey: pick(['', undefined]), privateKeyType: 'text', timestamp: pick(['1700000000', '5']), nonce: pick(['n', word() || 'm']), version: pick(['1.0', '', '2']), realm: maybe('a"b\\c'), placement: pick(['header', 'query', 'body', '', undefined, 'odd']), includeBodyHash: pick([true, false, undefined])
   } });
 });
 const challenge = () => `${pick(['Digest', 'digest', 'DIGEST', ' Digest', 'Digestive', 'Digest realm="x",', 'Basic', 'Dig'])} ${some(6, () => pick(['realm="r"', 'realm="a b"', 'nonce="abc"', 'nonce=abc=', 'realm="r"', 'nonce="n"', 'qop="auth"', 'qop=auth', 'qop="auth,auth-int"', 'qop="auth-int"', 'QOP="AUTH"', 'opaque="o"', 'algorithm=MD5', 'algorithm=md5', 'algorithm=SHA-256', 'stale=false', 'odd', 'realm=""'])).join(pick([', ', ',']))}`;
+const login = (all) => pick(rnd(20) ? all : [' ', '', 'undefined']);
 each(count, () => {
   const url = address(local);
-  if (!isLeftOutUrl(url)) emit('signDigest', url, pick(['GET', 'post']), { username: pick(['u', 'é', 'a"b']), password: pick(['p', 'é']) }, challenge());
+  if (!isLeftOutUrl(url)) emit('signDigest', url, pick(['GET', 'post']), { username: login(['u', 'é', 'a"b']), password: login(['p', 'é']) }, challenge());
 });
 each(count, () => {
   const headers = Object.fromEntries(some(3, () => [pick(['X-A', 'x-b', 'Accept']), pick(['1', ' a  b ', 'é', ''])]));
@@ -246,16 +248,17 @@ const special = [
   [['Host', 'host'], ['other.example', 's3.amazonaws.com', '']], [['X-Amz-Date', 'x-amz-date'], ['20200101T000000Z', 'soon', '']], [['Date', 'date'], ['Tue, 27 Mar 2007 19:36:42 +0000', '2020-02-03T04:05:06Z', '2020-02-03', '3 february 2020 4:05 pm EST', '2/3/20 24:00 GMT-0130', 'yesterday', '']],
   [['X-Amz-Content-Sha256'], ['UNSIGNED-PAYLOAD', '']], [['X-Amz-Security-Token', 'x-amz-security-token'], ['mine', '']], [['Content-Type', 'content-type'], ['application/json', 'text/plain', '']], [['Content-Length'], ['3']]
 ];
+// Both programs refuse every other scheme, so a signature for it is never sent.
+const isWeb = (url) => { try { return /^https?:$/.test(new URL(url).protocol); } catch { return true; } };
 each(count, () => {
-  const url = address(amazon.map((host) => `http://${host}`));
+  const url = address(amazon.map((host) => `${pick(['http', 'https'])}://${host}`));
   const headers = { Accept: 'application/json, text/plain, */*' };
   for (const [named, values] of [...some(3, () => signable), ...special.filter(() => !rnd(6))]) {
     const name = pick(named);
     if (!Object.keys(headers).some((k) => k.toLowerCase() === name.toLowerCase())) headers[name] = pick(values);
   }
   const config = { accessKeyId: 'AKID', secretAccessKey: pick(['SECRET', 'é']), sessionToken: pick(['', 'S', null]), service: pick(['s3', 'execute-api', '', 'email', null]), region: pick(['', 'eu-west-1', null]) };
-  // An address without a host is refused right after it is signed, so nobody sees its signature.
-  if (!isLeftOutUrl(url) && !/^(mailto|data|file):/.test(url)) emit('signAws', config, pick(['GET', 'POST', 'put', 'DELETE']), url, headers, pick(['', 'x', '{"a":"é"}']));
+  if (!isLeftOutUrl(url) && isWeb(url)) emit('signAws', config, pick(['GET', 'POST', 'put', 'DELETE']), url, headers, pick(['', 'x', '{"a":"é"}']));
 });
 
 // ------------------------------------------------------------------ tokens
@@ -273,7 +276,9 @@ each(count, () => emit('signToken', payload(), secret(), { algorithm: maybe(hmac
 const base64 = (text) => Buffer.from(text).toString('base64url');
 const jwt = createRequire(path.join(root, 'packages/bruno-js/package.json'))('jsonwebtoken');
 const token = () => {
-  const made = (() => { try { return jwt.sign(encode({ iat: now, ...claims() }), 's', { algorithm: hmac() }); } catch { return `${base64('{"alg":"HS256","typ":"JWT"}')}.${base64('{"a":1}')}.x`; } })();
+  const body = encode(claims());
+  // Without a time of its own a token gets the current one, and every recording would differ.
+  const made = (() => { try { return jwt.sign({ ...body, iat: body.iat || now }, 's', { algorithm: hmac() }); } catch { return `${base64('{"alg":"HS256","typ":"JWT"}')}.${base64('{"a":1}')}.x`; } })();
   return rnd(6) ? made : damage(made, ['A', '-', '=', '.', '+', '/', ' ', 'é'], 1);
 };
 each(count, () => emit('verifyToken', rnd(9) ? token() : pick([undefined, null, '', 5, 'x', 'x.y', 'x.y.z', {}, '..']), rnd(3) ? 's' : secret(), chosen(toVerify, rnd(4))));
@@ -281,6 +286,33 @@ each(count, () => {
   const written = [['{"alg":"HS256","typ":"JWT"}', '{"alg":"HS256"}', 'x', '5', 'null', '"JWT"', ''], ['{"a":1}', '[1]', 'text', '5', '"x"', 'null', 'é', '', '{"a":', '{"é":1}'], ['', 'abc', 'a+b', 'a_b', 'a']];
   const [head, content, signature] = written.map(pick);
   emit('decodeToken', rnd(4) ? `${base64(head)}.${base64(content)}.${signature}` : pick([token(), undefined, null, 5, 'x', '', 'a.b', {}, 'a.b.c.d']), pick([{}, {}, { complete: true }, { json: true }, { json: true, complete: true }]));
+});
+
+// ------------------------------------------------------------------ JSON bodies
+const decomment = createRequire(path.join(root, 'packages/bruno-cli/package.json'))('decomment');
+const note = () => pick(['// note', '// it\'s "here"', '//', '/* a */', '/* a\n   b */', '/**/', '/* {{x}} // y */', '/* open', '<!-- c', '--> d', '# no']);
+const gap = () => pick(['', '', ' ', '  ', '\t', '\n', '\n  ', '\n\n', '\r\n', '\r\n  ', '\r', '\u2028', '\u00a0', '\ufeff']);
+const bits = [
+  '{', '{', '}', '}', '[', ']', '(', ')', ':', ',', ',', '"a"', '"b c"', '"é😀"', '"\\""', '"\\\\"', '"http://x/y"', '"/* no */"', "'s'", '"open', '"two\nlines"', '"\\\nnext"',
+  '"\\u00e9\\x41\\u{1F600}\\0"', '"\\u12"', '"\\x1"', '"\\u{110000}"', '"\\8"', '`t\n${ {a: 1} } u`', '`${', '`\\x4`', '`\\01`', '`\\u{41}\\u1`', '`open',
+  '1', '-1.5e3', '.5', '1e', '1.e+2', '0x1F', '0x', '0b11', '0b2', '0o17', '0o8', '017', '018', '019a', '1a', '1é', '1😀', '1𝒳', '...', '>>>=', '=>', '&&', '-', '=', '{{name}}', '{{a-b}}', '{{$x}}',
+  'null', 'true', 'this', 'if', 'function', 'function f() {}', '= function() {}', 'é', '𝒳', 'ª', '\u200d', '\\u0061b', '\\u{62}', '\\u0031', '\\u006eull', '\\x', 'ⴰ𞤀', '😀', '#', '@', '\\', '/', '/', '/re/g', '/[/]/', '/\\//', '\u0085'
+];
+const value = (depth) => pick([
+  () => pick(['1', '-2.50', '"a"', '"//"', '"it\'s"', '"\\"/*\\""', 'null', '{{x}}', '"{{y}}"', '"é😀"']), () => `[${some(3, () => value(depth + 1)).map((v) => gap() + v + gap()).join(',')}]`,
+  () => `{${some(3, () => `"k": ${value(depth + 1)}`).map((v) => gap() + v + gap()).join(',')}}`
+].slice(0, depth > 3 ? 1 : 3))();
+/** Puts comments between the parts of a text, or damages it. */
+const noted = (text) => text.replace(/[\s,]+/g, (blank) => (rnd(4) ? blank : pick([blank + note() + blank, blank + note() + '\n', `\n${gap()}${note()}${gap()}\n`])));
+const bodies = [
+  () => noted(value(0)), () => noted(value(0)), () => damage(noted(value(0)), ['"', "'", '\n', '/', '//', '*/', '\\', '`']), () => some(8, () => pick(bits) + gap()).join(''), () => some(8, () => pick(bits) + gap()).join(''),
+  () => some(6, () => pick(['<a>', '</a>', 'text', '  ', '<!-- c -->', '<!-- c\n -->', '<!--', '-->', '// x', '"q', '\n', '\n  ', '\r\n'])).join('')
+];
+each(4 * count, () => {
+  const body = pick(bodies)().replace(/^(?=\s*$)/, () => (rnd(9) ? '{' : ''));
+  // A regular expression outside of quotes is taken for a valid one.
+  try { decomment(body); } catch (e) { if (/: Invalid regular expression$/.test(e.message)) return; }
+  emit('decomment', body);
 });
 
 process.stdout.write([...lines].join('\n') + '\n');

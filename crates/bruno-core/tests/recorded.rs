@@ -33,6 +33,7 @@ fn call(name: &str, args: Vec<Value>) -> Result<Value, String> {
         "parseJson" => port::parse_json(text(0)),
         "interpolate" => port::interpolate(text(0), value(1)).map(Value::from),
         "query" => port::query(value(0), text(1), list(2)).map(Value::from),
+        "decomment" => port::decomment(text(0)).map(Value::from),
         "formatLog" => port::format_log(list(0), value(1) == true).map(Value::from),
         "sendCookies" => {
             let urls = list(1).iter().map(|v| v.as_str().unwrap_or_default().to_string()).collect();

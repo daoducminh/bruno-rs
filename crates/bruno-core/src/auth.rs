@@ -79,19 +79,13 @@ pub fn oauth1(request: &mut Value, collection: &Path) -> Result<(), String> {
     let placement = or("placement", "header");
     let data = body_text(request);
     let mut extra: Vec<(String, String)> = Vec::new();
-    // Like `URLSearchParams`, without a `?` at the start.
-    let pairs = |s: &str| -> Vec<(String, String)> {
-        url::form_urlencoded::parse(s.strip_prefix('?').unwrap_or(s).as_bytes())
-            .map(|(k, v)| (k.into_owned(), v.into_owned()))
-            .collect()
-    };
     let raw_url = js::get_str(request, "url").unwrap_or_default().to_string();
     let url = Url::parse(&raw_url).ok();
     if let Some(q) = url.as_ref().and_then(Url::query) {
-        extra.extend(pairs(&q.replace('+', "%2B")));
+        extra.extend(address::search_params(&q.replace('+', "%2B")));
     }
     if form && (placement == "body" || !matches!(method.as_str(), "GET" | "HEAD")) {
-        for (k, v) in pairs(&data) {
+        for (k, v) in address::search_params(&data) {
             if k.starts_with("oauth_") {
                 set_pair(&mut oauth, &k, v)
             } else {
@@ -156,7 +150,7 @@ pub fn oauth1(request: &mut Value, collection: &Path) -> Result<(), String> {
             request["url"] = u.to_string().into();
         }
         "body" => {
-            let mut fields = if form { pairs(&data) } else { Vec::new() };
+            let mut fields = if form { address::search_params(&data) } else { Vec::new() };
             for (k, v) in &oauth {
                 set_pair(&mut fields, k, v.clone());
             }
@@ -238,7 +232,13 @@ pub fn aws(
     address::check_slashes(url)?;
     let url = &address::parsed(url)?;
     let get = |k: &str| text(config, k);
-    let (host_service, host_region) = aws_host(&address::host_with_port(url));
+    // A name counts in these two spellings only.
+    let own = |name: &str| {
+        let find = |name: &str| headers.iter().find(|(k, v)| k == name && !v.is_empty()).map(|(_, v)| v.clone());
+        find(name).or_else(|| find(&name.to_lowercase()))
+    };
+    let host = address::host_with_port(url);
+    let (host_service, host_region) = aws_host(&host);
     let or = |given: String, guessed: Option<String>| {
         Some(given).filter(|s| !s.is_empty()).or(guessed.filter(|s| !s.is_empty()))
     };
@@ -252,11 +252,6 @@ pub fn aws(
         target = address::encode_uri(&address::strictly_decoded(&target, ";/?:@&=+$,#").ok_or("URI malformed")?);
     }
 
-    // A name counts in these two spellings only.
-    let own = |name: &str| {
-        let find = |name: &str| headers.iter().find(|(k, v)| k == name && !v.is_empty()).map(|(_, v)| v.clone());
-        find(name).or_else(|| find(&name.to_lowercase()))
-    };
     let stamp = match own("X-Amz-Date") {
         Some(stamp) => stamp,
         None => {
@@ -271,7 +266,7 @@ pub fn aws(
             add.push((name.into(), value));
         }
     };
-    put("Host", address::host_with_port(url));
+    put("Host", host);
     if !body.is_empty() {
         put("Content-Type", "application/x-www-form-urlencoded; charset=utf-8".into());
         put("Content-Length", body.len().to_string());
@@ -299,7 +294,8 @@ pub fn aws(
 
     let (path, query) = target.split_once('?').unwrap_or((&target, ""));
     let mut fields: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    for pair in query.split('&') {
+    // Node.js reads no more than 1000.
+    for pair in query.split('&').take(1000) {
         let (name, value) = pair.split_once('=').unwrap_or((pair, ""));
         let decode = |s: &str| rfc3986(&percent_decode_str(&s.replace('+', " ")).decode_utf8_lossy());
         if !name.is_empty() {
@@ -313,6 +309,7 @@ pub fn aws(
     }
     let query =
         fields.iter().flat_map(|(k, all)| all.iter().map(move |v| format!("{k}={v}"))).collect::<Vec<_>>().join("&");
+    let path = if path.is_empty() { "/" } else { path };
     let path = if is_s3 {
         address::strictly_decoded(&path.replace('+', " "), "")
             .ok_or("URI malformed")?
@@ -325,11 +322,11 @@ pub fn aws(
     };
 
     let request = format!("{}\n{path}\n{query}\n{canonical}\n{names}\n{hash}", method.to_uppercase());
-    let date = stamp.get(..8).unwrap_or(&stamp);
+    let date = String::from_utf16_lossy(&stamp.encode_utf16().take(8).collect::<Vec<_>>());
     let scope = format!("{date}/{region}/{service}/aws4_request");
     let to_sign = format!("AWS4-HMAC-SHA256\n{stamp}\n{scope}\n{}", hex::encode(Sha256::digest(request)));
     let mut key = format!("AWS4{}", get("secretAccessKey")).into_bytes();
-    for part in [date, &region, &service, "aws4_request", &to_sign] {
+    for part in [&date, &region, &service, "aws4_request", &to_sign] {
         key = mac::<Hmac<Sha256>>(&key, part.as_bytes());
     }
     let credential = get("accessKeyId");
@@ -361,6 +358,11 @@ fn aws_host(host: &str) -> (Option<String>, Option<String>) {
         Some(r) => (Some("s3".into()), Some(r)),
         None => (service, region),
     }
+}
+
+/// Whether there are a user name and a password to answer a digest challenge with.
+pub fn has_login(config: &Value) -> bool {
+    ["username", "password"].iter().all(|key| present(&text(config, key)))
 }
 
 /// Answers a digest challenge; to any other there is no answer. `log` receives what Bruno prints while it works.

@@ -8,6 +8,8 @@
   <testsuite name="open" file="open.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
   <testsuite name="basic" file="basic.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
   <testsuite name="no-user" file="no-user.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="blank-user" file="blank-user.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="undefined-password" file="undefined-password.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
   <testsuite name="no-nonce" file="no-nonce.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
   <testsuite name="unknown" file="unknown.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
 </testsuites>

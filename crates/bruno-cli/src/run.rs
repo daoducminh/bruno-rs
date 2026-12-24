@@ -298,14 +298,19 @@ fn reports(args: &Args) -> Result<Vec<(&'static str, Arg)>, Stop> {
 fn not_run(runner: &Runner, item: &Item, reason: &str) -> Value {
     let shown = runner.collection.relative(&item.path);
     let request = |k: &str| js::get(&item.data, &format!("request.{k}")).filter(|v| js::truthy(v)).cloned();
-    json!({
+    let mut result = json!({
         "test": {"filename": shown},
         "request": {"method": request("method"), "url": request("url"), "headers": null, "data": null},
         "response": {"status": "skipped", "statusText": null, "data": null, "responseTime": 0},
         "status": "skipped", "skipped": true, "skipReason": reason,
         "assertionResults": [], "testResults": [], "preRequestTestResults": [], "postResponseTestResults": [],
-        "runDuration": 0, "suitename": strip_extension(&item.path.to_string_lossy()), "name": item.name(), "path": shown,
-    })
+        "runDuration": 0, "suitename": strip_extension(&item.path.to_string_lossy()),
+    });
+    if let Some(name) = item.name() {
+        result["name"] = name.into();
+    }
+    result["path"] = shown.into();
+    result
 }
 
 fn unreadable(shown: &str, error: &str) -> Value {
@@ -351,7 +356,9 @@ fn run_all(runner: &mut Runner, items: &[Rc<Item>], args: &Args) -> Result<Vec<V
         let mut result = runner.run(item);
         result["runDuration"] = js::num(start.elapsed().as_secs_f64());
         result["suitename"] = strip_extension(&item.path.to_string_lossy()).into();
-        result["name"] = item.name().into();
+        if let Some(name) = item.name() {
+            result["name"] = name.into();
+        }
         result["path"] = runner.collection.relative(&item.path).into();
         report::sanitize(&mut result, &hide);
         let has_headers = |part: &str| js::get(&result, part).and_then(Value::as_object).is_some_and(|h| !h.is_empty());
@@ -369,7 +376,7 @@ fn run_all(runner: &mut Runner, items: &[Rc<Item>], args: &Args) -> Result<Vec<V
             if let Some(why) = failure {
                 let line = format!(
                     "Bail: Stopping run, {why} in \"{}\". Remaining {} request(s) skipped.",
-                    item.name(),
+                    item.name().unwrap_or("undefined"),
                     rest.len()
                 );
                 println!("\n{}", style::orange(line));
@@ -385,7 +392,7 @@ fn run_all(runner: &mut Runner, items: &[Rc<Item>], args: &Args) -> Result<Vec<V
         if next.is_null() {
             break;
         }
-        match items.iter().position(|i| next.as_str() == Some(i.name())) {
+        match items.iter().position(|i| next.is_string() && next.as_str() == i.name()) {
             Some(i) => at = i,
             None => eprintln!("Could not find request with name '{}'", js::to_string(&next)),
         }

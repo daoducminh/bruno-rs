@@ -42,6 +42,7 @@ source closely.
 | lodash 4.18.1 (`get`, `merge`) | `js.rs` | MIT, Copyright OpenJS Foundation and other contributors; based on Underscore.js, copyright Jeremy Ashkenas, DocumentCloud and Investigative Reporters & Editors |
 | @faker-js/faker 9.9.0 (names, formats and many of the words of random values) | `mock.rs` | MIT, Faker - Copyright (c) 2022-2025, voluntary contributions made by many individuals; faker.js - Copyright (c) 2011-2020 Marak Squires |
 | decomment 0.9.5 | `decomment.rs` | MIT, Copyright (c) Vitaly Tomilov |
+| esprima 4.0.1 | `tokens.rs` | BSD-2-Clause, Copyright JS Foundation and other contributors, https://js.foundation/ |
 | yargs 17.7.2 | `args.rs` | MIT, Copyright 2010 James Halliday; Modified work Copyright 2014 Contributors |
 | yargs-parser 21.1.1 | `args.rs` | ISC, Copyright (c) 2016, Contributors |
 | chalk 3.0.0, supports-color 7.2.0 | `style.rs` | MIT, Copyright (c) Sindre Sorhus |
@@ -55,7 +56,8 @@ The text of the MIT licence is in [LICENSE](LICENSE). The others follow.
 
 ### BSD licences
 
-tough-cookie, qs, V8 and dotenv, whose BSD-2-Clause licence is without the third condition:
+tough-cookie, qs and V8. Also dotenv and esprima, whose BSD-2-Clause licences are without the third
+condition:
 
 ```text
 Redistribution and use in source and binary forms, with or without

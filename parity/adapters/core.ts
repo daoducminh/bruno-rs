@@ -16,6 +16,7 @@ const { addDigestInterceptor, addEdgeGridInterceptor, applyOAuth1ToRequest, cook
 const common = cli('@usebruno/common');
 const { get } = js('@usebruno/query');
 const { AxiosHeaders } = cli('axios');
+const withoutComments = cli('decomment');
 const { aws4Interceptor } = cli('aws4-axios');
 
 const NOW = 1700000000123;
@@ -101,6 +102,10 @@ export function query(data: any, path: string, filters: any[]): any[] {
     return found === undefined ? [] : [JSON.parse(JSON.stringify(found))];
   });
 }
+/** What becomes of a JSON body before it is sent. */
+export function decomment(body: string): string {
+  return pinned(() => withoutComments(body));
+}
 const odd = /^\$(undefined|NaN|-?Infinity|-0|(0|-?[1-9]\d*)n|Symbol\(([a-z ]*)\))$/;
 /** Values that JSON has no form for are given by name: `$NaN`, `$undefined`, `$10n` or `$Symbol(a)`. */
 const unnamed = (v: any): any => {
@@ -135,6 +140,7 @@ export async function signDigest(url: string, method: string, login: any, challe
     const send = async (config: any) => config.headers.Authorization;
     const interceptors = { response: { use: (_: any, refused: any) => (answer = refused) } };
     addDigestInterceptor(Object.assign(send, { interceptors }), { digestConfig: login, url, method });
+    if (!answer) return '';
     const response = { status: 401, headers: { 'www-authenticate': challenge } };
     return answer({ config: { url, method, headers: {} }, response }).then((v: string) => v, () => '');
   });

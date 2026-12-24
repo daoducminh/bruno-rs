@@ -1,0 +1,20 @@
+meta {
+  name: comments
+  type: graphql
+  seq: 1
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: graphql
+  auth: none
+}
+
+body:graphql {
+  query { a }
+}
+
+body:graphql:vars {
+  { "a": 1, // note
+    "b": "// kept" }
+}

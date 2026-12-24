@@ -1,0 +1,136 @@
+{
+  "summary": {
+    "totalRequests": 4,
+    "passedRequests": 0,
+    "failedRequests": 0,
+    "errorRequests": 1,
+    "skippedRequests": 3,
+    "skippedByBail": 3,
+    "totalAssertions": 0,
+    "passedAssertions": 0,
+    "failedAssertions": 0,
+    "totalTests": 0,
+    "passedTests": 0,
+    "failedTests": 0,
+    "totalPreRequestTests": 0,
+    "passedPreRequestTests": 0,
+    "failedPreRequestTests": 0,
+    "totalPostResponseTests": 0,
+    "passedPostResponseTests": 0,
+    "failedPostResponseTests": 0
+  },
+  "results": [
+    {
+      "test": {
+        "filename": "a.bru"
+      },
+      "request": {
+        "method": null,
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "error",
+        "statusText": null,
+        "headers": null,
+        "data": null,
+        "url": null,
+        "responseTime": 0,
+        "duration": 0,
+        "size": 0
+      },
+      "status": "error",
+      "error": "Cannot read properties of undefined (reading 'indexOf')",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/a",
+      "path": "a.bru"
+    },
+    {
+      "test": {
+        "filename": "b.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": null,
+        "data": null,
+        "responseTime": 0
+      },
+      "status": "skipped",
+      "skipped": true,
+      "skipReason": "bail",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/b",
+      "path": "b.bru"
+    },
+    {
+      "test": {
+        "filename": "c.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": null,
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": null,
+        "data": null,
+        "responseTime": 0
+      },
+      "status": "skipped",
+      "skipped": true,
+      "skipReason": "bail",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/c",
+      "path": "c.bru"
+    },
+    {
+      "test": {
+        "filename": "d.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/echo",
+        "headers": null,
+        "data": null
+      },
+      "response": {
+        "status": "skipped",
+        "statusText": null,
+        "data": null,
+        "responseTime": 0
+      },
+      "status": "skipped",
+      "skipped": true,
+      "skipReason": "bail",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "runDuration": 0,
+      "suitename": "[CWD]/d",
+      "name": "d",
+      "path": "d.bru"
+    }
+  ]
+}

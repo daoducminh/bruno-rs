@@ -90,6 +90,9 @@ pub fn query(data: Value, path: String, filters: Vec<Value>) -> Result<Vec<Value
         .map(Vec::from_iter)
         .map_err(|e| text(&e["message"]).into())
 }
+pub fn decomment(body: String) -> Result<String, String> {
+    bruno_core::decomment(&body)
+}
 pub fn format_log(mut values: Vec<Value>, colors: bool) -> Result<String, String> {
     let mut raw = false;
     values.iter_mut().for_each(|v| unnamed(v, &mut raw));
@@ -125,6 +128,9 @@ pub async fn sign_digest(
     login: Value,
     challenge: String,
 ) -> Result<String, String> {
+    if !auth::has_login(&login) {
+        return Ok(String::new());
+    }
     let random = "01".repeat(24);
     let answer = auth::digest(
         &login,
@@ -147,8 +153,9 @@ pub async fn sign_aws(
     body: String,
 ) -> Result<Value, String> {
     let given = headers.as_object().into_iter().flatten();
+    // axios keeps no blanks around a value.
     let mut all: Vec<_> = given
-        .map(|(k, v)| (k.clone(), text(v).to_string()))
+        .map(|(k, v)| (k.clone(), text(v).trim_matches([' ', '\t']).to_string()))
         .collect();
     let signed = auth::aws(&config, &method, &url, &all, body.as_bytes(), NOW)?;
     all.retain(|(k, _)| !signed.iter().any(|(s, _)| s.eq_ignore_ascii_case(k)));

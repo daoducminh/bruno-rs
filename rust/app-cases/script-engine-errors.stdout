@@ -1,0 +1,162 @@
+o.b.c ! {} [object Error] true true message,stack TypeError: cannot read property 'c' of undefined
+o.b["c"] ! {} [object Error] true true message,stack TypeError: cannot read property of undefined
+o.b[key] ! {} [object Error] true true message,stack TypeError: cannot read property of undefined
+o.b[0] ! {} [object Error] true true message,stack TypeError: cannot read property of undefined
+o["b"].c ! {} [object Error] true true message,stack TypeError: cannot read property 'c' of undefined
+o[key].c ! {} [object Error] true true message,stack TypeError: cannot read property 'c' of undefined
+o[key][key] ! {} [object Error] true true message,stack TypeError: cannot read property of undefined
+o.b.c.d ! {} [object Error] true true message,stack TypeError: cannot read property 'c' of undefined
+o.a.b.c() ! {} [object Error] true true message,stack TypeError: cannot read property 'c' of undefined
+o.a.b[0]() ! {} [object Error] true true message,stack TypeError: cannot read property of undefined
+g().x ! {} [object Error] true true message,stack TypeError: cannot read property 'x' of undefined
+g()[key] ! {} [object Error] true true message,stack TypeError: cannot read property of undefined
+g("a b").x ! {} [object Error] true true message,stack TypeError: cannot read property 'x' of undefined
+g(o.a).x ! {} [object Error] true true message,stack TypeError: cannot read property 'x' of undefined
+o.f(o.b).x ! {} [object Error] true true message,stack TypeError: cannot read property 'x' of undefined
+o.f(o.b)[key] ! {} [object Error] true true message,stack TypeError: cannot read property of undefined
+(o.a ?? 5).x.y ! {} [object Error] true true message,stack TypeError: cannot read property 'y' of undefined
+o.l[0].x ! {} [object Error] true true message,stack TypeError: cannot read property 'x' of undefined
+o.l[0][0] ! {} [object Error] true true message,stack TypeError: cannot read property of undefined
+o.l.find((x) => x.a).x ! {} [object Error] true true message,stack TypeError: cannot read property 'x' of undefined
+o?.b.c ! {} [object Error] true true message,stack TypeError: cannot read property 'c' of undefined
+o.b?.c.d => null
+nil.x ! {} [object Error] true true message,stack TypeError: cannot read property 'x' of null
+nil[key] ! {} [object Error] true true message,stack TypeError: cannot read property of null
+nil[0] ! {} [object Error] true true message,stack TypeError: cannot read property of null
+nil.x() ! {} [object Error] true true message,stack TypeError: cannot read property 'x' of null
+o.b.c = 1 ! {} [object Error] true true message,stack TypeError: cannot set property 'c' of undefined
+o.b[key] = 1 ! {} [object Error] true true message,stack TypeError: cannot set property 'k' of undefined
+nil.x = 1 ! {} [object Error] true true message,stack TypeError: cannot set property 'x' of null
+o.b.c++ ! {} [object Error] true true message,stack TypeError: cannot read property 'c' of undefined
+delete o.b.c ! {} [object Error] true true message,stack TypeError: cannot convert to object
+delete o.b[key] ! {} [object Error] true true message,stack TypeError: cannot convert to object
+`${o.b.c}` ! {} [object Error] true true message,stack TypeError: cannot read property 'c' of undefined
+[...o.b] ! {} [object Error] true true message,stack TypeError: cannot read property 'Symbol.iterator' of undefined
+(({ x }) => x)(undefined) ! {} [object Error] true true message,stack TypeError: cannot convert to object
+(({ x: { y } }) => y)({}) ! {} [object Error] true true message,stack TypeError: cannot convert to object
+(([x]) => x)() ! {} [object Error] true true message,stack TypeError: cannot read property 'Symbol.iterator' of undefined
+new o.b.C() ! {} [object Error] true true message,stack TypeError: cannot read property 'C' of undefined
+Object.keys(o.b) ! {} [object Error] true true message,stack TypeError: cannot convert to object
+JSON.parse("{}").a.b ! {} [object Error] true true message,stack TypeError: cannot read property 'b' of undefined
+o /* .z */ . b
+.c ! {} [object Error] true true message,stack TypeError: cannot read property 'c' of undefined
+o.b[`c`] ! {} [object Error] true true message,stack TypeError: cannot read property of undefined
+o[Symbol.iterator].x ! {} [object Error] true true message,stack TypeError: cannot read property 'x' of undefined
+reads (200 OK) - 0 ms
+(() => { "use strict"; frozen.a = 2; })() ! {} [object Error] true true message,stack TypeError: 'a' is read-only
+(() => { "use strict"; delete frozen.a; })() ! {} [object Error] true true message,stack TypeError: could not delete property
+(() => { "use strict"; frozen.b = 2; })() ! {} [object Error] true true message,stack TypeError: object is not extensible
+Object.defineProperty({}, "a", { get() {}, value: 1 }) ! {} [object Error] true true message,stack TypeError: cannot have setter/getter and value or writable
+Object.defineProperty({}, "a", 5) ! {} [object Error] true true message,stack TypeError: not an object
+Object.defineProperty({}, "a", { get: 5 }) ! {} [object Error] true true message,stack TypeError: invalid getter
+Object.defineProperty({}, "a", { set: 5 }) ! {} [object Error] true true message,stack TypeError: invalid setter
+Object.create(5) ! {} [object Error] true true message,stack TypeError: not a prototype
+Object.setPrototypeOf({}, 5) ! {} [object Error] true true message,stack TypeError: not an object
+Object.setPrototypeOf(Object.prototype, {}) ! {} [object Error] true true message,stack TypeError: prototype is immutable
+Object.assign(null) ! {} [object Error] true true message,stack TypeError: cannot convert to object
+Object.fromEntries(5) ! {} [object Error] true true message,stack TypeError: value is not iterable
+Object.fromEntries([5]) ! {} [object Error] true true message,stack TypeError: not an object
+({}).x() ! {} [object Error] true true message,stack TypeError: not a function
+5() ! {} [object Error] true true message,stack TypeError: not a function
+({ ...null }) => {}
+"x" in 5 ! {} [object Error] true true message,stack TypeError: invalid 'in' operand
+({}) instanceof 5 ! {} [object Error] true true message,stack TypeError: invalid 'instanceof' right operand
+Symbol() + "" ! {} [object Error] true true message,stack TypeError: cannot convert symbol to string
+class A { constructor() { this.x = 1; } }
+&& A() ! {} [object Error] false true message,stack ReferenceError: 'A' is not defined
+[].reduce((a) => a) ! {} [object Error] true true message,stack TypeError: empty array
+new Array(-1) ! {} [object Error] false true message,stack RangeError: invalid array length
+Array.from(5) => []
+"a".repeat(-1) ! {} [object Error] false true message,stack RangeError: invalid repeat count
+(5).toFixed(101) ! {} [object Error] false true message,stack RangeError: invalid number of digits
+(5).toString(1) ! {} [object Error] false true message,stack RangeError: radix must be between 2 and 36
+"a".normalize("x") ! {} [object Error] false true message,stack RangeError: bad normalization form
+1n + 1 ! {} [object Error] true true message,stack TypeError: cannot convert bigint to number
+BigInt(1.5) ! {} [object Error] false true message,stack RangeError: cannot convert to BigInt: not an integer
+BigInt("x") ! {} [object Error] false true message,stack SyntaxError: invalid bigint literal
+JSON.stringify({ a: 1n }) ! {} [object Error] true true message,stack TypeError: Do not know how to serialize a BigInt
+JSON.parse("{a}") ! {} [object Error] false true message,fileName,lineNumber,columnNumber,stack SyntaxError: expecting property name
+JSON.parse("[1,]") ! {} [object Error] false true message,fileName,lineNumber,columnNumber,stack SyntaxError: unexpected token: ']'
+JSON.parse("") ! {} [object Error] false true message,fileName,lineNumber,columnNumber,stack SyntaxError: Unexpected end of JSON input
+decodeURIComponent("%") ! {} [object Error] false true message,stack URIError: expecting hex digit
+new RegExp("(") ! {} [object Error] false true message,stack SyntaxError: expecting ')'
+new RegExp("a", "gg") ! {} [object Error] false true message,stack SyntaxError: invalid regular expression flags
+"a".matchAll(/a/) ! {} [object Error] true true message,stack TypeError: regexp must have the 'g' flag
+new Map([1]) ! {} [object Error] true true message,stack TypeError: not an object
+new Set(5) ! {} [object Error] true true message,stack TypeError: value is not iterable
+new Set([1]).union(5) ! {} [object Error] true true message,stack TypeError: .size is not a number
+new Set([1]).union({}) ! {} [object Error] true true message,stack TypeError: .size is not a number
+new WeakMap().set(1, 1) ! {} [object Error] true true message,stack TypeError: invalid value used as WeakMap key
+new Proxy({}, null) ! {} [object Error] true true message,stack TypeError: not an object
+new Uint8Array(-1) ! {} [object Error] false true message,stack RangeError: invalid array index
+structuredClone({}) ! {} [object Error] false true message,stack ReferenceError: 'structuredClone' is not defined
+nope ! {} [object Error] false true message,stack ReferenceError: 'nope' is not defined
+nope() ! {} [object Error] false true message,stack ReferenceError: 'nope' is not defined
+Promise() ! {} [object Error] true true message,stack TypeError: must be called with new
+new Promise() ! {} [object Error] true true message,stack TypeError: not a function
+Reflect.ownKeys(5) ! {} [object Error] true true message,stack TypeError: not an object
+objects (200 OK) - 0 ms
+[
+  '0,31,-1,32,-136,-136,-25,7,-131,48,40,1,-128415,-126,-18',
+  '-31,0,-32,1,-167,-167,-56,-24,-162,17,9,1,-128446,-157,-49',
+  '1,32,0,33,-135,-135,-24,8,-130,49,41,1,-128414,-125,-17',
+  '-32,-1,-33,0,-168,-168,-57,-25,-163,16,8,1,-128447,-158,-50',
+  '136,167,135,168,0,0,111,143,5,184,176,1,-128279,10,118',
+  '136,167,135,168,0,0,111,143,5,184,176,1,-128279,10,118',
+  '25,56,24,57,-111,-111,0,32,-106,73,65,1,-128390,-101,7',
+  '-7,24,-8,25,-143,-143,-32,0,-138,41,33,1,-128422,-133,-25',
+  '131,162,130,163,-5,-5,106,138,0,179,171,1,-128284,5,113',
+  '-48,-17,-49,-16,-184,-184,-73,-41,-179,0,-8,1,-128463,-174,-66',
+  '-40,-9,-41,-8,-176,-176,-65,-33,-171,8,0,1,-128455,-166,-58',
+  '-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,-1,-1,-1',
+  '128415,128446,128414,128447,128279,128279,128390,128422,128284,128463,128455,1,0,128289,128397',
+  '126,157,125,158,-10,-10,101,133,-5,174,166,1,-128289,0,108',
+  '18,49,17,50,-118,-118,-7,25,-113,66,58,1,-128397,-108,0'
+] [
+  '',  '10', '9',  'A',
+  'B', 'Z',  'a',  'b',
+  'é', 'ss', 'z',  'ß',
+  'ä', 'é',  '😀'
+] [
+  '',   '10', '9',  'A',
+  'B',  'Z',  'a',  'b',
+  'ss', 'z',  'ß',  'ä',
+  'é',  'é',  '😀'
+]
+(\d+)-(?<n>\w) [["12-a","3-b"],"[12-a|12|a] [3-b|3|b]",["","12","a"," ","3","b",""],null,4]
+(?<=\$)\d+ [["42"],"a$[42|$1|$<n>]",["a$",""],null,0]
+^\p{Lu}\p{L}*$ [["Élan"],"[Élan|$1|$<n>]",["",""],null,0]
+σ [["Σ"],"[Σ|$1|$<n>]ς",["","",""],null,0]
+\w [["ſ"],"[ſ|$1|$<n>]",["",""],null,0]
+[^a-c] [["d"],"abc[d|$1|$<n>]",["abc",""],null,4]
+(a)|(b) [["a","b"],"[a|a|$<n>][b||$<n>]",["","a",null,"",null,"b",""],null,1]
+a{2,3}? [["aa"],"[aa|$1|$<n>]aa",["","",""],null,0]
+(?i:a)b [["Ab"],"[Ab|$1|$<n>]",["",""],null,0]
+\bfoo\b [["foo"],"a [foo|$1|$<n>]",["a ",""],null,0]
+(a)\1 [["aa","a"],"[aa|a|$<n>]",["","a",""],null,0]
+. [["😀","a"],"[😀|$1|$<n>][a|$1|$<n>]",["","",""],null,2]
+. [["\ud83d","\ude00"],"[\ud83d|$1|$<n>][\ude00|$1|$<n>]",["","",""],null,1]
+^b$ [["b"],"a\n[b|$1|$<n>]",["a\n",""],null,0]
+a.b [["a\nb"],"[a\nb|$1|$<n>]",["",""],null,0]
+[\p{L}--[a-z]] [["É"],"a[É|$1|$<n>]",["a",""],null,0]
+a [null,"ba",["b",""],null,0]
+a [["a"],"b[a|$1|$<n>]",["b",""],[[1,2]],0]
+texts (200 OK) - 0 ms
+
+📊 Execution Summary
+┌───────────────┬──────────────┐
+│ Metric        │    Result    │
+├───────────────┼──────────────┤
+│ Status        │    ✓ PASS    │
+├───────────────┼──────────────┤
+│ Requests      │ 3 (3 Passed) │
+├───────────────┼──────────────┤
+│ Tests         │     0/0      │
+├───────────────┼──────────────┤
+│ Assertions    │     0/0      │
+├───────────────┼──────────────┤
+│ Duration (ms) │              │
+└───────────────┴──────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

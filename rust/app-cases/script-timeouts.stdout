@@ -1,0 +1,44 @@
+null
+10 (200 OK) - 0 ms
+true
+11 (error trying to parse `config.timeout` to int)
+null
+12 (error trying to parse `config.timeout` to int)
+33.33
+00 (timeout of 33.33ms exceeded)
+33.99
+01 (timeout of 33.99ms exceeded)
+-5
+02 (The value of "msecs" is out of range. It must be a non-negative finite number. Received -5)
+-7.5
+03 (The value of "msecs" is out of range. It must be a non-negative finite number. Received -7)
+-0.5
+04 (200 OK) - 0 ms
+null
+05 (200 OK) - 0 ms
+5e1
+06 (timeout of 5e1ms exceeded)
+ 40 
+07 (timeout of  40 ms exceeded)
+abc
+08 (error trying to parse `config.timeout` to int)
+[ 40 ]
+09 (timeout of 40ms exceeded)
+
+📊 Execution Summary
+┌───────────────┬──────────────────────────┐
+│ Metric        │          Result          │
+├───────────────┼──────────────────────────┤
+│ Status        │          ✗ FAIL          │
+├───────────────┼──────────────────────────┤
+│ Requests      │ 13 (3 Passed, 10 Failed) │
+├───────────────┼──────────────────────────┤
+│ Tests         │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Assertions    │           0/0            │
+├───────────────┼──────────────────────────┤
+│ Duration (ms) │                          │
+└───────────────┴──────────────────────────┘
+Ran all requests - 0 ms
+Wrote json results to out.json
+Wrote junit results to out.xml

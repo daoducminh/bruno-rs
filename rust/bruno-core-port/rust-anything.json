@@ -9,7 +9,7 @@
     {
       "name": "readYaml",
       "file": "parity/adapters/core.ts",
-      "line": 72,
+      "line": 73,
       "params": [
         {
           "name": "text",
@@ -27,7 +27,7 @@
     {
       "name": "readRequest",
       "file": "parity/adapters/core.ts",
-      "line": 75,
+      "line": 76,
       "params": [
         {
           "name": "text",
@@ -45,7 +45,7 @@
     {
       "name": "readFolder",
       "file": "parity/adapters/core.ts",
-      "line": 78,
+      "line": 79,
       "params": [
         {
           "name": "text",
@@ -63,7 +63,7 @@
     {
       "name": "readCollection",
       "file": "parity/adapters/core.ts",
-      "line": 81,
+      "line": 82,
       "params": [
         {
           "name": "text",
@@ -81,7 +81,7 @@
     {
       "name": "readEnvironment",
       "file": "parity/adapters/core.ts",
-      "line": 84,
+      "line": 85,
       "params": [
         {
           "name": "text",
@@ -99,7 +99,7 @@
     {
       "name": "writeEnvironment",
       "file": "parity/adapters/core.ts",
-      "line": 87,
+      "line": 88,
       "params": [
         {
           "name": "environment",
@@ -117,7 +117,7 @@
     {
       "name": "parseJson",
       "file": "parity/adapters/core.ts",
-      "line": 90,
+      "line": 91,
       "params": [
         {
           "name": "text",
@@ -135,7 +135,7 @@
     {
       "name": "interpolate",
       "file": "parity/adapters/core.ts",
-      "line": 93,
+      "line": 94,
       "params": [
         {
           "name": "text",
@@ -159,7 +159,7 @@
     {
       "name": "query",
       "file": "parity/adapters/core.ts",
-      "line": 97,
+      "line": 98,
       "params": [
         {
           "name": "data",
@@ -187,9 +187,27 @@
       "uses_instanceof": false
     },
     {
+      "name": "decomment",
+      "file": "parity/adapters/core.ts",
+      "line": 106,
+      "params": [
+        {
+          "name": "body",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
       "name": "formatLog",
       "file": "parity/adapters/core.ts",
-      "line": 113,
+      "line": 118,
       "params": [
         {
           "name": "values",
@@ -213,7 +231,7 @@
     {
       "name": "sendCookies",
       "file": "parity/adapters/core.ts",
-      "line": 117,
+      "line": 122,
       "params": [
         {
           "name": "received",
@@ -237,7 +255,7 @@
     {
       "name": "signOAuth1",
       "file": "parity/adapters/core.ts",
-      "line": 124,
+      "line": 129,
       "params": [
         {
           "name": "request",
@@ -255,7 +273,7 @@
     {
       "name": "signDigest",
       "file": "parity/adapters/core.ts",
-      "line": 132,
+      "line": 137,
       "params": [
         {
           "name": "url",
@@ -291,7 +309,7 @@
     {
       "name": "signEdgeGrid",
       "file": "parity/adapters/core.ts",
-      "line": 142,
+      "line": 148,
       "params": [
         {
           "name": "config",
@@ -315,7 +333,7 @@
     {
       "name": "signAws",
       "file": "parity/adapters/core.ts",
-      "line": 150,
+      "line": 156,
       "params": [
         {
           "name": "config",
@@ -357,7 +375,7 @@
     {
       "name": "signToken",
       "file": "parity/adapters/core.ts",
-      "line": 159,
+      "line": 165,
       "params": [
         {
           "name": "payload",
@@ -387,7 +405,7 @@
     {
       "name": "verifyToken",
       "file": "parity/adapters/core.ts",
-      "line": 162,
+      "line": 168,
       "params": [
         {
           "name": "token",
@@ -417,7 +435,7 @@
     {
       "name": "decodeToken",
       "file": "parity/adapters/core.ts",
-      "line": 165,
+      "line": 171,
       "params": [
         {
           "name": "token",

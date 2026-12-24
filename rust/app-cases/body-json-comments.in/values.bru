@@ -1,0 +1,20 @@
+meta {
+  name: values
+  type: http
+  seq: 14
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: json
+  auth: none
+}
+
+body:json {
+  { "a": {{v}} // note
+  }
+}
+
+vars:pre-request {
+  v: "é // kept"
+}

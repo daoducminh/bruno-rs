@@ -383,6 +383,8 @@ requests('auth-digest', {
   open: { auth: 'digest', blocks: [['auth:digest', 'username: user\npassword: pass']] },
   basic: { auth: 'digest', url: `${HOST}/digest?challenge=${encodeURIComponent('Basic realm="r"')}`, blocks: [['auth:digest', 'username: user\npassword: pass']] },
   'no-user': { auth: 'digest', url: `${HOST}/digest`, blocks: [['auth:digest', 'username: \npassword: pass']] },
+  'blank-user': { auth: 'digest', url: `${HOST}/digest`, blocks: [['auth:digest', 'username: {{blank}}\npassword: pass'], script('bru.setVar("blank", " ");')] },
+  'undefined-password': { auth: 'digest', url: `${HOST}/digest`, blocks: [['auth:digest', 'username: user\npassword: undefined']] },
   'no-nonce': { auth: 'digest', url: `${HOST}/digest?challenge=${encodeURIComponent('Digest realm="r"')}`, blocks: [['auth:digest', 'username: user\npassword: pass']] },
   unknown: { auth: 'digest', url: `${HOST}/digest?challenge=${encodeURIComponent('Digest realm="r", nonce="n", algorithm=WHAT')}`, blocks: [['auth:digest', 'username: user\npassword: pass']] }
 });
@@ -776,6 +778,29 @@ await new Promise((done) => jwt.verify("a.b.c", "x", {}, (e, t) => { console.log
   '6-sending': { blocks: [script(tried(['bru.sendRequest()', 'bru.sendRequest(5)', 'bru.sendRequest({})', 'bru.sendRequest("nope")', 'bru.sendRequest({ url: "ftp://a.example" }).catch((e) => e.message)', 'axios()', 'axios.get()', 'axios.get("nope")', 'axios(5)', 'axios("ftp://a.example").catch((e) => [e.message, e.code])', `axios.get("${HOST}/echo", { timeout: "x" }).catch((e) => [e.message, e.code])`]))] },
   '7-response': { url: json({ a: null, b: [1, null, { c: 2 }] }), blocks: [after(tried(['res()', 'res(5)', 'res(null)', 'res("b.c")', 'res("b[?]")', 'res("b[?]", 5)', 'res("b[?]", () => { throw new RangeError("own") })', 'res("b[?]", () => { throw 5 })', 'res("b[?]", () => { throw null })', 'res("b[?]", () => { throw undefined })', 'res("b[?]", () => { throw { a: 1 } })', 'res("b[?]", () => { throw { message: 5 } })', 'res("b[?]", (x) => x.nope.y)', 'res("b[?].c", (x) => x.c)', 'res("b[?]", { c: 2 })', 'res("nope.deep")', 'res.getHeader()', 'res.getHeader(5)', 'res.setBody()', 'res.headerList.add("a", "b")', 'res.headerList.clear()', 'res.headerList.get("content-type")']))] }
 });
+// What the script engine makes of dates that are not in the standard form.
+const dates = ['2020-02-03', '2020-02', '2020', '2020-2-3', '2020-02-03T04:05', '2020-02-03T04:05Z', '2020-02-03T04:05:06.789123Z', '2020-02-03T04:05:06,7+02:00', '2020-02-03T04:05:06+0200', '2020-02-03T04:05:06+02', '2020-02-03T24:00Z', '2020-02-03T24:01Z', '2020-02-30', '2020-02-32', '2020-13-01', '2020-00-01', '2020-02-03T4:05Z', '2020-02-03t04:05:06z', '+002020-02-03T04:05:06Z', '-000001-02-03T04:05:06Z', '-000000-02-03T04:05:06Z', '2020-02-03 04:05', '2020-02-03 04:05:06', '2020-02-03 04:05:06.7', '2020-02-03 04:05:06+00', '2020-02-03 04:05+02:00', '2020-02-03 04:05Z', '2020-02-03 4:05pm', '12/25/2024', '12/25/2024 4:30pm', '12/25/2024 4:30 PM', '12/25/2024, 12:30:15 AM', '12/25/2024 13:30 AM', '25/12/2024', '12-25-2024', '12.25.2024', '12/25/24', '12/25/51', 'Dec 25, 2024', 'Dec 25, 2024 4:30pm', 'December 25 2024 16:30 GMT+2', '25 Dec 2024', '25-Dec-2024', '25 dec 24 10:00 EST', 'Wed, 25 Dec 2024 10:00:00 GMT', 'Wed Dec 25 2024 10:00:00 GMT-0500 (Eastern Standard Time)', 'Wednesday, December 25, 2024', 'Dec 2024', '10:30', '10:30 Dec 25 2024', '2024 Dec 25 10:30 PDT', '2024/12/25', '2024/12/25 10:30', '20241225', '1735120800', '1735120800000', 'Dec 25 2024 10:30\u221205:30', 'Dec\u00a025 2024', '32 1', '0 1', '12', '', ' ', 'now', 'Dec', '(note) Dec 25 2024 (again (and again))', 'Dec 25 2024 (open', 'Dec 25 2024)', '99', '0099-01-02', '99-01-02', '32-1-2', '2024-1-2-3', '+275760-09-13T00:00:00Z', '+275760-09-13T00:00:01Z', 'Feb 31 2024', '10:60', '25:00 Dec 25 2024', '10:30:60 Dec 25 2024'];
+requests('script-dates', {
+  read: { blocks: [script(`for (const text of ${JSON.stringify(dates)}) console.log(JSON.stringify(text), Date.parse(text), new Date(text).getTime());`)] },
+  objects: { blocks: [script(`${attempt}class Day extends Date { next() { return new Day(this.getTime() + 864e5); } }
+t("own", () => [new Day("Dec 25, 2024 4:30pm").next().toISOString(), new Day(5) instanceof Date, new Day(5).constructor === Day, new Date(5).constructor === Date]);
+t("now", () => [new Date(), new Day(), new Date(Date.now()), Reflect.construct(Date, [])].map((d) => Math.abs(d.getTime() - Date.now()) < 5000));
+t("names", () => [Date.name, Date.length, String(Date), Date.parse.name, Date.parse.length, Object.prototype.toString.call(new Date(5)), typeof Date()]);
+t("numbers", () => [new Date(2020, 1).toISOString(), new Date(99, 0, 31, 25, 61, 61, 1001).toISOString(), new Date("2020", 1).toISOString(), new Date(null).getTime(), new Date(true).getTime(), Date.UTC(2020), Date.UTC(2020, 12, 32)]);
+t("others", () => [new Date(new Date(7)).getTime(), new Date([2020]).getTime(), new Date({}).getTime(), new Date(undefined).getTime(), new Date(NaN).toJSON()]);
+t("texts", () => { const d = new Date("2/3/2020 4:05:06 am"); return [String(d), d.toDateString(), d.toTimeString(), d.toUTCString(), d.toLocaleString(), d.toLocaleDateString(), d.toLocaleTimeString(), JSON.stringify({ d })]; });
+t("symbol", () => new Date(Symbol("x"))); t("big", () => new Date(1n)); t("parse", () => Date.parse(Symbol("x"))); t("nothing", () => Date.parse()); t("invalid", () => new Date("x").toISOString()); t("call", () => Date.prototype.getTime.call({}));
+bru.setVar("when", new Date("12/25/2024 4:30pm")); console.log(bru.getVar("when"), new Date("12/25/2024 4:30pm"));`)] }
+});
+// Where the original's engine names the property that cannot be read, and other words of its own.
+requests('script-engine-errors', {
+  reads: { blocks: [script(`const key = "k", o = { a: {}, f: (x) => x, l: [] }, nil = null, g = () => undefined;\n${tried(['o.b.c', 'o.b["c"]', 'o.b[key]', 'o.b[0]', 'o["b"].c', 'o[key].c', 'o[key][key]', 'o.b.c.d', 'o.a.b.c()', 'o.a.b[0]()', 'g().x', 'g()[key]', 'g("a b").x', 'g(o.a).x', 'o.f(o.b).x', 'o.f(o.b)[key]', '(o.a ?? 5).x.y', 'o.l[0].x', 'o.l[0][0]', 'o.l.find((x) => x.a).x', 'o?.b.c', 'o.b?.c.d', 'nil.x', 'nil[key]', 'nil[0]', 'nil.x()', 'o.b.c = 1', 'o.b[key] = 1', 'nil.x = 1', 'o.b.c++', 'delete o.b.c', 'delete o.b[key]', '`${o.b.c}`', '[...o.b]', '(({ x }) => x)(undefined)', '(({ x: { y } }) => y)({})', '(([x]) => x)()', 'new o.b.C()', 'Object.keys(o.b)', 'JSON.parse("{}").a.b', 'o /* .z */ . b\n.c', 'o.b[`c`]', 'o[Symbol.iterator].x'])}`)] },
+  objects: { blocks: [script(`const frozen = Object.freeze({ a: 1 });\n${tried(['(() => { "use strict"; frozen.a = 2; })()', '(() => { "use strict"; delete frozen.a; })()', '(() => { "use strict"; frozen.b = 2; })()', 'Object.defineProperty({}, "a", { get() {}, value: 1 })', 'Object.defineProperty({}, "a", 5)', 'Object.defineProperty({}, "a", { get: 5 })', 'Object.defineProperty({}, "a", { set: 5 })', 'Object.create(5)', 'Object.setPrototypeOf({}, 5)', 'Object.setPrototypeOf(Object.prototype, {})', 'Object.assign(null)', 'Object.fromEntries(5)', 'Object.fromEntries([5])', '({}).x()', '5()', '({ ...null })', '"x" in 5', '({}) instanceof 5', 'Symbol() + ""', 'class A { constructor() { this.x = 1; } }\n&& A()', '[].reduce((a) => a)', 'new Array(-1)', 'Array.from(5)', '"a".repeat(-1)', '(5).toFixed(101)', '(5).toString(1)', '"a".normalize("x")', '1n + 1', 'BigInt(1.5)', 'BigInt("x")', 'JSON.stringify({ a: 1n })', 'JSON.parse("{a}")', 'JSON.parse("[1,]")', 'JSON.parse("")', 'decodeURIComponent("%")', 'new RegExp("(")', 'new RegExp("a", "gg")', '"a".matchAll(/a/)', 'new Map([1])', 'new Set(5)', 'new Set([1]).union(5)', 'new Set([1]).union({})', 'new WeakMap().set(1, 1)', 'new Proxy({}, null)', 'new Uint8Array(-1)', 'structuredClone({})', 'nope', 'nope()', 'Promise()', 'new Promise()', 'Reflect.ownKeys(5)'])}`)] },
+  texts: { blocks: [script(`const words = ["a", "B", "b", "A", "é", "e\\u0301", "z", "Z", "ä", "10", "9", "", "😀", "ß", "ss"];
+console.log(words.map((a) => words.map((b) => a.localeCompare(b)).join()), [...words].sort(), [...words].sort((a, b) => a.localeCompare(b)));
+for (const [p, f, s] of [["(\\\\d+)-(?<n>\\\\w)", "g", "12-a 3-b"], ["(?<=\\\\$)\\\\d+", "", "a$42"], ["^\\\\p{Lu}\\\\p{L}*$", "u", "Élan"], ["σ", "i", "Σς"], ["\\\\w", "iu", "ſ"], ["[^a-c]", "g", "abcd"], ["(a)|(b)", "g", "ab"], ["a{2,3}?", "", "aaaa"], ["(?i:a)b", "", "Ab"], ["\\\\bfoo\\\\b", "", "a foo"], ["(a)\\\\1", "", "aa"], [".", "gu", "😀a"], [".", "g", "😀"], ["^b$", "m", "a\\nb"], ["a.b", "s", "a\\nb"], ["[\\\\p{L}--[a-z]]", "v", "aÉ"], ["a", "y", "ba"], ["a", "d", "ba"]]) { const x = new RegExp(p, f); console.log(p, JSON.stringify([s.match(x), s.replace(x, "[$&|$1|$<n>]"), s.split(x), x.exec(s)?.indices, x.lastIndex])); }`)] }
+});
+requests('script-timeouts', Object.fromEntries(['33.33', '"33.99"', '-5', '"-7.5"', '-0.5', 'NaN', '"5e1"', '" 40 "', '"abc"', '[40]', 'null', 'true', 'Infinity'].map((v, i) => [`${String(i).padStart(2, '0')}`, { url: `${HOST}/wait?ms=400`, blocks: [script(`req.setTimeout(${v}); console.log(req.getTimeout());`)] }])));
 requests('script-tests', {
   many: { url: sample, blocks: [tests(`test("equal", () => expect(res.body.n).to.equal(6));
 test("deep", () => expect(res.body.o).to.deep.equal({ k: "w" }));
@@ -931,6 +956,7 @@ add('other-types', { 'g.bru': `${block('meta', 'name: g\ntype: grpc\nseq: 1')}\n
 // ------------------------------------------------------------------ broken files around the requests
 const plain = { 'a.bru': bru('a', { at: 1 }), 'f/b.bru': bru('b', { at: 2 }) };
 add('broken-collection-bru', { ...plain, 'collection.bru': 'headers {' });
+add('broken-collection-and-requests', { ...plain, 'a.bru': 'meta {', 'f/folder.bru': 'headers {', 'f/c.bru': 'get {', 'collection.bru': 'vars {' }, ['run', '-r']);
 add('broken-folder-bru', { ...plain, 'f/folder.bru': 'headers {' }, ['run', '-r']);
 add('broken-folder-elsewhere', { ...plain, 'f/folder.bru': 'headers {' }, ['run', 'a.bru']);
 const ymlPlain = { 'opencollection.yml': opencollection, 'a.yml': yml('a', `http:\n  method: GET\n  url: ${HOST}/echo\n`), 'f/b.yml': yml('b', `http:\n  method: GET\n  url: ${HOST}/echo\n`) };
@@ -1120,6 +1146,42 @@ console.log(JSON.stringify(bru.cookies.all()), bru.cookies.toString(), JSON.stri
     '1-test': { url: 'http://test:18099/echo', blocks: [script('try { console.log(bru.cookies.all()); } catch (e) { console.log(e.name, e.message); } console.log(await bru.cookies.jar().setCookie("http://test/", "a", "b"));')] }, '2-example': { url: 'https://EXAMPLE/x' }, '3-below': { url: `${HOST}/echo`, blocks: [script('console.log(await bru.cookies.jar().getCookies("http://a.test/"));')] }
   });
   requests('addresses-of-files', { '1-file': { url: 'file:///etc/hostname' }, '2-redirected': { url: to('file:///etc/hostname') }, '3-ftp': { url: 'ftp://localhost/x' } });
+}
+
+requests('body-json-comments', Object.fromEntries(Object.entries({
+  'open-string': '{\n  "a: 1, // note\n  "b": 2\n}',
+  'open-template': '{ "a": `x, "b": 2 } // note',
+  'open-comment': '{ "a": 1 } /* note',
+  'open-regex': '{ "a": 1 / 2, "b": /x } // note',
+  regex: '[/[/*]"/g, 4 / 2] // note',
+  numbers: '[1a] // note',
+  'odd-sign': '{ "a": 1 # 2 } // note',
+  'odd-escape': '{ "a": "\\u12" } // note',
+  nested: '{\n  "a": 1, // it\'s "here"\n  /* "b" */\n  "c": "\\"// kept", // {{v}}\n\n  // alone\n  "d": \'/* kept */\'\n}',
+  'line-ends': '{\r\n  // alone\r\n  "a": 1, // note\r\n  "b": 2\r\n}',
+  markup: '<a>\n  <!-- note -->\n  <b>// kept</b><!-- note -->\n</a>',
+  html: '{ "a": 1 <!-- note\n--> note\n}',
+  only: '// note',
+  values: '{ "a": {{v}} // note\n}'
+}).map(([name, text]) => [name, { method: 'post', body: 'json', blocks: [['body:json', text], ['vars:pre-request', 'v: "é // kept"']] }])));
+requests('body-graphql-variables', Object.fromEntries(Object.entries({
+  comments: '{ "a": 1, // note\n  "b": "// kept" }', open: '{ "a: 1 }', text: 'nope // note', list: '[1, 2] /* note */', markup: '<a/>', blank: '// note'
+}).map(([name, text]) => [name, { method: 'post', type: 'graphql', body: 'graphql', blocks: [['body:graphql', 'query { a }'], ['body:graphql:vars', text]] }])));
+{
+  // Requests without a name or an address.
+  const bare = (at, { url = `${HOST}/echo`, blocks = [] } = {}) =>
+    [block('meta', `type: http\nseq: ${at}`), block('get', `${url && `url: ${url}\n`}body: none\nauth: none`), ...blocks.map((b) => block(...b))].join('\n');
+  const show = script('console.log(typeof req.getName(), req.getName(), typeof req.getUrl(), req.getUrl(), Object.keys(req).slice(0, 9).join());');
+  const nameless = {
+    'a.bru': bare(1, { blocks: [show, after('bru.setNextRequest("")')] }), 'b.bru': bare(2, { blocks: [show, tests('test("no", () => expect(1).to.equal(2));')] }),
+    'c.bru': bare(3, { blocks: [after('bru.runner.setNextRequest(req.getName())')] }), 'd.bru': bare(4)
+  };
+  add('no-name', nameless);
+  add('no-name-bail', nameless, ['run', '--bail']);
+  const lost = { 'a.bru': bare(1, { url: '', blocks: [show] }), 'b.bru': bare(2, { url: '', blocks: [['params:path', 'id: 1'], show] }), 'c.bru': bare(3, { url: '', blocks: [script(`req.setUrl("${HOST}/echo")`)] }), 'd.bru': bru('d', { at: 4 }) };
+  add('no-address', lost);
+  add('no-address-bail', lost, ['run', '--bail']);
+  add('no-address-certificate', { ...lost, 'bruno.json': config({ clientCertificates: { enabled: true, certs: [{ domain: 'localhost', type: 'cert', certFilePath: 'a.pem', keyFilePath: 'b.pem' }] } }) });
 }
 
 // ------------------------------------------------------------------ the order of folders and requests

@@ -1,0 +1,17 @@
+meta {
+  name: texts
+  type: http
+  seq: 3
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const words = ["a", "B", "b", "A", "é", "e\u0301", "z", "Z", "ä", "10", "9", "", "😀", "ß", "ss"];
+  console.log(words.map((a) => words.map((b) => a.localeCompare(b)).join()), [...words].sort(), [...words].sort((a, b) => a.localeCompare(b)));
+  for (const [p, f, s] of [["(\\d+)-(?<n>\\w)", "g", "12-a 3-b"], ["(?<=\\$)\\d+", "", "a$42"], ["^\\p{Lu}\\p{L}*$", "u", "Élan"], ["σ", "i", "Σς"], ["\\w", "iu", "ſ"], ["[^a-c]", "g", "abcd"], ["(a)|(b)", "g", "ab"], ["a{2,3}?", "", "aaaa"], ["(?i:a)b", "", "Ab"], ["\\bfoo\\b", "", "a foo"], ["(a)\\1", "", "aa"], [".", "gu", "😀a"], [".", "g", "😀"], ["^b$", "m", "a\nb"], ["a.b", "s", "a\nb"], ["[\\p{L}--[a-z]]", "v", "aÉ"], ["a", "y", "ba"], ["a", "d", "ba"]]) { const x = new RegExp(p, f); console.log(p, JSON.stringify([s.match(x), s.replace(x, "[$&|$1|$<n>]"), s.split(x), x.exec(s)?.indices, x.lastIndex])); }
+}

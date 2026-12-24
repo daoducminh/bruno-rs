@@ -1,7 +1,7 @@
 {
   "summary": {
-    "totalRequests": 10,
-    "passedRequests": 10,
+    "totalRequests": 12,
+    "passedRequests": 12,
     "failedRequests": 0,
     "errorRequests": 0,
     "skippedRequests": 0,
@@ -410,6 +410,90 @@
       "suitename": "[CWD]/no-user",
       "name": "no-user",
       "path": "no-user.bru"
+    },
+    {
+      "test": {
+        "filename": "blank-user.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/digest",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 401,
+        "statusText": "Unauthorized",
+        "httpVersion": "1.1",
+        "headers": {
+          "www-authenticate": "Digest realm=\"parity\", nonce=\"dcd98b7102dd2f0e8b11d0f600bfb0c0\", qop=\"auth\", opaque=\"5ccc069c403ebaf9f0171e9517f40e41\"",
+          "content-length": "12"
+        },
+        "data": "who are you?",
+        "url": "http://localhost/digest",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 12
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/blank-user",
+      "name": "blank-user",
+      "path": "blank-user.bru"
+    },
+    {
+      "test": {
+        "filename": "undefined-password.bru"
+      },
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:18099/digest",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "User-Agent": "bruno-runtime/1.16.0",
+          "Accept-Encoding": "gzip, compress, deflate, br",
+          "Host": "localhost:18099",
+          "Connection": "keep-alive",
+          "content-type": null
+        }
+      },
+      "response": {
+        "status": 401,
+        "statusText": "Unauthorized",
+        "httpVersion": "1.1",
+        "headers": {
+          "www-authenticate": "Digest realm=\"parity\", nonce=\"dcd98b7102dd2f0e8b11d0f600bfb0c0\", qop=\"auth\", opaque=\"5ccc069c403ebaf9f0171e9517f40e41\"",
+          "content-length": "12"
+        },
+        "data": "who are you?",
+        "url": "http://localhost/digest",
+        "responseTime": 0,
+        "duration": 0,
+        "size": 12
+      },
+      "error": null,
+      "status": "pass",
+      "assertionResults": [],
+      "testResults": [],
+      "preRequestTestResults": [],
+      "postResponseTestResults": [],
+      "shouldStopRunnerExecution": false,
+      "runDuration": 0,
+      "suitename": "[CWD]/undefined-password",
+      "name": "undefined-password",
+      "path": "undefined-password.bru"
     },
     {
       "test": {

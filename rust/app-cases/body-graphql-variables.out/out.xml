@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite name="comments" file="comments.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="open" file="open.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="open" time="">
+      <error type="error" message="Line 1: Unexpected token ILLEGAL"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="text" file="text.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="text" time="">
+      <error type="error" message="Failed to parse GraphQL variables: Unexpected token 'o', &quot;nope &quot; is not valid JSON"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="list" file="list.bru" errors="0" failures="0" skipped="0" tests="0" timestamp="" hostname="" time=""/>
+  <testsuite name="markup" file="markup.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="markup" time="">
+      <error type="error" message="Failed to parse GraphQL variables: Unexpected token '&lt;', &quot;&lt;a/>&quot; is not valid JSON"/>
+    </testcase>
+  </testsuite>
+  <testsuite name="blank" file="blank.bru" errors="1" failures="0" skipped="0" tests="1" timestamp="" hostname="" time="">
+    <testcase name="Test suite has no errors" status="fail" classname="blank" time="">
+      <error type="error" message="Failed to parse GraphQL variables: Unexpected end of JSON input"/>
+    </testcase>
+  </testsuite>
+</testsuites>

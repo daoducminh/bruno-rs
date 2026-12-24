@@ -137,7 +137,7 @@ pub fn default_port(scheme: &str) -> u16 {
 
 impl Transport {
     pub fn connect(&self, url: &Url, timeout: Option<Duration>) -> Result<Connection, Error> {
-        let deadline = timeout.map(|t| (Instant::now() + t, t));
+        let deadline = timeout.map(|t| Instant::now() + t);
         let secure = url.scheme() == "https";
         let host = url.host_str().unwrap_or_default().to_string();
         let port = url.port().unwrap_or(default_port(url.scheme()));
@@ -368,7 +368,8 @@ fn clone_socket(s: &TcpStream) -> Result<TcpStream, Error> {
     s.try_clone().map_err(|e| Error::new(e.to_string()))
 }
 
-type Deadline = Option<(Instant, Duration)>;
+/// When a request must be done, if there is a limit.
+type Deadline = Option<Instant>;
 
 fn dial(host: Option<Host>, name: &str, port: u16, deadline: Deadline) -> Result<TcpStream, Error> {
     let unknown = |code| Error::coded(code, format!("getaddrinfo {code} {name}"));
@@ -410,7 +411,7 @@ fn reach(found: Vec<SocketAddr>, deadline: Deadline) -> Result<Option<TcpStream>
     let addresses: Vec<_> = (0..once.len()).flat_map(|i| [same.get(i), other.get(i)]).flatten().collect();
     let mut errors = Vec::new();
     for (i, address) in addresses.iter().enumerate() {
-        let left = deadline.map_or(Duration::from_secs(120), |(at, _)| {
+        let left = deadline.map_or(Duration::from_secs(120), |at| {
             at.saturating_duration_since(Instant::now()).max(Duration::from_millis(1))
         });
         let is_last = i + 1 == addresses.len();
@@ -421,7 +422,7 @@ fn reach(found: Vec<SocketAddr>, deadline: Deadline) -> Result<Option<TcpStream>
                 return Ok(Some(s));
             }
             Err(e) => match deadline {
-                Some((at, t)) if Instant::now() >= at => return Err(timeout_error(t)),
+                Some(at) if Instant::now() >= at => return Err(timeout_error()),
                 _ => errors.push(connect_error(&e, address)),
             },
         }
@@ -460,8 +461,11 @@ fn connect_error(e: &io::Error, address: &SocketAddr) -> Error {
     Error::coded(code, format!("connect {code} {place}{local}"))
 }
 
-fn timeout_error(t: Duration) -> Error {
-    Error::coded("ECONNABORTED", format!("timeout of {}ms exceeded", t.as_millis()))
+/// The message for a request that took too long. The one who set the limit knows how it was written.
+pub const TIMED_OUT: &str = "timeout exceeded";
+
+fn timeout_error() -> Error {
+    Error::coded("ECONNABORTED", TIMED_OUT)
 }
 
 fn io_error(e: &io::Error, deadline: Deadline) -> Error {
@@ -469,7 +473,7 @@ fn io_error(e: &io::Error, deadline: Deadline) -> Error {
         return e.clone();
     }
     match (e.kind(), deadline) {
-        (io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut, Some((_, t))) => timeout_error(t),
+        (io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut, Some(_)) => timeout_error(),
         (io::ErrorKind::UnexpectedEof, _) => Error::coded("ECONNRESET", "socket hang up"),
         (io::ErrorKind::ConnectionReset, _) => Error::coded("ECONNRESET", "read ECONNRESET"),
         (io::ErrorKind::BrokenPipe, _) => Error::coded("EPIPE", "write EPIPE"),
@@ -598,9 +602,8 @@ impl Connection {
 
 /// Gives a socket the time that is left.
 fn arm(socket: &TcpStream, deadline: Deadline) -> Result<(), Error> {
-    if let Some((at, total)) = deadline {
-        let left =
-            at.checked_duration_since(Instant::now()).filter(|d| !d.is_zero()).ok_or_else(|| timeout_error(total))?;
+    if let Some(at) = deadline {
+        let left = at.checked_duration_since(Instant::now()).filter(|d| !d.is_zero()).ok_or_else(timeout_error)?;
         let _ = socket.set_read_timeout(Some(left));
         let _ = socket.set_write_timeout(Some(left));
     }

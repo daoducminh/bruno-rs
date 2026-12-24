@@ -13,6 +13,7 @@ use crate::address::{
     same_origin, Nesting,
 };
 use crate::http::{self, axios_defaults, basic_login, collect, lines, outgoing_headers, Call, Error, Reply, Slots};
+use crate::interpolate::odd_number;
 use crate::network::{Network, Proxy, Transport, Unusable};
 use crate::request::{as_binary, header_name};
 use crate::send::{body_bytes, multipart, new_boundary};
@@ -392,9 +393,16 @@ fn number(value: &Value) -> f64 {
 }
 
 /// How long a request may take; nothing means as long as it needs.
-pub fn timeout(v: Option<&Value>) -> Result<Option<Duration>, String> {
-    let Some(v) = v.filter(|v| js::truthy(v)) else { return Ok(None) };
-    let ms = js::parse_int(&js::to_string(v)).ok_or("error trying to parse `config.timeout` to int")?;
+pub fn timeout(v: Option<&Value>) -> Result<Option<Duration>, Error> {
+    let Some(v) = v.filter(|v| js::truthy(v) && odd_number(v) != Some("NaN")) else { return Ok(None) };
+    let Some(ms) = js::parse_int(&js::to_string(v)) else {
+        return Err(Error::coded("ERR_BAD_OPTION_VALUE", "error trying to parse `config.timeout` to int"));
+    };
+    if ms < 0.0 {
+        let rule = "It must be a non-negative finite number.";
+        let message = format!("The value of \"msecs\" is out of range. {rule} Received {ms}");
+        return Err(Error { name: "RangeError", ..Error::coded("ERR_OUT_OF_RANGE", message) });
+    }
     Ok((ms > 0.0).then(|| Duration::from_secs_f64(ms.min(i32::MAX as f64) / 1000.0)))
 }
 
@@ -559,7 +567,7 @@ pub fn send(config: &Value, network: &Network, bru: bool) -> Result<Value, Value
             let word = |k: &str| a.get(k).filter(|v| js::truthy(v)).map_or(String::new(), js::to_string);
             format!("{}:{}", word("username"), word("password"))
         }),
-        timeout: timeout(config.get("timeout")).map_err(|m| fail(m, "ERR_BAD_OPTION_VALUE", config))?,
+        timeout: timeout(config.get("timeout")).map_err(|e| failed(&e, config, None))?,
         redirects: match config.get("maxRedirects") {
             Some(v) if v.as_f64() == Some(0.0) => None,
             Some(v) if js::truthy(v) => Some(number(v)).filter(|most| !most.is_nan()).or(Some(f64::INFINITY)),

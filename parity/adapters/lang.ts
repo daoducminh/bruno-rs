@@ -13,7 +13,13 @@ const quiet = <T>(run: () => T): T => {
     [console.log, console.error] = saved;
   }
 };
-const plain = (v: any) => JSON.parse(JSON.stringify(v));
+/** What JSON keeps of a value, and `-0`. */
+const plain = (v: any): any => {
+  if (Array.isArray(v)) return v.map((x) => plain(x) ?? null);
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  if (!v || typeof v !== 'object') return v;
+  return Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, plain(x)]));
+};
 
 export function parseRequestFile(text: string): any {
   return plain(quiet(() => lang.bruToJsonV2(text)));

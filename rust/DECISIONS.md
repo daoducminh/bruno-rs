@@ -41,8 +41,9 @@ Context: The original has two sandboxes: "safe" is QuickJS compiled to WebAssemb
 Node.js itself.
 Decision: One sandbox, QuickJS-NG linked into the program, with Bruno's script API in
 `js/prelude.js`. `--sandbox developer` warns and uses it too.
-Consequences: Scripts that need Node.js modules or npm packages do not run. Texts of some script
-errors differ, because this QuickJS is a different branch.
+Consequences: Scripts that need Node.js modules or npm packages do not run. This QuickJS is a
+different branch, so `prelude.js` also follows the original where scripts can see it: in the words of
+errors, in how dates in text are read, and in `localeCompare`. Some error texts still differ.
 
 ## ADR-006: Bundle the libraries that scripts can use
 Status: proposed (2026-12-23), built this way

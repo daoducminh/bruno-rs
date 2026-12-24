@@ -132,6 +132,15 @@ pub fn query(data: String, path: String, filters: String) -> napi::Result<String
     })
 }
 
+/// `decomment`.
+#[napi(js_name = "decomment")]
+pub fn decomment(body: String) -> napi::Result<String> {
+    crate::run(move || {
+        let out = port::decomment(body)?;
+        Ok(out)
+    })
+}
+
 /// `formatLog`.
 #[napi(js_name = "formatLog")]
 pub fn format_log(values: String, colors: bool) -> napi::Result<String> {
@@ -470,6 +479,17 @@ pub fn query_wire() -> napi::Result<f64> {
         for x0 in out.iter() {
             wire::write_value(w, x0, S_QUERY_OUT.inner())?;
         }
+        Ok(())
+    })
+}
+
+/// `decomment` over the binary wire.
+#[napi(js_name = "decommentWire")]
+pub fn decomment_wire() -> napi::Result<f64> {
+    wire_io(|r, w| {
+        let body: String = r.string16()?;
+        let out = &port::decomment(body)?;
+        w.string16(out);
         Ok(())
     })
 }

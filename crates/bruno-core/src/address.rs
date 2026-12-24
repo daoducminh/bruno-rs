@@ -97,6 +97,37 @@ pub fn decode_component(s: &str) -> String {
     escapes.replace_all(s, |c: &Captures| decode(&c[0]).unwrap_or_else(|| c[0].to_string())).into_owned()
 }
 
+/// `new URLSearchParams(text)`, the way Node.js reads it.
+pub fn search_params(text: &str) -> Vec<(String, String)> {
+    let decode = |s: &str| {
+        let spaced = s.replace('+', " ");
+        if !regex!("%[0-9A-Fa-f]{2}").is_match(&s.replace('+', "")) {
+            return spaced;
+        }
+        strictly_decoded(&spaced, "").unwrap_or_else(|| {
+            // Something is malformed. Every character becomes one byte then, letters outside of Latin-1 included.
+            let units: Vec<u16> = spaced.encode_utf16().collect();
+            let digit = |at: usize| units.get(at).and_then(|unit| char::from(u8::try_from(*unit).ok()?).to_digit(16));
+            let (mut bytes, mut at) = (Vec::new(), 0);
+            while at < units.len() {
+                match (units[at] == u16::from(b'%')).then(|| digit(at + 1).zip(digit(at + 2))).flatten() {
+                    Some((high, low)) => {
+                        bytes.push((high * 16 + low) as u8);
+                        at += 3;
+                    }
+                    None => {
+                        bytes.push(units[at] as u8);
+                        at += 1;
+                    }
+                }
+            }
+            String::from_utf8_lossy(&bytes).into_owned()
+        })
+    };
+    let pairs = text.strip_prefix('?').unwrap_or(text).split('&').filter(|pair| !pair.is_empty());
+    pairs.map(|pair| pair.split_once('=').unwrap_or((pair, ""))).map(|(k, v)| (decode(k), decode(v))).collect()
+}
+
 pub fn has_scheme(url: &str) -> bool {
     url.find("://").is_some_and(|end| {
         let mut scheme = url[..end].chars();

@@ -335,11 +335,11 @@ fn call<'js, A: rquickjs::function::IntoArgs<'js>>(ctx: &Ctx<'js>, name: &str, a
     ctx.globals().get::<_, Function>(name)?.call(args)
 }
 
-/// Makes `bru`, `req` and `res` for the code that follows.
-fn prepare(ctx: &Ctx, state: &Value, mode: &str) -> rquickjs::Result<()> {
+/// Makes `bru`, `req` and `res` for this code.
+fn prepare(ctx: &Ctx, state: &Value, mode: &str, file: &str, code: &str) -> rquickjs::Result<()> {
     let state = json_text(state);
     let any_odd = state.contains("-0.0") || state.contains(r"\u0000");
-    ctx.globals().get::<_, Function>("__prepare")?.call((state, mode, any_odd))
+    ctx.globals().get::<_, Function>("__prepare")?.call((state, mode, any_odd, file, code))
 }
 
 /// Turns the pending exception into plain data.
@@ -385,7 +385,7 @@ fn run_inner(code: &str, file: &str, state: &Value, host: Host) -> Result<Outcom
     let mut early = None;
     context.with(|ctx| -> Result<(), String> {
         install(&ctx, &host.cwd, &host.cookies, &started).catch(&ctx).map_err(|e| e.to_string())?;
-        prepare(&ctx, state, "script").catch(&ctx).map_err(|e| e.to_string())?;
+        prepare(&ctx, state, "script", file, &wrapped).catch(&ctx).map_err(|e| e.to_string())?;
         match eval::<JsValue>(&ctx, &wrapped, file) {
             Ok(promise) => ctx
                 .globals()
@@ -526,9 +526,10 @@ impl Evaluator {
         let context = Context::full(&self.runtime).map_err(|e| e.to_string())?;
         context.with(|ctx| {
             install(&ctx, &self.cwd, &self.cookies, &Rc::default()).catch(&ctx).map_err(|e| e.to_string())?;
-            prepare(&ctx, state, "expression").catch(&ctx).map_err(|e| e.to_string())?;
+            let (code, file) = (js::trim(code), "eval.js");
+            prepare(&ctx, state, "expression", file, code).catch(&ctx).map_err(|e| e.to_string())?;
             // A failed expression has its error as its value.
-            let v = eval::<JsValue>(&ctx, js::trim(code), "eval.js").unwrap_or_else(|_| ctx.catch());
+            let v = eval::<JsValue>(&ctx, code, file).unwrap_or_else(|_| ctx.catch());
             if v.is_promise() {
                 // Bruno's own bookkeeping stumbles over these.
                 eprintln!("Error executing the script! QuickJSUseAfterFree: Lifetime not alive");

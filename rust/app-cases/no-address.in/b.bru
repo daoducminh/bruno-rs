@@ -1,0 +1,17 @@
+meta {
+  type: http
+  seq: 2
+}
+
+get {
+  body: none
+  auth: none
+}
+
+params:path {
+  id: 1
+}
+
+script:pre-request {
+  console.log(typeof req.getName(), req.getName(), typeof req.getUrl(), req.getUrl(), Object.keys(req).slice(0, 9).join());
+}

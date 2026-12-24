@@ -1,88 +1,70 @@
-//! Removes `//` and `/* */` comments from JSON bodies.
+//! Removes comments from JSON bodies.
 
-pub fn decomment(code: &str) -> String {
-    // Markup is left for the server to read; only its own comments go.
-    if code.trim_start().starts_with('<') {
-        return strip_markup(code);
-    }
-    let eol = if code.contains("\r\n") { "\r\n" } else { "\n" };
-    let bytes = code.as_bytes();
-    let mut out = String::with_capacity(code.len());
-    let mut indent = String::new();
-    let mut empty_line = true;
-    let mut i = 0;
-    while i < bytes.len() {
-        let rest = &code[i..];
-        let escaped = i > 0 && bytes[i - 1] == b'\\';
-        if !escaped && rest.starts_with("//") {
-            let Some(end) = rest.find(eol) else { return out };
-            i += end;
-            if empty_line {
+use crate::tokens;
+
+/// Takes the `//` and `/* */` comments out of a JSON text, or the `<!-- -->` ones out of markup.
+/// A text that is no markup and cannot be read as JavaScript is an error.
+pub fn decomment(code: &str) -> Result<String, String> {
+    let is_markup = code.trim_start_matches([' ', '\t', '\r', '\n']).starts_with('<');
+    let regexes = if is_markup { Vec::new() } else { tokens::regexes(code)? };
+    let is_in_regex = |at: usize| regexes.iter().any(|regex| regex.contains(&at));
+    // The end of most lines.
+    let (windows, all) = (code.matches("\r\n").count(), code.matches('\n').count());
+    let eol = if windows > all - windows { "\r\n" } else { "\n" };
+    let (mut out, mut indent) = (String::with_capacity(code.len()), String::new());
+    let (mut is_empty_line, mut at) = (true, 0);
+    while let Some(c) = code[at..].chars().next() {
+        let rest = &code[at..];
+        let is_plain = !is_markup && !code[..at].ends_with('\\');
+        let block = match is_markup {
+            true => rest.starts_with("<!--").then_some(("<!--", "-->")),
+            false => (is_plain && rest.starts_with("/*")).then_some(("/*", "*/")),
+        };
+        let is_line_comment = is_plain && rest.starts_with("//");
+        if (block.is_some() || is_line_comment) && !is_in_regex(at) {
+            // Without an end, the comment is the rest of the text.
+            let (start, end) = block.unwrap_or(("//", eol));
+            let Some(length) = rest[start.len()..].find(end) else { return Ok(out) };
+            at += start.len() + length;
+            if block.is_some() {
+                at += end.len();
+            }
+            if is_empty_line {
                 indent.clear();
-                i += eol.len();
+                // A line that held only comments disappears with them.
+                let gap = code[at..].find(eol).filter(|gap| code[at..at + gap].bytes().all(|b| b" \t".contains(&b)));
+                at += gap.map_or(0, |gap| gap + eol.len());
             }
             continue;
         }
-        if !escaped && rest.starts_with("/*") {
-            let Some(end) = rest[2..].find("*/") else { return out };
-            i += end + 4;
-            if empty_line {
-                indent.clear();
-                // A line that held only the comment disappears with it.
-                if let Some(gap) = code[i..].find(eol) {
-                    if gap > 0 && code[i..i + gap].bytes().all(|b| b == b' ' || b == b'\t') || gap == 0 {
-                        i += gap + eol.len();
-                    }
-                }
-            }
-            continue;
-        }
-        let c = rest.chars().next().unwrap_or_default();
-        i += c.len_utf8();
+        at += c.len_utf8();
         match c {
-            '\r' | '\n' => {
-                if rest.starts_with(eol) {
-                    empty_line = true;
-                }
-                out.push(c);
+            '\r' | '\n' => is_empty_line |= rest.starts_with(eol),
+            ' ' | '\t' if is_empty_line => {
+                indent.push(c);
+                continue;
             }
-            ' ' | '\t' if empty_line => indent.push(c),
+            ' ' | '\t' => {}
             _ => {
-                empty_line &= c == ' ' || c == '\t';
-                if !empty_line {
-                    out += &indent;
-                    indent.clear();
-                }
-                out.push(c);
+                is_empty_line &= block.is_some() || is_line_comment;
+                out += &std::mem::take(&mut indent);
             }
         }
-        if matches!(c, '"' | '\'' | '`') && !escaped {
-            let mut end = i;
+        out.push(c);
+        if is_plain && matches!(c, '"' | '\'' | '`') && !is_in_regex(at - 1) {
+            let mut end = at;
             loop {
-                let Some(at) = code[end..].find(c) else { return out };
-                end += at;
-                let slashes = code[..end].bytes().rev().take_while(|b| *b == b'\\').count();
+                let Some(length) = code[end..].find(c) else { return Ok(out) };
+                end += length;
+                let is_closed = code[..end].bytes().rev().take_while(|b| *b == b'\\').count() % 2 == 0;
                 end += 1;
-                if slashes % 2 == 0 {
+                if is_closed {
                     break;
                 }
             }
-            out += &code[i..end];
-            i = end;
+            out += &code[at..end];
+            at = end;
         }
     }
-    out
-}
-
-fn strip_markup(code: &str) -> String {
-    let mut out = String::new();
-    let mut rest = code;
-    while let Some(start) = rest.find("<!--") {
-        out += &rest[..start];
-        match rest[start..].find("-->") {
-            Some(end) => rest = &rest[start + end + 3..],
-            None => return out,
-        }
-    }
-    out + rest
+    Ok(out)
 }

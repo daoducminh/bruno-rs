@@ -53,6 +53,10 @@ basic (401 Unauthorized) - 0 ms
 Digest Auth Interceptor Initialized
 no-user (401 Unauthorized) - 0 ms
 Digest Auth Interceptor Initialized
+blank-user (401 Unauthorized) - 0 ms
+Digest Auth Interceptor Initialized
+undefined-password (401 Unauthorized) - 0 ms
+Digest Auth Interceptor Initialized
 Processing Digest Authentication Challenge
 Digest realm="r"
 no-nonce (401 Unauthorized) - 0 ms
@@ -69,7 +73,7 @@ unknown (401 Unauthorized) - 0 ms
 ├───────────────┼────────────────┤
 │ Status        │     ✓ PASS     │
 ├───────────────┼────────────────┤
-│ Requests      │ 10 (10 Passed) │
+│ Requests      │ 12 (12 Passed) │
 ├───────────────┼────────────────┤
 │ Tests         │      0/0       │
 ├───────────────┼────────────────┤

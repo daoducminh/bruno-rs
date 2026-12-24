@@ -1,0 +1,15 @@
+meta {
+  name: 02
+  type: http
+  seq: 6
+}
+
+get {
+  url: http://localhost:18099/wait?ms=400
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  req.setTimeout(-5); console.log(req.getTimeout());
+}

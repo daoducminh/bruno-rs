@@ -1,0 +1,64 @@
+meta {
+  name: reads
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const key = "k", o = { a: {}, f: (x) => x, l: [] }, nil = null, g = () => undefined;
+  const line = (label, e) => {
+    if (e === null || typeof e !== "object") return console.log(label, "!", String(e));
+    const { stack, ...rest } = e;
+    console.log(label, "!", JSON.stringify(rest), Object.prototype.toString.call(e), e instanceof TypeError, e instanceof Error, Object.getOwnPropertyNames(e).join(), String(e));
+  };
+  try { console.log("o.b.c", "=>", JSON.stringify(await (o.b.c))); } catch (e) { line("o.b.c", e); }
+  try { console.log("o.b[\"c\"]", "=>", JSON.stringify(await (o.b["c"]))); } catch (e) { line("o.b[\"c\"]", e); }
+  try { console.log("o.b[key]", "=>", JSON.stringify(await (o.b[key]))); } catch (e) { line("o.b[key]", e); }
+  try { console.log("o.b[0]", "=>", JSON.stringify(await (o.b[0]))); } catch (e) { line("o.b[0]", e); }
+  try { console.log("o[\"b\"].c", "=>", JSON.stringify(await (o["b"].c))); } catch (e) { line("o[\"b\"].c", e); }
+  try { console.log("o[key].c", "=>", JSON.stringify(await (o[key].c))); } catch (e) { line("o[key].c", e); }
+  try { console.log("o[key][key]", "=>", JSON.stringify(await (o[key][key]))); } catch (e) { line("o[key][key]", e); }
+  try { console.log("o.b.c.d", "=>", JSON.stringify(await (o.b.c.d))); } catch (e) { line("o.b.c.d", e); }
+  try { console.log("o.a.b.c()", "=>", JSON.stringify(await (o.a.b.c()))); } catch (e) { line("o.a.b.c()", e); }
+  try { console.log("o.a.b[0]()", "=>", JSON.stringify(await (o.a.b[0]()))); } catch (e) { line("o.a.b[0]()", e); }
+  try { console.log("g().x", "=>", JSON.stringify(await (g().x))); } catch (e) { line("g().x", e); }
+  try { console.log("g()[key]", "=>", JSON.stringify(await (g()[key]))); } catch (e) { line("g()[key]", e); }
+  try { console.log("g(\"a b\").x", "=>", JSON.stringify(await (g("a b").x))); } catch (e) { line("g(\"a b\").x", e); }
+  try { console.log("g(o.a).x", "=>", JSON.stringify(await (g(o.a).x))); } catch (e) { line("g(o.a).x", e); }
+  try { console.log("o.f(o.b).x", "=>", JSON.stringify(await (o.f(o.b).x))); } catch (e) { line("o.f(o.b).x", e); }
+  try { console.log("o.f(o.b)[key]", "=>", JSON.stringify(await (o.f(o.b)[key]))); } catch (e) { line("o.f(o.b)[key]", e); }
+  try { console.log("(o.a ?? 5).x.y", "=>", JSON.stringify(await ((o.a ?? 5).x.y))); } catch (e) { line("(o.a ?? 5).x.y", e); }
+  try { console.log("o.l[0].x", "=>", JSON.stringify(await (o.l[0].x))); } catch (e) { line("o.l[0].x", e); }
+  try { console.log("o.l[0][0]", "=>", JSON.stringify(await (o.l[0][0]))); } catch (e) { line("o.l[0][0]", e); }
+  try { console.log("o.l.find((x) => x.a).x", "=>", JSON.stringify(await (o.l.find((x) => x.a).x))); } catch (e) { line("o.l.find((x) => x.a).x", e); }
+  try { console.log("o?.b.c", "=>", JSON.stringify(await (o?.b.c))); } catch (e) { line("o?.b.c", e); }
+  try { console.log("o.b?.c.d", "=>", JSON.stringify(await (o.b?.c.d))); } catch (e) { line("o.b?.c.d", e); }
+  try { console.log("nil.x", "=>", JSON.stringify(await (nil.x))); } catch (e) { line("nil.x", e); }
+  try { console.log("nil[key]", "=>", JSON.stringify(await (nil[key]))); } catch (e) { line("nil[key]", e); }
+  try { console.log("nil[0]", "=>", JSON.stringify(await (nil[0]))); } catch (e) { line("nil[0]", e); }
+  try { console.log("nil.x()", "=>", JSON.stringify(await (nil.x()))); } catch (e) { line("nil.x()", e); }
+  try { console.log("o.b.c = 1", "=>", JSON.stringify(await (o.b.c = 1))); } catch (e) { line("o.b.c = 1", e); }
+  try { console.log("o.b[key] = 1", "=>", JSON.stringify(await (o.b[key] = 1))); } catch (e) { line("o.b[key] = 1", e); }
+  try { console.log("nil.x = 1", "=>", JSON.stringify(await (nil.x = 1))); } catch (e) { line("nil.x = 1", e); }
+  try { console.log("o.b.c++", "=>", JSON.stringify(await (o.b.c++))); } catch (e) { line("o.b.c++", e); }
+  try { console.log("delete o.b.c", "=>", JSON.stringify(await (delete o.b.c))); } catch (e) { line("delete o.b.c", e); }
+  try { console.log("delete o.b[key]", "=>", JSON.stringify(await (delete o.b[key]))); } catch (e) { line("delete o.b[key]", e); }
+  try { console.log("`${o.b.c}`", "=>", JSON.stringify(await (`${o.b.c}`))); } catch (e) { line("`${o.b.c}`", e); }
+  try { console.log("[...o.b]", "=>", JSON.stringify(await ([...o.b]))); } catch (e) { line("[...o.b]", e); }
+  try { console.log("(({ x }) => x)(undefined)", "=>", JSON.stringify(await ((({ x }) => x)(undefined)))); } catch (e) { line("(({ x }) => x)(undefined)", e); }
+  try { console.log("(({ x: { y } }) => y)({})", "=>", JSON.stringify(await ((({ x: { y } }) => y)({})))); } catch (e) { line("(({ x: { y } }) => y)({})", e); }
+  try { console.log("(([x]) => x)()", "=>", JSON.stringify(await ((([x]) => x)()))); } catch (e) { line("(([x]) => x)()", e); }
+  try { console.log("new o.b.C()", "=>", JSON.stringify(await (new o.b.C()))); } catch (e) { line("new o.b.C()", e); }
+  try { console.log("Object.keys(o.b)", "=>", JSON.stringify(await (Object.keys(o.b)))); } catch (e) { line("Object.keys(o.b)", e); }
+  try { console.log("JSON.parse(\"{}\").a.b", "=>", JSON.stringify(await (JSON.parse("{}").a.b))); } catch (e) { line("JSON.parse(\"{}\").a.b", e); }
+  try { console.log("o /* .z */ . b\n.c", "=>", JSON.stringify(await (o /* .z */ . b
+  .c))); } catch (e) { line("o /* .z */ . b\n.c", e); }
+  try { console.log("o.b[`c`]", "=>", JSON.stringify(await (o.b[`c`]))); } catch (e) { line("o.b[`c`]", e); }
+  try { console.log("o[Symbol.iterator].x", "=>", JSON.stringify(await (o[Symbol.iterator].x))); } catch (e) { line("o[Symbol.iterator].x", e); }
+}

@@ -1,0 +1,19 @@
+meta {
+  name: odd-escape
+  type: http
+  seq: 8
+}
+
+post {
+  url: http://localhost:18099/echo
+  body: json
+  auth: none
+}
+
+body:json {
+  { "a": "\u12" } // note
+}
+
+vars:pre-request {
+  v: "é // kept"
+}

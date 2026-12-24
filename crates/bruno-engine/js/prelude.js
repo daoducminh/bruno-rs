@@ -17,8 +17,16 @@
     [/^BigInt are forbidden in JSON.stringify$/, 'Do not know how to serialize a BigInt'],
     [/^cannot convert BigInt to /, 'cannot convert bigint to '],
     [/^invalid BigInt literal$/, 'invalid bigint literal'],
+    [/^BigInt operands are forbidden/, 'bigint operands are forbidden'],
     [/^toString\(\) radix argument/, 'radix'],
     [/^(G|S)etter must be a function$/, (_, c) => `invalid ${c.toLowerCase()}etter`],
+    [/^Invalid property descriptor\. .*/, 'cannot have setter/getter and value or writable'],
+    [/^(Property description must be an object|Object\.defineProperties called on non-object)$/, 'not an object'],
+    [/^object prototype may only be an Object or null$/, 'not a prototype'],
+    [/^'Immutable prototype object .*/, 'prototype is immutable'],
+    [/^\.size is (undefined|not a legal size)$/, '.size is not a number'],
+    [/^invalid typed array index$/, 'invalid array index'],
+    [/^value has no property$/, 'cannot read property of undefined'],
     [/^missing initializer for variable$/, 'missing initializer for const variable'],
     [/^Duplicate parameter name not/, 'duplicate argument names not'],
     [/^Octal literals are not allowed/, 'octal literals are deprecated'],
@@ -31,6 +39,32 @@
   const NATIVE = [ReferenceError, TypeError, SyntaxError, RangeError].map((K) => K.prototype);
   Error.stackTraceLimit = 64;
   const isError = Error.isError;
+  // The original names a property that cannot be read only where the code does so: in `a.b`, not in `a[b]`.
+  // This engine tells which name in the code it used last before that, with a column that counts bytes.
+  const script = { file: '', lines: [] };
+  const TOKENS =
+    /'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\$]|\\.|\$(?!\{))*`|\d[\w.]*|\.\s*([$\p{ID_Continue}]+)|([$\p{ID_Continue}]+)|[()[\]{}]/gu;
+  const isNamed = (property, site) => {
+    if (property.startsWith('Symbol.')) return true;
+    if (!/^[$_\p{ID_Start}][$\p{ID_Continue}]*$/u.test(property)) return false;
+    if (site.getFileName() !== script.file) return true;
+    const [line, ...more] = script.lines.slice(site.getLineNumber() - 1).slice(0, 50);
+    let left = site.getColumnNumber() - 1;
+    const signs = [...line];
+    const start = signs.findIndex((c) => (left -= unescape(encodeURIComponent(c)).length) < 0);
+    const code = [signs.slice(start).join(''), ...more].join('\n');
+    // Another name ends the search, up to the end of the brackets it is in: it can be part of a function.
+    let isOpen = [true];
+    for (const { 0: token, 1: read, 2: name, index } of code.matchAll(TOKENS)) {
+      if (index === 0) continue;
+      if (read === property && isOpen.at(-1)) return true;
+      if (name && !/^(this|null|true|false)$/.test(name)) isOpen[isOpen.length - 1] = false;
+      if ('([{'.includes(token)) isOpen.push(isOpen.at(-1));
+      if (')]}'.includes(token) && isOpen.length > 1) isOpen.pop();
+      else if (')]}'.includes(token)) isOpen = [true];
+    }
+    return false;
+  };
   Error.prepareStackTrace = (e, sites) => {
     // An error that is thrown again keeps the trace it has.
     if (!isError(e) || own(e, 'stack')) return '';
@@ -40,11 +74,15 @@
       place = /\(line (\d+) column (\d+)\)$/.exec(e.message);
       const words = WORDS.find(([pattern]) => pattern.test(e.message));
       if (words) set('message', e.message.replace(...words));
+      const [, read, property, of] = /^(cannot read property) '([^]*)'( of \w+)$/.exec(e.message) || [];
+      if (read && sites.length && !isNamed(property, sites[0])) set('message', read + of);
     }
     let stack = '';
-    for (const site of sites) {
+    for (const [i, site] of sites.entries()) {
       const file = site.getFileName();
       if (file === 'bruno.js' || file === 'libs.js') continue;
+      // `new Date()` goes through this file.
+      if (site.getFunctionName() === 'construct' && sites[i + 1]?.getFileName() === 'bruno.js') continue;
       const [, line, column] = place || [0, site.getLineNumber(), site.getColumnNumber()];
       place = null;
       if (site.getFunction()) {
@@ -72,6 +110,141 @@
     [Uint8Array.prototype, 'setFromBase64 setFromHex toBase64 toHex']
   ];
   for (const [o, names] of NEWER) for (const name of names.split(' ')) delete o[name];
+
+  // Texts that differ are as far apart as the first characters that do.
+  const compare = String.prototype.localeCompare;
+  const { localeCompare } = {
+    localeCompare(that) {
+      'use strict';
+      const order = compare.call(this, that);
+      if (order === 0) return order;
+      const [a, b] = [this, that].map((s) => String(s).normalize());
+      let at = 0;
+      while (a.codePointAt(at) === b.codePointAt(at)) at += a.codePointAt(at) > 0xffff ? 2 : 1;
+      return at < a.length && at < b.length ? a.codePointAt(at) - b.codePointAt(at) : order;
+    }
+  };
+  Object.defineProperty(String.prototype, 'localeCompare', { value: localeCompare });
+
+  // The original reads more forms of dates than this engine, `12/25/2024 4:30pm` for one.
+  const NativeDate = Date;
+  const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  const ZONES = {
+    GMT: 0, UTC: 0, UT: 0, Z: 0, EDT: -4, EST: -5, CDT: -5, CST: -6, MDT: -6, MST: -7, PDT: -7, PST: -8,
+    WET: 0, WEST: 1, CET: 1, CEST: 2, EET: 2, EEST: 3
+  };
+  const readDate = (date) => {
+    const iso = /^(\d{4}|[+-]\d{6})(?:-(\d\d)(?:-(\d\d)|(?!-))|(?!-))(T(\d\d):(\d\d)(?::(\d\d)(?:[.,](\d{1,9}))?)?)?(?:Z|([+-])(\d\d):?(\d\d))?$/.exec(date);
+    if (iso) {
+      const [, year, month = 1, day = 1, time, hour = 0, minute = 0, second = 0, ms = '', sign, hours = 0, minutes = 0] = iso;
+      const zone = (hours * 60 + +minutes) * (sign === '-' ? -1 : 1);
+      if (year !== '-000000' && month > 0 && day > 0 && hours < 24 && minutes < 60) {
+        return [+year, month, day, hour, minute, second, ms, time && !date.endsWith('Z') && !sign ? undefined : zone];
+      }
+    }
+    let at = 0;
+    const take = (pattern) => {
+      pattern.lastIndex = at;
+      const found = pattern.exec(date);
+      if (found) at = pattern.lastIndex;
+      return found;
+    };
+    const digits = () => {
+      const start = at;
+      const found = take(/\d+/y);
+      if (found && found[0] < 1e9) return found[0];
+      at = start;
+    };
+    const offset = () => {
+      const start = at;
+      const sign = take(/[+-]/y)[0];
+      let hours = digits();
+      let minutes = 0;
+      if (hours) {
+        let { length } = hours;
+        for (; length > 4; length -= 2) hours = Math.trunc(hours / 100);
+        if (length > 2) [hours, minutes] = [Math.trunc(hours / 100), hours % 100];
+        else if (take(/:/y)) [minutes] = take(/\d\d/y) || [60];
+        if (hours < 24 && minutes < 60) return (hours * 60 + +minutes) * (sign === '-' ? -1 : 1);
+      }
+      at = start;
+    };
+    const century = (n) => +n + (n < 100 ? 1900 : 0) + (n < 50 ? 100 : 0);
+    const numbers = [];
+    let year, month, time, zone;
+    while ((take(/ */y), at < date.length)) {
+      const start = at;
+      const c = date[at];
+      let found;
+      if (c === '+' || c === '-') {
+        const away = time && offset();
+        if (away !== undefined) zone = away;
+        else {
+          at++;
+          found = digits();
+          if (found !== undefined) {
+            if (c === '-' && +found === 0) return;
+            year = +(c + found);
+          }
+        }
+      } else if ((found = digits()) !== undefined) {
+        if (take(/:/y)) {
+          const [, minute, second, ms, open] = take(/(\d\d?)(?::(?:(\d\d?)(?:[.,](\d{1,9}))?|()))?/y) || [];
+          if (!minute || open === '') return;
+          time = [+found, minute, second ?? time?.[2] ?? 0, ms ?? time?.[3] ?? ''];
+          if (/[+-]/.test(date[at])) zone = offset() ?? zone;
+        } else if (year === undefined && (at - start > 2 || found < 1 || found > 31)) {
+          year = at - start > 2 ? +found : century(found);
+        } else if (numbers.push(+found) > 3) return;
+      } else if (MONTHS.includes(date.substr(at, 3).toUpperCase())) {
+        month = MONTHS.indexOf(date.substr(at, 3).toUpperCase()) + 1;
+        at += 3;
+        take(/[^0-9 \-/(]*/y);
+      } else if (time && (found = take(/[AP]M/iy))) {
+        if (/p/i.test(found) && time[0] < 12) time[0] += 12;
+        else if (/a/i.test(found) && time[0] === 12) time[0] = 0;
+        continue;
+      } else if ((found = take(/GMT|UTC|UT|Z|EDT|EST|CDT|CST|MDT|MST|PDT|PST|WET|WEST|CET|CEST|EET|EEST/iy))) {
+        zone = ZONES[found[0].toUpperCase()] * 60;
+        continue;
+      } else if (c === '(') {
+        let level = 0;
+        do level += { '(': 1, ')': -1 }[date[at++]] || 0;
+        while (level && at < date.length);
+        if (level) return;
+      } else {
+        if (c === ')' || year !== undefined || month || time || numbers.length) return;
+        take(/[^ \-/(]*/y);
+      }
+      take(/[-/.,]*/y);
+    }
+    const [a, b, c] = numbers;
+    if (numbers.length + (year !== undefined) + !!month > 3 || (!numbers.length && year === undefined)) return;
+    let day = 1;
+    if (numbers.length === 1) month ? (day = a) : (month = a);
+    else if (numbers.length === 2 && year === undefined && month) [year, day] = [century(b), a];
+    else if (numbers.length > 1) [month, day, year = 2001] = [a, b, c === undefined ? year : century(c)];
+    return [year ?? 2001, month ?? 1, day, ...(time || [0, 0, 0, '']), zone];
+  };
+  const { parse: parseDate } = {
+    parse(date) {
+      const [text] = `${date}`.slice(0, 127).replace(/[^\0-\xff]/g, (c) => (c === '\u2212' ? '-' : 'x')).split('\0');
+      const [year, month, day, hour, minute, second, ms, zone] = readDate(text) || [];
+      if (!(month > 0 && month <= 12 && day > 0 && day <= 31 && hour <= 24 && minute < 60 && second < 60)) return NaN;
+      const rest = +ms.slice(0, 3).padEnd(3, 0);
+      if (hour > 23 && (+minute || +second || rest)) return NaN;
+      const date1 = new NativeDate(0);
+      date1.setUTCFullYear(year, month - 1, day);
+      const at = date1.setUTCHours(hour, minute, second, rest);
+      return at - (zone ?? -new NativeDate(at).getTimezoneOffset()) * 60000;
+    }
+  };
+  Object.defineProperty(Date, 'parse', { value: parseDate });
+  G.Date = new Proxy(Date, {
+    construct: (Date, values, type) =>
+      Reflect.construct(Date, values.length === 1 && typeof values[0] === 'string' ? [parseDate(values[0])] : values, type)
+  });
+  Object.defineProperty(Date.prototype, 'constructor', { value: Date });
 
   // Values cross between scripts and the host as copies, never by reference. Text ends at its first
   // NUL on the way: from a script when it stands alone, to a script also inside of lists and objects.
@@ -1157,7 +1330,8 @@
 
   const state = () => ({ ...S, dirty });
 
-  G.__prepare = (json, mode, anyOdd) => {
+  G.__prepare = (json, mode, anyOdd, file, code) => {
+    Object.assign(script, { file, lines: code.split('\n') });
     // After an expression nobody asks for the state again.
     S = open(mode === 'expression' ? cut(json) : json);
     odd = anyOdd;

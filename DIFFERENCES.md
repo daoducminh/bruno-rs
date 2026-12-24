@@ -26,14 +26,16 @@ These are the known differences. Any other one is a bug.
   prints `Environment file not found` and exits with 6, or runs without a file if the name is empty.
 - Messages about options are always in English. The original translates some of them.
 - `bru.runRequest()` without a path ends the original without a word and with exit code 0.
-  `bru.runRequest(5)`, `bru.cookies.add()` and `bru.cookies.remove()` without arguments crash it.
-  Here the script gets an error or an empty result, and the run goes on.
+  `bru.runRequest(5)`, `bru.sendRequest` with a negative `timeout`, `bru.cookies.add()` and
+  `bru.cookies.remove()` without arguments crash it. Here the script gets an error or an empty result,
+  and the run goes on.
 - The original stops in the middle of the run without a word, with exit code 0, after
   `bru.cookies.remove` with a function, `bru.cookies.add` with two values, and when a script reads or
   removes the cookies of a server that is called just `test`, `example` or `local`. bruno-rs gives the
   script an error and goes on.
 - A script that calls itself without end crashes the original's script engine. Here it gets a
   `RangeError`.
+- With a timeout of more than 24 days, a request fails at once in the original. bruno-rs waits.
 - A JUnit report cannot hold control characters. When a name or message has one, the original says
   that it wrote the report, but there is none. bruno-rs prints an error and exits with 1.
 - The original also stops like that when a server switches to another protocol, with status 101 and the
@@ -74,9 +76,12 @@ bruno-rs uses rustls. It judges certificates like OpenSSL in the original, with 
 - The column in stack traces and in the errors of scripts can be another one. Frames inside Node.js
   and Bruno's own code are left out, and so are the properties that Node.js lists after them for an
   error in a `.yml` file.
-- A few syntax errors of scripts are worded differently: `Unexpected end of input` instead of
-  `expecting ')'`, `not a constructor` instead of `Foo is not a constructor`, and a broken regular
-  expression is reported without its position.
+- Many syntax errors of scripts are worded differently: `Unexpected token '}'` or
+  `Unexpected end of input` instead of `expecting ')'`, `not a constructor` instead of
+  `Foo is not a constructor`, and a broken regular expression is reported without its position. So are
+  a few rare errors of the script engine, such as `string too long` for `invalid string length`.
+- `cannot read property 'b' of undefined` names the property for `a.b`, not for `a[b]`. bruno-rs has to
+  guess which of them the code says, and can be wrong when `b` appears next to it or in `eval`.
 - `JSON.parse` in a script: the position in the error can differ when the text has several lines,
   and a minus sign without a digit is `No number after minus sign`.
 - When an object that is not an error is thrown, its `stack` has only the first line. The same goes
@@ -91,7 +96,8 @@ bruno-rs uses rustls. It judges certificates like OpenSSL in the original, with 
 - `bru.sendRequest` and token requests refuse `data:` addresses as an unsupported protocol, like any
   other that is not `http` or `https`. The original reads them, and words the refusal of `file:`
   differently. The options `adapter`, `family` and `transport` have no effect, and neither have
-  options of a wrong type, such as `method: 5`, which the original refuses.
+  options that the original refuses: those of a wrong type, such as `method: 5`, and unknown ones in
+  `transitional`.
 - Header names that axios uses for itself: the original never sends one called `constructor`, sends
   `getAccept` as `GetAccept`, and leaves out its usual headers when a request has one called `common`.
 - Numbers in JSON or in a `@number` variable that are too large for a double become `null`, not
@@ -99,14 +105,15 @@ bruno-rs uses rustls. It judges certificates like OpenSSL in the original, with 
 - When a script gives Bruno a symbol or a big integer such as `10n`, for example as a variable or in a
   list of headers, later calls, scripts or requests of the original fail. bruno-rs goes on, with `10`
   in requests and files.
+- A JSON body with comments and, outside of quotes, an invalid regular expression such as `/(/` loses
+  its comments. The original sends it as it is.
 - JSON and YAML nested deeper than 1000 levels are refused. Form data and parameters nested deeper
   than 100 levels, which the original refuses, are sent.
 - Half of a surrogate pair becomes `U+FFFD`.
 - Addresses: a `^` in the path is sent as `%5E`, as the current standard asks. `.` and `..` after an
-  odd step such as `C:` can lead elsewhere.
-- The OAuth 1 signature of a form body that is written by hand and has both a broken `%` escape and
-  letters outside of ASCII.
+  odd step such as `C:` or `.a` can lead elsewhere.
 - `import` and `export` inside an expression give another error.
+- A time zone given as a rule, such as `TZ=CET-1CEST`, is used. Node.js ignores it.
 - Damaged replies that were compressed with Brotli or Zstandard: the code of the error can be another
   one, and some damage that the original notices goes unnoticed.
 - Request files over 10 MB are sent with `Content-Length`, not in chunks.

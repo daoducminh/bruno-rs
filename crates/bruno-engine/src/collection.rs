@@ -31,8 +31,9 @@ impl Item {
     pub fn kind(&self) -> &str {
         js::get_str(&self.data, "type").unwrap_or_default()
     }
-    pub fn name(&self) -> &str {
-        js::get_str(&self.data, "name").unwrap_or_default()
+    /// A request does not need one.
+    pub fn name(&self) -> Option<&str> {
+        js::get_str(&self.data, "name")
     }
 }
 
@@ -58,7 +59,7 @@ pub fn detect(path: &Path) -> Option<Format> {
 pub enum Unreadable {
     /// The configuration is broken.
     Config(String),
-    /// A `collection.bru` or `folder.bru` does not parse, which crashes the original.
+    /// A `collection.bru` or `folder.bru` does not parse. That crashes the original as soon as it has read all files.
     Settings(String),
 }
 
@@ -75,25 +76,32 @@ fn read(path: &Path) -> Result<String, String> {
 impl Collection {
     /// `warn` is told about every file that is skipped.
     pub fn load(path: &Path, format: Format, warn: &mut dyn FnMut(&Path, &str)) -> Result<Self, Unreadable> {
+        let mut broken = None;
         let (config, root) = match format {
             Format::Yml => yml::parse_collection(&read(&path.join("opencollection.yml"))?)?,
             Format::Bru => {
                 let config = json::parse(&read(&path.join("bruno.json"))?)?;
                 let file = path.join("collection.bru");
                 let root = if file.exists() {
-                    filestore::parse_bru_collection(&read(&file)?).map_err(Unreadable::Settings)?
+                    filestore::parse_bru_collection(&read(&file)?).map_err(|e| broken = Some(e)).ok()
                 } else {
-                    json!({})
+                    None
                 };
-                (config, root)
+                (config, root.unwrap_or_else(|| json!({})))
             }
         };
         let mut out = Collection { path: path.into(), format, config, root, items: Vec::new(), skipped: Vec::new() };
-        out.items = out.walk(path, warn)?;
-        Ok(out)
+        out.items = out.walk(path, warn, &mut broken)?;
+        broken.map_or(Ok(out), |message| Err(Unreadable::Settings(message)))
     }
 
-    fn walk(&mut self, dir: &Path, warn: &mut dyn FnMut(&Path, &str)) -> Result<Vec<Rc<Item>>, Unreadable> {
+    /// `broken` receives the first mistake in a `folder.bru`.
+    fn walk(
+        &mut self,
+        dir: &Path,
+        warn: &mut dyn FnMut(&Path, &str),
+        broken: &mut Option<String>,
+    ) -> Result<Vec<Rc<Item>>, Unreadable> {
         let entries = std::fs::read_dir(dir).map_err(|e| files::error(&e, "scandir", dir).message)?;
         let mut names: Vec<_> = entries.flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
         names.sort_unstable();
@@ -109,14 +117,18 @@ impl Collection {
                 if reserved || matches!(name.as_str(), ".git" | "node_modules") {
                     continue;
                 }
-                let children = self.walk(&path, warn)?;
+                let children = self.walk(&path, warn, broken)?;
                 let mut data = json!({"name": name, "type": "folder"});
                 let file = path.join(self.format.folder_file());
                 if file.exists() {
-                    let root = filestore::parse_folder(&read(&file)?, self.format).map_err(|e| match self.format {
-                        Format::Bru => Unreadable::Settings(e),
-                        Format::Yml => Unreadable::Config(e),
-                    })?;
+                    let root = match (filestore::parse_folder(&read(&file)?, self.format), self.format) {
+                        (Ok(root), _) => root,
+                        (Err(message), Format::Yml) => return Err(message.into()),
+                        (Err(message), Format::Bru) => {
+                            broken.get_or_insert(message);
+                            json!({})
+                        }
+                    };
                     if let Some(seq) = js::get(&root, "meta.seq") {
                         data["seq"] = seq.clone();
                     }
@@ -129,12 +141,7 @@ impl Collection {
                     continue;
                 }
                 match read(&path).and_then(|t| filestore::parse_request(&t, self.format)) {
-                    Ok(mut data) => {
-                        if data.get("name").is_none() {
-                            data["name"] = name.into();
-                        }
-                        requests.push(Rc::new(Item { path, data, children: Vec::new(), folder: false }));
-                    }
+                    Ok(data) => requests.push(Rc::new(Item { path, data, children: Vec::new(), folder: false })),
                     Err(e) => {
                         warn(&path, &e);
                         self.skipped.push((path, e));
@@ -405,7 +412,7 @@ fn valid_seq(item: &Item) -> Option<usize> {
 
 /// Alphabetical, with numbered folders moved to their position.
 fn sort_folders(mut folders: Vec<Rc<Item>>) -> Vec<Rc<Item>> {
-    folders.sort_by(|a, b| compare_names(a.name(), b.name()));
+    folders.sort_by(|a, b| compare_names(a.name().unwrap_or_default(), b.name().unwrap_or_default()));
     let (mut numbered, plain): (Vec<_>, Vec<_>) = folders.into_iter().partition(|f| valid_seq(f).is_some());
     numbered.sort_by_key(|f| valid_seq(f));
     let mut slots: Vec<Vec<Rc<Item>>> = plain.into_iter().map(|f| vec![f]).collect();

@@ -1,0 +1,20 @@
+meta {
+  name: blank-user
+  type: http
+  seq: 9
+}
+
+get {
+  url: http://localhost:18099/digest
+  body: none
+  auth: digest
+}
+
+auth:digest {
+  username: {{blank}}
+  password: pass
+}
+
+script:pre-request {
+  bru.setVar("blank", " ");
+}

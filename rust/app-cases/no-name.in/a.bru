@@ -1,0 +1,18 @@
+meta {
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:18099/echo
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  console.log(typeof req.getName(), req.getName(), typeof req.getUrl(), req.getUrl(), Object.keys(req).slice(0, 9).join());
+}
+
+script:post-response {
+  bru.setNextRequest("")
+}
