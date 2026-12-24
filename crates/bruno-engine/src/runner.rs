@@ -88,6 +88,19 @@ macro_rules! say {
     };
 }
 
+/// Gives an address its protocol, and encodes it if the request wants that.
+fn finish_address(request: &mut Value) -> Result<(), String> {
+    let mut url = js::get_str(request, "url").ok_or_else(|| no_address("indexOf"))?.to_string();
+    if !has_scheme(&url) {
+        url = format!("http://{url}");
+    }
+    if js::get(request, "settings.encodeUrl").is_some_and(js::truthy) {
+        url = encode_url(&url);
+    }
+    request["url"] = url.into();
+    Ok(())
+}
+
 /// Lists of test results collected along the way.
 #[derive(Default, Clone)]
 struct Tests {
@@ -411,6 +424,18 @@ impl Runner {
         self.prompts(&prepare(&data, &item.path, &self.collection.path, Vec::new(), &mut |_| {})?)
     }
 
+    /// The request as it would be sent if no script changed it. Without `fills`, variables stay as they are written.
+    pub fn outline_of(&self, item: &Item, fills: bool) -> Result<Value, String> {
+        let data = self.collection.merged(item);
+        let mut request = prepare(&data, &item.path, &self.collection.path, Vec::new(), &mut |_| {})?;
+        if fills {
+            request["oauth2CredentialVariables"] = self.tokens.variables().into();
+            fill_variables(&mut request, &self.scopes)?;
+            finish_address(&mut request)?;
+        }
+        Ok(request)
+    }
+
     fn prompts(&self, request: &Value) -> Result<Vec<String>, String> {
         let mut found = Vec::new();
         let hidden =
@@ -501,14 +526,7 @@ impl Runner {
                 request["data"]["variables"] = parsed;
             }
         }
-        let mut url = js::get_str(&request, "url").ok_or_else(|| no_address("indexOf"))?.to_string();
-        if !has_scheme(&url) {
-            url = format!("http://{url}");
-        }
-        if js::get(&request, "settings.encodeUrl").is_some_and(js::truthy) {
-            url = encode_url(&url);
-        }
-        request["url"] = url.into();
+        finish_address(&mut request)?;
 
         let (response, size) = match self.exchange(&mut request)? {
             Ok(sent) => sent,
