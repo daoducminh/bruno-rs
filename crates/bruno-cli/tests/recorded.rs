@@ -8,6 +8,7 @@ mod server;
 #[path = "support/steady.rs"]
 mod steady;
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
@@ -113,9 +114,20 @@ fn tree(folder: &Path) -> BTreeMap<PathBuf, String> {
     out
 }
 
+/// The last message of an NTLM login holds the name of the computer, so how it is padded depends on
+/// where it was recorded.
+fn unpadded(line: &str) -> Cow<'_, str> {
+    if line.contains("\"NTLM ") {
+        line.replace('=', "").into()
+    } else {
+        line.into()
+    }
+}
+
 /// `[..]` in the recording is any text within a line.
 fn compare(what: &str, wanted: &str, found: &str) -> Result<(), String> {
     let is_same = |wanted: &str, found: &str| {
+        let (wanted, found) = (unpadded(wanted), unpadded(found));
         let mut parts = wanted.split("[..]");
         let Some(mut rest) = found.strip_prefix(parts.next().unwrap_or_default()) else { return false };
         let mut parts: Vec<_> = parts.collect();
