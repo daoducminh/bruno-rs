@@ -17,6 +17,27 @@ of Bruno's: it has its own look, its own words and its own way to do things.
 
 ## Install
 
+### Linux
+
+Every push is built for Linux on x86_64, for systems with glibc 2.35 or newer, such as Ubuntu 22.04,
+Debian 12 and Fedora. Sign in to GitHub, open the last run of
+[Build](https://github.com/daoducminh/bruno-rs/actions/workflows/build.yml) and get the zip file under
+*Artifacts*. Versions with a number are under
+[releases](https://github.com/daoducminh/bruno-rs/releases), as soon as there is one. Unpack the file
+and run the installer in it:
+
+```bash
+./install.sh
+```
+
+It installs both programs in `~/.local` and the app in the menu, or with `sudo` in `/usr/local`, for
+everybody. To update, do the same with a newer zip file: the installer replaces the old version and
+leaves your settings alone. `./install.sh --uninstall` removes it again.
+
+If Bruno's own `bru` is in the same folder, the installer stops and says so instead of replacing it.
+
+### From the source
+
 You need a C compiler, and Rust 1.95 or newer for the app. For the command line program 1.88 is
 enough.
 
@@ -110,13 +131,20 @@ differ.
 
 ## Speed
 
-| | `bru` from here | `bru` of Bruno 1.16.0 |
-| --- | --- | --- |
-| One request | 0.03 s | 1.2 s |
-| 100 requests, each with a body, a variable, an assertion, a script and a test | 1.2 s | 19.4 s |
-| Memory for the 100 requests | 15 MB | 271 MB |
+| | From here | Bruno | |
+| --- | --- | --- | --- |
+| `bru`: 1 request | 7 ms | 0.9 s | 124× |
+| `bru`: 1000 requests | 0.47 s | 3.7 s | 7.8× |
+| `bru`: 50 requests, each with a body, variables, an assertion, a script and a test | 0.6 s | 10.3 s | 17× |
+| `bru`: 1 request, answered with 20 MB of JSON | 1.1 s | 1.2 s | 1.1× |
+| `bru`: memory for 1000 requests | 24 MB | 290 MB | 12× |
+| `bru`: memory for the 20 MB answer | 399 MB | 279 MB | 0.7× |
+| App: started, with a collection of 1000 requests open | 0.2 s | 4.6 s | 21× |
+| App: memory with this collection | 128 MB | 707 MB | 5.5× |
 
-Measured with 4 cores against a server on the same machine. Bruno ran on Node.js 22.
+Measured with 4 cores against a server on the same machine, so there is no network to wait for. Bruno
+is the version that was ported, on Node.js 22. Its app does much more than the one from here.
+[All results](docs/BENCHMARKS.md), how they were measured, and where Bruno is faster.
 
 ## How it was made and checked
 
@@ -168,6 +196,8 @@ cargo test -p bruno-app --test snippets -- --ignored
 | `crates/bruno-cli` | The `bru` program |
 | `crates/bruno-app` | The desktop app |
 | `rust` | The recordings, the [map](rust/MAP.md) of the port and its [decisions](rust/DECISIONS.md) |
+| `bench` | The [benchmarks](docs/BENCHMARKS.md) |
+| `packaging` | The Linux package and its installer |
 | `parity` | What makes the inputs of the recordings, and `compare.mjs`, which runs both programs on a collection |
 
 To compare both programs on your own collection, get the original first. This takes a few minutes and
@@ -182,6 +212,13 @@ cargo build --release && node parity/compare.mjs path/to/collection -- --env loc
 ```
 
 How to record again is in the [map](rust/MAP.md#record-again).
+
+To make a release, set the version in `Cargo.toml` and push a tag with the same number, such as
+`v0.1.0`. GitHub then tests it, packs it and publishes the zip file. To pack one yourself:
+
+```bash
+cargo build --release && packaging/linux/package.sh
+```
 
 ## Licence
 
