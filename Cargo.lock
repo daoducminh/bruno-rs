@@ -588,7 +588,7 @@ dependencies = [
 
 [[package]]
 name = "bruno-app"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "base64 0.22.1",
  "bruno-core",
@@ -610,7 +610,7 @@ dependencies = [
 
 [[package]]
 name = "bruno-cli"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "bruno-engine",
  "bruno-lang",
@@ -625,7 +625,7 @@ dependencies = [
 
 [[package]]
 name = "bruno-core"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "aes",
  "base64 0.22.1",
@@ -660,7 +660,7 @@ dependencies = [
 
 [[package]]
 name = "bruno-engine"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "base64 0.22.1",
  "brotli-decompressor",
@@ -693,7 +693,7 @@ dependencies = [
 
 [[package]]
 name = "bruno-lang"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "regex",
  "serde_json",

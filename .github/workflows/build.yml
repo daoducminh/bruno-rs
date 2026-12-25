@@ -1,5 +1,5 @@
 # Tests every push and packs the two programs for Linux. The zip file is under "Artifacts" on the page
-# of the run. For a tag such as v0.1.0, it also becomes a release.
+# of the run. For a tag such as v1.0.0, it also becomes a release.
 name: Build
 
 on:
