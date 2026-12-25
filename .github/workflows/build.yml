@@ -1,0 +1,142 @@
+# Tests every push and packs the two programs for Linux. The zip file is under "Artifacts" on the page
+# of the run. For a tag such as v0.1.0, it also becomes a release.
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+    # Not looked at for tags.
+    paths-ignore: ["docs/**", "bench/**", "README.md", "DIFFERENCES.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  # A newer commit makes the build of an older one pointless, except for releases.
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  test:
+    name: Test (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: command line
+            packages: --workspace --exclude bruno-app
+          - part: desktop app
+            packages: --package bruno-app
+    env:
+      # Without it the tests need more disk than the runner has to give.
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked ${{ matrix.packages }}
+
+  linux:
+    name: Build for Linux
+    runs-on: ubuntu-latest
+    # A program runs with the C library it was built with, or a newer one. This one is from 2022.
+    container: ubuntu:22.04
+    timeout-minutes: 45
+    outputs:
+      package: ${{ steps.pack.outputs.package }}
+    steps:
+      - name: Install what the build needs
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential ca-certificates curl git unzip zip
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+      - name: Name the version
+        id: version
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          if [ "$REF_TYPE" = tag ]; then
+            if [ "$REF_NAME" != "v$version" ]; then
+              echo "::error::The tag is $REF_NAME, but Cargo.toml says $version"
+              exit 1
+            fi
+          else
+            version=$version-$(echo "$COMMIT" | cut -c1-10)
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - run: cargo build --release --locked --package bruno-cli --package bruno-app
+      - name: Pack
+        id: pack
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          file=$(packaging/linux/package.sh "$VERSION")
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+          echo "package=$(basename "$file")" >> "$GITHUB_OUTPUT"
+      - name: Try the installer
+        run: packaging/linux/test.sh "${{ steps.pack.outputs.file }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.pack.outputs.file }}
+          # It is a zip file already.
+          archive: false
+          if-no-files-found: error
+
+  install:
+    name: Install on ${{ matrix.system }}
+    needs: linux
+    runs-on: ubuntu-latest
+    container: ${{ matrix.system }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ["ubuntu:24.04", "debian:12", "fedora:latest"]
+    steps:
+      - name: Install unzip
+        run: |
+          if command -v dnf; then dnf install -y unzip; else apt-get update && apt-get install -y unzip; fi
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.linux.outputs.package }}
+          skip-decompress: true
+      - run: packaging/linux/test.sh "${{ needs.linux.outputs.package }}"
+
+  release:
+    name: Release
+    if: github.ref_type == 'tag'
+    needs: [test, linux, install]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.linux.outputs.package }}
+          skip-decompress: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          PACKAGE: ${{ needs.linux.outputs.package }}
+        run: |
+          sha256sum "$PACKAGE" > "$PACKAGE.sha256"
+          gh release create "$TAG" "$PACKAGE" "$PACKAGE.sha256" --verify-tag --title "bruno-rs $TAG" --generate-notes

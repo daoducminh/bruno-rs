@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=bruno-rs
+Comment=Send requests, check the answers, and keep them all as files
+Exec=bruno-rs
+Icon=bruno-rs
+Terminal=false
+Categories=Development;
+Keywords=API;HTTP;REST;GraphQL;Bruno;
+StartupWMClass=bruno-rs
