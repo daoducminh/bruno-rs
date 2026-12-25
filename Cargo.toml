@@ -5,7 +5,7 @@ members = ["crates/bruno-lang", "crates/bruno-core", "crates/bruno-engine", "cra
 exclude = ["rust"]
 
 [workspace.package]
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
 rust-version = "1.88"
 license = "MIT"
