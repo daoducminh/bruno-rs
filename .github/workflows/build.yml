@@ -139,4 +139,9 @@ jobs:
           PACKAGE: ${{ needs.linux.outputs.package }}
         run: |
           sha256sum "$PACKAGE" > "$PACKAGE.sha256"
-          gh release create "$TAG" "$PACKAGE" "$PACKAGE.sha256" --verify-tag --title "bruno-rs $TAG" --generate-notes
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "bruno-rs $TAG"
+            gh release upload "$TAG" "$PACKAGE" "$PACKAGE.sha256" --clobber
+          else
+            gh release create "$TAG" "$PACKAGE" "$PACKAGE.sha256" --verify-tag --title "bruno-rs $TAG" --generate-notes
+          fi
